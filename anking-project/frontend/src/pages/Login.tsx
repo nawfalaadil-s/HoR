@@ -183,14 +183,12 @@ export default function Login() {
             </p>
             {error   && <div style={S.errBox}>✕ &nbsp;{error}</div>}
             {success && <div style={S.okBox}>✓ &nbsp;{success}</div>}
-            <form onSubmit={handle}>
+            <form onSubmit={handle} noValidate>
               {mode === "signup" && (
                 <div className="gz-field" style={{ marginBottom: "1.25rem" }}>
                   <label className="gz-label">Correspondent Name (Username)</label>
                   <input className="gz-input" type="text" placeholder="your_pen_name" value={username}
-                    onChange={e => setUsername(e.target.value.trim())} required minLength={3} maxLength={30}
-                    pattern="[a-zA-Z0-9_]{3,30}"
-                    title="Use 3-30 letters, numbers, or underscores only. Example: THE" />
+                    onChange={e => setUsername(e.target.value.trim())} required minLength={3} maxLength={30} />
                 </div>
               )}
               <div className="gz-field" style={{ marginBottom: "1.25rem" }}>
