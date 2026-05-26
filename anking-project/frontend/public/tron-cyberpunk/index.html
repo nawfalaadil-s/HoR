@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="A neo cyberpunk grid interface with holographic glass, neon energy trails, and cinematic sci-fi motion."
+    />
+    <title>Neo Grid Interface</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Share+Tech+Mono&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <canvas id="particle-field" aria-hidden="true"></canvas>
+    <div class="scene-grid" aria-hidden="true"></div>
+    <div class="scanline" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Neo Grid home">
+        <span class="brand-mark"></span>
+        <span>NEO GRID</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#systems">Systems</a>
+        <a href="#dispatch">Dispatch</a>
+        <a href="#signal">Signal</a>
+      </nav>
+      <button class="icon-button" id="pulseToggle" type="button" aria-label="Toggle pulse mode">
+        <span></span>
+      </button>
+    </header>
+
+    <main>
+      <section class="hero" id="systems">
+        <div class="hero-copy">
+          <p class="eyebrow">Runtime 27.04 / Grid Synced</p>
+          <h1>Enter the luminous edge of the digital frontier.</h1>
+          <p class="lede">
+            A cinematic command surface built from holographic glass, neon energy paths,
+            responsive HUD panels, and live particle motion.
+          </p>
+          <div class="hero-actions" aria-label="Primary actions">
+            <a class="primary-action" href="#dispatch">Initialize</a>
+            <a class="secondary-action" href="#signal">View Signal</a>
+          </div>
+        </div>
+
+        <div class="reactor" aria-label="Animated energy core">
+          <div class="reactor-ring ring-one"></div>
+          <div class="reactor-ring ring-two"></div>
+          <div class="reactor-ring ring-three"></div>
+          <div class="reactor-core">
+            <span>SYNC</span>
+          </div>
+          <div class="energy-line line-a"></div>
+          <div class="energy-line line-b"></div>
+          <div class="energy-line line-c"></div>
+        </div>
+      </section>
+
+      <section class="hud-band" id="dispatch" aria-label="Mission telemetry">
+        <article class="glass-card wide">
+          <div class="card-header">
+            <span class="status-dot"></span>
+            <h2>Lightcycle Telemetry</h2>
+          </div>
+          <div class="telemetry-grid">
+            <div>
+              <span class="metric-value" data-count="98">0</span>
+              <span class="metric-label">Velocity</span>
+            </div>
+            <div>
+              <span class="metric-value" data-count="42">0</span>
+              <span class="metric-label">Vectors</span>
+            </div>
+            <div>
+              <span class="metric-value" data-count="16">0</span>
+              <span class="metric-label">Gates</span>
+            </div>
+          </div>
+          <div class="route-map">
+            <span class="route-node node-1"></span>
+            <span class="route-node node-2"></span>
+            <span class="route-node node-3"></span>
+            <span class="route-node node-4"></span>
+            <span class="route-beam beam-1"></span>
+            <span class="route-beam beam-2"></span>
+            <span class="route-beam beam-3"></span>
+          </div>
+        </article>
+
+        <article class="glass-card">
+          <div class="card-header">
+            <span class="status-dot amber"></span>
+            <h2>Identity Disc</h2>
+          </div>
+          <div class="disc">
+            <span></span>
+          </div>
+          <p class="card-copy">Encrypted shell integrity is stable. Memory lattice is sealed.</p>
+        </article>
+
+        <article class="glass-card">
+          <div class="card-header">
+            <span class="status-dot violet"></span>
+            <h2>Portal Status</h2>
+          </div>
+          <div class="signal-bars" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+          <p class="card-copy">Transmission window opens when the horizon line stabilizes.</p>
+        </article>
+      </section>
+
+      <section class="signal-panel" id="signal">
+        <div class="glass-card terminal">
+          <div class="terminal-row">
+            <span>GRID.ACCESS</span>
+            <strong id="clock">00:00:00</strong>
+          </div>
+          <div class="terminal-feed" id="terminalFeed" aria-live="polite"></div>
+        </div>
+      </section>
+    </main>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
