@@ -110,6 +110,8 @@ function MiniPost({ post, index, onAuthorClick }: {
 }
 
 // ─── Main component ───────────────────────────────────────────────────────────
+import { MotionWrapper } from "@/components/MotionWrapper";
+
 export default function Dashboard() {
   const { profile } = useAuth();
   const navigate = useNavigate();
@@ -134,7 +136,8 @@ export default function Dashboard() {
   const onAuthorClick = useCallback((userId: string) => navigate(`/profile/${userId}`), [navigate]);
 
   return (
-    <div style={S.page}>
+    <MotionWrapper>
+      <div style={S.page}>
       {/* Masthead */}
       <div style={S.mast}>
         <div>
@@ -339,5 +342,6 @@ export default function Dashboard() {
         </span>
       </div>
     </div>
+    </MotionWrapper>
   );
 }

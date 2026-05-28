@@ -5,12 +5,13 @@ import { formatRelativeTime } from "@/lib/utils";
 import { Heart, MessageCircle, Bookmark, Image, Send, Flag, AlertTriangle } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import ReportModal from "@/components/ReportModal";
+import { MotionWrapper } from "@/components/MotionWrapper";
 import type { Post } from "@/types";
 
 // ─── Post card ────────────────────────────────────────────────────────────────
 function PostCard({ post }: { post: Post }) {
   const navigate = useNavigate();
-  const { liked,      toggle: toggleLike }     = useLike(post.id);
+  const { liked, toggle: toggleLike } = useLike(post.id);
   const { bookmarked, toggle: toggleBookmark } = useBookmark(post.id);
   const [reporting, setReporting] = useState(false);
 
@@ -37,8 +38,8 @@ function PostCard({ post }: { post: Post }) {
             {post.profiles?.avatar_url
               ? <img src={post.profiles.avatar_url} className="w-full h-full object-cover" alt="" />
               : <div className="w-full h-full flex items-center justify-center text-primary text-sm font-bold">
-                  {post.profiles?.username?.[0]?.toUpperCase()}
-                </div>
+                {post.profiles?.username?.[0]?.toUpperCase()}
+              </div>
             }
           </button>
           <div className="flex-1 min-w-0">
@@ -117,8 +118,8 @@ function CreatePost() {
           {profile?.avatar_url
             ? <img src={profile.avatar_url} className="w-full h-full object-cover" alt="" />
             : <div className="w-full h-full flex items-center justify-center text-primary font-bold">
-                {profile?.username?.[0]?.toUpperCase()}
-              </div>
+              {profile?.username?.[0]?.toUpperCase()}
+            </div>
           }
         </div>
         <div className="flex-1">
@@ -146,30 +147,33 @@ export default function Home() {
   const { data: posts, isLoading } = useFeedPosts();
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-6">
-      <h1 className="text-xl font-bold mb-5">Home</h1>
-      <div className="flex flex-col gap-4">
-        <CreatePost />
-        {isLoading && Array.from({ length: 3 }).map((_, i) => (
-          <div key={i} className="post-card p-4">
-            <div className="flex gap-3 mb-3">
-              <div className="skeleton w-9 h-9 rounded-full" />
-              <div className="flex-1 space-y-2">
-                <div className="skeleton h-3 w-28" />
-                <div className="skeleton h-2 w-20" />
+    <MotionWrapper>
+      <div className="max-w-2xl mx-auto px-4 py-6">
+        <h1 className="text-xl font-bold mb-5">Home</h1>
+        <div className="flex flex-col gap-4">
+          <CreatePost />
+          {isLoading && Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="post-card p-4">
+              <div className="flex gap-3 mb-3">
+                <div className="skeleton w-9 h-9 rounded-full" />
+                <div className="flex-1 space-y-2">
+                  <div className="skeleton h-3 w-28" />
+                  <div className="skeleton h-2 w-20" />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <div className="skeleton h-3 w-full" />
+                <div className="skeleton h-3 w-3/4" />
               </div>
             </div>
-            <div className="space-y-2">
-              <div className="skeleton h-3 w-full" />
-              <div className="skeleton h-3 w-3/4" />
-            </div>
-          </div>
-        ))}
-        {!isLoading && !posts?.length && (
-          <p className="text-center text-muted-foreground py-16 text-sm">No posts yet. Be the first! 👋</p>
-        )}
-        {posts?.map(post => <PostCard key={post.id} post={post} />)}
+          ))}
+          {!isLoading && !posts?.length && (
+            <p className="text-center text-muted-foreground py-16 text-sm">No posts yet. Be the first! 👋</p>
+          )}
+          {posts?.map(post => <PostCard key={post.id} post={post} />)}
+        </div>
       </div>
-    </div>
+    </MotionWrapper>
   );
 }
+

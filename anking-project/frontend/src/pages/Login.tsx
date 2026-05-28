@@ -55,7 +55,7 @@ const USERNAME_RE = /^[a-zA-Z0-9_]{3,30}$/;
 
 // ─── Component ────────────────────────────────────────────────────────────────
 export default function Login() {
-  const { user, loading } = useAuth();
+  const { user, loading, profile } = useAuth();
   const navigate  = useNavigate();
   const location  = useLocation();
   const from      = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname || "/home";
@@ -70,8 +70,14 @@ export default function Login() {
   const [success, setSuccess]   = useState("");
 
   useEffect(() => {
-    if (!loading && user) navigate(from, { replace: true });
-  }, [user, loading, from, navigate]);
+    if (!loading && user) {
+      if (profile?.is_admin) {
+        navigate('/admin', { replace: true });
+      } else {
+        navigate('/home', { replace: true });
+      }
+    }
+  }, [user, loading, profile, navigate]);
 
   const switchMode = useCallback((m: Mode) => {
     setMode(m); setError(""); setSuccess("");
@@ -188,7 +194,7 @@ export default function Login() {
                 <div className="gz-field" style={{ marginBottom: "1.25rem" }}>
                   <label className="gz-label">Correspondent Name (Username)</label>
                   <input className="gz-input" type="text" placeholder="your_pen_name" value={username}
-                    onChange={e => setUsername(e.target.value.trim())} required minLength={3} maxLength={30} />
+                    onChange={e => setUsername(e.target.value)} required minLength={3} maxLength={30} />
                 </div>
               )}
               <div className="gz-field" style={{ marginBottom: "1.25rem" }}>

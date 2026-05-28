@@ -21,6 +21,6 @@ export const AdminRoute = ({ children }: { children: ReactNode }) => {
   const location = useLocation();
   if (loading) return <Spinner />;
   if (!user) return <Navigate to="/login" state={{ from: location }} replace />;
-  if (!profile?.is_admin) return <Navigate to="/home" replace />;
+  if (!profile?.is_admin) return <Navigate to="/admin/login" replace />;
   return <>{children}</>;
 };

@@ -11,8 +11,8 @@ import { AdminRoute, ProtectedRoute } from "@/components/ProtectedRoute";
 import RouteMetadata from "@/components/RouteMetadata";
 import DashboardLayout from "@/components/DashboardLayout";
 import PublicInfoPage from "@/pages/PublicInfoPage";
+import AdminLogin from "@/pages/AdminLogin";
 import CassieBubble from "@/components/CassieBubble";
-import Index from "./pages/Index";
 import Login from "./pages/Login";
 import NotFound from "./pages/NotFound";
 
@@ -116,6 +116,7 @@ const App = () => (
                     }
                   />
                   <Route path="/login" element={<Login />} />
+                  <Route path="/admin/login" element={<AdminLogin />} />
                   <Route
                     path="/admin"
                     element={
