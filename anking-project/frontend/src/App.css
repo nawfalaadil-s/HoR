@@ -1,1 +1,197 @@
-/* Intentionally empty – all styles handled by Tailwind in index.css */
+/* Cosmic Minimalism Theme */
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap');
+
+:root {
+  /* Cosmic Colors */
+  --cosmic-space: #0B0C10;
+  --cosmic-terracotta: #C97A63;
+  --cosmic-gold: #E8DCC4;
+  --cosmic-text: #F7F4EF;
+  --cosmic-text-dim: rgba(247, 244, 239, 0.6);
+  --cosmic-border: rgba(255, 255, 255, 0.08);
+  --cosmic-glow: radial-gradient(ellipse at 50% 50%, rgba(201, 122, 99, 0.15), rgba(232, 220, 196, 0.08), transparent 70%);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--cosmic-space);
+  color: var(--cosmic-text);
+}
+
+/* Cosmic Background */
+.cosmic-bg {
+  position: relative;
+  background: var(--cosmic-space);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.cosmic-bg::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--cosmic-glow);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Stars Animation */
+.stars-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.star {
+  position: absolute;
+  background: white;
+  border-radius: 50%;
+  animation: twinkle 3s infinite ease-in-out;
+}
+
+.star:nth-child(1) { top: 10%; left: 20%; width: 2px; height: 2px; animation-delay: 0s; }
+.star:nth-child(2) { top: 30%; left: 85%; width: 1px; height: 1px; animation-delay: 0.5s; }
+.star:nth-child(3) { top: 50%; left: 15%; width: 2px; height: 2px; animation-delay: 1s; }
+.star:nth-child(4) { top: 70%; left: 90%; width: 1.5px; height: 1.5px; animation-delay: 1.5s; }
+.star:nth-child(5) { top: 80%; left: 45%; width: 2px; height: 2px; animation-delay: 2s; }
+.star:nth-child(6) { top: 20%; left: 60%; width: 1px; height: 1px; animation-delay: 2.5s; }
+.star:nth-child(7) { top: 60%; left: 35%; width: 2px; height: 2px; animation-delay: 3s; }
+.star:nth-child(8) { top: 85%; left: 10%; width: 1.5px; height: 1.5px; animation-delay: 0.8s; }
+.star:nth-child(9) { top: 15%; left: 75%; width: 1px; height: 1px; animation-delay: 1.8s; }
+.star:nth-child(10) { top: 45%; left: 50%; width: 2px; height: 2px; animation-delay: 2.2s; }
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.3; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+
+/* Glass Container Cards */
+.cosmic-card {
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--cosmic-border);
+  border-radius: 24px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(232, 220, 196, 0.05);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  z-index: 1;
+}
+
+.cosmic-card:hover {
+  border-color: rgba(232, 220, 196, 0.25);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(232, 220, 196, 0.1);
+}
+
+/* Typography */
+.font-orbitron {
+  font-family: 'Orbitron', monospace;
+}
+
+h1, h2, h3, .heading {
+  font-family: 'Orbitron', monospace;
+  letter-spacing: 0.05em;
+}
+
+/* Animated elements */
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.animate-spin-slow {
+  animation: spin-slow 12s linear infinite;
+}
+
+@keyframes spin-slower {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+.animate-spin-slower {
+  animation: spin-slower 20s linear infinite;
+}
+
+@keyframes pulse-glow {
+  0%, 100% { 
+    box-shadow: 0 0 0 0 rgba(232, 220, 196, 0.4);
+  }
+  50% { 
+    box-shadow: 0 0 20px 4px rgba(232, 220, 196, 0.6);
+  }
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+@keyframes ping-slow {
+  0% { transform: scale(1); opacity: 0.5; }
+  75%, 100% { transform: scale(2); opacity: 0; }
+}
+
+.animate-ping-slow {
+  animation: ping-slow 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* Skeleton Loader Glass */
+.skeleton-glass {
+  background: linear-gradient(90deg, 
+    rgba(255, 255, 255, 0.03) 25%, 
+    rgba(255, 255, 255, 0.08) 50%, 
+    rgba(255, 255, 255, 0.03) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: 8px;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(232, 220, 196, 0.3);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(232, 220, 196, 0.5);
+}
+
+/* Focus ring */
+*:focus-visible {
+  outline: 2px solid var(--cosmic-gold);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* Selection color */
+::selection {
+  background: rgba(232, 220, 196, 0.3);
+  color: var(--cosmic-text);
+}
