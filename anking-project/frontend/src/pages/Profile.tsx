@@ -1,68 +1,481 @@
-// ─── Profile.tsx ───────────────────────────────
+import { useState, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useUserPosts } from "@/hooks";
 import { formatRelativeTime } from "@/lib/utils";
-import { useNavigate } from "react-router-dom";
-import { Edit3, Heart } from "lucide-react";
+import { useNavigate, useParams } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { 
+  Edit3, Heart, MessageCircle, Share2, 
+  Calendar, Users, UserPlus, UserCheck, MoreHorizontal,
+  Sparkles, Mail, Link2, CheckCircle, Clock, 
+  Shield, Star, Zap, Globe, ChevronRight, Settings,
+  Verified
+} from "lucide-react";
+import { GlassCard } from "@/components/GlassCard";
+import { GlassButton } from "@/components/GlassButton";
+import { BackgroundStars, FloatingOrbs } from "@/components/BackgroundElements";
+import type { Profile as ProfileType } from "@/types";
 
-export default function Profile() {
-  const { profile } = useAuth();
-  const { data: posts } = useUserPosts(profile?.user_id);
-  const navigate = useNavigate();
+// ─── Online Status Indicator Component ───────────────────────────────────────
+function OnlineStatus({ userId }: { userId: string }) {
+  const [online, setOnline] = useState(false);
 
-  if (!profile) return null;
+  useEffect(() => {
+    const channel = supabase.channel('online-users');
+    
+    const handlePresenceSync = () => {
+      const state = channel.presenceState();
+      setOnline(!!state[userId]);
+    };
+
+    channel.on('presence', { event: 'sync' }, handlePresenceSync);
+    channel.subscribe();
+
+    return () => {
+      channel.untrack();
+      supabase.removeChannel(channel);
+    };
+  }, [userId]);
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-6 animate-fade-in">
-      {/* Header */}
-      <div className="flex items-start justify-between mb-6">
-        <div className="flex items-center gap-4">
-          <div className="w-16 h-16 rounded-full bg-primary/20 overflow-hidden border-2 border-primary/30">
-            {profile.avatar_url
-              ? <img src={profile.avatar_url} className="w-full h-full object-cover" alt="" />
-              : <div className="w-full h-full flex items-center justify-center text-primary text-2xl font-bold">{profile.username[0].toUpperCase()}</div>
-            }
-          </div>
-          <div>
-            <h1 className="text-xl font-bold">{profile.display_name || profile.username}</h1>
-            <p className="text-sm text-muted-foreground">@{profile.username}</p>
-            {profile.bio && <p className="text-sm mt-1 max-w-xs">{profile.bio}</p>}
-          </div>
+    <div className="flex items-center gap-1.5">
+      <div className={`relative ${online ? 'animate-pulse' : ''}`}>
+        <div className={`w-2.5 h-2.5 rounded-full ${online ? 'bg-green-500' : 'bg-gray-500'}`} />
+        {online && (
+          <div className="absolute inset-0 w-2.5 h-2.5 rounded-full bg-green-500 animate-ping opacity-75" />
+        )}
+      </div>
+      <span className="text-[10px] font-mono text-cosmic-text/40">
+        {online ? 'Online' : 'Offline'}
+      </span>
+    </div>
+  );
+}
+
+// ─── Post Card Component ─────────────────────────────────────────────────────
+function ProfilePostCard({ post, onLike, isLiked }: { 
+  post: any; 
+  onLike: () => void; 
+  isLiked: boolean;
+}) {
+  const [isHovered, setIsHovered] = useState(false);
+  
+  return (
+    <GlassCard 
+      className="p-4 transition-all duration-300 group"
+      hover
+    >
+      <div className="flex items-start justify-between mb-2">
+        <div className="flex items-center gap-2">
+          <span className="text-cosmic-text/30 text-[10px] font-mono">
+            {formatRelativeTime(post.created_at)}
+          </span>
         </div>
-        <button onClick={() => navigate("/settings/profile")}
-          className="p-2 rounded-xl border border-border/50 hover:bg-muted transition-colors">
-          <Edit3 size={16} />
+        <button className="opacity-0 group-hover:opacity-100 transition-opacity">
+          <MoreHorizontal size={14} className="text-cosmic-text/30 hover:text-cosmic-gold" />
         </button>
       </div>
-
-      {/* Stats */}
-      <div className="flex gap-6 mb-6 text-center">
-        {[
-          { label: "Posts",     val: profile.posts_count },
-          { label: "Followers", val: profile.followers_count, to: `/followers/${profile.user_id}` },
-          { label: "Following", val: profile.following_count },
-        ].map(({ label, val, to }) => (
-          <button key={label} onClick={() => to && navigate(to)} className={`flex flex-col ${to ? "cursor-pointer hover:text-primary" : ""} transition-colors`}>
-            <span className="text-xl font-bold">{val}</span>
-            <span className="text-xs text-muted-foreground">{label}</span>
-          </button>
-        ))}
+      
+      <p className={`text-cosmic-text/80 text-sm leading-relaxed mb-3 transition-all duration-300 ${isHovered ? 'text-cosmic-text' : ''}`}>
+        {post.content}
+      </p>
+      
+      <div className="flex items-center gap-4 text-cosmic-text/40">
+        <button 
+          onClick={onLike}
+          className={`flex items-center gap-1.5 text-xs transition-all duration-300 hover:scale-110 ${isLiked ? 'text-cosmic-terracotta' : 'hover:text-cosmic-terracotta'}`}
+        >
+          <Heart size={14} className={isLiked ? 'fill-current' : ''} />
+          <span>{(post.likes_count || 0) + (isLiked ? 1 : 0)}</span>
+        </button>
+        <button className="flex items-center gap-1.5 text-xs hover:text-cosmic-gold transition-all duration-300 hover:scale-110">
+          <MessageCircle size={14} />
+          <span>{post.comments_count || 0}</span>
+        </button>
+        <button className="flex items-center gap-1.5 text-xs hover:text-cosmic-gold transition-all duration-300 hover:scale-110">
+          <Share2 size={14} />
+        </button>
       </div>
+    </GlassCard>
+  );
+}
 
-      {/* Posts */}
-      <div className="space-y-3">
-        <h2 className="font-semibold">Posts</h2>
-        {posts?.length === 0 && <p className="text-muted-foreground text-sm text-center py-8">No posts yet.</p>}
-        {posts?.map(post => (
-          <div key={post.id} className="post-card p-4 text-sm">
-            <p className="leading-relaxed mb-2">{post.content}</p>
-            <div className="flex items-center gap-3 text-muted-foreground text-xs">
-              <span className="flex items-center gap-1"><Heart size={12} /> {post.likes_count}</span>
-              <span>{formatRelativeTime(post.created_at)}</span>
+// ─── Stat Card Component ─────────────────────────────────────────────────────
+function StatCard({ label, value, onClick, icon: Icon }: { label: string; value: number; onClick?: () => void; icon?: any }) {
+  const [isHovered, setIsHovered] = useState(false);
+  
+  return (
+    <div 
+      className={`flex-1 p-3 rounded-xl glass-morphism text-center transition-all duration-300 ${onClick ? 'cursor-pointer' : ''}`}
+      style={{ borderColor: isHovered ? 'rgba(232, 220, 196, 0.3)' : 'rgba(232, 220, 196, 0.08)' }}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      onClick={onClick}
+    >
+      {Icon && <Icon size={14} className="text-cosmic-gold mx-auto mb-1 opacity-60" />}
+      <p className="font-orbitron text-xl font-bold text-cosmic-text">{value?.toLocaleString() || 0}</p>
+      <p className="text-cosmic-text/40 text-[9px] font-mono tracking-wider">{label}</p>
+    </div>
+  );
+}
+
+// ─── Badge Component ─────────────────────────────────────────────────────────
+function Badge({ icon: Icon, label, color, glow }: { icon: any; label: string; color: string; glow?: boolean }) {
+  return (
+    <div className={`flex items-center gap-1.5 px-2 py-1 rounded-full ${color} ${glow ? 'animate-pulse-glow' : ''}`}>
+      <Icon size={10} />
+      <span className="text-[8px] font-mono tracking-wider">{label}</span>
+    </div>
+  );
+}
+
+export default function Profile() {
+  const { profile: currentProfile } = useAuth();
+  const { userId } = useParams();
+  const navigate = useNavigate();
+  
+  const [isFollowing, setIsFollowing] = useState(false);
+  const [isLoadingFollow, setIsLoadingFollow] = useState(false);
+  const [profileUser, setProfileUser] = useState<ProfileType | null>(null);
+  const [isOwnProfile, setIsOwnProfile] = useState(false);
+  const [likedPosts, setLikedPosts] = useState<Set<string>>(new Set());
+
+  const targetUserId = userId || currentProfile?.user_id;
+
+  // Fetch profile data
+  useEffect(() => {
+    const fetchProfile = async () => {
+      if (!targetUserId) return;
+      
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("user_id", targetUserId)
+        .single();
+      
+      if (!error && data) {
+        setProfileUser(data as ProfileType);
+        setIsOwnProfile(targetUserId === currentProfile?.user_id);
+      }
+    };
+    
+    fetchProfile();
+  }, [targetUserId, currentProfile?.user_id]);
+
+  // Check follow status
+  useEffect(() => {
+    const checkFollowStatus = async () => {
+      if (!currentProfile?.user_id || !targetUserId || isOwnProfile) return;
+      
+      const { data, error } = await supabase
+        .from("follows")
+        .select("id")
+        .eq("follower_id", currentProfile.user_id)
+        .eq("following_id", targetUserId)
+        .maybeSingle(); // Use maybeSingle instead of single to avoid 406 error
+      
+      if (!error && data) {
+        setIsFollowing(true);
+      }
+    };
+    
+    checkFollowStatus();
+  }, [currentProfile?.user_id, targetUserId, isOwnProfile]);
+
+  const { data: posts, isLoading: postsLoading, refetch } = useUserPosts(targetUserId);
+  
+  const handleFollow = async () => {
+    if (!currentProfile?.user_id || !targetUserId) return;
+    setIsLoadingFollow(true);
+    
+    if (isFollowing) {
+      const { error } = await supabase
+        .from("follows")
+        .delete()
+        .eq("follower_id", currentProfile.user_id)
+        .eq("following_id", targetUserId);
+      
+      if (!error) {
+        setIsFollowing(false);
+      }
+    } else {
+      const { error } = await supabase
+        .from("follows")
+        .insert({ follower_id: currentProfile.user_id, following_id: targetUserId });
+      
+      if (!error) {
+        setIsFollowing(true);
+      }
+    }
+    
+    setIsLoadingFollow(false);
+    refetch();
+  };
+
+  const handleLike = async (postId: string) => {
+    if (likedPosts.has(postId)) return;
+    
+    setLikedPosts(prev => new Set(prev).add(postId));
+    try {
+      await supabase.rpc('increment_likes', { post_id: postId });
+      refetch();
+    } catch (error) {
+      console.error('Error liking post:', error);
+    }
+  };
+
+  // Show loading state
+  if (!profileUser && !postsLoading) {
+    return (
+      <div className="min-h-screen cosmic-bg flex items-center justify-center">
+        <div className="relative">
+          <div className="w-16 h-16 rounded-2xl glass-morphism flex items-center justify-center">
+            <div className="w-8 h-8 border-2 border-cosmic-gold border-t-transparent rounded-full animate-spin" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!profileUser) {
+    return (
+      <div className="min-h-screen cosmic-bg flex items-center justify-center">
+        <div className="relative">
+          <div className="w-16 h-16 rounded-2xl glass-morphism flex items-center justify-center">
+            <div className="w-8 h-8 border-2 border-cosmic-gold border-t-transparent rounded-full animate-spin" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen cosmic-bg overflow-hidden">
+      <BackgroundStars />
+      <FloatingOrbs />
+
+      {/* Glass Header */}
+      <header className="relative z-20 mx-6 mt-6">
+        <GlassCard className="px-6 py-3">
+          <div className="flex items-center justify-between flex-wrap gap-4">
+            <div className="flex items-center gap-3">
+              <div className="relative">
+                <div className="absolute inset-0 rounded-full bg-cosmic-gold/20 animate-ping" />
+                <div className="relative w-10 h-10 rounded-full bg-gradient-to-br from-cosmic-terracotta to-cosmic-gold flex items-center justify-center">
+                  <Sparkles size={18} className="text-cosmic-space" />
+                </div>
+              </div>
+              <div>
+                <span className="font-orbitron font-bold text-xl gradient-text">
+                  Profile
+                </span>
+                <p className="text-[8px] text-cosmic-text/40 font-mono tracking-wider flex items-center gap-2">
+                  <span className="w-1 h-1 rounded-full bg-cosmic-gold animate-pulse" />
+                  {isOwnProfile ? "Your Space" : `@${profileUser.username}`}
+                  <span className="w-1 h-1 rounded-full bg-cosmic-gold animate-pulse" />
+                </p>
+              </div>
+            </div>
+            {isOwnProfile && (
+              <GlassButton variant="secondary" onClick={() => navigate("/settings/profile")}>
+                <Settings size={14} />
+                Edit Profile
+              </GlassButton>
+            )}
+          </div>
+        </GlassCard>
+      </header>
+
+      {/* Profile Content */}
+      <div className="relative z-10 max-w-4xl mx-auto px-6 py-8">
+        
+        {/* Cover/Banner Area */}
+        <GlassCard className="p-0 overflow-hidden mb-6" glow>
+          <div className="h-32 bg-gradient-to-r from-cosmic-terracotta/20 via-cosmic-gold/20 to-cosmic-terracotta/20 relative overflow-hidden">
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(232,220,196,0.1),transparent)]" />
+            <div className="absolute -top-10 -right-10 w-40 h-40 bg-cosmic-gold/10 rounded-full blur-2xl" />
+            <div className="absolute -bottom-10 -left-10 w-40 h-40 bg-cosmic-terracotta/10 rounded-full blur-2xl" />
+          </div>
+          
+          {/* Avatar - overlapping the cover */}
+          <div className="relative px-6 pb-6">
+            <div className="flex flex-col md:flex-row gap-6 -mt-12">
+              <div className="relative">
+                <div className="w-28 h-28 rounded-full overflow-hidden border-4 border-cosmic-space bg-gradient-to-br from-cosmic-terracotta/30 to-cosmic-gold/30">
+                  {profileUser.avatar_url ? (
+                    <img src={profileUser.avatar_url} className="w-full h-full object-cover" alt="" />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center">
+                      <span className="font-orbitron text-4xl font-bold text-cosmic-gold">
+                        {profileUser.username?.[0]?.toUpperCase()}
+                      </span>
+                    </div>
+                  )}
+                </div>
+                {/* Online Status Indicator */}
+                <div className="absolute -bottom-1 -right-1">
+                  <OnlineStatus userId={profileUser.user_id} />
+                </div>
+              </div>
+              
+              <div className="flex-1">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div>
+                    <div className="flex items-center gap-3 flex-wrap mb-1">
+                      <h1 className="font-orbitron text-2xl md:text-3xl font-bold text-cosmic-text">
+                        {profileUser.display_name || profileUser.username}
+                      </h1>
+                      
+                      {/* EDITOR BADGE */}
+                      {profileUser.is_admin && (
+                        <Badge icon={Shield} label="EDITOR" color="bg-cosmic-terracotta/20 text-cosmic-terracotta" />
+                      )}
+                      
+                      {/* VERIFIED BADGE */}
+                      {(profileUser as any).is_verified && (
+                        <Badge 
+                          icon={Verified} 
+                          label="VERIFIED" 
+                          color="bg-cosmic-gold/20 text-cosmic-gold border border-cosmic-gold/30"
+                          glow={true}
+                        />
+                      )}
+                    </div>
+                    <p className="text-cosmic-text/40 text-sm font-mono">@{profileUser.username}</p>
+                    {profileUser.bio && (
+                      <p className="text-cosmic-text/70 text-sm mt-2 max-w-md leading-relaxed">
+                        {profileUser.bio}
+                      </p>
+                    )}
+                    <div className="flex items-center gap-3 mt-2 text-cosmic-text/30 text-[10px] font-mono flex-wrap">
+                      <span className="flex items-center gap-1">
+                        <Calendar size={10} /> Joined {new Date(profileUser.created_at).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+                      </span>
+                    </div>
+                  </div>
+                  
+                  {!isOwnProfile && (
+                    <GlassButton 
+                      variant={isFollowing ? "secondary" : "gradient"}
+                      onClick={handleFollow}
+                      disabled={isLoadingFollow}
+                    >
+                      {isFollowing ? <UserCheck size={14} /> : <UserPlus size={14} />}
+                      {isFollowing ? "Following" : "Follow"}
+                    </GlassButton>
+                  )}
+                </div>
+              </div>
             </div>
           </div>
-        ))}
+        </GlassCard>
+
+        {/* Stats Row */}
+        <div className="grid grid-cols-3 gap-3 mb-6">
+          <StatCard 
+            label="POSTS" 
+            value={profileUser.posts_count || 0} 
+            icon={Zap}
+          />
+          <StatCard 
+            label="FOLLOWERS" 
+            value={profileUser.followers_count || 0} 
+            onClick={() => navigate(`/followers/${profileUser.user_id}`)}
+            icon={Users}
+          />
+          <StatCard 
+            label="FOLLOWING" 
+            value={profileUser.following_count || 0} 
+            onClick={() => navigate(`/following/${profileUser.user_id}`)}
+            icon={UserPlus}
+          />
+        </div>
+
+        {/* Posts Section */}
+        <GlassCard className="p-6" glow>
+          <div className="flex items-center justify-between mb-4 pb-2 border-b border-cosmic-gold/10">
+            <div className="flex items-center gap-2">
+              <Sparkles size={12} className="text-cosmic-gold" />
+              <span className="font-orbitron text-xs tracking-wider text-cosmic-gold uppercase">
+                {isOwnProfile ? "Your Dispatches" : `@${profileUser.username}'s Dispatches`}
+              </span>
+            </div>
+            <span className="text-cosmic-text/30 text-[8px] font-mono">
+              {posts?.length || 0} posts
+            </span>
+          </div>
+
+          {postsLoading ? (
+            <div className="text-center py-12">
+              <div className="w-8 h-8 border-2 border-cosmic-gold border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+              <p className="text-cosmic-text/40 text-xs italic">Loading dispatches...</p>
+            </div>
+          ) : !posts || posts.length === 0 ? (
+            <div className="text-center py-12">
+              <Sparkles size={32} className="text-cosmic-gold/30 mx-auto mb-3" />
+              <p className="font-orbitron text-sm italic text-cosmic-text/40">
+                {isOwnProfile ? "You haven't posted yet" : `@${profileUser.username} hasn't posted yet`}
+              </p>
+              {isOwnProfile && (
+                <GlassButton variant="gradient" className="mt-4" onClick={() => navigate("/create")}>
+                  Write Your First Post →
+                </GlassButton>
+              )}
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {posts.map((post) => (
+                <ProfilePostCard 
+                  key={post.id} 
+                  post={post} 
+                  onLike={() => handleLike(post.id)}
+                  isLiked={likedPosts.has(post.id)}
+                />
+              ))}
+            </div>
+          )}
+        </GlassCard>
+
+        {/* Contact / Connect Section (only for own profile) */}
+        {isOwnProfile && (
+          <div className="mt-4">
+            <GlassCard className="p-4">
+              <div className="flex items-center gap-2 mb-3 pb-2 border-b border-cosmic-gold/10">
+                <Mail size={12} className="text-cosmic-gold" />
+                <span className="font-orbitron text-[9px] tracking-wider text-cosmic-gold uppercase">Connect</span>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                <GlassButton variant="secondary" onClick={() => navigate("/settings/profile")}>
+                  <Edit3 size={12} />
+                  Edit Profile
+                </GlassButton>
+                <GlassButton variant="secondary" onClick={() => navigate("/settings/security")}>
+                  <Shield size={12} />
+                  Privacy Settings
+                </GlassButton>
+                <GlassButton variant="secondary" onClick={() => navigate("/theme")}>
+                  <Globe size={12} />
+                  Theme Settings
+                </GlassButton>
+              </div>
+            </GlassCard>
+          </div>
+        )}
       </div>
+
+      {/* Glass Footer */}
+      <footer className="relative z-10 border-t border-cosmic-gold/10 py-5 px-6 mt-8">
+        <div className="max-w-4xl mx-auto flex flex-wrap justify-between items-center gap-4">
+          <span className="font-mono text-[8px] tracking-wider text-cosmic-text/30 uppercase flex items-center gap-2">
+            <span className="w-1 h-1 rounded-full bg-cosmic-gold animate-pulse" />
+            Profile · Posts · Connections
+            <span className="w-1 h-1 rounded-full bg-cosmic-gold animate-pulse" />
+          </span>
+          <span className="font-mono text-[8px] text-cosmic-text/30">
+            {new Date().toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' })}
+          </span>
+        </div>
+      </footer>
     </div>
   );
 }

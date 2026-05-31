@@ -110,7 +110,7 @@ See `frontend/README.md` for full frontend documentation.
 ## Design System
 
 **AXIOM** — Electric lime `#b5ff00` on near-black `#09090f`
-(Login / Dashboard / Admin use the **Gazette** Victorian broadsheet aesthetic)
+(Login / Dashboard / Admin use the **HOUSE OF RAVANA** Victorian broadsheet aesthetic)
 
 **Fonts:** Syne (display) · IBM Plex Mono (data) · Crimson Pro (body) · Courier Prime (labels)
 

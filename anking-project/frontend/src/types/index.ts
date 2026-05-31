@@ -10,7 +10,7 @@ export interface Profile {
   language:        string;
   theme:           string;
   is_admin:        boolean;
-  is_verified:     boolean;
+  is_verified:     boolean;   // ← Only declare ONCE
   is_banned:       boolean;
   ban_reason:      string | null;
   followers_count: number;

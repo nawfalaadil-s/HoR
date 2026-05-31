@@ -11,12 +11,13 @@ interface Profile {
   bio:             string | null;
   is_admin:        boolean;
   is_banned:       boolean;
+  is_verified:     boolean;
   ban_reason:      string | null;
   followers_count: number;
   following_count: number;
   posts_count:     number;
   language:        string;
-  theme:           string;
+  theme:           string;  // 'light' | 'dark' | 'cosmic'
 }
 
 interface AuthContextType {
@@ -25,13 +26,15 @@ interface AuthContextType {
   profile:        Profile | null;
   loading:        boolean;
   isBanned:       boolean;
+  isOnline:       boolean;
   signOut:        () => Promise<void>;
   refreshProfile: () => Promise<void>;
+  updateTheme:    (theme: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType>({
-  user: null, session: null, profile: null, loading: true, isBanned: false,
-  signOut: async () => {}, refreshProfile: async () => {},
+  user: null, session: null, profile: null, loading: true, isBanned: false, isOnline: false,
+  signOut: async () => {}, refreshProfile: async () => {}, updateTheme: async () => {},
 });
 
 export const useAuth = () => useContext(AuthContext);
@@ -42,6 +45,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isOnline, setIsOnline] = useState(false);
+  const [presenceChannel, setPresenceChannel] = useState<any>(null);
 
   const fetchProfile = useCallback(async (userId: string): Promise<void> => {
     try {
@@ -49,6 +54,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         .from("profiles").select("*").eq("user_id", userId).single();
       if (!error && data) {
         setProfile(data as Profile);
+        // Apply theme from profile
+        if (data.theme) {
+          applyTheme(data.theme);
+        }
         return;
       }
     } catch {
@@ -62,9 +71,115 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, [user, fetchProfile]);
 
   const signOut = useCallback(async (): Promise<void> => {
+    // Clean up presence channel
+    if (presenceChannel) {
+      await presenceChannel.untrack();
+      await supabase.removeChannel(presenceChannel);
+      setPresenceChannel(null);
+    }
     await supabase.auth.signOut();
     setUser(null); setSession(null); setProfile(null);
+    setIsOnline(false);
+  }, [presenceChannel]);
+
+  // Apply theme to document
+  const applyTheme = useCallback((theme: string) => {
+    const root = document.documentElement;
+    
+    // Remove all theme classes
+    root.classList.remove('light', 'dark', 'cosmic');
+    root.classList.add(theme);
+    
+    if (theme === 'light') {
+      root.style.setProperty('--background', '0 0% 100%');
+      root.style.setProperty('--foreground', '222 20% 6%');
+      root.style.setProperty('--cosmic-space', '#F7F4EF');
+      root.style.setProperty('--cosmic-text', '#0B0C10');
+    } else if (theme === 'dark') {
+      root.style.setProperty('--background', '222 20% 6%');
+      root.style.setProperty('--foreground', '210 40% 96%');
+      root.style.setProperty('--cosmic-space', '#0B0C10');
+      root.style.setProperty('--cosmic-text', '#F7F4EF');
+    } else if (theme === 'cosmic') {
+      root.style.setProperty('--background', '222 20% 6%');
+      root.style.setProperty('--foreground', '210 40% 96%');
+      root.style.setProperty('--cosmic-space', '#0B0C10');
+      root.style.setProperty('--cosmic-terracotta', '#C97A63');
+      root.style.setProperty('--cosmic-gold', '#E8DCC4');
+      root.style.setProperty('--cosmic-text', '#F7F4EF');
+    }
+    
+    localStorage.setItem('theme', theme);
   }, []);
+
+  // Update theme in database
+  const updateTheme = useCallback(async (theme: string) => {
+    if (!user) return;
+    
+    try {
+      const { error } = await supabase
+        .from('profiles')
+        .update({ theme })
+        .eq('user_id', user.id);
+      
+      if (!error) {
+        setProfile(prev => prev ? { ...prev, theme } : null);
+        applyTheme(theme);
+      }
+    } catch (err) {
+      console.error('Failed to update theme:', err);
+    }
+  }, [user, applyTheme]);
+
+  // Setup online presence
+  const setupPresence = useCallback(async (userId: string) => {
+    if (presenceChannel) {
+      await presenceChannel.untrack();
+      await supabase.removeChannel(presenceChannel);
+    }
+
+    const channel = supabase.channel('online-users', {
+      config: {
+        presence: {
+          key: userId,
+        },
+      },
+    });
+
+    channel.on('presence', { event: 'sync' }, () => {
+      const state = channel.presenceState();
+      // Check if current user is in the state
+      setIsOnline(!!state[userId]);
+    });
+
+    await channel.subscribe(async (status) => {
+      if (status === 'SUBSCRIBED') {
+        await channel.track({
+          user_id: userId,
+          online_at: new Date().toISOString(),
+          username: profile?.username || 'user',
+        });
+        setIsOnline(true);
+      }
+    });
+
+    // Heartbeat every 30 seconds
+    const heartbeat = setInterval(async () => {
+      if (channel && user) {
+        await channel.track({
+          user_id: userId,
+          online_at: new Date().toISOString(),
+          last_seen: new Date().toISOString(),
+        });
+      }
+    }, 30000);
+
+    setPresenceChannel(channel);
+    
+    return () => {
+      clearInterval(heartbeat);
+    };
+  }, [presenceChannel, profile?.username, user]);
 
   useEffect(() => {
     const loadSession = async () => {
@@ -73,6 +188,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setUser(session?.user ?? null);
       if (session?.user) {
         await fetchProfile(session.user.id);
+        await setupPresence(session.user.id);
       } else {
         setProfile(null);
       }
@@ -87,44 +203,68 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setUser(session?.user ?? null);
       if (session?.user) {
         await fetchProfile(session.user.id);
+        await setupPresence(session.user.id);
       } else {
         setProfile(null);
+        if (presenceChannel) {
+          await presenceChannel.untrack();
+          await supabase.removeChannel(presenceChannel);
+          setPresenceChannel(null);
+        }
+        setIsOnline(false);
       }
       setLoading(false);
     });
 
-    return () => subscription.unsubscribe();
-  }, [fetchProfile]);
+    return () => {
+      subscription.unsubscribe();
+      if (presenceChannel) {
+        presenceChannel.untrack();
+        supabase.removeChannel(presenceChannel);
+      }
+    };
+  }, [fetchProfile, setupPresence]);
 
   const isBanned = profile?.is_banned ?? false;
 
-  return (
-    <AuthContext.Provider value={{ user, session, profile, loading, isBanned, signOut, refreshProfile }}>
-      {/* Show ban notice if user is banned */}
-      {isBanned ? (
-        <div className="min-h-screen bg-background flex flex-col items-center justify-center text-center px-6">
-          <div className="text-5xl mb-4">🚫</div>
-          <h1 className="text-2xl font-bold mb-2">Account Suspended</h1>
-          <p className="text-muted-foreground mb-2 max-w-sm">
+  // Ban screen styling
+  if (isBanned) {
+    return (
+      <div className="min-h-screen cosmic-bg flex flex-col items-center justify-center text-center px-6">
+        <div className="cosmic-card p-8 max-w-md">
+          <div className="text-6xl mb-4">🚫</div>
+          <h1 className="font-orbitron text-2xl font-bold text-cosmic-text mb-2">Account Suspended</h1>
+          <p className="text-cosmic-text/60 mb-4">
             Your account has been suspended for violating our community guidelines.
           </p>
           {profile?.ban_reason && (
-            <p className="text-sm text-muted-foreground mb-6 max-w-sm">
-              Reason: <span className="text-foreground">{profile.ban_reason}</span>
-            </p>
+            <div className="bg-cosmic-terracotta/20 rounded-lg p-3 mb-6">
+              <p className="text-sm text-cosmic-terracotta">
+                Reason: <span className="text-cosmic-text">{profile.ban_reason}</span>
+              </p>
+            </div>
           )}
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs text-cosmic-text/40 mb-6">
             If you believe this is a mistake, contact{" "}
-            <a href="mailto:support@anking.app" className="text-primary hover:underline">
+            <a href="mailto:support@anking.app" className="text-cosmic-gold hover:underline">
               support@anking.app
             </a>
           </p>
           <button onClick={signOut}
-            className="mt-6 px-5 py-2 rounded-full border border-border text-sm hover:bg-muted transition-colors">
+            className="w-full px-5 py-2 rounded-full glass-morphism text-cosmic-text hover:border-cosmic-gold/40 transition-all">
             Sign Out
           </button>
         </div>
-      ) : children}
+      </div>
+    );
+  }
+
+  return (
+    <AuthContext.Provider value={{ 
+      user, session, profile, loading, isBanned, isOnline, 
+      signOut, refreshProfile, updateTheme 
+    }}>
+      {children}
     </AuthContext.Provider>
   );
 };

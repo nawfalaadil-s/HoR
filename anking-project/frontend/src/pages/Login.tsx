@@ -1,48 +1,31 @@
-import { useState, useEffect, useCallback, type FormEvent, type CSSProperties } from "react";
+import { useState, useEffect, useCallback, type FormEvent } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Sparkles, Mail, Lock, User, ArrowRight, Shield, Globe, Zap, Star, MessageCircle, Users } from "lucide-react";
+import { GlassCard } from "@/components/GlassCard";
+import { GlassButton } from "@/components/GlassButton";
+import { BackgroundStars, FloatingOrbs } from "@/components/BackgroundElements";
 
 type Mode = "login" | "signup" | "forgot";
 
-// ─── Module-level constants ───────────────────────────────────────────────────
 const today = new Date().toLocaleDateString("en-IN", {
   weekday: "long", year: "numeric", month: "long", day: "numeric",
 });
 
 const BENEFITS = [
-  { head: "Zero Advertisements", body: "The Gazette carries no commercial interests. Your reading is your own." },
-  { head: "Multilingual Editions", body: "Published daily in English and Hindi. Your language, your choice." },
-  { head: "Cassie, Your Correspondent", body: "An AI companion available at all hours for your enquiries." },
-  { head: "Complete Privacy", body: "No data sold. No tracking. Your correspondence is sealed." },
+  { icon: Shield, head: "Zero Advertisements", body: "The HOUSE OF RAVANA carries no commercial interests. Your reading is your own." },
+  { icon: Globe, head: "Multilingual Editions", body: "Published daily in English and Hindi. Your language, your choice." },
+  { icon: MessageCircle, head: "Cassie, Your Correspondent", body: "An AI companion available at all hours for your enquiries." },
+  { icon: Lock, head: "Complete Privacy", body: "No data sold. No tracking. Your correspondence is sealed." },
 ] as const;
 
 const INFO_ITEMS = [
-  { tag: "Privacy", head: "Your data remains sovereign under Gazette charter." },
+  { tag: "Privacy", head: "Your data remains sovereign under HOUSE OF RAVANA charter." },
   { tag: "Community", head: "Thousands of correspondents have joined since launch." },
-  { tag: "Technology", head: "Gazette runs on encrypted, open infrastructure." },
+  { tag: "Technology", head: "HOUSE OF RAVANA runs on encrypted, open infrastructure." },
   { tag: "India", head: "Published natively in Hindi and English for all readers." },
 ] as const;
-
-// ─── Static styles (module-level — never recreated on render) ─────────────────
-const S: Record<string, CSSProperties> = {
-  page: { minHeight: "100dvh", background: "var(--gz-paper)", display: "flex", flexDirection: "column", fontFamily: "'Crimson Pro', serif" },
-  mastTop: { borderTop: "4px solid var(--gz-ink)", borderBottom: "1px solid var(--gz-ink)", padding: "6px 3rem", display: "flex", justifyContent: "space-between", alignItems: "center", background: "var(--gz-cream)" },
-  mastMain: { padding: "1.5rem 3rem 1rem", textAlign: "center", borderBottom: "3px double var(--gz-ink)" },
-  mastTitle: { fontFamily: "'Playfair Display', serif", fontSize: "clamp(2.4rem, 6vw, 4.5rem)", fontWeight: 900, letterSpacing: "0.04em", color: "var(--gz-ink)", lineHeight: 1, margin: 0 },
-  mastSub: { fontFamily: "'Courier Prime', monospace", fontSize: 11, letterSpacing: "0.2em", textTransform: "uppercase" as const, color: "var(--gz-muted)", marginTop: 6 },
-  body: { flex: 1, display: "grid", gridTemplateColumns: "1fr 2fr 1fr", maxWidth: 1100, margin: "0 auto", width: "100%", padding: "0 2rem 3rem" },
-  sideL: { padding: "2rem 1.5rem 2rem 0", borderRight: "1px solid var(--gz-rule)" },
-  center: { padding: "2rem 2rem" },
-  sideR: { padding: "2rem 0 2rem 1.5rem", borderLeft: "1px solid var(--gz-rule)" },
-  errBox: { borderLeft: "3px solid var(--gz-burg)", background: "#f7eded", padding: "10px 14px", fontFamily: "'Courier Prime', monospace", fontSize: 12, color: "var(--gz-burg)", marginBottom: "1.25rem" },
-  okBox: { borderLeft: "3px solid var(--gz-gold)", background: "#faf5e8", padding: "10px 14px", fontFamily: "'Courier Prime', monospace", fontSize: 12, color: "#7a6010", marginBottom: "1.25rem" },
-  tabBase: { cursor: "pointer", fontFamily: "'Courier Prime', monospace", fontSize: 10, letterSpacing: "0.18em", textTransform: "uppercase" as const, padding: "6px 14px", background: "none", border: "1px solid var(--gz-rule)", borderBottom: "none", marginRight: 4 },
-  formCard: { border: "1px solid var(--gz-rule)", borderTop: "3px solid var(--gz-burg)", padding: "1.75rem", background: "#fffdf7" },
-  foot: { borderTop: "3px double var(--gz-ink)", padding: "1rem 3rem", display: "flex", justifyContent: "center", gap: "2rem", background: "var(--gz-cream)" },
-  secLine: { fontFamily: "'Courier Prime', monospace", fontSize: 9, letterSpacing: "0.25em", textTransform: "uppercase" as const, color: "var(--gz-muted)" },
-};
 
 const FOOT_LINKS = [
   { label: "About", href: "/about" },
@@ -53,7 +36,44 @@ const FOOT_LINKS = [
 
 const USERNAME_RE = /^[a-zA-Z0-9_]{3,30}$/;
 
-// ─── Component ────────────────────────────────────────────────────────────────
+// Tab Component
+function TabButton({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      onClick={onClick}
+      className={`
+        px-5 py-2.5 font-mono text-[10px] tracking-wider uppercase transition-all duration-300
+        ${active 
+          ? 'bg-gradient-to-r from-cosmic-terracotta/30 to-cosmic-gold/30 text-cosmic-gold border-b-2 border-cosmic-gold' 
+          : 'text-cosmic-text/40 hover:text-cosmic-text/70 border-b-2 border-transparent'
+        }
+      `}
+    >
+      {children}
+    </button>
+  );
+}
+
+// Benefit Card Component
+function BenefitCard({ icon: Icon, head, body }: { icon: any; head: string; body: string }) {
+  const [isHovered, setIsHovered] = useState(false);
+  
+  return (
+    <div 
+      className="mb-5 transition-all duration-300"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+    >
+      <div className="flex items-center gap-2 mb-2">
+        <Icon size={14} className={`transition-all duration-300 ${isHovered ? 'text-cosmic-gold scale-110' : 'text-cosmic-text/40'}`} />
+        <p className="font-orbitron text-xs font-semibold text-cosmic-text">{head}</p>
+      </div>
+      <p className="text-cosmic-text/50 text-xs italic leading-relaxed pl-6">{body}</p>
+      <div className={`h-px bg-gradient-to-r from-cosmic-gold/20 to-transparent mt-3 transition-all duration-500 ${isHovered ? 'w-full' : 'w-1/2'}`} />
+    </div>
+  );
+}
+
 export default function Login() {
   const { user, loading, profile } = useAuth();
   const navigate = useNavigate();
@@ -68,8 +88,10 @@ export default function Login() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
+    setIsLoaded(true);
     if (!loading && user) {
       if (profile?.is_admin) {
         navigate('/admin', { replace: true });
@@ -88,6 +110,7 @@ export default function Login() {
     const emailValue = email.trim().toLowerCase();
     const usernameValue = username.trim();
     setBusy(true); setError(""); setSuccess("");
+    
     try {
       if (mode === "login") {
         let loginEmail = emailValue;
@@ -110,7 +133,6 @@ export default function Login() {
 
         const { error } = await supabase.auth.signInWithPassword({ email: loginEmail, password });
         if (error) {
-          // Use Supabase's error message or fallback to generic message
           const msg = error.message?.includes('Invalid login credentials')
             ? 'Invalid email address or password'
             : error.message || 'Login failed';
@@ -118,21 +140,26 @@ export default function Login() {
           setBusy(false);
           return;
         }
-        // Successful login – clear any previous error and navigate
         setError('');
         navigate(from, { replace: true });
         setBusy(false);
         return;
-      } else if (mode === "signup") {
+      } 
+      
+      else if (mode === "signup") {
         if (!USERNAME_RE.test(usernameValue)) {
           throw new Error("Username must be 3-30 characters and use only letters, numbers, or underscores.");
         }
         const { error } = await supabase.auth.signUp({
-          email: emailValue, password, options: { data: { username: usernameValue } },
+          email: emailValue, 
+          password, 
+          options: { data: { username: usernameValue } },
         });
         if (error) throw error;
         setSuccess("Confirmation dispatched — check your post.");
-      } else {
+      } 
+      
+      else {
         const { error } = await supabase.auth.resetPasswordForEmail(emailValue, {
           redirectTo: `${window.location.origin}/settings/profile`,
         });
@@ -144,148 +171,316 @@ export default function Login() {
     } finally {
       setBusy(false);
     }
-  }, [mode, email, password, username]);
+  }, [mode, email, password, username, navigate, from]);
 
-  const tabStyle = useCallback((m: Mode): CSSProperties => ({
-    ...S.tabBase,
-    background: mode === m ? "var(--gz-ink)" : "transparent",
-    color: mode === m ? "var(--gz-paper)" : "var(--gz-muted)",
-  }), [mode]);
+  if (loading) {
+    return (
+      <div className="min-h-screen cosmic-bg flex items-center justify-center">
+        <div className="relative">
+          <div className="w-16 h-16 rounded-2xl glass-morphism flex items-center justify-center">
+            <div className="w-8 h-8 border-2 border-cosmic-gold border-t-transparent rounded-full animate-spin" />
+          </div>
+          <p className="absolute -bottom-8 left-1/2 -translate-x-1/2 text-cosmic-text/40 text-xs font-mono whitespace-nowrap">
+            Loading the HOUSE OF RAVANA...
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div style={S.page}>
-      {/* Top banner */}
-      <div style={S.mastTop}>
-        <span style={S.secLine}>{today}</span>
-        <span style={S.secLine}>Vol. I · Privacy-First · Made in India</span>
-      </div>
+    <div className="min-h-screen cosmic-bg overflow-hidden">
+      <BackgroundStars />
+      <FloatingOrbs />
 
-      {/* Masthead */}
-      <div style={S.mastMain}>
-        <p style={{ fontFamily: "'Playfair Display', serif", fontSize: 11, letterSpacing: "0.35em", textTransform: "uppercase", color: "var(--gz-muted)", marginBottom: 8 }}>✦ &nbsp; The &nbsp; ✦</p>
-        <h1 style={S.mastTitle}>ANKING GAZETTE</h1>
-        <p style={S.mastSub}>Social · Community · Privacy · Est. 2024</p>
-      </div>
-
-      {/* Body */}
-      <div style={S.body}>
-        {/* LEFT */}
-        <aside style={S.sideL}>
-          <div style={{ ...S.secLine, borderBottom: "1px solid var(--gz-rule)", paddingBottom: 8, marginBottom: "1rem" }}>
-            Subscriber Benefits
-          </div>
-          {BENEFITS.map(({ head, body }) => (
-            <div key={head} style={{ marginBottom: "1.25rem" }}>
-              <p style={{ fontFamily: "'Playfair Display', serif", fontSize: 13, fontWeight: 700, color: "var(--gz-ink)", marginBottom: 4 }}>{head}</p>
-              <p style={{ fontFamily: "'Crimson Pro', serif", fontSize: 13, color: "var(--gz-muted)", lineHeight: 1.55, fontStyle: "italic" }}>{body}</p>
-              <div style={{ height: 1, background: "var(--gz-soft)", marginTop: 10 }} />
-            </div>
-          ))}
-          <div style={{ border: "1px solid var(--gz-rule)", padding: "12px", marginTop: "1rem", background: "var(--gz-cream)" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-              <img src="/cassie-avatar.svg" alt="Cassie" style={{ width: 32, height: 32, borderRadius: "50%", border: "1.5px solid var(--gz-rule)" }} />
-              <p style={{ fontFamily: "'Playfair Display', serif", fontWeight: 700, fontSize: 12 }}>Cassie</p>
-            </div>
-            <p style={{ fontFamily: "'Crimson Pro', serif", fontStyle: "italic", fontSize: 12, color: "var(--gz-muted)", lineHeight: 1.5 }}>
-              "Your AI companion is on duty — available from your dashboard at all times."
-            </p>
-          </div>
-        </aside>
-
-        {/* CENTRE */}
-        <main style={S.center}>
-          <div style={{ textAlign: "center", marginBottom: "1.5rem" }}>
-            <div style={S.secLine}>─────  Subscriber Access  ─────</div>
-          </div>
-          <div style={{ display: "flex", marginBottom: 0, borderBottom: "1px solid var(--gz-ink)" }}>
-            {(["login", "signup", "forgot"] as Mode[]).map((m) => (
-              <button key={m} style={tabStyle(m)} onClick={() => switchMode(m)}>
-                {m === "login" ? "Sign In" : m === "signup" ? "New Subscriber" : "Recover Access"}
-              </button>
-            ))}
-          </div>
-          <div style={S.formCard}>
-            <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: "1.8rem", fontWeight: 900, fontStyle: "italic", color: "var(--gz-ink)", marginBottom: 4, lineHeight: 1.1 }}>
-              {mode === "login" && "Welcome Back, Reader"}
-              {mode === "signup" && "Begin Your Subscription"}
-              {mode === "forgot" && "Recover Your Credentials"}
-            </h2>
-            <p style={{ fontFamily: "'Crimson Pro', serif", fontSize: 14, color: "var(--gz-muted)", fontStyle: "italic", marginBottom: "1.5rem", lineHeight: 1.5 }}>
-              {mode === "login" && "Enter your credentials to access the full edition."}
-              {mode === "signup" && "Register to receive your personal edition of The Gazette."}
-              {mode === "forgot" && "Provide your address and we shall dispatch a recovery notice."}
-            </p>
-            {error && <div style={S.errBox}>✕ &nbsp;{error}</div>}
-            {success && <div style={S.okBox}>✓ &nbsp;{success}</div>}
-            <form onSubmit={handle} noValidate>
-              {mode === "signup" && (
-                <div className="gz-field" style={{ marginBottom: "1.25rem" }}>
-                  <label className="gz-label">Correspondent Name (Username)</label>
-                  <input className="gz-input" type="text" placeholder="your_pen_name" value={username}
-                    onChange={e => setUsername(e.target.value)} required minLength={3} maxLength={30} />
+      {/* Glass Header */}
+      <header className={`relative z-20 mx-6 mt-6 transition-all duration-700 ${isLoaded ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0'}`}>
+        <GlassCard className="px-6 py-3">
+          <div className="flex items-center justify-between flex-wrap gap-4">
+            <div className="flex items-center gap-3">
+              <div className="relative">
+                <div className="absolute inset-0 rounded-full bg-cosmic-gold/20 animate-ping" />
+                <div className="relative w-10 h-10 rounded-full bg-gradient-to-br from-cosmic-terracotta to-cosmic-gold flex items-center justify-center">
+                  <Sparkles size={18} className="text-cosmic-space" />
                 </div>
-              )}
-              <div className="gz-field" style={{ marginBottom: "1.25rem" }}>
-                <label className="gz-label">Postal Address (Email)</label>
-                <input className="gz-input" type={mode === "login" ? "text" : "email"} placeholder="reader@example.com" value={email}
-                  inputMode={mode === "login" ? "text" : "email"} onChange={e => setEmail(e.target.value.trim())} required />
               </div>
-              {mode !== "forgot" && (
-                <div className="gz-field" style={{ marginBottom: "1.5rem", position: "relative" }}>
-                  <label className="gz-label">Secret Code (Password)</label>
-                  <div style={{ position: "relative" }}>
-                    <input className="gz-input" type={showPw ? "text" : "password"} placeholder="••••••••"
-                      value={password} onChange={e => setPassword(e.target.value)} required minLength={8}
-                      style={{ paddingRight: 40 }} />
-                    <button type="button" onClick={() => setShowPw(v => !v)}
-                      aria-label={showPw ? "Hide password" : "Show password"}
-                      style={{ position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "var(--gz-muted)", padding: 0 }}>
-                      {showPw ? <EyeOff size={15} /> : <Eye size={15} />}
-                    </button>
+              <div>
+                <span className="font-orbitron font-bold text-xl gradient-text">
+                  HOUSE OF RAVANA
+                </span>
+                <p className="text-[9px] text-cosmic-text/30 font-mono tracking-wider">Social · Community · Privacy · Est. 2024</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="font-mono text-[9px] text-cosmic-text/30 tracking-wider hidden sm:block">{today}</span>
+              <span className="font-mono text-[9px] text-cosmic-text/30 tracking-wider px-2 py-1 rounded-full glass-morphism">
+                Vol. I
+              </span>
+            </div>
+          </div>
+        </GlassCard>
+      </header>
+
+      {/* Main Content */}
+      <div className="relative z-10 max-w-6xl mx-auto px-6 py-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          
+          {/* LEFT COLUMN - Benefits */}
+          <aside className="lg:col-span-3">
+            <GlassCard className="p-5 h-full">
+              <div className="border-b border-cosmic-gold/20 pb-2 mb-4">
+                <div className="inline-flex items-center gap-2 px-2 py-1 rounded-full glass-morphism">
+                  <Star size={10} className="text-cosmic-gold" />
+                  <span className="font-orbitron text-[9px] tracking-wider text-cosmic-gold uppercase">Subscriber Benefits</span>
+                </div>
+              </div>
+              
+              {BENEFITS.map((benefit) => (
+                <BenefitCard key={benefit.head} {...benefit} />
+              ))}
+              
+              {/* Cassie Widget */}
+              <div className="mt-4 p-3 rounded-xl glass-morphism border border-cosmic-gold/10">
+                <div className="flex items-center gap-2 mb-2">
+                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-cosmic-terracotta/30 to-cosmic-gold/30 flex items-center justify-center">
+                    <Sparkles size={14} className="text-cosmic-gold" />
+                  </div>
+                  <p className="font-orbitron text-xs font-semibold text-cosmic-text">Cassie</p>
+                  <span className="ml-auto w-2 h-2 rounded-full bg-cosmic-gold animate-pulse" />
+                </div>
+                <p className="text-cosmic-text/40 text-[10px] italic leading-relaxed">
+                  "Your AI companion is on duty — available from your dashboard at all times."
+                </p>
+              </div>
+            </GlassCard>
+          </aside>
+
+          {/* CENTER COLUMN - Auth Form */}
+          <main className="lg:col-span-6">
+            <GlassCard className="p-6 md:p-8 relative overflow-hidden" glow>
+              <div className="absolute -top-40 -right-40 w-80 h-80 bg-cosmic-gold/5 rounded-full blur-3xl" />
+              <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-cosmic-terracotta/5 rounded-full blur-3xl" />
+              
+              <div className="relative z-10">
+                <div className="text-center mb-6">
+                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-morphism mb-4">
+                    <span className="w-2 h-2 rounded-full bg-cosmic-gold animate-pulse" />
+                    <span className="text-[10px] font-mono text-cosmic-text/60 tracking-wider uppercase">Subscriber Access</span>
                   </div>
                 </div>
-              )}
-              <button className="gz-btn-primary" type="submit" disabled={busy}>
-                {busy ? "Dispatching…" : mode === "login" ? "Access The Gazette" : mode === "signup" ? "Register as Subscriber" : "Send Recovery Notice"}
-              </button>
-            </form>
-            <div style={{ marginTop: "1.25rem", display: "flex", gap: "1.5rem", flexWrap: "wrap", fontFamily: "'Courier Prime', monospace", fontSize: 11, color: "var(--gz-muted)" }}>
-              {mode !== "forgot" && <button style={{ background: "none", border: "none", cursor: "pointer", color: "var(--gz-muted)", fontSize: "inherit", fontFamily: "inherit", textDecoration: "underline", padding: 0 }} onClick={() => switchMode("forgot")}>Lost your credentials?</button>}
-              {mode === "forgot" && <button style={{ background: "none", border: "none", cursor: "pointer", color: "var(--gz-muted)", fontSize: "inherit", fontFamily: "inherit", textDecoration: "underline", padding: 0 }} onClick={() => switchMode("login")}>← Return to sign in</button>}
-            </div>
-          </div>
-        </main>
 
-        {/* RIGHT */}
-        <aside style={S.sideR}>
-          <div style={{ ...S.secLine, borderBottom: "1px solid var(--gz-rule)", paddingBottom: 8, marginBottom: "1rem" }}>
-            From The Newsroom
-          </div>
-          {INFO_ITEMS.map(({ tag, head }) => (
-            <div key={head} style={{ marginBottom: "1.1rem", paddingBottom: "1.1rem", borderBottom: "1px solid var(--gz-soft)" }}>
-              <span style={{ fontFamily: "'Courier Prime', monospace", fontSize: 9, letterSpacing: "0.15em", textTransform: "uppercase", color: "var(--gz-burg)", display: "block", marginBottom: 3 }}>{tag}</span>
-              <p style={{ fontFamily: "'Playfair Display', serif", fontSize: 13, fontWeight: 700, lineHeight: 1.35, color: "var(--gz-dark)", margin: 0 }}>{head}</p>
-            </div>
-          ))}
-          <div style={{ marginTop: "1.5rem", padding: "14px", border: "1px solid var(--gz-rule)", background: "var(--gz-cream)", textAlign: "center" }}>
-            <p style={{ fontFamily: "'Playfair Display', serif", fontStyle: "italic", fontSize: 13, color: "var(--gz-muted)", lineHeight: 1.5 }}>
-              "A free press is the guardian of a free people."
-            </p>
-            <p style={{ fontFamily: "'Courier Prime', monospace", fontSize: 9, letterSpacing: "0.15em", textTransform: "uppercase", color: "var(--gz-muted)", marginTop: 8 }}>— The Gazette Credo</p>
-          </div>
-        </aside>
+                {/* Tab Navigation */}
+                <div className="flex justify-center border-b border-cosmic-gold/20 mb-6">
+                  <TabButton active={mode === "login"} onClick={() => switchMode("login")}>Sign In</TabButton>
+                  <TabButton active={mode === "signup"} onClick={() => switchMode("signup")}>New Subscriber</TabButton>
+                  <TabButton active={mode === "forgot"} onClick={() => switchMode("forgot")}>Recover Access</TabButton>
+                </div>
+
+                <div className="text-center mb-6">
+                  <h2 className="font-orbitron text-2xl md:text-3xl font-bold gradient-text">
+                    {mode === "login" && "Welcome Back, Reader"}
+                    {mode === "signup" && "Begin Your Subscription"}
+                    {mode === "forgot" && "Recover Your Credentials"}
+                  </h2>
+                  <p className="text-cosmic-text/40 text-sm italic mt-2">
+                    {mode === "login" && "Enter your credentials to access the full edition."}
+                    {mode === "signup" && "Register to receive your personal edition of The HOUSE OF RAVANA."}
+                    {mode === "forgot" && "Provide your address and we shall dispatch a recovery notice."}
+                  </p>
+                </div>
+
+                {error && (
+                  <div className="mb-6 p-3 rounded-xl bg-cosmic-terracotta/20 border border-cosmic-terracotta/50 text-cosmic-terracotta text-sm flex items-start gap-2">
+                    <span>⚠️</span>
+                    <span>{error}</span>
+                  </div>
+                )}
+
+                {success && (
+                  <div className="mb-6 p-3 rounded-xl bg-cosmic-gold/20 border border-cosmic-gold/30 text-cosmic-gold text-sm flex items-start gap-2">
+                    <span>✓</span>
+                    <span>{success}</span>
+                  </div>
+                )}
+
+                <form onSubmit={handle} className="space-y-5">
+                  {mode === "signup" && (
+                    <div>
+                      <label className="block font-mono text-[10px] tracking-wider text-cosmic-gold uppercase mb-2">
+                        Correspondent Name (Username)
+                      </label>
+                      <div className="relative">
+                        <User size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-cosmic-text/30" />
+                        <input
+                          type="text"
+                          value={username}
+                          onChange={(e) => setUsername(e.target.value)}
+                          className="w-full pl-10 pr-4 py-3 rounded-xl glass-input"
+                          placeholder="your_pen_name"
+                          required
+                          minLength={3}
+                          maxLength={30}
+                        />
+                      </div>
+                      <p className="text-cosmic-text/30 text-[9px] mt-1">3-30 characters, letters/numbers/underscores only</p>
+                    </div>
+                  )}
+
+                  <div>
+                    <label className="block font-mono text-[10px] tracking-wider text-cosmic-gold uppercase mb-2">
+                      Postal Address (Email)
+                    </label>
+                    <div className="relative">
+                      <Mail size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-cosmic-text/30" />
+                      <input
+                        type={mode === "login" ? "text" : "email"}
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value.trim())}
+                        className="w-full pl-10 pr-4 py-3 rounded-xl glass-input"
+                        placeholder="reader@example.com"
+                        required
+                      />
+                    </div>
+                    {mode === "login" && (
+                      <p className="text-cosmic-text/30 text-[9px] mt-1">Use email address or username</p>
+                    )}
+                  </div>
+
+                  {mode !== "forgot" && (
+                    <div>
+                      <label className="block font-mono text-[10px] tracking-wider text-cosmic-gold uppercase mb-2">
+                        Secret Code (Password)
+                      </label>
+                      <div className="relative">
+                        <Lock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-cosmic-text/30" />
+                        <input
+                          type={showPw ? "text" : "password"}
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
+                          className="w-full pl-10 pr-12 py-3 rounded-xl glass-input"
+                          placeholder="••••••••"
+                          required
+                          minLength={8}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowPw(!showPw)}
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-cosmic-text/40 hover:text-cosmic-gold transition-colors"
+                        >
+                          {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  <GlassButton 
+                    type="submit" 
+                    variant="gradient" 
+                    disabled={busy}
+                    className="w-full"
+                  >
+                    {busy ? (
+                      <div className="flex items-center justify-center gap-2">
+                        <div className="w-4 h-4 border-2 border-cosmic-space border-t-transparent rounded-full animate-spin" />
+                        Dispatching...
+                      </div>
+                    ) : (
+                      <div className="flex items-center justify-center gap-2">
+                        {mode === "login" ? "Access The HOUSE OF RAVANA" : mode === "signup" ? "Register as Subscriber" : "Send Recovery Notice"}
+                        <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
+                      </div>
+                    )}
+                  </GlassButton>
+                </form>
+
+                <div className="mt-6 text-center">
+                  {mode !== "forgot" && (
+                    <button 
+                      onClick={() => switchMode("forgot")}
+                      className="text-cosmic-text/40 hover:text-cosmic-gold text-xs font-mono tracking-wider transition-all duration-300 hover:tracking-[0.15em]"
+                    >
+                      Lost your credentials?
+                    </button>
+                  )}
+                  {mode === "forgot" && (
+                    <button 
+                      onClick={() => switchMode("login")}
+                      className="text-cosmic-text/40 hover:text-cosmic-gold text-xs font-mono tracking-wider transition-all duration-300 flex items-center gap-1 mx-auto"
+                    >
+                      ← Return to sign in
+                    </button>
+                  )}
+                </div>
+
+                <div className="mt-6 pt-4 border-t border-cosmic-gold/10 text-center">
+                  <div className="inline-flex items-center gap-1 text-cosmic-text/20 text-[9px] font-mono">
+                    <Shield size={10} />
+                    <span>PRIVACY FIRST · NO TRACKING</span>
+                    <Shield size={10} />
+                  </div>
+                </div>
+              </div>
+            </GlassCard>
+          </main>
+
+          {/* RIGHT COLUMN - Newsroom */}
+          <aside className="lg:col-span-3">
+            <GlassCard className="p-5 h-full">
+              <div className="border-b border-cosmic-gold/20 pb-2 mb-4">
+                <div className="inline-flex items-center gap-2">
+                  <Globe size={12} className="text-cosmic-gold" />
+                  <span className="font-orbitron text-[9px] tracking-wider text-cosmic-gold uppercase">From The Newsroom</span>
+                </div>
+              </div>
+              
+              {INFO_ITEMS.map(({ tag, head }) => (
+                <div key={head} className="mb-4 pb-3 border-b border-cosmic-gold/10 group">
+                  <span className="font-mono text-[8px] tracking-wider text-cosmic-terracotta uppercase block mb-1">
+                    {tag}
+                  </span>
+                  <p className="font-orbitron text-xs font-semibold text-cosmic-text group-hover:text-cosmic-gold transition-colors">
+                    {head}
+                  </p>
+                </div>
+              ))}
+              
+              {/* Quote Card */}
+              <div className="mt-4 p-4 rounded-xl glass-morphism border border-cosmic-gold/10 text-center">
+                <Sparkles size={16} className="text-cosmic-gold mx-auto mb-2 opacity-60" />
+                <p className="font-orbitron text-[11px] italic text-cosmic-text/60 leading-relaxed">
+                  "A free press is the guardian of a free people."
+                </p>
+                <p className="font-mono text-[8px] tracking-wider text-cosmic-gold/40 mt-2">
+                  — The HOUSE OF RAVANA Credo
+                </p>
+              </div>
+            </GlassCard>
+          </aside>
+        </div>
       </div>
 
-      {/* Footer */}
-      <footer style={S.foot}>
-        {FOOT_LINKS.map(({ label, href }) => (
-          <a key={href} href={href}
-            style={{ fontFamily: "'Courier Prime', monospace", fontSize: 10, letterSpacing: "0.15em", textTransform: "uppercase", color: "var(--gz-muted)", textDecoration: "none" }}
-            onMouseEnter={e => (e.currentTarget.style.color = "var(--gz-burg)")}
-            onMouseLeave={e => (e.currentTarget.style.color = "var(--gz-muted)")}>
-            {label}
-          </a>
-        ))}
+      {/* Glass Footer */}
+      <footer className="relative z-10 border-t border-cosmic-gold/10 py-5 px-6 mt-8">
+        <div className="max-w-6xl mx-auto flex flex-wrap justify-between items-center gap-4">
+          <div className="flex gap-4">
+            {FOOT_LINKS.map(({ label, href }) => (
+              <a
+                key={href}
+                href={href}
+                className="font-mono text-[9px] text-cosmic-text/30 hover:text-cosmic-gold transition-colors uppercase tracking-wider"
+              >
+                {label}
+              </a>
+            ))}
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="font-mono text-[8px] text-cosmic-text/20">✦</span>
+            <span className="font-mono text-[8px] text-cosmic-text/20 tracking-wider">
+              Made with 🚀 in India
+            </span>
+            <span className="font-mono text-[8px] text-cosmic-text/20">✦</span>
+          </div>
+        </div>
       </footer>
     </div>
   );
