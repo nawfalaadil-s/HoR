@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useCallback, type KeyboardEvent } from "react";
+import { AnimatedGIF } from "@/components/AnimatedGIF";
 import { useAuth } from "@/contexts/AuthContext";
 import { Send, RefreshCw, Sparkles } from "lucide-react";
 
@@ -153,7 +154,7 @@ export default function CassiePage() {
       {/* Header */}
       <div className="flex items-center gap-3 px-4 py-3 border-b border-border/50 bg-background/80 backdrop-blur sticky top-0 z-10">
         <div className="relative">
-          <img src="/cassie-avatar.svg" alt="Cassie" className="w-10 h-10 rounded-full border border-primary/40" />
+          <AnimatedGIF src="https://media.giphy.com/media/l0HlRnQ2ESbR84azy/giphy.gif" alt="Cassie" className="w-10 h-10 rounded-full border border-primary/40 cinematic-lighting" cinematic />
           <span className={`absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-background ${busy ? "bg-yellow-400" : "bg-emerald-400"}`} />
         </div>
         <div>
@@ -198,10 +199,11 @@ export default function CassiePage() {
             className={`flex gap-3 animate-fade-in ${msg.role === "user" ? "justify-end" : "justify-start"}`}
           >
             {msg.role === "assistant" && (
-              <img
-                src="/cassie-avatar.svg"
+              <AnimatedGIF
+                src="https://media.giphy.com/media/l0HlRnQ2ESbR84azy/giphy.gif"
                 alt="Cassie"
-                className="w-7 h-7 rounded-full border border-primary/30 shrink-0 mt-1"
+                className="w-7 h-7 rounded-full border border-primary/30 shrink-0 mt-1 cinematic-lighting"
+                cinematic
               />
             )}
             <div

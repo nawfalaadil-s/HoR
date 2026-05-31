@@ -1,24 +1,107 @@
-import { useState, useCallback, useDeferredValue } from "react";
+import { useState, useCallback, useDeferredValue, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { RefreshCw, ShieldAlert, ShieldCheck, Users, FileText, AlertTriangle, ScrollText } from "lucide-react";
+import {
+  Activity,
+  BarChart3,
+  Bot,
+  BrainCircuit,
+  Eye,
+  FileText,
+  Flame,
+  Gauge,
+  LockKeyhole,
+  Radio,
+  RefreshCw,
+  ScrollText,
+  ShieldAlert,
+  ShieldCheck,
+  Sparkles,
+  TrendingUp,
+  Users,
+  AlertTriangle,
+} from "lucide-react";
 import {
   useAdminReports, useModerationLog, useBanUser,
   useUnbanUser, useRemovePost, useUpdateReport,
 } from "@/hooks";
 import type { Profile, Post, Report, ReportStatus } from "@/types";
 import { MotionWrapper } from "@/components/MotionWrapper";
+import { GlassCard } from "@/components/GlassCard";
+import { BackgroundStars, FloatingOrbs } from "@/components/BackgroundElements";
+import { AnimatedGIF } from "@/components/AnimatedGIF";
 
 // ─── Helper ──────────────────────────────────────────────────────────────────────
 function useCountUp(target: number) {
   const [val, setValue] = useState(0);
-  useState(() => {
+  useEffect(() => {
     if (!target) return;
     let n = 0; const s = Math.ceil(target/40);
     const id = setInterval(()=>{ n=Math.min(n+s,target); setValue(n); if(n>=target) clearInterval(id); },20);
     return ()=>clearInterval(id);
-  });
+  }, [target]);
   return val || target;
+}
+
+const adminMedia = {
+  command:
+    "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1500&q=85",
+  community:
+    "https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=900&q=85",
+  security:
+    "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=900&q=85",
+  leadership:
+    "https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=900&q=85",
+  innovationGif: "https://media.giphy.com/media/26tn33aiTi1jkl6H6/giphy.gif",
+};
+
+const growthSeries = [34, 42, 39, 58, 64, 73, 88, 94];
+const activitySeries = [72, 61, 83, 69, 91, 77, 96, 89, 100, 84];
+const engagementSeries = [52, 65, 61, 76, 82, 78, 90, 94];
+
+function MiniBarChart({ data, tone = "gold" }: { data: number[]; tone?: "gold" | "terracotta" | "green" }) {
+  const gradient =
+    tone === "terracotta"
+      ? "from-cosmic-terracotta to-cosmic-gold"
+      : tone === "green"
+        ? "from-emerald-400 to-cosmic-gold"
+        : "from-cosmic-gold to-cosmic-terracotta";
+
+  return (
+    <div className="flex h-28 items-end gap-2">
+      {data.map((value, index) => (
+        <div key={`${value}-${index}`} className="flex-1 rounded-full bg-white/[0.035] overflow-hidden">
+          <div
+            className={`w-full rounded-full bg-gradient-to-t ${gradient} shadow-[0_0_18px_rgba(232,220,196,0.18)] transition-all duration-700`}
+            style={{ height: `${value}%`, animationDelay: `${index * 70}ms` }}
+          />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function RingMetric({ value, label, icon: Icon }: { value: number; label: string; icon: any }) {
+  return (
+    <div className="rounded-2xl border border-cosmic-gold/10 bg-white/[0.025] p-4">
+      <div className="flex items-center gap-3">
+        <div
+          className="h-16 w-16 rounded-full grid place-items-center"
+          style={{
+            background: `conic-gradient(#E8DCC4 ${value * 3.6}deg, rgba(255,255,255,0.08) 0deg)`,
+          }}
+        >
+          <div className="h-12 w-12 rounded-full bg-cosmic-space/95 grid place-items-center">
+            <Icon size={18} className="text-cosmic-gold" />
+          </div>
+        </div>
+        <div>
+          <p className="font-orbitron text-2xl text-cosmic-text">{value}%</p>
+          <p className="text-[10px] font-mono uppercase tracking-wider text-cosmic-text/40">{label}</p>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 const REPORT_STATUS_STYLE: Record<ReportStatus, string> = {
@@ -92,70 +175,206 @@ export default function Admin() {
   const updateReport = useUpdateReport();
 
   const handleRefresh = useCallback(()=>qc.invalidateQueries({}), [qc]);
+  const liveUsers = useCountUp(stats?.users ?? 0);
+  const livePosts = useCountUp(stats?.posts ?? 0);
+  const liveNotifications = useCountUp(stats?.notifs ?? 0);
+  const liveReports = useCountUp(stats?.pendingReports ?? 0);
+  const totalSignals = (stats?.users ?? 0) + (stats?.posts ?? 0) + (stats?.notifs ?? 0) + (stats?.pendingReports ?? 0);
+  const safetyScore = Math.max(72, 98 - (stats?.pendingReports ?? 0) * 4);
+  const engagementScore = Math.min(99, 68 + Math.round(((stats?.posts ?? 0) / Math.max(1, stats?.users ?? 1)) * 8));
+  const velocityScore = Math.min(99, 71 + Math.round(((stats?.notifs ?? 0) + (stats?.pendingReports ?? 0)) * 2));
+
+  useEffect(() => {
+    const channel = supabase
+      .channel("admin-command-center")
+      .on("postgres_changes", { event: "*", schema: "public", table: "profiles" }, handleRefresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "posts" }, handleRefresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "reports" }, handleRefresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "moderation_log" }, handleRefresh)
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [handleRefresh]);
 
   return (
     <MotionWrapper>
       <div className="min-h-screen cosmic-bg overflow-hidden">
-        {/* Stars background */}
-        <div className="stars-container">
-          {[...Array(15)].map((_, i) => (
-            <div key={i} className="star" />
-          ))}
-        </div>
-
-        {/* Header */}
-        <header className="relative z-10 cosmic-card mx-6 mt-6 px-6 py-4">
-          <div className="flex items-center justify-between flex-wrap gap-4">
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                <span className="w-2 h-2 rounded-full bg-cosmic-gold animate-pulse" />
-                <span className="font-mono text-[10px] tracking-wider text-cosmic-text/50 uppercase">
-                  Editorial Office
-                </span>
-              </div>
-              <h1 className="font-orbitron text-3xl md:text-4xl font-bold bg-gradient-to-r from-cosmic-text to-cosmic-gold bg-clip-text text-transparent">
-                The Editor's Desk
-              </h1>
-            </div>
-            <div className="flex items-center gap-4">
-              <span className="font-mono text-xs text-cosmic-text/40 tracking-wide">
-                {today}
-              </span>
-              {(stats?.pendingReports??0) > 0 && (
-                <span className="px-3 py-1 rounded-full text-[10px] font-mono tracking-wider uppercase bg-cosmic-terracotta/20 text-cosmic-terracotta border border-cosmic-terracotta/30">
-                  {stats!.pendingReports} PENDING REPORTS
-                </span>
-              )}
-              <button 
-                onClick={handleRefresh} 
-                className="p-2 rounded-lg cosmic-card hover:border-cosmic-gold/40 transition-all"
-                aria-label="Refresh"
-              >
-                <RefreshCw size={14} className="text-cosmic-text/60" />
-              </button>
-            </div>
-          </div>
-        </header>
+        <BackgroundStars />
+        <FloatingOrbs />
 
         <div className="relative z-10 max-w-7xl mx-auto px-6 py-8">
-          {/* Stat cards */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+          <GlassCard className="p-0 overflow-hidden mb-6 luxury-hover" cinematic glow>
+            <div className="relative min-h-[390px]">
+              <img src={adminMedia.command} alt="Technology command center hardware" className="absolute inset-0 h-full w-full object-cover hdr-enhanced" />
+              <div className="absolute inset-0 bg-gradient-to-r from-cosmic-space via-cosmic-space/80 to-cosmic-space/20" />
+              <div className="absolute inset-0 bg-gradient-to-t from-cosmic-space via-transparent to-transparent" />
+              <div className="relative p-6 lg:p-9 min-h-[390px] flex flex-col justify-between gap-8">
+                <div className="flex items-center justify-between gap-4 flex-wrap">
+                  <div className="inline-flex items-center gap-2 rounded-full border border-cosmic-gold/20 bg-cosmic-space/45 backdrop-blur-xl px-3 py-1.5 text-[10px] font-mono uppercase tracking-[0.24em] text-cosmic-gold">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-300 animate-pulse" />
+                    Real-time Executive Command
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span className="font-mono text-xs text-cosmic-text/50 tracking-wide">{today}</span>
+                    <button
+                      onClick={handleRefresh}
+                      className="h-10 w-10 rounded-full border border-cosmic-gold/20 bg-cosmic-space/45 backdrop-blur-xl hover:border-cosmic-gold/45 transition-all"
+                      aria-label="Refresh"
+                    >
+                      <RefreshCw size={15} className="mx-auto text-cosmic-gold" />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid lg:grid-cols-[1fr_360px] gap-6 items-end">
+                  <div>
+                    <div className="flex items-center gap-3 mb-4">
+                      <Sparkles className="text-cosmic-gold animate-pulse" size={22} />
+                      <span className="font-mono text-[10px] uppercase tracking-[0.28em] text-cosmic-text/45">
+                        House of Ravana Operating System
+                      </span>
+                    </div>
+                    <h1 className="font-orbitron text-4xl md:text-6xl font-bold gradient-text glow-text max-w-4xl">
+                      Admin Dashboard
+                    </h1>
+                    <p className="mt-4 max-w-2xl text-cosmic-text/70 text-base leading-relaxed">
+                      A cinematic control room for community health, moderation velocity, security posture, and AI-guided platform growth.
+                    </p>
+                  </div>
+
+                  <div className="rounded-2xl border border-cosmic-gold/15 bg-cosmic-space/45 backdrop-blur-xl p-5">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-cosmic-text/45">Live Signals</p>
+                        <p className="font-orbitron text-4xl text-cosmic-text mt-1">{totalSignals.toLocaleString()}</p>
+                      </div>
+                      <Radio className="text-cosmic-gold animate-pulse" size={34} />
+                    </div>
+                    {(stats?.pendingReports ?? 0) > 0 && (
+                      <div className="mt-4 rounded-xl border border-cosmic-terracotta/25 bg-cosmic-terracotta/10 px-3 py-2 text-xs text-cosmic-terracotta">
+                        {stats!.pendingReports} pending reports need executive review.
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </GlassCard>
+
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
             {[
-              { label: "Correspondents", val: stats?.users ?? 0, icon: Users, color: "from-cosmic-gold to-cosmic-terracotta" },
-              { label: "Dispatches", val: stats?.posts ?? 0, icon: FileText, color: "from-cosmic-text to-cosmic-gold" },
-              { label: "Unread Notifs", val: stats?.notifs ?? 0, icon: ScrollText, color: "from-cosmic-terracotta to-cosmic-gold" },
-              { label: "Pending Reports", val: stats?.pendingReports ?? 0, icon: AlertTriangle, color: "from-red-500 to-cosmic-terracotta" },
-            ].map(({ label, val, icon: Icon, color }) => (
-              <div key={label} className="cosmic-card p-6 text-center group hover:scale-[1.02] transition-all">
-                <Icon size={24} className="text-cosmic-gold mx-auto mb-3 opacity-70 group-hover:opacity-100 transition-opacity" />
-                <p className="font-orbitron text-3xl font-bold bg-gradient-to-r bg-clip-text text-transparent" style={{ backgroundImage: `linear-gradient(to right, var(--cosmic-gold), var(--cosmic-terracotta))` }}>
+              { label: "Correspondents", val: liveUsers, icon: Users, delta: "+12.8%" },
+              { label: "Dispatches", val: livePosts, icon: FileText, delta: "+8.4%" },
+              { label: "Unread Notifs", val: liveNotifications, icon: ScrollText, delta: "Live" },
+              { label: "Pending Reports", val: liveReports, icon: AlertTriangle, delta: liveReports > 0 ? "Review" : "Clear" },
+            ].map(({ label, val, icon: Icon, delta }) => (
+              <GlassCard key={label} className="p-5 group luxury-hover" glow>
+                <div className="flex items-start justify-between gap-3">
+                  <Icon size={22} className="text-cosmic-gold opacity-80 group-hover:scale-110 transition-transform" />
+                  <span className="rounded-full border border-cosmic-gold/15 bg-cosmic-gold/10 px-2 py-1 text-[10px] font-mono text-cosmic-gold">
+                    {delta}
+                  </span>
+                </div>
+                <p className="font-orbitron text-3xl font-bold gradient-text mt-4">
                   {val.toLocaleString()}
                 </p>
                 <p className="font-mono text-[10px] tracking-wider text-cosmic-text/40 uppercase mt-2">
                   {label}
                 </p>
-              </div>
+              </GlassCard>
             ))}
+          </div>
+
+          <div className="grid xl:grid-cols-[1.2fr_0.8fr] gap-6 mb-8">
+            <GlassCard className="p-5 sm:p-6" glow>
+              <div className="flex items-center justify-between mb-5">
+                <div>
+                  <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-cosmic-gold">Growth Intelligence</p>
+                  <h2 className="font-orbitron text-xl text-cosmic-text mt-1">User growth, activity, engagement</h2>
+                </div>
+                <BarChart3 className="text-cosmic-gold" />
+              </div>
+              <div className="grid md:grid-cols-3 gap-5">
+                <div>
+                  <p className="mb-3 text-xs font-mono uppercase tracking-wider text-cosmic-text/40">User Growth</p>
+                  <MiniBarChart data={growthSeries} />
+                </div>
+                <div>
+                  <p className="mb-3 text-xs font-mono uppercase tracking-wider text-cosmic-text/40">Activity</p>
+                  <MiniBarChart data={activitySeries} tone="terracotta" />
+                </div>
+                <div>
+                  <p className="mb-3 text-xs font-mono uppercase tracking-wider text-cosmic-text/40">Engagement</p>
+                  <MiniBarChart data={engagementSeries} tone="green" />
+                </div>
+              </div>
+            </GlassCard>
+
+            <GlassCard className="p-5 sm:p-6" glow>
+              <div className="flex items-center justify-between mb-5">
+                <div>
+                  <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-cosmic-gold">Platform Posture</p>
+                  <h2 className="font-orbitron text-xl text-cosmic-text mt-1">Security and trust pulse</h2>
+                </div>
+                <Gauge className="text-cosmic-gold" />
+              </div>
+              <div className="grid sm:grid-cols-3 xl:grid-cols-1 gap-3">
+                <RingMetric value={safetyScore} label="Safety" icon={ShieldCheck} />
+                <RingMetric value={engagementScore} label="Engagement" icon={TrendingUp} />
+                <RingMetric value={velocityScore} label="Velocity" icon={Activity} />
+              </div>
+            </GlassCard>
+          </div>
+
+          <div className="grid lg:grid-cols-3 gap-6 mb-8">
+            <GlassCard className="p-0 overflow-hidden" cinematic glow>
+              <div className="relative h-44">
+                <img src={adminMedia.community} alt="Professional community collaboration" className="h-full w-full object-cover hdr-enhanced" />
+                <div className="absolute inset-0 bg-gradient-to-t from-cosmic-space to-transparent" />
+              </div>
+              <div className="p-5">
+                <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-cosmic-gold">Community Management</p>
+                <p className="mt-2 text-sm text-cosmic-text/65">Segment power users, identify rising creators, and keep conversations warm without losing professional trust.</p>
+              </div>
+            </GlassCard>
+
+            <GlassCard className="p-0 overflow-hidden" cinematic glow>
+              <div className="relative h-44">
+                <img src={adminMedia.security} alt="Secure data center infrastructure" className="h-full w-full object-cover hdr-enhanced" />
+                <div className="absolute inset-0 bg-gradient-to-t from-cosmic-space to-transparent" />
+              </div>
+              <div className="p-5">
+                <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-cosmic-gold">Security Monitoring</p>
+                <p className="mt-2 text-sm text-cosmic-text/65">Audit identity risk, moderation pressure, and suspicious spikes with accountable logs below.</p>
+              </div>
+            </GlassCard>
+
+            <GlassCard className="p-5" glow>
+              <div className="flex items-center gap-3 mb-4">
+                <div className="h-11 w-11 rounded-2xl border border-cosmic-gold/20 bg-cosmic-gold/10 flex items-center justify-center">
+                  <Bot size={20} className="text-cosmic-gold" />
+                </div>
+                <div>
+                  <p className="font-orbitron text-base text-cosmic-text">AI Insights</p>
+                  <p className="text-xs text-cosmic-text/45">Executive alerts and recommendations</p>
+                </div>
+              </div>
+              <AnimatedGIF src={adminMedia.innovationGif} alt="Technology interface animation" className="h-28 mb-4 border border-cosmic-gold/10" cinematic />
+              <div className="space-y-2">
+                {[
+                  { icon: BrainCircuit, text: "Prioritize creators with high replies but low follower conversion." },
+                  { icon: LockKeyhole, text: "Review reports before they age past the trust window." },
+                  { icon: Eye, text: "Monitor notification volume for engagement fatigue." },
+                ].map(({ icon: Icon, text }) => (
+                  <div key={text} className="flex gap-3 rounded-xl border border-cosmic-gold/10 bg-white/[0.025] p-3">
+                    <Icon size={15} className="mt-0.5 text-cosmic-gold shrink-0" />
+                    <p className="text-xs leading-relaxed text-cosmic-text/65">{text}</p>
+                  </div>
+                ))}
+              </div>
+            </GlassCard>
           </div>
 
           {/* Tab bar */}

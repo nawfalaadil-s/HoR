@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Sparkles, Rocket, ArrowRight, Star, Users, MessageCircle, Zap, Shield, Globe } from "lucide-react";
+import { AnimatedGIF } from "@/components/AnimatedGIF";
 
 // Animated counter component for statistics
 function AnimatedCounter({ target, label }: { target: number; label: string }) {
@@ -45,33 +46,40 @@ function GlassFeatureCard({ icon: Icon, title, desc, delay }: { icon: any; title
 
   return (
     <div
-      className="group relative overflow-hidden rounded-2xl p-6 transition-all duration-500 hover:-translate-y-2"
+      className="group relative overflow-hidden rounded-2xl p-6 transition-all duration-500 hover:-translate-y-3 cinematic-lighting depth-of-field"
       style={{
-        background: 'rgba(255, 255, 255, 0.03)',
+        background: 'linear-gradient(135deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01))',
         backdropFilter: 'blur(16px)',
         border: isHovered ? '1px solid rgba(232, 220, 196, 0.3)' : '1px solid rgba(232, 220, 196, 0.08)',
+        boxShadow: isHovered ? '0 20px 60px rgba(232, 220, 196, 0.12), 0 0 40px rgba(232, 220, 196, 0.1)' : '0 8px 32px rgba(0, 0, 0, 0.3)',
         transitionDelay: `${delay}ms`,
       }}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      {/* Animated gradient overlay */}
+      {/* Cinematic photorealistic gradient overlay */}
       <div
         className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
         style={{
-          background: 'radial-gradient(circle at 50% 50%, rgba(232, 220, 196, 0.05), transparent)',
+          background: 'radial-gradient(circle at 30% 30%, rgba(232, 220, 196, 0.08), transparent 60%)',
+        }}
+      />
+      {/* Realistic depth shadows */}
+      <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none rounded-2xl"
+        style={{
+          background: 'radial-gradient(circle at 70% 70%, rgba(201, 122, 99, 0.05), transparent 70%)',
         }}
       />
       
       <div className="relative z-10">
-        <div className={`mb-4 transition-all duration-500 ${isHovered ? 'scale-110' : 'scale-100'}`}>
-          <Icon size={32} className="text-cosmic-gold" />
+        <div className={`mb-4 transition-all duration-500 ${isHovered ? 'scale-125 drop-shadow-lg' : 'scale-100'}`}>
+          <Icon size={32} className="text-cosmic-gold drop-shadow-md" />
         </div>
-        <h3 className="font-orbitron text-lg font-semibold text-cosmic-text mb-2">{title}</h3>
+        <h3 className="font-orbitron text-lg font-semibold text-cosmic-text mb-2 drop-shadow-sm">{title}</h3>
         <p className="text-cosmic-text/50 text-sm leading-relaxed">{desc}</p>
         
-        {/* Animated decorative line */}
-        <div className="mt-4 h-px bg-gradient-to-r from-cosmic-gold/0 via-cosmic-gold/30 to-cosmic-gold/0 transition-all duration-500 group-hover:scale-x-100 scale-x-0" />
+        {/* Cinematic animated decorative line */}
+        <div className="mt-4 h-px bg-gradient-to-r from-cosmic-gold/0 via-cosmic-gold/30 to-cosmic-gold/0 transition-all duration-500 group-hover:via-cosmic-gold/50 shadow-lg shadow-cosmic-gold/20" />
       </div>
     </div>
   );
@@ -147,7 +155,19 @@ export default function Index() {
       </header>
 
       {/* Hero Section */}
-      <section ref={heroRef} className="relative min-h-screen flex items-center justify-center px-4 pt-20">
+      <section ref={heroRef} className="relative min-h-screen flex items-center justify-center px-4 pt-20 overflow-hidden">
+        {/* Ultra-realistic cinematic space background layer */}
+        <div className="absolute inset-0 z-0 pointer-events-none">
+          <div className="absolute inset-0 opacity-50 mix-blend-screen">
+            <AnimatedGIF src="https://media.giphy.com/media/3o6Zt6KHxJTbXCnSvu/giphy.gif" alt="galaxy" className="w-full h-full object-cover" cinematic />
+          </div>
+          {/* Photorealistic overlay gradient for cinema depth */}
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-cosmic-space/20 to-cosmic-space/60 pointer-events-none" />
+        </div>
+        {/* Realistic starfield overlay */}
+        <div className="absolute inset-0 z-0 opacity-30 mix-blend-overlay pointer-events-none">
+          <AnimatedGIF src="https://media.giphy.com/media/l0HlQJi1PkzMVfP9K/giphy.gif" alt="stars" className="w-full h-full object-cover" />
+        </div>
         <div className="text-center max-w-5xl mx-auto">
           {/* Animated badge */}
           <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-full glass-card mb-6 transition-all duration-700 ${isLoaded ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'}`}>
@@ -224,21 +244,28 @@ export default function Index() {
         </div>
       </section>
 
-      {/* CTA Section - Glass Card with Animation */}
+      {/* CTA Section - Glass Card with Premium Cinematic Background */}
       <section className="relative py-20 px-4">
         <div className="max-w-3xl mx-auto">
-          <div className="glass-card-glow p-10 text-center relative overflow-hidden group">
-            <div className="absolute inset-0 bg-gradient-to-r from-cosmic-terracotta/5 to-cosmic-gold/5 opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
+          {/* Cinematic photorealistic background GIF */}
+          <div className="absolute -inset-20 -z-10 opacity-30 pointer-events-none rounded-3xl overflow-hidden blur-2xl">
+            <AnimatedGIF src="https://media.giphy.com/media/l0HlFGgTGW8Hj41BS/giphy.gif" alt="space station" className="w-full h-full object-cover" cinematic />
+          </div>
+          
+          <div className="glass-morphism-cinematic p-10 text-center relative overflow-hidden group">
+            <div className="absolute inset-0 bg-gradient-to-r from-cosmic-terracotta/8 to-cosmic-gold/8 opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
+            {/* Cinematic particle effect */}
+            <div className="absolute inset-0 cinematic-particles opacity-0 group-hover:opacity-50 transition-opacity duration-700" />
             
             <div className="relative z-10">
-              <Sparkles size={40} className="text-cosmic-gold mx-auto mb-4 animate-float" />
-              <h2 className="font-orbitron text-2xl md:text-3xl font-bold text-cosmic-text mb-3">
+              <Sparkles size={40} className="text-cosmic-gold mx-auto mb-4 animate-float drop-shadow-lg" />
+              <h2 className="font-orbitron text-2xl md:text-3xl font-bold text-cosmic-text mb-3 drop-shadow-md">
                 Ready to explore the cosmos?
               </h2>
               <p className="text-cosmic-text/50 max-w-md mx-auto mb-8">
                 Join thousands of members already experiencing social media the way it should be.
               </p>
-              <button className="group inline-flex items-center gap-2 px-8 py-3 rounded-full bg-gradient-to-r from-cosmic-terracotta to-cosmic-gold text-cosmic-space font-semibold hover:shadow-xl hover:shadow-cosmic-gold/30 transition-all hover:scale-105">
+              <button className="group inline-flex items-center gap-2 px-8 py-3 rounded-full bg-gradient-to-r from-cosmic-terracotta to-cosmic-gold text-cosmic-space font-semibold hover:shadow-xl hover:shadow-cosmic-gold/40 transition-all hover:scale-105 drop-shadow-lg">
                 Join the Cosmos
                 <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
               </button>

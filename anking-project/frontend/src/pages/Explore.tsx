@@ -293,7 +293,7 @@ export default function Explore() {
     { tag: "PrivacyFirst", posts: "12.4K", trend: "+124%", rank: 1 },
     { tag: "CosmicUpdate", posts: "8.2K", trend: "+87%", rank: 2 },
     { tag: "CassieAI", posts: "5.1K", trend: "+56%", rank: 3 },
-    { tag: "GazetteDaily", posts: "3.8K", trend: "+32%", rank: 4 },
+    { tag: "DailyDigest", posts: "3.8K", trend: "+32%", rank: 4 },
     { tag: "Web3Social", posts: "2.9K", trend: "+28%", rank: 5 },
   ];
 

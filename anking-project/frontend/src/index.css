@@ -98,3 +98,92 @@ body {
 .stagger > *:nth-child(6) { animation-delay: 250ms; }
 .stagger > *:nth-child(7) { animation-delay: 300ms; }
 .stagger > *:nth-child(8) { animation-delay: 350ms; }
+
+/* Cosmic card utility used across components */
+.cosmic-card {
+  background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.015));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(232,220,196,0.06);
+  border-radius: 16px;
+}
+
+@keyframes zoomIn {
+  from { opacity: 0; transform: scale(0.98); }
+  to { opacity: 1; transform: scale(1); }
+}
+.animate-zoom-in { animation: zoomIn 450ms ease both; }
+
+/* Cinematic drop shadow for premium depth */
+.drop-shadow-cinematic {
+  filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.4)) drop-shadow(0 0 30px rgba(232, 220, 196, 0.1));
+}
+
+/* HDR-like brightness and contrast boost */
+.hdr-enhanced {
+  filter: brightness(1.05) contrast(1.15) saturate(1.1);
+}
+
+/* Depth-of-field effect */
+.dof {
+  filter: blur(0px);
+}
+.dof:hover {
+  filter: blur(0px);
+}
+
+/* Cinematic glow text */
+.glow-text {
+  text-shadow: 0 0 20px rgba(232, 220, 196, 0.3), 0 0 40px rgba(201, 122, 99, 0.2);
+}
+
+/* Premium gold glow */
+.gold-glow {
+  box-shadow: 0 0 30px rgba(232, 220, 196, 0.3), 0 0 60px rgba(232, 220, 196, 0.15) inset;
+}
+
+.luxury-hover {
+  transform-style: preserve-3d;
+}
+
+.luxury-hover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(115deg, transparent 20%, rgba(232, 220, 196, 0.12) 45%, transparent 70%);
+  transform: translateX(-120%);
+  transition: opacity 500ms ease, transform 900ms ease;
+}
+
+.luxury-hover:hover::after {
+  opacity: 1;
+  transform: translateX(120%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .luxury-hover,
+  .luxury-hover::after {
+    transition: none;
+    animation: none;
+  }
+}
+
+.landing-parallax {
+  transform: translate3d(var(--parallax-x, 0), var(--parallax-y, 0), 0) scale(1.08);
+  transition: transform 180ms ease-out;
+}
+
+.landing-parallax-inverse {
+  transform: translate3d(calc(var(--parallax-x, 0) * -0.45), calc(var(--parallax-y, 0) * -0.45), 0);
+  transition: transform 180ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-parallax,
+  .landing-parallax-inverse {
+    transform: none;
+    transition: none;
+  }
+}

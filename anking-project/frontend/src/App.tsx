@@ -20,6 +20,7 @@ import { supabase } from "@/integrations/supabase/client";
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Admin = lazy(() => import("./pages/Admin"));
 const Profile = lazy(() => import("./pages/Profile"));
+const Index = lazy(() => import("./pages/Index"));
 const Home = lazy(() => import("./pages/Home"));
 const Explore = lazy(() => import("./pages/Explore"));
 const ThemeSelector = lazy(() => import("./pages/ThemeSelector"));
@@ -214,6 +215,19 @@ const HybridInfoRoute = ({
   return <PublicInfoPage section={section} />;
 };
 
+const LandingRoute = () => {
+  const { user, loading } = useAuth();
+  if (loading) return <PageLoader />;
+  if (user) {
+    return (
+      <ProtectedLayoutPage>
+        <Home />
+      </ProtectedLayoutPage>
+    );
+  }
+  return <Index />;
+};
+
 // ─── Main App Component ───────────────────────────────────────────────────────
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -237,12 +251,9 @@ const App = () => (
               <Routes>
                 <Route
                   path="/"
-                  element={
-                    <ProtectedLayoutPage>
-                      <Home />
-                    </ProtectedLayoutPage>
-                  }
+                  element={<LandingRoute />}
                 />
+                <Route path="/landing" element={<Index />} />
                 <Route path="/login" element={<Login />} />
                 <Route path="/admin/login" element={<AdminLogin />} />
                 <Route

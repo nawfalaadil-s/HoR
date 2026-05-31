@@ -8,13 +8,24 @@ import {
   Edit3, Heart, MessageCircle, Share2, 
   Calendar, Users, UserPlus, UserCheck, MoreHorizontal,
   Sparkles, Mail, Link2, CheckCircle, Clock, 
-  Shield, Star, Zap, Globe, ChevronRight, Settings,
+  Shield, Star, Zap, Globe, ChevronRight, Settings, Trophy,
   Verified
 } from "lucide-react";
 import { GlassCard } from "@/components/GlassCard";
 import { GlassButton } from "@/components/GlassButton";
 import { BackgroundStars, FloatingOrbs } from "@/components/BackgroundElements";
+import { AnimatedGIF } from "@/components/AnimatedGIF";
 import type { Profile as ProfileType } from "@/types";
+
+const profileMedia = {
+  cover:
+    "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1800&q=85",
+  community:
+    "https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=900&q=85",
+  leadership:
+    "https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=900&q=85",
+  innovationGif: "https://media.giphy.com/media/26tn33aiTi1jkl6H6/giphy.gif",
+};
 
 // ─── Online Status Indicator Component ───────────────────────────────────────
 function OnlineStatus({ userId }: { userId: string }) {
@@ -291,10 +302,14 @@ export default function Profile() {
         
         {/* Cover/Banner Area */}
         <GlassCard className="p-0 overflow-hidden mb-6" glow>
-          <div className="h-32 bg-gradient-to-r from-cosmic-terracotta/20 via-cosmic-gold/20 to-cosmic-terracotta/20 relative overflow-hidden">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(232,220,196,0.1),transparent)]" />
-            <div className="absolute -top-10 -right-10 w-40 h-40 bg-cosmic-gold/10 rounded-full blur-2xl" />
-            <div className="absolute -bottom-10 -left-10 w-40 h-40 bg-cosmic-terracotta/10 rounded-full blur-2xl" />
+          <div className="h-44 bg-gradient-to-r from-cosmic-terracotta/20 via-cosmic-gold/20 to-cosmic-terracotta/20 relative overflow-hidden">
+            <img src={profileMedia.cover} alt="Earth horizon from space" className="absolute inset-0 h-full w-full object-cover hdr-enhanced" />
+            <div className="absolute inset-0 bg-gradient-to-r from-cosmic-space/80 via-cosmic-space/35 to-cosmic-space/10" />
+            <div className="absolute inset-0 bg-gradient-to-t from-cosmic-space/85 via-transparent to-transparent" />
+            <div className="absolute left-5 top-5 inline-flex items-center gap-2 rounded-full border border-cosmic-gold/20 bg-cosmic-space/45 backdrop-blur-xl px-3 py-1.5 text-[9px] font-mono uppercase tracking-[0.22em] text-cosmic-gold">
+              <span className="h-1.5 w-1.5 rounded-full bg-cosmic-gold animate-pulse" />
+              Reputation Signal
+            </div>
           </div>
           
           {/* Avatar - overlapping the cover */}
@@ -389,6 +404,62 @@ export default function Profile() {
             onClick={() => navigate(`/following/${profileUser.user_id}`)}
             icon={UserPlus}
           />
+        </div>
+
+        <div className="grid lg:grid-cols-[1.1fr_0.9fr] gap-4 mb-6">
+          <GlassCard className="p-0 overflow-hidden" cinematic glow>
+            <div className="grid md:grid-cols-[0.9fr_1.1fr]">
+              <div className="relative min-h-56">
+                <img src={profileMedia.community} alt="Community collaboration" className="absolute inset-0 h-full w-full object-cover hdr-enhanced" />
+                <div className="absolute inset-0 bg-gradient-to-t from-cosmic-space via-cosmic-space/25 to-transparent" />
+                <div className="absolute bottom-4 left-4 right-4">
+                  <p className="font-mono text-[9px] uppercase tracking-[0.22em] text-cosmic-gold">Community Highlights</p>
+                  <p className="font-orbitron text-lg text-cosmic-text mt-1">Trusted presence in high-signal circles</p>
+                </div>
+              </div>
+              <div className="p-5">
+                <div className="flex items-center gap-2 mb-4">
+                  <Trophy size={16} className="text-cosmic-gold" />
+                  <span className="font-orbitron text-sm text-cosmic-gold uppercase tracking-wider">Achievement Vault</span>
+                </div>
+                <div className="grid sm:grid-cols-2 gap-3">
+                  {[
+                    { label: "Reputation", value: `${((profileUser.followers_count || 0) * 7 + (profileUser.posts_count || 0) * 18).toLocaleString()} pts`, icon: Star },
+                    { label: "Creator Streak", value: "Active", icon: Zap },
+                    { label: "Trust Layer", value: profileUser.is_verified ? "Verified" : "Building", icon: Shield },
+                    { label: "Network Rank", value: "Rising", icon: Users },
+                  ].map(({ label, value, icon: Icon }) => (
+                    <div key={label} className="rounded-2xl border border-cosmic-gold/10 bg-white/[0.025] p-3 transition-all hover:-translate-y-1 hover:border-cosmic-gold/30">
+                      <Icon size={15} className="text-cosmic-gold mb-2" />
+                      <p className="font-orbitron text-sm text-cosmic-text">{value}</p>
+                      <p className="text-[9px] font-mono uppercase tracking-wider text-cosmic-text/40">{label}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </GlassCard>
+
+          <GlassCard className="p-5" glow>
+            <div className="flex items-center gap-3 mb-4">
+              <div className="h-11 w-11 rounded-2xl border border-cosmic-gold/20 bg-cosmic-gold/10 flex items-center justify-center">
+                <Sparkles size={20} className="text-cosmic-gold" />
+              </div>
+              <div>
+                <p className="font-orbitron text-base text-cosmic-text">Ravana AI Guide</p>
+                <p className="text-xs text-cosmic-text/45">Personalized momentum and recommendations</p>
+              </div>
+            </div>
+            <AnimatedGIF src={profileMedia.innovationGif} alt="Technology interface animation" className="h-28 mb-4 border border-cosmic-gold/10" cinematic />
+            <div className="space-y-3">
+              {["Post a leadership prompt for your followers.", "Join Creator Innovation Lab this week.", "Highlight security and trust topics for stronger authority."].map((item) => (
+                <div key={item} className="flex items-center gap-3 rounded-xl border border-cosmic-gold/10 bg-white/[0.025] p-3">
+                  <ChevronRight size={14} className="text-cosmic-gold shrink-0" />
+                  <span className="text-xs text-cosmic-text/65">{item}</span>
+                </div>
+              ))}
+            </div>
+          </GlassCard>
         </div>
 
         {/* Posts Section */}

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
+import { AnimatedGIF } from "@/components/AnimatedGIF";
 
 export default function CassieBubble() {
   const { user } = useAuth();
@@ -25,11 +26,12 @@ export default function CassieBubble() {
       <span className="absolute inset-0 rounded-full bg-primary/10 group-hover:bg-primary/20 transition-colors" />
 
       {/* Avatar */}
-      <div className="relative w-14 h-14 md:w-16 md:h-16 rounded-full overflow-hidden border-2 border-primary shadow-lg shadow-primary/30 group-hover:scale-110 transition-transform duration-200">
-        <img
-          src="/cassie-avatar.svg"
+      <div className="relative w-14 h-14 md:w-16 md:h-16 rounded-full overflow-hidden border-2 border-primary shadow-lg shadow-primary/30 group-hover:scale-110 transition-transform cinematic-lighting">
+        <AnimatedGIF
+          src="https://media.giphy.com/media/l0HlRnQ2ESbR84azy/giphy.gif"
           alt="Cassie"
           className="w-full h-full object-cover"
+          cinematic
         />
       </div>
 
