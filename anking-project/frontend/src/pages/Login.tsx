@@ -36,6 +36,30 @@ const FOOT_LINKS = [
 
 const USERNAME_RE = /^[a-zA-Z0-9_]{3,30}$/;
 
+const getAuthErrorMessage = (error: { message?: string; code?: string; status?: number }) => {
+  const message = error.message || "";
+  const code = error.code || "";
+  const lowerMessage = message.toLowerCase();
+
+  if (message.includes("Invalid login credentials") || code === "invalid_credentials") {
+    return "Invalid email address or password. Create an account first, or reset your password.";
+  }
+
+  if (lowerMessage.includes("email not confirmed")) {
+    return "Email not confirmed. Open the confirmation email from Supabase, then sign in again.";
+  }
+
+  if (lowerMessage.includes("rate limit")) {
+    return "Too many attempts. Wait a minute, then try again.";
+  }
+
+  if (lowerMessage.includes("signup") && lowerMessage.includes("disabled")) {
+    return "Signup is disabled in Supabase Auth settings.";
+  }
+
+  return message || `Authentication failed${error.status ? ` (${error.status})` : ""}.`;
+};
+
 // Tab Component
 function TabButton({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
@@ -112,31 +136,22 @@ export default function Login() {
     setBusy(true); setError(""); setSuccess("");
     
     try {
+      if (!emailValue) {
+        throw new Error("Enter your email address.");
+      }
+
+      if (mode !== "forgot" && !password) {
+        throw new Error("Enter your password.");
+      }
+
       if (mode === "login") {
-        let loginEmail = emailValue;
-        // Allow username login: if input lacks '@', treat as username and look up associated email
         if (!emailValue.includes("@")) {
-          try {
-            const { data, error: fetchErr } = await supabase
-              .from("profiles")
-              .select("email")
-              .eq("username", emailValue)
-              .single();
-            if (fetchErr) throw fetchErr;
-            if (!data?.email) throw new Error("No email found for that username.");
-            loginEmail = data.email;
-          } catch (e) {
-            const msg = e instanceof Error ? e.message : "Failed to resolve username.";
-            throw new Error(msg);
-          }
+          throw new Error("Sign in with your email address. Username login is not available for this Supabase setup.");
         }
 
-        const { error } = await supabase.auth.signInWithPassword({ email: loginEmail, password });
+        const { error } = await supabase.auth.signInWithPassword({ email: emailValue, password });
         if (error) {
-          const msg = error.message?.includes('Invalid login credentials')
-            ? 'Invalid email address or password'
-            : error.message || 'Login failed';
-          setError(msg);
+          setError(getAuthErrorMessage(error));
           setBusy(false);
           return;
         }
@@ -155,7 +170,7 @@ export default function Login() {
           password, 
           options: { data: { username: usernameValue } },
         });
-        if (error) throw error;
+        if (error) throw new Error(getAuthErrorMessage(error));
         setSuccess("Confirmation dispatched — check your post.");
       } 
       
@@ -163,7 +178,7 @@ export default function Login() {
         const { error } = await supabase.auth.resetPasswordForEmail(emailValue, {
           redirectTo: `${window.location.origin}/settings/profile`,
         });
-        if (error) throw error;
+        if (error) throw new Error(getAuthErrorMessage(error));
         setSuccess("Reset instructions sent to your address.");
       }
     } catch (err: unknown) {
@@ -333,7 +348,7 @@ export default function Login() {
                     <div className="relative">
                       <Mail size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-cosmic-text/30" />
                       <input
-                        type={mode === "login" ? "text" : "email"}
+                        type="email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value.trim())}
                         className="w-full pl-10 pr-4 py-3 rounded-xl glass-input"
@@ -341,9 +356,6 @@ export default function Login() {
                         required
                       />
                     </div>
-                    {mode === "login" && (
-                      <p className="text-cosmic-text/30 text-[9px] mt-1">Use email address or username</p>
-                    )}
                   </div>
 
                   {mode !== "forgot" && (

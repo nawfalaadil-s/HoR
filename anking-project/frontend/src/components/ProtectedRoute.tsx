@@ -20,7 +20,7 @@ export const AdminRoute = ({ children }: { children: ReactNode }) => {
   const { user, profile, loading } = useAuth();
   const location = useLocation();
   if (loading) return <Spinner />;
-  if (!user) return <Navigate to="/login" state={{ from: location }} replace />;
+  if (!user) return <Navigate to="/admin/login" state={{ from: location }} replace />;
   // If profile is not yet loaded, show spinner to avoid premature redirect
   if (!profile) return <Spinner />;
   if (!profile.is_admin) return <Navigate to="/admin/login" replace />;

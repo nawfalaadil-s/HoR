@@ -1,0 +1,12 @@
+
+> anking-frontend@1.0.0 dev
+> vite
+
+Port 8080 is in use, trying another one...
+Port 8081 is in use, trying another one...
+Port 8082 is in use, trying another one...
+
+  [32m[1mVITE[22m v7.3.3[39m  [2mready in [0m[1m3817[22m[2m[0m ms[22m
+
+  [32m➜[39m  [1mLocal[22m:   [36mhttp://localhost:[1m8083[22m/[39m
+  [32m➜[39m  [1mNetwork[22m: [36mhttp://172.19.14.22:[1m8083[22m/[39m

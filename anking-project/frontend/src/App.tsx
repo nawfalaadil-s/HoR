@@ -1,4 +1,5 @@
-import { lazy, Suspense, type ReactNode, useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
+import type { ReactNode } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -14,7 +15,7 @@ import AdminLogin from "@/pages/AdminLogin";
 import CassieBubble from "@/components/CassieBubble";
 import Login from "./pages/Login";
 import NotFound from "./pages/NotFound";
-import { supabase } from "@/integrations/supabase/client";
+import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
 
 // Lazy imports
 const Dashboard = lazy(() => import("./pages/Dashboard"));
@@ -229,11 +230,32 @@ const LandingRoute = () => {
 };
 
 // ─── Main App Component ───────────────────────────────────────────────────────
-const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <AuthProvider>
-        <LanguageProvider>
+const SupabaseConfigError = () => (
+  <div className="min-h-screen cosmic-bg flex items-center justify-center p-6">
+    <div className="cosmic-card p-8 max-w-xl text-center">
+      <h1 className="text-3xl font-bold text-cosmic-text mb-4">Missing Supabase configuration</h1>
+      <p className="text-cosmic-text/70 mb-6">
+        Your frontend needs Supabase environment variables in <code className="rounded bg-black/20 px-2 py-1">anking-project/frontend/.env</code>.
+      </p>
+      <pre className="whitespace-pre-wrap rounded-xl border border-cosmic-gold/20 bg-black/20 p-4 text-left text-sm text-cosmic-text/80">
+VITE_SUPABASE_URL=https://YOUR_PROJECT_ID.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=your_anon_key_here
+      </pre>
+      <p className="text-cosmic-text/60 mt-4">
+        Copy <code className="rounded bg-black/20 px-2 py-1">.env.example</code> to <code className="rounded bg-black/20 px-2 py-1">.env</code>, fill in your Supabase project values, then restart the dev server.
+      </p>
+    </div>
+  </div>
+);
+
+const App = () => {
+  if (!isSupabaseConfigured) return <SupabaseConfigError />;
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <AuthProvider>
+          <LanguageProvider>
           {/* Theme Sync - applies theme from AuthContext profile */}
           <ThemeSync />
           {/* Online Presence Tracker */}
@@ -399,10 +421,11 @@ const App = () => (
             </Suspense>
             <CassieBubble />
           </BrowserRouter>
-        </LanguageProvider>
+          </LanguageProvider>
       </AuthProvider>
     </TooltipProvider>
   </QueryClientProvider>
-);
+  );
+};
 
 export default App;

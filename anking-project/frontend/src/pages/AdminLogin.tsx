@@ -11,8 +11,28 @@ const today = new Date().toLocaleDateString("en-IN", {
   day: "numeric",
 });
 
+const getAuthErrorMessage = (error: { message?: string; code?: string; status?: number }) => {
+  const message = error.message || "";
+  const code = error.code || "";
+  const lowerMessage = message.toLowerCase();
+
+  if (message.includes("Invalid login credentials") || code === "invalid_credentials") {
+    return "Invalid email address or password. Confirm this user exists in Supabase Auth.";
+  }
+
+  if (lowerMessage.includes("email not confirmed")) {
+    return "Email not confirmed. Confirm the admin email in Supabase Auth first.";
+  }
+
+  if (lowerMessage.includes("rate limit")) {
+    return "Too many attempts. Wait a minute, then try again.";
+  }
+
+  return message || `Authentication failed${error.status ? ` (${error.status})` : ""}.`;
+};
+
 export default function AdminLogin() {
-  const { user, loading: authLoading } = useAuth();
+  const { user, profile, loading: authLoading } = useAuth();
   const navigate = useNavigate();
 
   const [email, setEmail] = useState("");
@@ -22,22 +42,41 @@ export default function AdminLogin() {
   const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
-    if (!authLoading && user) {
+    if (!authLoading && user && profile?.is_admin) {
       navigate("/admin", { replace: true });
     }
-  }, [user, authLoading, navigate]);
+  }, [user, profile?.is_admin, authLoading, navigate]);
 
   const handle = useCallback(async (e: FormEvent) => {
     e.preventDefault();
-    const emailValue = email.trim();
+    const emailValue = email.trim().toLowerCase();
     setBusy(true);
     setError("");
     try {
-      const { error } = await supabase.auth.signInWithPassword({
+      if (!emailValue) throw new Error("Enter the admin email address.");
+      if (!password) throw new Error("Enter the admin password.");
+
+      const { data, error } = await supabase.auth.signInWithPassword({
         email: emailValue,
         password: password,
       });
-      if (error) throw error;
+      if (error) throw new Error(getAuthErrorMessage(error));
+
+      const userId = data.user?.id;
+      if (!userId) throw new Error("Supabase did not return a signed-in user.");
+
+      const { data: adminProfile, error: profileError } = await supabase
+        .from("profiles")
+        .select("is_admin")
+        .eq("user_id", userId)
+        .maybeSingle();
+
+      if (profileError) throw new Error(profileError.message);
+      if (!adminProfile?.is_admin) {
+        await supabase.auth.signOut();
+        throw new Error("This account is not an admin. Ask an existing admin to enable is_admin for this user.");
+      }
+
       navigate("/admin", { replace: true });
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Authentication failed");
