@@ -33,7 +33,7 @@ const media = {
   communityGif: "https://media.giphy.com/media/gXvKrkAWoiuIyDntDi/giphy.gif",
   technologyGif: "https://media.giphy.com/media/YYbubs7mPKVkVyJgk4/giphy.gif",
   aiLabGif: "https://media.giphy.com/media/26tn33aiTi1jkl6H6/giphy.gif",
-  indiaTechGif: "https://media.giphy.com/media/VFqQX0lj2XZwBlY3i1/giphy.gif",
+  indiaTechGif: "https://media.giphy.com/media/VFqQX0lj2XZwBlY3i1/giphye-loop.gif",
   aiAssistantGif: "https://media.giphy.com/media/26tn33aiTi1jkl6H6/giphy.gif",
   missionGif: "https://media.giphy.com/media/yMV5s5YEiANGr1UJDY/giphy.gif",
   earthHorizonGif: "https://media.giphy.com/media/1Y7DfS8x9bdWrhxq7N/giphy.gif",
@@ -43,7 +43,7 @@ const newsScenes = [
   {
     title: "Rocket Launches",
     body: "From Earth to Space starts with raw launch power and real mission momentum.",
-    gif: "https://media.giphy.com/media/hJuMKEudpr8kK4TVti/giphy.gif",
+    gif: "https://media.giphy.com/media/hJuMKEudpr8Kk4TVti/giphy.gif",
     icon: Rocket,
   },
   {
@@ -218,7 +218,7 @@ function SectionHeader({ eyebrow, title, body }: { eyebrow: string; title: strin
 function FeatureCard({ icon: Icon, title, body }: { icon: any; title: string; body: string }) {
   return (
     <GlassCard className="p-5 group luxury-hover" glow>
-      <Icon size={22} className="mb-4 text-cosmic-gold transition-transform duration-300 group-hover:scale-110" />
+      <Icon size="22" className="mb-4 text-cosmic-gold transition-transform duration-300 group-hover:scale-110" />
       <h3 className="font-orbitron text-base text-cosmic-text">{title}</h3>
       <p className="mt-2 text-sm leading-relaxed text-cosmic-text/55">{body}</p>
     </GlassCard>
@@ -250,7 +250,7 @@ export default function Index() {
               </span>
               <span>
                 <span className="block font-orbitron text-lg font-bold gradient-text">HOUSE OF RAVANA</span>
-                <span className="block text-[9px] font-mono uppercase tracking-[0.2em] text-cosmic-text/35">Cosmic Social OS</span>
+                <span className="block text-[9px] font-mono uppercase tracking-[0.2em] text-cosmic-text/35">Cosmic Social Page</span>
               </span>
             </button>
 
@@ -276,6 +276,7 @@ export default function Index() {
       </header>
 
       <main>
+        {/* Hero section – removed right panel, centered content */}
         <section ref={heroRef} className="relative min-h-screen overflow-hidden px-4 pt-28">
           <div className="absolute inset-0">
             <AnimatedGIF src={media.heroStationGif} alt="Space station orbiting Earth" className="absolute inset-0 h-full w-full rounded-none landing-parallax" cinematic />
@@ -284,11 +285,11 @@ export default function Index() {
             <div className="absolute inset-0 bg-gradient-to-t from-cosmic-space via-cosmic-space/10 to-transparent" />
           </div>
 
-          <div className="relative z-10 mx-auto grid min-h-[calc(100vh-7rem)] max-w-7xl items-center gap-10 lg:grid-cols-[1.05fr_0.95fr]">
+          <div className="relative z-10 mx-auto flex min-h-[calc(100vh-7rem)] max-w-5xl flex-col items-center justify-center text-center">
             <div className={`max-w-4xl transition-all duration-700 ${loaded ? "translate-y-0 opacity-100" : "translate-y-10 opacity-0"}`}>
               <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-cosmic-gold/20 bg-cosmic-space/50 px-4 py-2 text-[10px] font-mono uppercase tracking-[0.24em] text-cosmic-gold backdrop-blur-xl">
                 <Satellite size={13} />
-                Space-station scale. Privacy-first by design.
+                Space‑station scale. Privacy‑first by design.
               </div>
 
               <h1 className="font-orbitron text-5xl font-bold leading-[0.98] text-cosmic-text md:text-7xl xl:text-8xl">
@@ -296,11 +297,12 @@ export default function Index() {
                 <span className="block gradient-text">feels like the future.</span>
               </h1>
 
-              <p className="mt-6 max-w-2xl text-lg leading-relaxed text-cosmic-text/68">
-                A premium social ecosystem with sovereign privacy, real community, multilingual India-first access, and a helpful AI assistant woven into the experience.
+              <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-cosmic-text/68">
+                A premium social ecosystem with sovereign privacy, real community, multilingual India‑first access,
+                and a helpful AI assistant woven into the experience.
               </p>
 
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
                 <GlassButton variant="gradient" onClick={() => navigate("/login")} className="px-8 py-3">
                   <Rocket size={16} />
                   Enter The House
@@ -320,30 +322,10 @@ export default function Index() {
                 ))}
               </div>
             </div>
-
-            <div className={`relative hidden lg:block transition-all delay-150 duration-700 ${loaded ? "translate-y-0 opacity-100" : "translate-y-10 opacity-0"}`}>
-              <div className="absolute -inset-10 bg-cosmic-gold/10 blur-3xl" />
-              <GlassCard className="relative p-4 landing-parallax-inverse" cinematic glow>
-                <MediaPanel gif={media.heroStationGif} alt="Massive space station moving above Earth" label="Orbital Command Ship" className="h-[520px]" />
-                <div className="absolute left-8 top-8 w-64 rounded-2xl border border-cosmic-gold/15 bg-cosmic-space/65 p-4 backdrop-blur-2xl">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-cosmic-gold">Trust Signal</p>
-                  <p className="mt-2 text-sm leading-relaxed text-cosmic-text/65">No ads. No data resale. No manipulative feed economy.</p>
-                </div>
-                <div className="absolute bottom-8 right-8 w-72 rounded-2xl border border-cosmic-gold/15 bg-cosmic-space/65 p-4 backdrop-blur-2xl">
-                  <div className="flex items-center gap-3">
-                    <Bot className="text-cosmic-gold" size={22} />
-                    <div>
-                      <p className="font-orbitron text-sm text-cosmic-text">Cassie AI</p>
-                      <p className="text-xs text-cosmic-text/45">Companion online</p>
-                    </div>
-                    <span className="ml-auto h-2 w-2 rounded-full bg-cosmic-gold animate-pulse" />
-                  </div>
-                </div>
-              </GlassCard>
-            </div>
           </div>
         </section>
 
+        {/* Remainder of sections unchanged */}
         <section className="relative px-4 py-16">
           <div className="mx-auto grid max-w-7xl grid-cols-2 gap-3 md:grid-cols-4">
             <AnimatedCounter target={10000} suffix="+" label="Early members" />
@@ -582,7 +564,9 @@ export default function Index() {
         <div className="mx-auto flex max-w-7xl flex-col gap-8 md:flex-row md:items-center md:justify-between">
           <div>
             <p className="font-orbitron text-xl gradient-text">HOUSE OF RAVANA</p>
-            <p className="mt-2 max-w-md text-sm text-cosmic-text/45">A privacy-first cosmic social ecosystem with community, AI, and India-first ambition.</p>
+            <p className="mt-2 max-w-md text-sm text-cosmic-text/45">
+              Connect with people, join communities, and explore AI-powered tools—all in one privacy-focused platform.
+            </p>
           </div>
           <div className="flex flex-wrap gap-4">
             {[

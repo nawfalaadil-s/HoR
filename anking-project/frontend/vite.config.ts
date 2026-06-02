@@ -26,8 +26,8 @@ export default defineConfig(({ mode }) => ({
         ],
       },
       manifest: {
-        name: "AnKing - Privacy-First Social Platform",
-        short_name: "AnKing",
+        name: "HOR",
+        short_name: "HOR",
         description: "Privacy-first social platform with multilingual support and Cassie AI",
         start_url: "/",
         display: "standalone",
