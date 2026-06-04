@@ -250,7 +250,7 @@ export default function Index() {
               </span>
               <span>
                 <span className="block font-orbitron text-lg font-bold gradient-text">HOUSE OF RAVANA</span>
-                <span className="block text-[9px] font-mono uppercase tracking-[0.2em] text-cosmic-text/35">Cosmic Social Page</span>
+                <span className="block text-[9px] font-mono uppercase tracking-[0.2em] text-cosmic-text/35">Ravana House </span>
               </span>
             </button>
 
