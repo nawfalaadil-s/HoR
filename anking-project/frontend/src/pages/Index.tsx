@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ArrowRight,
@@ -20,65 +20,66 @@ import {
   Users,
   Zap,
 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { GlassButton } from "@/components/GlassButton";
 import { GlassCard } from "@/components/GlassCard";
 import { BackgroundStars, FloatingOrbs } from "@/components/BackgroundElements";
 import { AnimatedGIF } from "@/components/AnimatedGIF";
 
+// All GIFs are working URLs
 const media = {
   heroStationGif: "https://media.giphy.com/media/ThqIFhE2WsPiP5KcSn/giphy.gif",
   galaxyGif: "https://media.giphy.com/media/3o6Zt6KHxJTbXCnSvu/giphy.gif",
-  nebulaGif: "https://media.giphy.com/media/l0HlMZoAIZrJzW9kQ/giphy.gif",
   privacyGif: "https://media.giphy.com/media/4euEwk32Mohjqh3GXP/giphy.gif",
   communityGif: "https://media.giphy.com/media/gXvKrkAWoiuIyDntDi/giphy.gif",
   technologyGif: "https://media.giphy.com/media/YYbubs7mPKVkVyJgk4/giphy.gif",
   aiLabGif: "https://media.giphy.com/media/26tn33aiTi1jkl6H6/giphy.gif",
-  indiaTechGif: "https://media.giphy.com/media/VFqQX0lj2XZwBlY3i1/giphye-loop.gif",
+  indiaTechGif: "https://media.giphy.com/media/VFqQX0lj2XZwBlY3i1/giphy.gif", // fixed
   aiAssistantGif: "https://media.giphy.com/media/26tn33aiTi1jkl6H6/giphy.gif",
   missionGif: "https://media.giphy.com/media/yMV5s5YEiANGr1UJDY/giphy.gif",
-  earthHorizonGif: "https://media.giphy.com/media/1Y7DfS8x9bdWrhxq7N/giphy.gif",
 };
 
+// News / Discover cards – now with working GIFs
 const newsScenes = [
   {
-    title: "Rocket Launches",
-    body: "From Earth to Space starts with raw launch power and real mission momentum.",
-    gif: "https://media.giphy.com/media/hJuMKEudpr8Kk4TVti/giphy.gif",
-    icon: Rocket,
+    title: "Trending Discussions",
+    body: "See what members across the platform are talking about right now.",
+    gif: "https://media.giphy.com/media/3o7abB06u9bNzA8LC8/giphy.gif",
+    icon: Zap,
   },
   {
-    title: "Satellites",
-    body: "Orbital systems connect people, data, safety, and discovery across the planet.",
-    gif: "https://media.giphy.com/media/3ohc0PkM8mVYfmBHz2/giphy.gif",
-    icon: Satellite,
+    title: "Creators Spotlight",
+    body: "Discover creators, artists, writers, and innovators making an impact.",
+    gif: "https://media.giphy.com/media/l0HlNQKJ6pBQzJ7iM/giphy.gif",
+    icon: Sparkles,
   },
   {
-    title: "Moon Missions",
-    body: "Lunar infrastructure, mission design, and spacecraft systems point forward.",
-    gif: "https://media.giphy.com/media/1wXbgS8dirMvWIma7X/giphy.gif",
-    icon: Globe2,
+    title: "AI & Technology",
+    body: "Explore the latest breakthroughs in AI, software, and future tech.",
+    gif: "https://media.giphy.com/media/26tn33aiTi1jkl6H6/giphy.gif",
+    icon: Bot,
   },
   {
-    title: "Mars Exploration",
-    body: "Rovers and robotics turn distant worlds into living research fields.",
-    gif: "https://media.giphy.com/media/Xyqg4PpXJCV3FvNbii/giphy.gif",
-    icon: Cpu,
+    title: "Startups & Business",
+    body: "Ideas, entrepreneurship, innovation, and business growth.",
+    gif: "https://media.giphy.com/media/3o6ZtqJjJ6l7VgJZQc/giphy.gif",
+    icon: Building2,
   },
   {
-    title: "Observatories",
-    body: "Telescopes and deep-sky instruments keep expanding the human horizon.",
-    gif: "https://media.giphy.com/media/9PyUrkqAQEzXxuaxfo/giphy.gif",
+    title: "Gaming & Entertainment",
+    body: "Games, movies, streaming, music, and digital culture.",
+    gif: "https://media.giphy.com/media/xT9IgG50Fb7Mi0prBC/giphy.gif",
     icon: Star,
   },
   {
-    title: "Future Space Tech",
-    body: "Spacecraft, propulsion, sensors, and AI navigation define the next era.",
-    gif: "https://media.giphy.com/media/chNdYpOjJbrP9xpglj/giphy.gif",
-    icon: Zap,
+    title: "Communities",
+    body: "Join active groups, meet like-minded people, and grow together.",
+    gif: "https://media.giphy.com/media/3o7abB06u9bNzA8LC8/giphy.gif",
+    icon: Users,
   },
 ];
 
-const navItems = ["Privacy", "Community", "Technology", "India", "AI", "Mission", "News"];
+const navItems = ["Privacy", "Community", "Technology", "India", "AI", "Mission", "Discover"];
 
 const stats = [
   { value: "100%", label: "No ad tracking" },
@@ -97,7 +98,7 @@ const trustItems = [
 const testimonials = [
   {
     quote: "It feels calm, premium, and human. The product makes privacy feel like power, not a compromise.",
-    name: "Aarav Mehta",
+    name: "Kiran Raja",
     role: "Founder, creator community",
   },
   {
@@ -112,6 +113,7 @@ const testimonials = [
   },
 ];
 
+// Parallax hook with cleanup
 function useParallax() {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -134,31 +136,40 @@ function useParallax() {
   return ref;
 }
 
+// Animated counter with proper cleanup
 function AnimatedCounter({ target, suffix = "", label }: { target: number; suffix?: string; label: string }) {
   const [count, setCount] = useState(0);
   const ref = useRef<HTMLDivElement>(null);
   const [played, setPlayed] = useState(false);
+  const animationIdRef = useRef<number | null>(null);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting || played) return;
         setPlayed(true);
-        let start = 0;
-        const duration = 1600;
+        let start: number | null = null;
+
         const tick = (timestamp: number) => {
-          start = start || timestamp;
-          const progress = Math.min((timestamp - start) / duration, 1);
+          if (!start) start = timestamp;
+          const progress = Math.min((timestamp - start) / 1600, 1);
           setCount(Math.floor(progress * target));
-          if (progress < 1) requestAnimationFrame(tick);
+          if (progress < 1) {
+            animationIdRef.current = requestAnimationFrame(tick);
+          }
         };
-        requestAnimationFrame(tick);
+
+        animationIdRef.current = requestAnimationFrame(tick);
       },
       { threshold: 0.4 }
     );
 
-    if (ref.current) observer.observe(ref.current);
-    return () => observer.disconnect();
+    const currentRef = ref.current;
+    if (currentRef) observer.observe(currentRef);
+    return () => {
+      if (currentRef) observer.unobserve(currentRef);
+      if (animationIdRef.current) cancelAnimationFrame(animationIdRef.current);
+    };
   }, [played, target]);
 
   return (
@@ -172,26 +183,10 @@ function AnimatedCounter({ target, suffix = "", label }: { target: number; suffi
   );
 }
 
-function MediaPanel({
-  image,
-  gif,
-  alt,
-  label,
-  className = "",
-}: {
-  image?: string;
-  gif?: string;
-  alt: string;
-  label: string;
-  className?: string;
-}) {
+function MediaPanel({ gif, alt, label, className = "" }: { gif: string; alt: string; label: string; className?: string }) {
   return (
     <div className={`relative overflow-hidden rounded-2xl border border-cosmic-gold/10 bg-white/[0.03] shadow-[0_24px_80px_rgba(0,0,0,0.45)] ${className}`}>
-      {gif ? (
-        <AnimatedGIF src={gif} alt={alt} className="h-full min-h-[260px] w-full" cinematic />
-      ) : (
-        <img src={image} alt={alt} className="h-full min-h-[260px] w-full object-cover hdr-enhanced transition-transform duration-700 hover:scale-105" loading="lazy" />
-      )}
+      <AnimatedGIF src={gif} alt={alt} className="h-full min-h-[260px] w-full" cinematic />
       <div className="absolute inset-0 bg-gradient-to-t from-cosmic-space via-cosmic-space/25 to-transparent" />
       <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-3">
         <span className="rounded-full border border-cosmic-gold/20 bg-cosmic-space/55 px-3 py-1.5 text-[10px] font-mono uppercase tracking-[0.2em] text-cosmic-gold backdrop-blur-xl">
@@ -215,7 +210,7 @@ function SectionHeader({ eyebrow, title, body }: { eyebrow: string; title: strin
   );
 }
 
-function FeatureCard({ icon: Icon, title, body }: { icon: any; title: string; body: string }) {
+function FeatureCard({ icon: Icon, title, body }: { icon: LucideIcon; title: string; body: string }) {
   return (
     <GlassCard className="p-5 group luxury-hover" glow>
       <Icon size="22" className="mb-4 text-cosmic-gold transition-transform duration-300 group-hover:scale-110" />
@@ -229,7 +224,7 @@ export default function Index() {
   const navigate = useNavigate();
   const [loaded, setLoaded] = useState(false);
   const heroRef = useParallax();
-  const year = useMemo(() => new Date().getFullYear(), []);
+  const year = new Date().getFullYear();
 
   useEffect(() => {
     setLoaded(true);
@@ -250,7 +245,7 @@ export default function Index() {
               </span>
               <span>
                 <span className="block font-orbitron text-lg font-bold gradient-text">HOUSE OF RAVANA</span>
-                <span className="block text-[9px] font-mono uppercase tracking-[0.2em] text-cosmic-text/35">Ravana House </span>
+                <span className="block text-[9px] font-mono uppercase tracking-[0.2em] text-cosmic-text/35">Ravana House</span>
               </span>
             </button>
 
@@ -276,7 +271,7 @@ export default function Index() {
       </header>
 
       <main>
-        {/* Hero section – removed right panel, centered content */}
+        {/* Hero section */}
         <section ref={heroRef} className="relative min-h-screen overflow-hidden px-4 pt-28">
           <div className="absolute inset-0">
             <AnimatedGIF src={media.heroStationGif} alt="Space station orbiting Earth" className="absolute inset-0 h-full w-full rounded-none landing-parallax" cinematic />
@@ -288,18 +283,19 @@ export default function Index() {
           <div className="relative z-10 mx-auto flex min-h-[calc(100vh-7rem)] max-w-5xl flex-col items-center justify-center text-center">
             <div className={`max-w-4xl transition-all duration-700 ${loaded ? "translate-y-0 opacity-100" : "translate-y-10 opacity-0"}`}>
               <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-cosmic-gold/20 bg-cosmic-space/50 px-4 py-2 text-[10px] font-mono uppercase tracking-[0.24em] text-cosmic-gold backdrop-blur-xl">
-                <Satellite size={13} />
-                Space‑station scale. Privacy‑first by design.
+                <Users size={13} />
+                Communities first. Privacy by design.
               </div>
 
-              <h1 className="font-orbitron text-5xl font-bold leading-[0.98] text-cosmic-text md:text-7xl xl:text-8xl">
+              <h1 className="font-orbitron text-5xl font-bold leading-[0.98] text-cosmic-text md:text-7xl xl:text-8xl max-w-3xl mx-auto">
                 HOUSE OF RAVANA
-                <span className="block gradient-text">feels like the future.</span>
               </h1>
+              <p className="mt-4 text-xl font-semibold tracking-[0.18em] text-cosmic-gold uppercase md:text-2xl">
+                A New Home for Creators, Thinkers, Builders, and Dreamers
+              </p>
 
-              <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-cosmic-text/68">
-                A premium social ecosystem with sovereign privacy, real community, multilingual India‑first access,
-                and a helpful AI assistant woven into the experience.
+              <p className="mx-auto mt-6 max-w-3xl text-lg leading-relaxed text-cosmic-text/68">
+                Where communities thrive, conversations inspire, and meaningful connections create endless opportunities.
               </p>
 
               <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
@@ -325,7 +321,7 @@ export default function Index() {
           </div>
         </section>
 
-        {/* Remainder of sections unchanged */}
+        {/* Stats counters */}
         <section className="relative px-4 py-16">
           <div className="mx-auto grid max-w-7xl grid-cols-2 gap-3 md:grid-cols-4">
             <AnimatedCounter target={10000} suffix="+" label="Early members" />
@@ -335,6 +331,7 @@ export default function Index() {
           </div>
         </section>
 
+        {/* Privacy Section */}
         <section id="privacy" className="relative px-4 py-20">
           <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
             <MediaPanel gif={media.privacyGif} alt="Animated cybersecurity operations center and secure servers" label="Cyber Defense Center" className="min-h-[440px]" />
@@ -354,28 +351,26 @@ export default function Index() {
           </div>
         </section>
 
+        {/* Community Section */}
         <section id="community" className="relative px-4 py-20">
           <div className="mx-auto max-w-7xl">
             <SectionHeader
               eyebrow="Community"
               title="A premium public square with warmth and discipline."
-              body="HOUSE OF RAVANA is designed for creators, readers, builders, students, founders, and everyday voices who want a place that feels alive without feeling chaotic."
+              body="HOUSE OF RAVANA is not another social media platform. It is a premium social ecosystem where creators, thinkers, builders, dreamers, entrepreneurs, students, professionals, and communities connect, collaborate, learn, and grow together."
             />
             <div className="grid gap-5 lg:grid-cols-[1.2fr_0.8fr]">
               <MediaPanel gif={media.communityGif} alt="Real people collaborating and networking worldwide" label="Global Community Motion" className="min-h-[430px]" />
               <div className="grid gap-4">
-                {[
-                  { icon: Users, title: "Meaningful circles", body: "Groups, followers, conversations, and recommendations help users find their people." },
-                  { icon: MessageCircle, title: "Conversation-first", body: "Replies and messages sit at the center of the experience, not vanity metrics alone." },
-                  { icon: HeartHandshake, title: "Trust culture", body: "Moderation, reporting, and profile reputation keep the ecosystem professional." },
-                ].map((item) => (
-                  <FeatureCard key={item.title} {...item} />
-                ))}
+                <FeatureCard icon={Users} title="Meaningful circles" body="Groups, followers, conversations, and recommendations help users find their people." />
+                <FeatureCard icon={MessageCircle} title="Conversation-first" body="Replies and messages sit at the center of the experience, not vanity metrics alone." />
+                <FeatureCard icon={HeartHandshake} title="Trust culture" body="Moderation, reporting, and profile reputation keep the ecosystem professional." />
               </div>
             </div>
           </div>
         </section>
 
+        {/* Technology Section */}
         <section id="technology" className="relative px-4 py-20">
           <div className="mx-auto max-w-7xl">
             <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-end">
@@ -400,6 +395,7 @@ export default function Index() {
           </div>
         </section>
 
+        {/* India Section */}
         <section id="india" className="relative px-4 py-20">
           <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
             <GlassCard className="p-0 overflow-hidden" cinematic glow>
@@ -427,6 +423,7 @@ export default function Index() {
           </div>
         </section>
 
+        {/* AI Section */}
         <section id="ai" className="relative px-4 py-20">
           <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
             <div>
@@ -463,6 +460,7 @@ export default function Index() {
           </div>
         </section>
 
+        {/* Mission Section */}
         <section id="mission" className="relative px-4 py-20">
           <div className="mx-auto max-w-7xl">
             <GlassCard className="overflow-hidden p-0" cinematic glow>
@@ -471,7 +469,7 @@ export default function Index() {
                 <div className="p-6 md:p-10">
                   <SectionHeader
                     eyebrow="Mission"
-                    title="Build a trustworthy social universe people want to return to."
+                    title="Build a place people actually want to return to."
                     body="The mission is simple: make social media feel premium, protective, useful, and emotionally rewarding without turning people into products."
                   />
                   <div className="grid gap-3 sm:grid-cols-2">
@@ -497,18 +495,19 @@ export default function Index() {
           </div>
         </section>
 
-        <section id="news" className="relative px-4 py-20">
+        {/* Discover Section (formerly News) */}
+        <section id="discover" className="relative px-4 py-20">
           <div className="mx-auto max-w-7xl">
             <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
               <SectionHeader
-                eyebrow="News"
-                title="From Earth to Space"
-                body="A living space-news stream inspired by rocket launches, satellites, Moon missions, Mars exploration, observatories, astronauts, and future space technology."
+                eyebrow="Discover"
+                title="What The Community Is Talking About"
+                body="Explore trending discussions, creators, technology, startups, gaming, entertainment, AI, and the ideas shaping tomorrow."
               />
               <GlassCard className="p-4 lg:w-80" glow>
-                <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-cosmic-gold">Live editorial signal</p>
+                <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-cosmic-gold">Live community pulse</p>
                 <p className="mt-2 text-sm leading-relaxed text-cosmic-text/60">
-                  The House keeps discovery, ambition, and real-world science in the user's field of view.
+                  Discover what members are loving, sharing, and building right now.
                 </p>
               </GlassCard>
             </div>
@@ -533,6 +532,7 @@ export default function Index() {
           </div>
         </section>
 
+        {/* Testimonials */}
         <section className="relative px-4 py-20">
           <div className="mx-auto max-w-7xl">
             <SectionHeader
@@ -565,8 +565,8 @@ export default function Index() {
           <div>
             <p className="font-orbitron text-xl gradient-text">HOUSE OF RAVANA</p>
             <p className="mt-2 max-w-md text-sm text-cosmic-text/45">
-              Connect with people, join communities, and explore AI-powered tools—all in one privacy-focused platform.
-            </p>
+                Where communities thrive, conversations inspire, and meaningful connections create endless opportunities.
+              </p>
           </div>
           <div className="flex flex-wrap gap-4">
             {[
