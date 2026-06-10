@@ -1,4 +1,38 @@
-export const en = {
+export interface Translations {
+  // Nav
+  home: string; explore: string; notifications: string;
+  messages: string; profile: string; settings: string;
+  friends: string; games: string; search: string;
+  // Actions
+  follow: string; unfollow: string; like: string; comment: string;
+  share: string; save: string; create: string; post: string;
+  send: string; cancel: string; confirm: string; delete: string;
+  edit: string; update: string; submit: string; back: string;
+  // Auth
+  signIn: string; signUp: string; signOut: string;
+  email: string; password: string; username: string;
+  forgotPassword: string; resetPassword: string;
+  // Feed
+  whatsOnYourMind: string; noPostsYet: string;
+  loadMore: string; newPost: string;
+  // Cassie
+  cassie: string; askCassie: string;
+  cassieGreeting: string;
+  // Misc
+  loading: string; error: string;
+  noResults: string; comingSoon: string;
+  savedPosts: string; likedPosts: string;
+  bookmarks: string; albums: string; drafts: string;
+  achievements: string; leaderboard: string;
+  activity: string; recent: string; privacy: string;
+  security: string; language: string; theme: string;
+  help: string; report: string; about: string;
+  terms: string; privacyPolicy: string;
+  followers: string; following: string; posts: string;
+  groups: string; events: string; invite: string;
+}
+
+export const en: Translations = {
   // Nav
   home: "Home", explore: "Explore", notifications: "Notifications",
   messages: "Messages", profile: "Profile", settings: "Settings",
@@ -30,6 +64,6 @@ export const en = {
   terms: "Terms of Service", privacyPolicy: "Privacy Policy",
   followers: "Followers", following: "Following", posts: "Posts",
   groups: "Groups", events: "Events", invite: "Invite Friends",
-} as const;
+};
 
-export type TranslationKey = keyof typeof en;
+export type TranslationKey = keyof Translations;

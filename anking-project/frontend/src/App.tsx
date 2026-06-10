@@ -105,7 +105,7 @@ function OnlinePresenceTracker() {
     if (!user) return;
 
     let channel: any = null;
-    let heartbeatInterval: NodeJS.Timeout | null = null;
+    let heartbeatInterval: ReturnType<typeof setInterval> | null = null;
 
     const setupPresence = async () => {
       // Create a unique channel for online users

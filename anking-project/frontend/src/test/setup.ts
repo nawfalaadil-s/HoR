@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom';
-import { vi } from 'vitest';
+import { vi, beforeAll, afterAll } from 'vitest';
 
 // Mock Supabase client so tests don't hit real DB
 vi.mock('@/integrations/supabase/client', () => ({

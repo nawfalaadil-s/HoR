@@ -122,7 +122,7 @@ export function ForgotPassword() {
             {/* Links */}
             <div className="mt-6 text-center">
               <Link 
-                to="/signup" 
+                to="/login" 
                 className="text-cosmic-text/40 hover:text-cosmic-gold text-xs font-mono tracking-wider transition-colors"
               >
                 New Subscriber? Create Account

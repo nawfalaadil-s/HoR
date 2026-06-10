@@ -13,7 +13,7 @@ import {
   Sparkles, Bookmark, Heart, FileText, Settings, LogOut,
   ChevronRight, Star, Zap, Shield, Globe, Camera, Music,
   TrendingUp, Award, Clock, Calendar, Mail, PlusCircle,
-  UserPlus, Share2, ThumbsUp, MessageSquare, MoreHorizontal
+  UserPlus, Share2, ThumbsUp, MessageSquare, MoreHorizontal, RefreshCw
 } from "lucide-react";
 
 // ─── Animated counter ─────────────────────────────────────────────────────────
@@ -619,5 +619,3 @@ export default function Dashboard() {
   );
 }
 
-// Add missing RefreshCw import
-import { RefreshCw } from "lucide-react";

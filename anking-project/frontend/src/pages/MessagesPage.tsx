@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback, type KeyboardEvent } from "react";
+import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -145,6 +146,7 @@ function MessageBubble({ message, isOwn }: { message: Message; isOwn: boolean })
 // ─── Main Component ──────────────────────────────────────────────────────────
 export default function MessagesPage() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [activeConv, setActiveConv] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
@@ -202,7 +204,7 @@ export default function MessagesPage() {
             .select("user_id, profiles(*)")
             .eq("conversation_id", conv.conversation_id)
             .neq("user_id", user.id)
-            .maybeSingle(); // Use maybeSingle to avoid 406 error
+            .maybeSingle();
           
           if (!error && data?.profiles) {
             participants[conv.conversation_id] = data.profiles as unknown as Profile;
@@ -276,9 +278,12 @@ export default function MessagesPage() {
   }, [sendMessage]);
 
   const startNewConversation = async () => {
-    // This would open a modal to search for users
     console.log("Start new conversation");
   };
+
+  // Hooks must be called before any early returns
+  const activeOtherParticipant = activeConv ? otherParticipants[activeConv] : null;
+  const isActiveOnline = useOnlineStatus(activeOtherParticipant?.user_id || '');
 
   if (convsLoading) {
     return (
@@ -307,7 +312,7 @@ export default function MessagesPage() {
             </div>
             <h2 className="font-orbitron text-xl font-bold text-cosmic-text mb-2">No conversations yet</h2>
             <p className="text-cosmic-text/50 text-sm mb-6">Find people to message from their profile or explore page.</p>
-            <GlassButton variant="gradient" onClick={() => window.location.href = '/explore'}>
+            <GlassButton variant="gradient" onClick={() => navigate('/explore')}>
               <Users size={14} />
               Find Friends
             </GlassButton>
@@ -316,9 +321,6 @@ export default function MessagesPage() {
       </div>
     );
   }
-
-  const activeOtherParticipant = activeConv ? otherParticipants[activeConv] : null;
-  const isActiveOnline = useOnlineStatus(activeOtherParticipant?.user_id || '');
 
   return (
     <div className="min-h-screen cosmic-bg overflow-hidden">

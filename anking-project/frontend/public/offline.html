@@ -1,73 +1,59 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AnKing – You're Offline</title>
+  <meta name="theme-color" content="#0a0c10" />
+  <title>AnKing - Offline</title>
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
-      font-family: 'Outfit', system-ui, sans-serif;
-      background: #0a0c10;
-      color: #e8edf3;
+      font-family: 'Inter', system-ui, sans-serif;
+      background: #0B0C10;
+      color: #F7F4EF;
       min-height: 100dvh;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
+      padding: 1.5rem;
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(232, 220, 196, 0.08);
+      border-radius: 24px;
       padding: 2rem;
+      max-width: 400px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
     }
-    .logo {
-      width: 52px; height: 52px;
-      background: #00f5d4;
-      border-radius: 14px;
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 800; font-size: 1.4rem; color: #0a0c10;
-      margin: 0 auto 1.5rem;
-    }
-    .icon {
-      font-size: 4rem;
-      margin-bottom: 1.5rem;
-      opacity: 0.6;
-    }
-    h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: 0.5rem; }
-    p  { color: #6b7280; font-size: 0.9rem; line-height: 1.6; max-width: 320px; margin: 0 auto 2rem; }
-    button {
-      background: #00f5d4;
-      color: #0a0c10;
-      border: none;
-      padding: 0.75rem 2rem;
-      border-radius: 999px;
-      font-size: 0.9rem;
-      font-weight: 600;
+    .icon { font-size: 3rem; margin-bottom: 1rem; }
+    h1 { font-size: 1.25rem; margin-bottom: 0.5rem; font-weight: 700; }
+    p { color: rgba(247, 244, 239, 0.6); font-size: 0.875rem; line-height: 1.6; }
+    .retry-btn {
+      margin-top: 1.25rem;
+      padding: 0.625rem 1.5rem;
+      border-radius: 40px;
+      border: 1px solid rgba(232, 220, 196, 0.2);
+      background: linear-gradient(135deg, rgba(232, 220, 196, 0.15), rgba(201, 122, 99, 0.15));
+      color: #F7F4EF;
+      font-size: 0.875rem;
       cursor: pointer;
-      transition: opacity 0.15s;
+      transition: all 0.3s ease;
     }
-    button:hover { opacity: 0.85; }
-    .pulse {
-      display: inline-block;
-      width: 10px; height: 10px;
-      border-radius: 50%;
-      background: #ef4444;
-      animation: pulse 1.5s ease-in-out infinite;
-      margin-right: 6px;
-      vertical-align: middle;
-    }
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50%       { opacity: 0.5; transform: scale(0.75); }
+    .retry-btn:hover {
+      background: linear-gradient(135deg, rgba(232, 220, 196, 0.25), rgba(201, 122, 99, 0.25));
+      border-color: rgba(232, 220, 196, 0.4);
     }
   </style>
 </head>
 <body>
-  <div class="logo">A</div>
-  <div class="icon">📡</div>
-  <h1>You're offline</h1>
-  <p>
-    <span class="pulse"></span>No internet connection detected.
-    Check your connection and try again.
-  </p>
-  <button onclick="window.location.reload()">Try Again</button>
+  <div class="card">
+    <div class="icon">�</div>
+    <h1>You've drifted off the grid</h1>
+    <p>No internet connection detected. The cosmos is quiet out here — reconnect to continue exploring.</p>
+    <button class="retry-btn" onclick="window.location.reload()">Reconnect</button>
+  </div>
 </body>
 </html>

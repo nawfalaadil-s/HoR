@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { Gamepad2 } from "lucide-react";
+import { Gamepad2, Brain, Sparkles, Trophy } from "lucide-react";
+import { TriviaGame, MemoryMatch } from "@/games";
 import type { Achievement, LeaderboardEntry } from "@/types";
 
 const RARITY_STYLE: Record<Achievement["rarity"], string> = {
@@ -14,9 +15,13 @@ const RARITY_STYLE: Record<Achievement["rarity"], string> = {
 
 const MEDALS = ["🥇", "🥈", "🥉"] as const;
 
+type Tab = "games" | "achievements" | "leaderboard";
+
 export default function GamesPage() {
   const { user } = useAuth();
-  const [tab, setTab] = useState<"achievements" | "leaderboard">("achievements");
+  const [tab, setTab] = useState<Tab>("games");
+  const [selectedGame, setSelectedGame] = useState<"trivia" | "memory" | null>(null);
+  const [lastScore, setLastScore] = useState<number | null>(null);
 
   const { data: achievements } = useQuery({
     queryKey: ["achievements"],
@@ -54,21 +59,125 @@ export default function GamesPage() {
     },
   });
 
+  const handleScoreUpdate = useCallback((points: number) => {
+    setLastScore(points);
+    setTimeout(() => setLastScore(null), 3000);
+  }, []);
+
+  const GameSelector = () => (
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <button
+        onClick={() => setSelectedGame("trivia")}
+        className="post-card p-6 text-left hover:border-primary/30 transition-all group"
+      >
+        <div className="flex items-center gap-3 mb-3">
+          <div className="w-12 h-12 rounded-xl bg-blue-500/20 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
+            <Brain size={24} className="text-blue-400" />
+          </div>
+          <div>
+            <h3 className="font-bold text-lg">AnKing Trivia</h3>
+            <p className="text-sm text-muted-foreground">Test your knowledge</p>
+          </div>
+        </div>
+        <p className="text-sm text-muted-foreground">
+          Answer questions about AnKing, tech, science, and more. Earn points for each correct answer!
+        </p>
+        <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
+          <span>🏆 5 questions per round</span>
+          <span>·</span>
+          <span>🎯 Multiple categories</span>
+        </div>
+      </button>
+
+      <button
+        onClick={() => setSelectedGame("memory")}
+        className="post-card p-6 text-left hover:border-primary/30 transition-all group"
+      >
+        <div className="flex items-center gap-3 mb-3">
+          <div className="w-12 h-12 rounded-xl bg-purple-500/20 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
+            <Sparkles size={24} className="text-purple-400" />
+          </div>
+          <div>
+            <h3 className="font-bold text-lg">Memory Match</h3>
+            <p className="text-sm text-muted-foreground">Find the pairs</p>
+          </div>
+        </div>
+        <p className="text-sm text-muted-foreground">
+          Flip cards and match pairs of emojis. The fewer moves you need, the more points you earn!
+        </p>
+        <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
+          <span>🧠 8 pairs to match</span>
+          <span>·</span>
+          <span>⏱️ Timer-based scoring</span>
+        </div>
+      </button>
+    </div>
+  );
+
   return (
     <div className="max-w-2xl mx-auto px-4 py-6">
+      {/* Score toast */}
+      {lastScore && (
+        <div className="fixed top-4 right-4 z-50 animate-fade-in">
+          <div className="bg-primary text-black px-4 py-2 rounded-xl shadow-lg font-bold flex items-center gap-2">
+            <Trophy size={16} /> +{lastScore} points earned!
+          </div>
+        </div>
+      )}
+
       <div className="flex items-center gap-2 mb-5">
         <Gamepad2 size={22} className="text-primary" />
         <h1 className="text-xl font-bold">Games & Achievements</h1>
       </div>
+
       <div className="flex gap-1 p-1 bg-muted rounded-xl mb-5 w-fit">
-        {(["achievements", "leaderboard"] as const).map(t => (
-          <button key={t} onClick={() => setTab(t)}
-            className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-colors ${tab === t ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"}`}>
-            {t === "achievements" ? "🏆 Achievements" : "🥇 Leaderboard"}
+        {(["games", "achievements", "leaderboard"] as const).map(t => (
+          <button
+            key={t}
+            onClick={() => { setTab(t); setSelectedGame(null); }}
+            className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-colors capitalize ${
+              tab === t ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"
+            }`}
+          >
+            {t === "games" ? "🎮 Games" : t === "achievements" ? "🏆 Achievements" : "🥇 Leaderboard"}
           </button>
         ))}
       </div>
 
+      {/* Games Tab */}
+      {tab === "games" && !selectedGame && <GameSelector />}
+
+      {tab === "games" && selectedGame === "trivia" && (
+        <div className="post-card p-4">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="font-bold">🧠 AnKing Trivia</h3>
+            <button
+              onClick={() => setSelectedGame(null)}
+              className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+            >
+              ← Back to games
+            </button>
+          </div>
+          <TriviaGame onScoreUpdate={handleScoreUpdate} />
+        </div>
+      )}
+
+      {tab === "games" && selectedGame === "memory" && (
+        <div className="post-card p-4">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="font-bold">✨ Memory Match</h3>
+            <button
+              onClick={() => setSelectedGame(null)}
+              className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+            >
+              ← Back to games
+            </button>
+          </div>
+          <MemoryMatch onScoreUpdate={handleScoreUpdate} />
+        </div>
+      )}
+
+      {/* Achievements Tab */}
       {tab === "achievements" && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 stagger">
           {achievements?.map(a => (
@@ -89,6 +198,7 @@ export default function GamesPage() {
         </div>
       )}
 
+      {/* Leaderboard Tab */}
       {tab === "leaderboard" && (
         <div className="space-y-2 stagger">
           {leaderboard?.map((entry, i) => (

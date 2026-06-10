@@ -1,6 +1,6 @@
-import { en } from "./en";
+import { en, type Translations } from "./en";
 
-export const hi: typeof en = {
+export const hi: Translations = {
   home: "होम", explore: "खोजें", notifications: "सूचनाएं",
   messages: "संदेश", profile: "प्रोफ़ाइल", settings: "सेटिंग्स",
   friends: "दोस्त", games: "गेम्स", search: "खोज",

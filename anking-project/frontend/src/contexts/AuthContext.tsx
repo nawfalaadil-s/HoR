@@ -1,25 +1,9 @@
 import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase, isSupabaseConfigured } from "@/integrations/supabase/client";
+import type { Profile } from "@/types";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
-interface Profile {
-  user_id:         string;
-  username:        string;
-  display_name:    string | null;
-  avatar_url:      string | null;
-  bio:             string | null;
-  is_admin:        boolean;
-  is_banned:       boolean;
-  is_verified:     boolean;
-  ban_reason:      string | null;
-  followers_count: number;
-  following_count: number;
-  posts_count:     number;
-  language:        string;
-  theme:           string;  // 'light' | 'dark' | 'cosmic'
-}
-
 interface AuthContextType {
   user:           User | null;
   session:        Session | null;

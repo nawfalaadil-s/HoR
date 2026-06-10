@@ -47,6 +47,9 @@ export default function CassiePage() {
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef  = useRef<HTMLTextAreaElement>(null);
 
+  // Read API key from env
+  const apiKey = import.meta.env.VITE_ANTHROPIC_API_KEY as string || "";
+
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
@@ -62,6 +65,15 @@ export default function CassiePage() {
     if (!content || busy) return;
     setInput("");
 
+    // Check API key
+    if (!apiKey) {
+      setMessages(prev => [
+        ...prev,
+        { role: "assistant" as const, content: "⚠️ Cassie AI is not configured yet. The admin needs to add an **Anthropic API key** to the frontend `.env` file (`VITE_ANTHROPIC_API_KEY`)." },
+      ]);
+      return;
+    }
+
     const history = [...messages, { role: "user" as const, content }];
     setMessages(history);
     // Append empty placeholder for streaming
@@ -72,7 +84,11 @@ export default function CassiePage() {
       const trimmed = history.slice(-MAX_HISTORY);
       const res = await fetch("https://api.anthropic.com/v1/messages", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "x-api-key": apiKey,
+          "anthropic-version": "2023-06-01",
+        },
         body: JSON.stringify({
           model: MODEL,
           max_tokens: MAX_TOKENS,
@@ -82,7 +98,10 @@ export default function CassiePage() {
         }),
       });
 
-      if (!res.ok) throw new Error(`API error ${res.status}`);
+      if (!res.ok) {
+        const errBody = await res.text().catch(() => "");
+        throw new Error(`API error ${res.status}: ${errBody.slice(0, 200)}`);
+      }
       if (!res.body) throw new Error("No response body");
 
       const reader  = res.body.getReader();
@@ -135,7 +154,7 @@ export default function CassiePage() {
       setBusy(false);
       inputRef.current?.focus();
     }
-  }, [input, busy, messages]);
+  }, [input, busy, messages, apiKey]);
 
   const handleKey = useCallback((e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); }
@@ -162,7 +181,7 @@ export default function CassiePage() {
             Cassie <Sparkles size={13} className="text-primary" />
           </h1>
           <p className="text-xs text-muted-foreground">
-            {busy ? "Typing…" : "AI Companion · Online"}
+            {busy ? "Typing…" : apiKey ? "AI Companion · Online" : "AI · Not configured"}
           </p>
         </div>
         <button
