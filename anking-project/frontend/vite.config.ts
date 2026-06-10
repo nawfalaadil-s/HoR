@@ -3,11 +3,17 @@ import react from "@vitejs/plugin-react-swc";
 import path from "node:path";
 import { VitePWA } from "vite-plugin-pwa";
 
-export default defineConfig(({ mode }) => ({
+export default defineConfig((_env) => ({
   server: {
     host: "::",
     port: 8080,
     hmr: { overlay: false },
+    proxy: {
+      "/api": {
+        target: "http://localhost:8000",
+        changeOrigin: true,
+      },
+    },
   },
   plugins: [
     react(),
@@ -26,8 +32,8 @@ export default defineConfig(({ mode }) => ({
         ],
       },
       manifest: {
-        name: "HOR",
-        short_name: "HOR",
+        name: "AnKing",
+        short_name: "AnKing",
         description: "Privacy-first social platform with multilingual support and Cassie AI",
         start_url: "/",
         display: "standalone",

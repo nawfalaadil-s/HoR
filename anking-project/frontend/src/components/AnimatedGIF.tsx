@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import type { CSSProperties } from 'react';
 
 interface AnimatedGIFProps {
   src: string;
@@ -36,7 +37,7 @@ export function AnimatedGIF({ src, alt, className = '', loop = true, onLoad, cin
         style={{
           animation: loop ? 'none' : undefined,
           willChange: 'transform, opacity',
-          mixBlendMode: blendMode as any,
+          mixBlendMode: blendMode as CSSProperties['mixBlendMode'],
           filter: cinematic ? 'contrast(1.1) saturate(1.05) brightness(1.02)' : 'none',
         }}
       />

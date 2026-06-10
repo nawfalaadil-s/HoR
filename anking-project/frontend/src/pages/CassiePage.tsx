@@ -6,26 +6,8 @@ import { Send, RefreshCw, Sparkles } from "lucide-react";
 // ─── Types ───────────────────────────────────────────────────────────────────
 interface Msg { role: "user" | "assistant"; content: string; }
 
-// ─── Constants (module-level — never recreated) ───────────────────────────────
-const MODEL = "claude-sonnet-4-20250514";
-const MAX_TOKENS = 1024;
-const MAX_HISTORY = 20; // trim oldest pairs to stay within context window
-
-const SYSTEM = `You are Cassie, a warm, smart, and upbeat AI companion built into AnKing — a privacy-first social platform for India.
-
-Your personality:
-• Friendly and encouraging, never condescending
-• Concise: prefer short paragraphs over long walls of text
-• Use occasional emojis but don't overdo it
-• Code-switch lightly between English and Hindi if the user does
-
-You help users with:
-• Navigating AnKing features (posts, followers, messages, games, achievements)
-• Privacy and safety questions about the platform
-• General knowledge and conversational support
-• Creative prompts, brainstorming, and writing help
-
-Keep responses under 200 words unless the user asks for detail. Never make up platform statistics.`;
+// ─── Constants ───────────────────────────────────────────────────────────────
+const CASSIE_API = import.meta.env.VITE_CASSIE_API_URL as string || "/api/cassie/chat";
 
 const STARTERS: readonly string[] = [
   "How does AnKing protect my privacy? 🔒",
@@ -33,6 +15,8 @@ const STARTERS: readonly string[] = [
   "How do I earn achievements? 🏆",
   "Tell me something interesting! 😄",
 ];
+
+const SESSION_STORAGE_KEY = "cassie_session_id";
 
 // ─── Component ───────────────────────────────────────────────────────────────
 export default function CassiePage() {
@@ -44,17 +28,45 @@ export default function CassiePage() {
   ]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
+  // Persist session_id across refreshes so history stays linked
+  const sessionId = useRef<string>(() => {
+    try {
+      const stored = sessionStorage.getItem(SESSION_STORAGE_KEY);
+      if (stored) return stored;
+    } catch { /* ignore */ }
+    return crypto.randomUUID();
+  });
+  // Store session_id on first use
+  useEffect(() => {
+    try { sessionStorage.setItem(SESSION_STORAGE_KEY, sessionId.current); } catch { /* ignore */ }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef  = useRef<HTMLTextAreaElement>(null);
 
-  // Read API key from env
-  const apiKey = import.meta.env.VITE_ANTHROPIC_API_KEY as string || "";
+  // Load persisted history from backend on mount — gracefully no-ops if endpoint unavailable
+  useEffect(() => {
+    if (!profile?.user_id) return;
+    const params = new URLSearchParams({ user_id: profile.user_id, session_id: sessionId.current });
+    fetch(`${CASSIE_API}?${params}`)
+      .then(r => (r.ok ? r.json() : null))
+      .then((data: { history?: Msg[] } | null) => {
+        if (data?.history?.length) {
+          setMessages([{ role: "assistant", content: greeting }, ...data.history]);
+        }
+      })
+      .catch(() => null); // backend may not support GET — silent fail
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile?.user_id]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
   const reset = useCallback(() => {
+    const newSession = crypto.randomUUID();
+    sessionId.current = newSession;
+    try { sessionStorage.setItem(SESSION_STORAGE_KEY, newSession); } catch { /* ignore */ }
     setMessages([{ role: "assistant", content: `Fresh start! ✨ What can I help you with?` }]);
     setInput("");
     inputRef.current?.focus();
@@ -65,99 +77,52 @@ export default function CassiePage() {
     if (!content || busy) return;
     setInput("");
 
-    // Check API key
-    if (!apiKey) {
-      setMessages(prev => [
-        ...prev,
-        { role: "assistant" as const, content: "⚠️ Cassie AI is not configured yet. The admin needs to add an **Anthropic API key** to the frontend `.env` file (`VITE_ANTHROPIC_API_KEY`)." },
-      ]);
-      return;
-    }
-
-    const history = [...messages, { role: "user" as const, content }];
-    setMessages(history);
-    // Append empty placeholder for streaming
-    setMessages(prev => [...prev, { role: "assistant", content: "" }]);
+    const userMsg: Msg = { role: "user", content };
+    setMessages(prev => [...prev, userMsg, { role: "assistant", content: "" }]);
     setBusy(true);
 
     try {
-      const trimmed = history.slice(-MAX_HISTORY);
-      const res = await fetch("https://api.anthropic.com/v1/messages", {
+      const res = await fetch(CASSIE_API, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-api-key": apiKey,
-          "anthropic-version": "2023-06-01",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          model: MODEL,
-          max_tokens: MAX_TOKENS,
-          stream: true,
-          system: SYSTEM,
-          messages: trimmed.map(m => ({ role: m.role, content: m.content })),
+          user_id:    profile?.user_id ?? "anonymous",
+          session_id: sessionId.current,
+          message:    content,
         }),
       });
 
-      if (!res.ok) {
-        const errBody = await res.text().catch(() => "");
-        throw new Error(`API error ${res.status}: ${errBody.slice(0, 200)}`);
+      const data = await res.json() as { reply?: string; error?: string; session_id?: string };
+
+      if (res.status === 429) {
+        setMessages(prev => {
+          const next = [...prev];
+          next[next.length - 1] = { role: "assistant", content: "⏳ Slow down! You're sending too many messages. Wait a moment and try again." };
+          return next;
+        });
+        return;
       }
-      if (!res.body) throw new Error("No response body");
 
-      const reader  = res.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = "";
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split("\n");
-        buffer = lines.pop() ?? "";
-
-        for (const line of lines) {
-          if (!line.startsWith("data: ")) continue;
-          const raw = line.slice(6).trim();
-          if (raw === "[DONE]") break;
-          try {
-            const event = JSON.parse(raw) as {
-              type: string;
-              delta?: { type: string; text?: string };
-            };
-            if (event.type === "content_block_delta" && event.delta?.type === "text_delta" && event.delta.text) {
-              setMessages(prev => {
-                const next = [...prev];
-                next[next.length - 1] = {
-                  role: "assistant",
-                  content: next[next.length - 1].content + event.delta!.text!,
-                };
-                return next;
-              });
-            }
-          } catch {
-            // skip malformed SSE lines
-          }
-        }
-      }
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : "Something went wrong";
+      const reply = data.reply || "Cassie is thinking. Ask again?";
       setMessages(prev => {
         const next = [...prev];
-        next[next.length - 1] = {
-          role: "assistant",
-          content: `Sorry, I hit an error: ${msg}. Please try again 🙏`,
-        };
+        next[next.length - 1] = { role: "assistant", content: reply };
+        return next;
+      });
+    } catch {
+      setMessages(prev => {
+        const next = [...prev];
+        next[next.length - 1] = { role: "assistant", content: "Cassie is thinking. Ask again? 🙏" };
         return next;
       });
     } finally {
       setBusy(false);
       inputRef.current?.focus();
     }
-  }, [input, busy, messages, apiKey]);
+  }, [input, busy, profile?.user_id]);
 
   const handleKey = useCallback((e: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); }
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(); }
   }, [send]);
 
   // ─── Inline bold renderer ───────────────────────────────────────────────
@@ -181,7 +146,7 @@ export default function CassiePage() {
             Cassie <Sparkles size={13} className="text-primary" />
           </h1>
           <p className="text-xs text-muted-foreground">
-            {busy ? "Typing…" : apiKey ? "AI Companion · Online" : "AI · Not configured"}
+            {busy ? "Typing…" : "AI Companion · Online"}
           </p>
         </div>
         <button

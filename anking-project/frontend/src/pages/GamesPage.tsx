@@ -2,8 +2,8 @@ import { useState, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { Gamepad2, Brain, Sparkles, Trophy } from "lucide-react";
-import { TriviaGame, MemoryMatch } from "@/games";
+import { Gamepad2, Sparkles, Trophy, Zap } from "lucide-react";
+import { SnakeGame, MemoryMatch } from "@/games";
 import type { Achievement, LeaderboardEntry } from "@/types";
 
 const RARITY_STYLE: Record<Achievement["rarity"], string> = {
@@ -20,7 +20,7 @@ type Tab = "games" | "achievements" | "leaderboard";
 export default function GamesPage() {
   const { user } = useAuth();
   const [tab, setTab] = useState<Tab>("games");
-  const [selectedGame, setSelectedGame] = useState<"trivia" | "memory" | null>(null);
+  const [selectedGame, setSelectedGame] = useState<"snake" | "memory" | null>(null);
   const [lastScore, setLastScore] = useState<number | null>(null);
 
   const { data: achievements } = useQuery({
@@ -67,25 +67,25 @@ export default function GamesPage() {
   const GameSelector = () => (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
       <button
-        onClick={() => setSelectedGame("trivia")}
+        onClick={() => setSelectedGame("snake")}
         className="post-card p-6 text-left hover:border-primary/30 transition-all group"
       >
         <div className="flex items-center gap-3 mb-3">
-          <div className="w-12 h-12 rounded-xl bg-blue-500/20 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
-            <Brain size={24} className="text-blue-400" />
+          <div className="w-12 h-12 rounded-xl bg-green-500/20 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
+            <Zap size={24} className="text-green-400" />
           </div>
           <div>
-            <h3 className="font-bold text-lg">AnKing Trivia</h3>
-            <p className="text-sm text-muted-foreground">Test your knowledge</p>
+            <h3 className="font-bold text-lg">Snake</h3>
+            <p className="text-sm text-muted-foreground">Classic arcade</p>
           </div>
         </div>
         <p className="text-sm text-muted-foreground">
-          Answer questions about AnKing, tech, science, and more. Earn points for each correct answer!
+          Eat food, grow your snake, and beat your high score. Avoid walls and yourself!
         </p>
         <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
-          <span>🏆 5 questions per round</span>
+          <span>⌨️ Arrow keys / WASD</span>
           <span>·</span>
-          <span>🎯 Multiple categories</span>
+          <span>📱 Swipe on mobile</span>
         </div>
       </button>
 
@@ -116,7 +116,6 @@ export default function GamesPage() {
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-6">
-      {/* Score toast */}
       {lastScore && (
         <div className="fixed top-4 right-4 z-50 animate-fade-in">
           <div className="bg-primary text-black px-4 py-2 rounded-xl shadow-lg font-bold flex items-center gap-2">
@@ -144,13 +143,12 @@ export default function GamesPage() {
         ))}
       </div>
 
-      {/* Games Tab */}
       {tab === "games" && !selectedGame && <GameSelector />}
 
-      {tab === "games" && selectedGame === "trivia" && (
+      {tab === "games" && selectedGame === "snake" && (
         <div className="post-card p-4">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="font-bold">🧠 AnKing Trivia</h3>
+            <h3 className="font-bold">🐍 Snake</h3>
             <button
               onClick={() => setSelectedGame(null)}
               className="text-xs text-muted-foreground hover:text-foreground transition-colors"
@@ -158,7 +156,7 @@ export default function GamesPage() {
               ← Back to games
             </button>
           </div>
-          <TriviaGame onScoreUpdate={handleScoreUpdate} />
+          <SnakeGame onScoreUpdate={handleScoreUpdate} />
         </div>
       )}
 
@@ -177,7 +175,6 @@ export default function GamesPage() {
         </div>
       )}
 
-      {/* Achievements Tab */}
       {tab === "achievements" && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 stagger">
           {achievements?.map(a => (
@@ -198,7 +195,6 @@ export default function GamesPage() {
         </div>
       )}
 
-      {/* Leaderboard Tab */}
       {tab === "leaderboard" && (
         <div className="space-y-2 stagger">
           {leaderboard?.map((entry, i) => (

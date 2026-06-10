@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Sparkles, Rocket, ArrowRight, Star, Users, MessageCircle, Zap, Shield, Globe } from "lucide-react";
+import React from "react";
+import { Sparkles, Rocket, ArrowRight, Star, Zap, Shield, Globe } from "lucide-react";
 import { AnimatedGIF } from "@/components/AnimatedGIF";
 
 // Animated counter component for statistics
@@ -41,7 +42,7 @@ function AnimatedCounter({ target, label }: { target: number; label: string }) {
 }
 
 // Glass card component for features
-function GlassFeatureCard({ icon: Icon, title, desc, delay }: { icon: any; title: string; desc: string; delay: number }) {
+function GlassFeatureCard({ icon: Icon, title, desc, delay }: { icon: React.ElementType; title: string; desc: string; delay: number }) {
   const [isHovered, setIsHovered] = useState(false);
 
   return (

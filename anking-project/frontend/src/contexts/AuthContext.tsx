@@ -13,7 +13,7 @@ interface AuthContextType {
   isOnline:       boolean;
   signOut:        () => Promise<void>;
   refreshProfile: () => Promise<void>;
-  updateTheme:    (theme: string) => Promise<void>;
+  updateTheme:    (_theme: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType>({
@@ -30,7 +30,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(isSupabaseConfigured);
   const [isOnline, setIsOnline] = useState(false);
-  const [presenceChannel, setPresenceChannel] = useState<any>(null);
+  const [presenceChannel, setPresenceChannel] = useState<ReturnType<typeof supabase.channel> | null>(null);
 
   const fetchProfile = useCallback(async (userId: string): Promise<void> => {
     try {
@@ -38,7 +38,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         .from("profiles").select("*").eq("user_id", userId).single();
       if (!error && data) {
         setProfile(data as Profile);
-        // Apply theme from profile
         if (data.theme) {
           applyTheme(data.theme);
         }
@@ -48,6 +47,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       // non-fatal
     }
     setProfile(null);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const refreshProfile = useCallback(async (): Promise<void> => {
@@ -212,6 +212,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         supabase.removeChannel(presenceChannel);
       }
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fetchProfile, setupPresence]);
 
   const isBanned = profile?.is_banned ?? false;
