@@ -176,7 +176,7 @@ export default function Login() {
       
       else {
         const { error } = await supabase.auth.resetPasswordForEmail(emailValue, {
-          redirectTo: `${window.location.origin}/settings/profile`,
+          redirectTo: `${window.location.origin}/reset-password`,
         });
         if (error) throw new Error(getAuthErrorMessage(error));
         setSuccess("Reset instructions sent to your address.");

@@ -147,7 +147,11 @@ export default function Admin() {
     staleTime: 60_000,
     queryFn: async (): Promise<Profile[]> => {
       let q = supabase.from("profiles").select("*").order("created_at",{ascending:false}).limit(50);
-      if (search.trim()) q = q.ilike("username",`%${search.trim()}%`);
+      if (search.trim()) {
+        // Sanitize input to prevent ReDoS / pattern injection via ilike
+        const sanitized = search.trim().replace(/[%_\\]/g, '\\$&');
+        q = q.ilike("username",`%${sanitized}%`);
+      }
       const { data, error } = await q;
       if (error) throw error;
       return (data??[]) as Profile[];

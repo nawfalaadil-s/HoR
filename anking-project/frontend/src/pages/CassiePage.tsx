@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useCallback, type KeyboardEvent } from "react";
 import { AnimatedGIF } from "@/components/AnimatedGIF";
 import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
 import { Send, RefreshCw, Sparkles } from "lucide-react";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -29,13 +30,15 @@ export default function CassiePage() {
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   // Persist session_id across refreshes so history stays linked
-  const sessionId = useRef<string>(() => {
-    try {
-      const stored = sessionStorage.getItem(SESSION_STORAGE_KEY);
-      if (stored) return stored;
-    } catch { /* ignore */ }
-    return crypto.randomUUID();
-  });
+  const sessionId = useRef<string>(
+    (() => {
+      try {
+        return sessionStorage.getItem(SESSION_STORAGE_KEY) || crypto.randomUUID();
+      } catch {
+        return crypto.randomUUID();
+      }
+    })()
+  );
   // Store session_id on first use
   useEffect(() => {
     try { sessionStorage.setItem(SESSION_STORAGE_KEY, sessionId.current); } catch { /* ignore */ }
@@ -82,9 +85,16 @@ export default function CassiePage() {
     setBusy(true);
 
     try {
+      // Get current Supabase session for auth token
+      const { data: { session } } = await supabase.auth.getSession();
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      if (session?.access_token) {
+        headers["Authorization"] = `Bearer ${session.access_token}`;
+      }
+
       const res = await fetch(CASSIE_API, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify({
           user_id:    profile?.user_id ?? "anonymous",
           session_id: sessionId.current,

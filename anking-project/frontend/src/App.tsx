@@ -14,6 +14,8 @@ import PublicInfoPage from "@/pages/PublicInfoPage";
 import AdminLogin from "@/pages/AdminLogin";
 import CassieBubble from "@/components/CassieBubble";
 import Login from "./pages/Login";
+import { ForgotPassword } from "./pages/ForgotPassword";
+import { ResetPassword } from "./pages/ResetPassword";
 import NotFound from "./pages/NotFound";
 import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
 
@@ -97,70 +99,10 @@ function ThemeSync() {
   return null;
 }
 
-// ─── Online Presence Tracker Component ───────────────────────────────────────
-function OnlinePresenceTracker() {
-  const { user } = useAuth();
-
-  useEffect(() => {
-    if (!user) return;
-
-    let channel: any = null;
-    let heartbeatInterval: ReturnType<typeof setInterval> | null = null;
-
-    const setupPresence = async () => {
-      // Create a unique channel for online users
-      channel = supabase.channel('online-users', {
-        config: {
-          presence: {
-            key: user.id,
-          },
-        },
-      });
-
-      // Handle presence sync
-      channel.on('presence', { event: 'sync' }, () => {
-        const state = channel.presenceState();
-        console.log('Online users:', Object.keys(state).length);
-      });
-
-      // Subscribe to the channel
-      await channel.subscribe(async (status) => {
-        if (status === 'SUBSCRIBED') {
-          // Track the current user as online
-          await channel.track({
-            user_id: user.id,
-            online_at: new Date().toISOString(),
-            username: user.email?.split('@')[0] || 'user',
-          });
-        }
-      });
-
-      // Heartbeat: Update presence every 30 seconds
-      heartbeatInterval = setInterval(async () => {
-        if (channel && user) {
-          await channel.track({
-            user_id: user.id,
-            online_at: new Date().toISOString(),
-            last_seen: new Date().toISOString(),
-          });
-        }
-      }, 30000);
-    };
-
-    setupPresence();
-
-    // Cleanup on unmount
-    return () => {
-      if (heartbeatInterval) clearInterval(heartbeatInterval);
-      if (channel) {
-        channel.untrack();
-        supabase.removeChannel(channel);
-      }
-    };
-  }, [user]);
-
-  return null;
-}
+// ─── Online Presence Tracker (Removed - Duplicate of AuthContext) ─────────────
+// Presence tracking is handled centrally in AuthContext.tsx to avoid
+// duplicate Realtime channels, memory leaks, and conflicting presence state.
+// See: AuthContext.tsx → setupPresence()
 
 const ProtectedLayoutPage = ({ children }: { children: ReactNode }) => (
   <ProtectedRoute>
@@ -258,8 +200,7 @@ const App = () => {
           <LanguageProvider>
           {/* Theme Sync - applies theme from AuthContext profile */}
           <ThemeSync />
-          {/* Online Presence Tracker */}
-          <OnlinePresenceTracker />
+          {/* Online Presence Tracker handled by AuthContext */}
           <Toaster />
           <Sonner />
           <BrowserRouter
@@ -277,6 +218,8 @@ const App = () => {
                 />
                 <Route path="/landing" element={<Index />} />
                 <Route path="/login" element={<Login />} />
+                <Route path="/forgot-password" element={<ForgotPassword />} />
+                <Route path="/reset-password" element={<ResetPassword />} />
                 <Route path="/admin/login" element={<AdminLogin />} />
                 <Route
                   path="/admin"

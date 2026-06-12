@@ -259,12 +259,12 @@ END $$;
 -- SECTION 10: GRANT PERMISSIONS
 -- ============================================================================
 
--- Grant table permissions to authenticated users
-GRANT SELECT, INSERT, UPDATE, DELETE ON public.reports TO authenticated;
-GRANT SELECT, INSERT, UPDATE, DELETE ON public.user_bans TO authenticated;
+-- Grant table permissions to authenticated users (Least-privilege)
+GRANT SELECT, INSERT ON public.reports TO authenticated;
+GRANT SELECT ON public.user_bans TO authenticated;
 GRANT SELECT, INSERT ON public.moderation_log TO authenticated;
-GRANT SELECT, INSERT, UPDATE, DELETE ON public.report_notes TO authenticated;
-GRANT SELECT, INSERT, UPDATE, DELETE ON public.comments TO authenticated;
+GRANT SELECT, INSERT ON public.report_notes TO authenticated;
+GRANT SELECT, INSERT ON public.comments TO authenticated;
 
 -- Grant sequence permissions if any sequences exist
 GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO authenticated;

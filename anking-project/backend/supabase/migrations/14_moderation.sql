@@ -519,7 +519,6 @@ CREATE OR REPLACE VIEW public.active_bans_view AS
 SELECT 
   p.user_id,
   p.username,
-  p.email,
   ub.reason as ban_reason,
   ub.is_permanent,
   ub.expires_at,
@@ -530,13 +529,14 @@ WHERE p.is_banned = true AND ub.lifted_at IS NULL
 ORDER BY ub.created_at DESC;
 
 -- ──────────────────────────────────────────────────────────
--- 14. GRANT PERMISSIONS
+-- 14. GRANT PERMISSIONS (Least-privilege: SELECT & INSERT only)
+--     UPDATE/DELETE handled via RLS policies and SECURITY DEFINER functions
 -- ──────────────────────────────────────────────────────────
-GRANT ALL ON public.reports TO authenticated;
-GRANT ALL ON public.user_bans TO authenticated;
-GRANT ALL ON public.moderation_log TO authenticated;
-GRANT ALL ON public.comments TO authenticated;
-GRANT ALL ON public.report_notes TO authenticated;
+GRANT SELECT, INSERT ON public.reports TO authenticated;
+GRANT SELECT ON public.user_bans TO authenticated;
+GRANT SELECT, INSERT ON public.moderation_log TO authenticated;
+GRANT SELECT, INSERT ON public.comments TO authenticated;
+GRANT SELECT, INSERT ON public.report_notes TO authenticated;
 
 GRANT SELECT ON public.pending_reports_view TO authenticated;
 GRANT SELECT ON public.active_bans_view TO authenticated;

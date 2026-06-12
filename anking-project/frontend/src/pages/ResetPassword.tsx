@@ -14,25 +14,62 @@ export function ResetPassword() {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [isValidToken, setIsValidToken] = useState(true);
+  const [isRecoveryMode, setIsRecoveryMode] = useState(false);
+  const [checkingToken, setCheckingToken] = useState(true);
 
   useEffect(() => {
-    const hashParams = new URLSearchParams(window.location.hash.substring(1));
-    const accessToken = hashParams.get('access_token');
-    const type = hashParams.get('type');
+    let cancelled = false;
 
-    if (!accessToken || type !== 'recovery') {
-      setIsValidToken(false);
-      setError('Invalid or expired reset link. Please request a new one.');
-    } else {
-      supabase.auth.setSession({
-        access_token: accessToken,
-        refresh_token: hashParams.get('refresh_token') || '',
-      }).catch(() => {
-        setIsValidToken(false);
-        setError('Failed to verify reset link. Please request a new one.');
-      });
-    }
+    const checkRecoverySession = async () => {
+      try {
+        // Check the current URL hash for a recovery token
+        const hashParams = new URLSearchParams(window.location.hash.substring(1));
+        const type = hashParams.get('type');
+        const accessToken = hashParams.get('access_token');
+        const hasRecoveryHash = type === 'recovery' && !!accessToken;
+
+        if (hasRecoveryHash) {
+          // Set session from hash so AuthContext and updateUser work
+          const { error: sessionError } = await supabase.auth.setSession({
+            access_token: accessToken,
+            refresh_token: hashParams.get('refresh_token') || '',
+          });
+          if (!cancelled) {
+            if (sessionError) {
+              setError('Invalid or expired reset link. Please request a new one.');
+            } else {
+              setIsRecoveryMode(true);
+            }
+            setCheckingToken(false);
+          }
+          return;
+        }
+
+        // No hash — detectSessionInUrl may have already processed and cleared it.
+        // If we have a session, we're on /reset-password, so enter recovery mode.
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session?.user) {
+          if (!cancelled) {
+            setIsRecoveryMode(true);
+            setCheckingToken(false);
+          }
+          return;
+        }
+
+        // No hash, no session — user navigated here without a reset link
+        if (!cancelled) {
+          setError('No reset token found. Please request a new password reset link.');
+          setCheckingToken(false);
+        }
+      } catch {
+        if (!cancelled) {
+          setError('Failed to verify reset link. Please request a new one.');
+          setCheckingToken(false);
+        }
+      }
+    };
+
+    checkRecoverySession();
   }, []);
 
   const handleResetPassword = async (e: React.FormEvent) => {
@@ -56,9 +93,12 @@ export function ResetPassword() {
     try {
       const { error } = await supabase.auth.updateUser({ password: newPassword });
       if (error) throw error;
-      setMessage('Password updated successfully! Redirecting...');
-      await supabase.auth.signOut();
-      setTimeout(() => navigate('/login'), 2000);
+      setMessage('Password updated successfully! Redirecting to sign in...');
+      // Sign out after successful password update so user can log in with new password
+      setTimeout(async () => {
+        await supabase.auth.signOut();
+        navigate('/login');
+      }, 2000);
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -66,20 +106,42 @@ export function ResetPassword() {
     }
   };
 
-  if (!isValidToken) {
+  if (checkingToken) {
     return (
-      <div className="min-h-screen cosmic-bg flex items-center justify-center px-4">
+      <div className="min-h-screen cosmic-bg overflow-hidden">
         <BackgroundStars />
         <FloatingOrbs />
-        <div className="relative z-10 max-w-md w-full">
+        <div className="relative z-10 min-h-screen flex items-center justify-center px-4">
           <GlassCard className="p-8 text-center">
-            <div className="text-5xl mb-4">⚠️</div>
-            <h1 className="font-orbitron text-xl font-bold gradient-text mb-2">Invalid Reset Link</h1>
-            <p className="text-cosmic-text/60 text-sm mb-6">{error}</p>
-            <Link to="/login" className="inline-block px-5 py-2 rounded-full bg-gradient-to-r from-cosmic-terracotta to-cosmic-gold text-cosmic-space font-semibold text-sm hover:opacity-90 transition-opacity">
-              Request New Link
-            </Link>
+            <div className="w-10 h-10 border-2 border-cosmic-gold border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+            <p className="text-cosmic-text/50 text-sm">Verifying reset link...</p>
           </GlassCard>
+        </div>
+      </div>
+    );
+  }
+
+  if (!isRecoveryMode) {
+    return (
+      <div className="min-h-screen cosmic-bg overflow-hidden">
+        <BackgroundStars />
+        <FloatingOrbs />
+        <div className="relative z-10 min-h-screen flex items-center justify-center px-4">
+          <div className="max-w-md w-full">
+            <GlassCard className="p-8 text-center">
+              <div className="text-5xl mb-4">⚠️</div>
+              <h1 className="font-orbitron text-xl font-bold gradient-text mb-2">Invalid Reset Link</h1>
+              <p className="text-cosmic-text/60 text-sm mb-6">{error || 'Invalid or expired reset link.'}</p>
+              <Link to="/forgot-password" className="inline-block px-5 py-2 rounded-full bg-gradient-to-r from-cosmic-terracotta to-cosmic-gold text-cosmic-space font-semibold text-sm hover:opacity-90 transition-opacity">
+                Request New Link
+              </Link>
+              <div className="mt-4">
+                <Link to="/login" className="text-cosmic-text/40 hover:text-cosmic-gold text-xs font-mono tracking-wider transition-colors">
+                  ← Back to Sign In
+                </Link>
+              </div>
+            </GlassCard>
+          </div>
         </div>
       </div>
     );
