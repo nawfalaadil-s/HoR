@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # ──────────────────────────────────────────────────────────
-# AnKing Frontend — One-command setup
+# House of Ravana Frontend — One-command setup
 # Usage: bash setup.sh
 # ──────────────────────────────────────────────────────────
 set -e
 GREEN='\033[0;32m'; CYAN='\033[0;36m'; RESET='\033[0m'
 
-echo -e "${CYAN}━━━  AnKing Frontend Setup  ━━━${RESET}"
+echo -e "${CYAN}━━━  House of Ravana Frontend Setup  ━━━${RESET}"
 
 # 1. Check Node
 node_version=$(node -v 2>/dev/null | cut -d'v' -f2 | cut -d'.' -f1)

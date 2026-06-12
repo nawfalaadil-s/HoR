@@ -46,8 +46,8 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       <aside className="hidden md:flex flex-col w-16 lg:w-60 min-h-screen border-r border-border/50 px-2 py-4 gap-1 sticky top-0 h-screen overflow-y-auto shrink-0">
         {/* Logo */}
         <div className="flex items-center gap-2 px-3 py-2 mb-4">
-          <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-black font-bold text-sm">A</div>
-          <span className="font-bold text-lg hidden lg:block bg-gradient-to-r from-primary to-purple-400 bg-clip-text text-transparent">AnKing</span>
+          <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-black font-bold text-sm">H</div>
+          <span className="font-bold text-lg hidden lg:block bg-gradient-to-r from-primary to-purple-400 bg-clip-text text-transparent">House of Ravana</span>
         </div>
 
         {/* Nav items */}

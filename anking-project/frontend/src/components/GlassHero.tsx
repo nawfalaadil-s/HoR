@@ -135,7 +135,7 @@ export default function Index() {
               </div>
               <div>
                 <span className="font-orbitron font-bold text-xl bg-gradient-to-r from-cosmic-text to-cosmic-gold bg-clip-text text-transparent">
-                  ANKING
+                  HOUSE OF RAVANA
                 </span>
                 <p className="text-[9px] text-cosmic-text/30 font-mono tracking-wider">COSMIC EDITION</p>
               </div>
@@ -279,7 +279,7 @@ export default function Index() {
       <footer className="relative border-t border-cosmic-gold/10 py-8 px-4 mt-8">
         <div className="max-w-6xl mx-auto flex flex-wrap justify-between items-center gap-4">
           <div className="flex items-center gap-4">
-            <span className="font-orbitron text-sm text-cosmic-text/30">ANKING</span>
+            <span className="font-orbitron text-sm text-cosmic-text/30">HOUSE OF RAVANA</span>
             <span className="text-cosmic-text/20">✦</span>
             <span className="font-mono text-[10px] text-cosmic-text/30">COSMIC EDITION</span>
           </div>
@@ -291,7 +291,7 @@ export default function Index() {
             ))}
           </div>
           <p className="font-mono text-[10px] text-cosmic-text/20">
-            © 2026 AnKing. Made with 🚀 in India.
+            © 2026 House of Ravana. Made with 🚀 in India.
           </p>
         </div>
       </footer>

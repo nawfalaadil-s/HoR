@@ -246,7 +246,7 @@ export default function AdminLogin() {
                     </label>
                     <input 
                       type="email" 
-                      placeholder="editor@anking.app" 
+                      placeholder="editor@houseofravana.app" 
                       value={email}
                       onChange={e => setEmail(e.target.value.trim())} 
                       required

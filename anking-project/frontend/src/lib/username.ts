@@ -25,7 +25,7 @@ const ADJECTIVES = [
 
 const RESERVED_NAMES = new Set([
   "admin", "administrator", "moderator", "mod", "staff", "support",
-  "system", "official", "anking", "cassie", "houseofravana", "ravana",
+  "system", "official", "cassie", "houseofravana", "ravana",
   "root", "superuser", "test", "null", "undefined", "api", "help",
   "security", "privacy", "terms", "about", "login", "signup", "settings",
   "home", "explore", "messages", "notifications", "profile", "dashboard",

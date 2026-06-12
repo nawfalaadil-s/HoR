@@ -177,7 +177,7 @@ const SupabaseConfigError = () => (
     <div className="cosmic-card p-8 max-w-xl text-center">
       <h1 className="text-3xl font-bold text-cosmic-text mb-4">Missing Supabase configuration</h1>
       <p className="text-cosmic-text/70 mb-6">
-        Your frontend needs Supabase environment variables in <code className="rounded bg-black/20 px-2 py-1">anking-project/frontend/.env</code>.
+        Your frontend needs Supabase environment variables in <code className="rounded bg-black/20 px-2 py-1">frontend/.env</code>.
       </p>
       <pre className="whitespace-pre-wrap rounded-xl border border-cosmic-gold/20 bg-black/20 p-4 text-left text-sm text-cosmic-text/80">
 VITE_SUPABASE_URL=https://YOUR_PROJECT_ID.supabase.co

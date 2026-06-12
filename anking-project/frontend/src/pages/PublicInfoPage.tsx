@@ -13,21 +13,21 @@ const CONTENT: Record<string, {
   sections?: { title: string; content: string }[];
 }> = {
   about: {
-    title: "About AnKing",
+    title: "About House of Ravana",
     icon: Sparkles,
     color: "from-cosmic-terracotta to-cosmic-gold",
-    body: `AnKing is a privacy-first social platform built for the modern web. We believe social media should be a place for genuine human connection — without ads, without tracking, and without selling your data.\n\nBuilt with love in India 🇮🇳, AnKing supports multilingual communication, PWA installation on all devices, and an AI companion called Cassie to help you make the most of your experience.\n\nOur mission: give people a social space that respects their dignity, privacy, and time.`,
+    body: `House of Ravana is a privacy-first social platform built for the modern web. We believe social media should be a place for genuine human connection — without ads, without tracking, and without selling your data.\n\nBuilt with love in India 🇮🇳, House of Ravana supports multilingual communication, PWA installation on all devices, and an AI companion called Cassie to help you make the most of your experience.\n\nOur mission: give people a social space that respects their dignity, privacy, and time.`,
     sections: [
       { title: "Our Vision", content: "Create a digital public square where everyone can express themselves freely without fear of surveillance or manipulation." },
       { title: "Core Values", content: "Privacy, Transparency, Community, Innovation, and Accessibility for all users worldwide." },
-      { title: "Open Source", content: "AnKing is built on open-source technologies and we believe in transparency at every level." }
+      { title: "Open Source", content: "House of Ravana is built on open-source technologies and we believe in transparency at every level." }
     ]
   },
   terms: {
     title: "Terms of Service",
     icon: FileText,
     color: "from-blue-500 to-cyan-500",
-    body: `By using AnKing, you agree to use the platform responsibly and lawfully. You must be at least 13 years old. You retain ownership of your content. We reserve the right to suspend accounts that violate community guidelines including spam, harassment, or illegal activity.\n\nAnKing is provided "as is" without warranties. We may update these terms with notice.`,
+    body: `By using House of Ravana, you agree to use the platform responsibly and lawfully. You must be at least 13 years old. You retain ownership of your content. We reserve the right to suspend accounts that violate community guidelines including spam, harassment, or illegal activity.\n\nHouse of Ravana is provided "as is" without warranties. We may update these terms with notice.`,
     sections: [
       { title: "User Responsibilities", content: "Respect other users, don't spam, don't post illegal content, and follow community guidelines." },
       { title: "Content Ownership", content: "You retain all rights to your content. We only need permission to display it on our platform." },
@@ -38,7 +38,7 @@ const CONTENT: Record<string, {
     title: "Privacy Policy",
     icon: Shield,
     color: "from-emerald-500 to-teal-500",
-    body: `AnKing collects only the data needed to operate the platform: your email (for authentication), profile information you provide, and content you post.\n\nWe do not sell your data. We do not run ads. We do not track you across the web.\n\nYour data is stored securely via Supabase (hosted on AWS) and is encrypted at rest and in transit. You can delete your account and all associated data at any time from Settings.`,
+    body: `House of Ravana collects only the data needed to operate the platform: your email (for authentication), profile information you provide, and content you post.\n\nWe do not sell your data. We do not run ads. We do not track you across the web.\n\nYour data is stored securely via Supabase (hosted on AWS) and is encrypted at rest and in transit. You can delete your account and all associated data at any time from Settings.`,
     sections: [
       { title: "Data Collection", content: "We only collect essential data: email, profile info, and your posts." },
       { title: "Data Usage", content: "Your data is used only to provide and improve the platform experience." },
@@ -53,14 +53,14 @@ const CONTENT: Record<string, {
     sections: [
       { title: "Account Issues", content: "Reset password via login page or contact support for username changes." },
       { title: "Cassie AI", content: "Your AI companion is available 24/7 to help with platform questions." },
-      { title: "Technical Support", content: "Email support@anking.app for technical assistance." }
+      { title: "Technical Support", content: "Email support@houseofravana.app for technical assistance." }
     ]
   },
   report: {
     title: "Report an Issue",
     icon: AlertTriangle,
     color: "from-red-500 to-orange-500",
-    body: `To report a bug, abusive content, or a safety concern:\n\n1. Describe the issue clearly.\n2. Include the username or post URL if applicable.\n3. Send your report to: support@anking.app\n\nWe take all reports seriously and will respond within 48 hours.`,
+    body: `To report a bug, abusive content, or a safety concern:\n\n1. Describe the issue clearly.\n2. Include the username or post URL if applicable.\n3. Send your report to: support@houseofravana.app\n\nWe take all reports seriously and will respond within 48 hours.`,
     sections: [
       { title: "Report Categories", content: "Bug reports, abusive content, safety concerns, and policy violations." },
       { title: "Response Time", content: "We aim to respond to all reports within 48 hours." },
@@ -225,7 +225,7 @@ export default function PublicInfoPage({ section }: { section: keyof typeof CONT
             <p className="text-cosmic-text/50 text-sm mb-4">
               Can't find what you're looking for? Reach out to our support team.
             </p>
-            <GlassButton variant="gradient" onClick={() => window.location.href = "mailto:support@anking.app"}>
+            <GlassButton variant="gradient" onClick={() => window.location.href = "mailto:support@houseofravana.app"}>
               Contact Support
               <ArrowLeft size={14} className="rotate-180" />
             </GlassButton>
@@ -251,7 +251,7 @@ export default function PublicInfoPage({ section }: { section: keyof typeof CONT
             <span className="w-1 h-1 rounded-full bg-cosmic-gold animate-pulse" />
           </span>
           <span className="font-mono text-[8px] text-cosmic-text/30">
-            © {new Date().getFullYear()} AnKing
+            © {new Date().getFullYear()} House of Ravana
           </span>
         </div>
       </footer>

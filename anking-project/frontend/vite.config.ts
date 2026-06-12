@@ -32,8 +32,8 @@ export default defineConfig((_env) => ({
         ],
       },
       manifest: {
-        name: "AnKing",
-        short_name: "AnKing",
+        name: "House of Ravana",
+        short_name: "House of Ravana",
         description: "Privacy-first social platform with multilingual support and Cassie AI",
         start_url: "/",
         display: "standalone",
@@ -41,8 +41,8 @@ export default defineConfig((_env) => ({
         theme_color: "#0a0c10",
         orientation: "portrait-primary",
         icons: [
-          { src: "/android-chrome-192x192.png", sizes: "192x192", type: "image/png" },
-          { src: "/android-chrome-512x512.png",  sizes: "512x512",  type: "image/png", purpose: "maskable" },
+          { src: "/android-chrome-192x192.svg", sizes: "192x192", type: "image/svg+xml" },
+          { src: "/android-chrome-512x512.svg",  sizes: "512x512",  type: "image/svg+xml", purpose: "maskable" },
         ],
       },
     }),

@@ -1,4 +1,4 @@
-# AnKing - Supabase Backend Setup Guide
+# House of Ravana - Supabase Backend Setup Guide
 
 ## Complete Setup Instructions to Fix Login Issues
 

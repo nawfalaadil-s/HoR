@@ -11,7 +11,7 @@ interface Msg { role: "user" | "assistant"; content: string; }
 const CASSIE_API = import.meta.env.VITE_CASSIE_API_URL as string || "/api/cassie/chat";
 
 const STARTERS: readonly string[] = [
-  "How does AnKing protect my privacy? 🔒",
+  "How does House of Ravana protect my privacy? 🔒",
   "What can I do here? 🌟",
   "How do I earn achievements? 🏆",
   "Tell me something interesting! 😄",
@@ -22,7 +22,7 @@ const SESSION_STORAGE_KEY = "cassie_session_id";
 // ─── Component ───────────────────────────────────────────────────────────────
 export default function CassiePage() {
   const { profile } = useAuth();
-  const greeting = `Hey ${profile?.display_name || profile?.username || "there"}! 👋 I'm **Cassie**, your AnKing companion. What's on your mind? ✨`;
+  const greeting = `Hey ${profile?.display_name || profile?.username || "there"}! 👋 I'm **Cassie**, your House of Ravana companion. What's on your mind? ✨`;
 
   const [messages, setMessages] = useState<Msg[]>([
     { role: "assistant", content: greeting },

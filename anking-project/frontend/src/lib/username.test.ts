@@ -84,7 +84,7 @@ describe('Username Reserved Names', () => {
   it('reserves system names', () => {
     expect(isReserved('support')).toBe(true);
     expect(isReserved('mod')).toBe(true);
-    expect(isReserved('anking')).toBe(true);
+    expect(isReserved('houseofravana')).toBe(true);
   });
 
   it('regular names are not reserved', () => {

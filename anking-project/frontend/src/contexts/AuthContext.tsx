@@ -236,8 +236,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           )}
           <p className="text-xs text-cosmic-text/40 mb-6">
             If you believe this is a mistake, contact{" "}
-            <a href="mailto:support@anking.app" className="text-cosmic-gold hover:underline">
-              support@anking.app
+            <a href="mailto:support@houseofravana.app" className="text-cosmic-gold hover:underline">
+              support@houseofravana.app
             </a>
           </p>
           <button onClick={signOut}

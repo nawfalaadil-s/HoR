@@ -33,13 +33,13 @@ const SETTINGS_ITEMS: { label: string; icon: ElementType; to: string }[] = [
 
 const INFO_CONTENT: Record<string, { title: string; body: string }> = {
   privacy:       { title: "Privacy Settings",  body: "Your account is private by default. Only your followers can see your posts." },
-  security:      { title: "Security",          body: "Keep your account safe:\n• Use a strong, unique password\n• Never share your credentials\n• Log out on shared devices\n\nTo delete your account, contact support@anking.app" },
-  accessibility: { title: "Accessibility",     body: "AnKing supports screen readers, keyboard navigation, high contrast, and system font scaling." },
+  security:      { title: "Security",          body: "Keep your account safe:\n• Use a strong, unique password\n• Never share your credentials\n• Log out on shared devices\n\nTo delete your account, contact support@houseofravana.app" },
+  accessibility: { title: "Accessibility",     body: "House of Ravana supports screen readers, keyboard navigation, high contrast, and system font scaling." },
   help:          { title: "Help",              body: "Common questions:\n\n• Reset password: use 'Forgot Password' on the login page.\n• Delete account: Settings → Security → contact support.\n• Report abuse: use the Report page." },
-  report:        { title: "Report an Issue",   body: "Email: support@anking.app\n\nInclude:\n1. What happened\n2. Username or post URL\n3. Screenshots if possible\n\nWe respond within 48 hours." },
-  terms:         { title: "Terms of Service",  body: "By using AnKing you agree to use it lawfully. You own your content. We may suspend accounts violating guidelines." },
+  report:        { title: "Report an Issue",   body: "Email: support@houseofravana.app\n\nInclude:\n1. What happened\n2. Username or post URL\n3. Screenshots if possible\n\nWe respond within 48 hours." },
+  terms:         { title: "Terms of Service",  body: "By using House of Ravana you agree to use it lawfully. You own your content. We may suspend accounts violating guidelines." },
   "privacy-policy": { title: "Privacy Policy", body: "We collect only what's needed to run the platform. We never sell your data or show ads. Data is encrypted via Supabase." },
-  about:         { title: "About AnKing",      body: "AnKing is a privacy-first social platform built in India 🇮🇳.\n\nNo ads. No tracking. No data selling.\n\nFeatures: multilingual support, AI companion Cassie, gamification, and PWA." },
+  about:         { title: "About House of Ravana",      body: "House of Ravana is a privacy-first social platform built in India 🇮🇳.\n\nNo ads. No tracking. No data selling.\n\nFeatures: multilingual support, AI companion Cassie, gamification, and PWA." },
 };
 
 // ─── Sub-components ───────────────────────────────────────────────────────────

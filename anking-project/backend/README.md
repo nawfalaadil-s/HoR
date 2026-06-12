@@ -1,4 +1,4 @@
-# AnKing — Backend Setup (Supabase)
+# House of Ravana — Backend Setup (Supabase)
 
 ## Quick Start
 

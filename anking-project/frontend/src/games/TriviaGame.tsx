@@ -13,10 +13,10 @@ interface Question {
 const QUESTIONS: Question[] = [
   { question: "What planet is known as the Red Planet?", options: ["Venus", "Mars", "Jupiter", "Saturn"], correctIndex: 1, category: "Science" },
   { question: "What is the capital of India?", options: ["Mumbai", "New Delhi", "Kolkata", "Chennai"], correctIndex: 1, category: "Geography" },
-  { question: "Which language is primarily used for AnKing frontend?", options: ["Python", "Java", "TypeScript", "C++"], correctIndex: 2, category: "Tech" },
+  { question: "Which language is primarily used for House of Ravana frontend?", options: ["Python", "Java", "TypeScript", "C++"], correctIndex: 2, category: "Tech" },
   { question: "What does 'PWA' stand for?", options: ["Private Web App", "Progressive Web App", "Public Web Access", "Personal Web Assistant"], correctIndex: 1, category: "Tech" },
-  { question: "Who developed AnKing?", options: ["Google", "Microsoft", "House of Ravana", "Meta"], correctIndex: 2, category: "AnKing" },
-  { question: "What is Cassie?", options: ["A game", "An AI companion", "A database", "A CSS framework"], correctIndex: 1, category: "AnKing" },
+  { question: "Who developed this platform?", options: ["Google", "Microsoft", "House of Ravana", "Meta"], correctIndex: 2, category: "House of Ravana" },
+  { question: "What is Cassie?", options: ["A game", "An AI companion", "A database", "A CSS framework"], correctIndex: 1, category: "House of Ravana" },
   { question: "Which gas do plants absorb?", options: ["Oxygen", "Nitrogen", "Carbon Dioxide", "Hydrogen"], correctIndex: 2, category: "Science" },
   { question: "What is the smallest continent?", options: ["Europe", "Australia", "Antarctica", "South America"], correctIndex: 1, category: "Geography" },
   { question: "What is Supabase?", options: ["A CSS library", "A backend-as-a-service", "A font", "A game engine"], correctIndex: 1, category: "Tech" },

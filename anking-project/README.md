@@ -1,4 +1,4 @@
-# AnKing — Privacy-First Social Platform
+# House of Ravana — Privacy-First Social Platform
 
 > Full-stack social media platform built for India 🇮🇳
 > Stack: React · Vite · TypeScript · Tailwind CSS · shadcn/ui · Supabase · Cassie AI
@@ -118,4 +118,4 @@ See `frontend/README.md` for full frontend documentation.
 
 ## License
 
-MIT © AnKing. Made with ❤️ in India.
+MIT © House of Ravana. Made with ❤️ in India.

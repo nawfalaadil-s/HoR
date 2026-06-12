@@ -1,4 +1,4 @@
-# AnKing — Frontend
+# House of Ravana — Frontend
 
 React + Vite + TypeScript + Tailwind CSS + shadcn/ui + Supabase
 
