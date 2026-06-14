@@ -17,7 +17,7 @@ import {
   Users,
   Zap,
 } from "lucide-react";
-import { useProfile, useUserPosts, useFollow } from "@/hooks";
+import { useProfile, useUserPosts, useFollow, useUserAchievements } from "@/hooks";
 import { useAuth } from "@/contexts/AuthContext";
 import { formatRelativeTime } from "@/lib/utils";
 import ReportModal from "@/components/ReportModal";
@@ -44,12 +44,7 @@ const reputationTiers = [
   { min: 0, label: "Rising Voice", tone: "text-cosmic-text/70" },
 ];
 
-const badgeBlueprints = [
-  { label: "Verified Signal", icon: Shield, detail: "Trusted account", color: "from-emerald-400/25 to-cosmic-gold/10" },
-  { label: "Community Spark", icon: Users, detail: "High engagement", color: "from-cosmic-terracotta/25 to-cosmic-gold/10" },
-  { label: "Streak Keeper", icon: Zap, detail: "Consistent activity", color: "from-amber-300/20 to-cosmic-terracotta/10" },
-  { label: "Idea Laureate", icon: Award, detail: "Quality dispatches", color: "from-cosmic-gold/25 to-white/5" },
-];
+
 
 export default function UserProfile() {
   const { userId } = useParams<{ userId: string }>();
@@ -57,6 +52,7 @@ export default function UserProfile() {
   const { user } = useAuth();
   const { data: profile, isLoading } = useProfile(userId);
   const { data: posts } = useUserPosts(userId);
+  const { data: achievements } = useUserAchievements(userId);
   const { isFollowing, toggle, busy } = useFollow(userId);
   const [reporting, setReporting] = useState(false);
 
@@ -248,19 +244,22 @@ export default function UserProfile() {
                 <Award className="text-cosmic-gold" />
               </div>
               <div className="grid sm:grid-cols-2 gap-3">
-                {badgeBlueprints.map(({ label, icon: Icon, detail, color }) => (
-                  <div key={label} className={`rounded-2xl border border-cosmic-gold/10 bg-gradient-to-br ${color} p-4 transition-all duration-300 hover:-translate-y-1 hover:border-cosmic-gold/35`}>
+                {achievements?.map(({ id, name, description }) => (
+                  <div key={id} className={`rounded-2xl border border-cosmic-gold/10 bg-gradient-to-br from-cosmic-gold/25 to-white/5 p-4 transition-all duration-300 hover:-translate-y-1 hover:border-cosmic-gold/35`}>
                     <div className="flex items-center gap-3">
                       <div className="h-10 w-10 rounded-xl bg-cosmic-space/50 border border-cosmic-gold/15 flex items-center justify-center">
-                        <Icon size={18} className="text-cosmic-gold" />
+                        <Award size={18} className="text-cosmic-gold" />
                       </div>
                       <div>
-                        <p className="font-orbitron text-sm text-cosmic-text">{label}</p>
-                        <p className="text-xs text-cosmic-text/45">{detail}</p>
+                        <p className="font-orbitron text-sm text-cosmic-text">{name}</p>
+                        <p className="text-xs text-cosmic-text/45 line-clamp-2">{description}</p>
                       </div>
                     </div>
                   </div>
                 ))}
+                {(!achievements || achievements.length === 0) && (
+                  <p className="text-cosmic-text/45 text-sm py-2">No achievements earned yet.</p>
+                )}
               </div>
             </GlassCard>
 

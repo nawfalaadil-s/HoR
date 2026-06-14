@@ -55,6 +55,7 @@ export default function AdminLogin() {
     try {
       if (!emailValue) throw new Error("Enter the admin email address.");
       if (!password) throw new Error("Enter the admin password.");
+      if (password.length < 8) throw new Error("Password must be at least 8 characters long.");
 
       const { data, error } = await supabase.auth.signInWithPassword({
         email: emailValue,
@@ -239,7 +240,7 @@ export default function AdminLogin() {
                   </div>
                 )}
 
-                <form onSubmit={handle} noValidate className="space-y-5">
+                <form onSubmit={handle} className="space-y-5">
                   <div className="group">
                     <label className="block font-mono text-[10px] tracking-wider text-cosmic-gold uppercase mb-2 transition-all group-focus-within:text-cosmic-terracotta">
                       Editor Email
@@ -276,6 +277,35 @@ export default function AdminLogin() {
                         {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                       </button>
                     </div>
+                    <div className="flex justify-end mt-2">
+                      <button
+                        type="button"
+                        onClick={() => navigate("/forgot-password")}
+                        className="text-[10px] font-mono text-cosmic-text/40 hover:text-cosmic-gold transition-colors uppercase tracking-wider"
+                      >
+                        Forgot Password?
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* 2FA Placeholder Architecture Hook */}
+                  <div className="group border border-cosmic-gold/10 rounded-xl p-4 bg-white/[0.02]">
+                    <div className="flex items-center justify-between mb-2">
+                      <label className="font-mono text-[10px] tracking-wider text-cosmic-gold uppercase">
+                        Two-Factor Authentication
+                      </label>
+                      <span className="text-[10px] font-mono text-cosmic-text/40 bg-cosmic-space/50 px-2 py-0.5 rounded border border-cosmic-gold/10">Pending Setup</span>
+                    </div>
+                    <p className="text-[10px] text-cosmic-text/50 italic mb-3">
+                      Secure your account with an authenticator app.
+                    </p>
+                    <button
+                      type="button"
+                      disabled
+                      className="w-full py-2 rounded-lg border border-cosmic-gold/20 text-cosmic-text/40 text-xs cursor-not-allowed"
+                    >
+                      Enable 2FA (Coming Soon)
+                    </button>
                   </div>
 
                   <button 

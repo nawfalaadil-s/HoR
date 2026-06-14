@@ -1,6 +1,8 @@
 import { useState, useCallback, useDeferredValue, useEffect } from "react";
+import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
 import {
   Activity,
   BarChart3,
@@ -55,9 +57,9 @@ const adminMedia = {
   innovationGif: "https://media.giphy.com/media/26tn33aiTi1jkl6H6/giphy.gif",
 };
 
-const growthSeries = [34, 42, 39, 58, 64, 73, 88, 94];
-const activitySeries = [72, 61, 83, 69, 91, 77, 96, 89, 100, 84];
-const engagementSeries = [52, 65, 61, 76, 82, 78, 90, 94];
+const growthSeries: number[] = [];
+const activitySeries: number[] = [];
+const engagementSeries: number[] = [];
 
 function MiniBarChart({ data, tone = "gold" }: { data: number[]; tone?: "gold" | "terracotta" | "green" }) {
   const gradient =
@@ -69,7 +71,11 @@ function MiniBarChart({ data, tone = "gold" }: { data: number[]; tone?: "gold" |
 
   return (
     <div className="flex h-28 items-end gap-2">
-      {data.map((value, index) => (
+      {data.length === 0 ? (
+        <div className="flex-1 rounded-full bg-white/[0.015] flex items-center justify-center">
+          <span className="text-[10px] font-mono text-cosmic-text/30 uppercase">No Data</span>
+        </div>
+      ) : data.map((value, index) => (
         <div key={`${value}-${index}`} className="flex-1 rounded-full bg-white/[0.035] overflow-hidden">
           <div
             className={`w-full rounded-full bg-gradient-to-t ${gradient} shadow-[0_0_18px_rgba(232,220,196,0.18)] transition-all duration-700`}
@@ -120,11 +126,12 @@ type TabKey = "correspondents" | "dispatches" | "reports" | "moderation_log" | "
 // ─── Main Component ──────────────────────────────────────────────────────────────
 export default function Admin() {
   const qc = useQueryClient();
+  const { user } = useAuth();
   const [tab, setTab]           = useState<TabKey>("correspondents");
   const [searchInput, setSearch] = useState("");
   const [reportFilter, setReportFilter] = useState<ReportStatus>("pending");
-  const [banReason, setBanReason]        = useState("");
-  const [removeReason, setRemoveReason]  = useState("");
+  const [confirmAction, setConfirmAction] = useState<{ type: 'ban' | 'remove', targetId: string, targetName?: string } | null>(null);
+  const [confirmReason, setConfirmReason] = useState("");
   const search = useDeferredValue(searchInput);
 
   // Queries
@@ -142,13 +149,12 @@ export default function Admin() {
     },
   });
 
-  const { data: users } = useQuery({
+  const { data: users, isLoading: usersLoading, isError: usersError } = useQuery({
     queryKey: ["admin-users", search],
     staleTime: 60_000,
     queryFn: async (): Promise<Profile[]> => {
       let q = supabase.from("profiles").select("*").order("created_at",{ascending:false}).limit(50);
       if (search.trim()) {
-        // Sanitize input to prevent ReDoS / pattern injection via ilike
         const sanitized = search.trim().replace(/[%_\\]/g, '\\$&');
         q = q.ilike("username",`%${sanitized}%`);
       }
@@ -158,7 +164,7 @@ export default function Admin() {
     },
   });
 
-  const { data: posts } = useQuery({
+  const { data: posts, isLoading: postsLoading, isError: postsError } = useQuery({
     queryKey: ["admin-posts"],
     staleTime: 60_000,
     queryFn: async (): Promise<Post[]> => {
@@ -170,8 +176,8 @@ export default function Admin() {
     enabled: tab==="dispatches",
   });
 
-  const { data: reports }     = useAdminReports(reportFilter);
-  const { data: modLog }       = useModerationLog();
+  const { data: reports, isLoading: reportsLoading, isError: reportsError }     = useAdminReports(reportFilter);
+  const { data: modLog, isLoading: modLogLoading, isError: modLogError }       = useModerationLog();
 
   const banUser      = useBanUser();
   const unbanUser    = useUnbanUser();
@@ -221,6 +227,9 @@ export default function Admin() {
                     Real-time Executive Command
                   </div>
                   <div className="flex items-center gap-3">
+                    <Link to="/home" className="text-xs font-mono text-cosmic-text/40 hover:text-cosmic-gold transition-colors mr-2">
+                      ← Back to App
+                    </Link>
                     <span className="font-mono text-xs text-cosmic-text/50 tracking-wide">{today}</span>
                     <button
                       onClick={handleRefresh}
@@ -446,7 +455,11 @@ export default function Admin() {
                   </tr>
                 </thead>
                 <tbody>
-                  {users?.map((u, i) => (
+                  {usersLoading ? (
+                    <tr><td colSpan={7} className="py-8 text-center text-cosmic-text/40">Loading correspondents...</td></tr>
+                  ) : usersError ? (
+                    <tr><td colSpan={7} className="py-8 text-center text-cosmic-terracotta">Failed to load correspondents.</td></tr>
+                  ) : users?.map((u, i) => (
                     <tr key={u.user_id} className={`border-b border-cosmic-gold/10 hover:bg-cosmic-gold/5 transition-colors`}>
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-3">
@@ -491,15 +504,16 @@ export default function Admin() {
                       </td>
                       <td className="py-3 px-4">
                         {!u.is_banned ? (
-                          <button
-                            onClick={() => {
-                              const r = prompt(`Ban reason for @${u.username}:`);
-                              if (r) banUser.mutate({ userId: u.user_id, reason: r });
-                            }}
-                            className="text-xs px-3 py-1 rounded border border-cosmic-terracotta/50 text-cosmic-terracotta hover:bg-cosmic-terracotta/10 transition-all"
-                          >
-                            Ban
-                          </button>
+                          u.user_id !== user?.id ? (
+                            <button
+                              onClick={() => setConfirmAction({ type: 'ban', targetId: u.user_id, targetName: u.username })}
+                              className="text-xs px-3 py-1 rounded border border-cosmic-terracotta/50 text-cosmic-terracotta hover:bg-cosmic-terracotta/10 transition-all"
+                            >
+                              Ban
+                            </button>
+                          ) : (
+                            <span className="text-xs text-cosmic-text/40">Current User</span>
+                          )
                         ) : (
                           <button
                             onClick={() => unbanUser.mutate(u.user_id)}
@@ -530,7 +544,11 @@ export default function Admin() {
                   </tr>
                 </thead>
                 <tbody>
-                  {posts?.map((p, i) => (
+                  {postsLoading ? (
+                    <tr><td colSpan={6} className="py-8 text-center text-cosmic-text/40">Loading dispatches...</td></tr>
+                  ) : postsError ? (
+                    <tr><td colSpan={6} className="py-8 text-center text-cosmic-terracotta">Failed to load dispatches.</td></tr>
+                  ) : posts?.map((p, i) => (
                     <tr key={p.id} className={`border-b border-cosmic-gold/10 hover:bg-cosmic-gold/5 transition-colors`}>
                       <td className="py-3 px-4 font-mono text-xs text-cosmic-text/40">
                         @{p.profiles?.username}
@@ -556,10 +574,7 @@ export default function Admin() {
                       <td className="py-3 px-4">
                         {!p.is_removed ? (
                           <button
-                            onClick={() => {
-                              const r = prompt("Reason for removing this post:");
-                              if (r) removePost.mutate({ postId: p.id, reason: r });
-                            }}
+                            onClick={() => setConfirmAction({ type: 'remove', targetId: p.id })}
                             className="text-xs px-3 py-1 rounded border border-cosmic-terracotta/50 text-cosmic-terracotta hover:bg-cosmic-terracotta/10 transition-all"
                           >
                             Remove
@@ -597,7 +612,11 @@ export default function Admin() {
                     </tr>
                   </thead>
                   <tbody>
-                    {reports.map((r, i) => (
+                    {reportsLoading ? (
+                      <tr><td colSpan={6} className="py-8 text-center text-cosmic-text/40">Loading reports...</td></tr>
+                    ) : reportsError ? (
+                      <tr><td colSpan={6} className="py-8 text-center text-cosmic-terracotta">Failed to load reports.</td></tr>
+                    ) : reports?.map((r, i) => (
                       <tr key={r.id} className={`border-b border-cosmic-gold/10 hover:bg-cosmic-gold/5 transition-colors`}>
                         <td className="py-3 px-4 font-mono text-xs text-cosmic-text/40">
                           @{r.reporter?.username}
@@ -651,10 +670,7 @@ export default function Admin() {
                             )}
                             {r.reported_user_id && !r.user?.is_banned && r.status === "reviewing" && (
                               <button
-                                onClick={() => {
-                                  const reason = prompt(`Ban @${r.user?.username}? Enter reason:`);
-                                  if (reason) banUser.mutate({ userId: r.reported_user_id!, reason });
-                                }}
+                                onClick={() => setConfirmAction({ type: 'ban', targetId: r.reported_user_id!, targetName: r.user?.username })}
                                 className="text-xs px-2 py-1 rounded bg-cosmic-terracotta/20 text-cosmic-terracotta border border-cosmic-terracotta/30"
                               >
                                 Ban User
@@ -662,10 +678,7 @@ export default function Admin() {
                             )}
                             {r.reported_post_id && r.status === "reviewing" && (
                               <button
-                                onClick={() => {
-                                  const reason = prompt("Remove post? Enter reason:");
-                                  if (reason) removePost.mutate({ postId: r.reported_post_id!, reason });
-                                }}
+                                onClick={() => setConfirmAction({ type: 'remove', targetId: r.reported_post_id! })}
                                 className="text-xs px-2 py-1 rounded bg-cosmic-terracotta/20 text-cosmic-terracotta border border-cosmic-terracotta/30"
                               >
                                 Remove Post
@@ -702,7 +715,11 @@ export default function Admin() {
                     </tr>
                   </thead>
                   <tbody>
-                    {modLog.map((entry, i) => (
+                    {modLogLoading ? (
+                      <tr><td colSpan={5} className="py-8 text-center text-cosmic-text/40">Loading moderation log...</td></tr>
+                    ) : modLogError ? (
+                      <tr><td colSpan={5} className="py-8 text-center text-cosmic-terracotta">Failed to load moderation log.</td></tr>
+                    ) : modLog?.map((entry, i) => (
                       <tr key={entry.id} className={`border-b border-cosmic-gold/10 hover:bg-cosmic-gold/5 transition-colors`}>
                         <td className="py-3 px-4 font-mono text-xs text-cosmic-text/40 whitespace-nowrap">
                           {new Date(entry.created_at).toLocaleString("en-IN", { dateStyle: "short", timeStyle: "short" })}
@@ -790,6 +807,54 @@ export default function Admin() {
           </div>
         </div>
       </div>
+
+      {/* Confirmation Modal */}
+      {confirmAction && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm px-4">
+          <div className="bg-cosmic-space border border-cosmic-gold/20 rounded-xl p-6 max-w-md w-full shadow-2xl">
+            <h3 className="font-orbitron text-xl text-cosmic-text mb-4">
+              {confirmAction.type === 'ban' ? `Ban User ${confirmAction.targetName ? `@${confirmAction.targetName}` : ''}` : 'Remove Post'}
+            </h3>
+            <p className="text-sm text-cosmic-text/60 mb-4">
+              Please provide a reason for this action.
+            </p>
+            <input
+              type="text"
+              value={confirmReason}
+              onChange={e => setConfirmReason(e.target.value)}
+              placeholder="Enter reason..."
+              className="w-full px-4 py-2 rounded-lg bg-cosmic-space/50 border border-cosmic-gold/20 text-cosmic-text focus:outline-none focus:border-cosmic-gold/50 mb-6"
+              autoFocus
+            />
+            <div className="flex justify-end gap-3">
+              <button
+                onClick={() => {
+                  setConfirmAction(null);
+                  setConfirmReason("");
+                }}
+                className="px-4 py-2 rounded-lg text-cosmic-text/60 hover:bg-white/5 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => {
+                  if (confirmAction.type === 'ban') {
+                    banUser.mutate({ userId: confirmAction.targetId, reason: confirmReason || "Violation of guidelines" });
+                  } else if (confirmAction.type === 'remove') {
+                    removePost.mutate({ postId: confirmAction.targetId, reason: confirmReason || "Violation of guidelines" });
+                  }
+                  setConfirmAction(null);
+                  setConfirmReason("");
+                }}
+                className="px-4 py-2 rounded-lg bg-cosmic-terracotta/20 text-cosmic-terracotta border border-cosmic-terracotta/30 hover:bg-cosmic-terracotta/30 transition-colors"
+              >
+                Confirm
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
     </MotionWrapper>
   );
 }

@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
-import { Save } from "lucide-react";
+import { Save, Upload, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 interface ProfileForm {
@@ -23,7 +23,7 @@ export default function ProfileSettings() {
     setForm({
       display_name: profile.display_name ?? "",
       bio:          profile.bio          ?? "",
-      website:      "",
+      website:      profile.website      ?? "",
     });
   }, [profile?.user_id]); // run once per user, not on every profile update
 
@@ -48,6 +48,40 @@ export default function ProfileSettings() {
     }
   }, [profile, form, refreshProfile]);
 
+  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !profile) return;
+    
+    setBusy(true);
+    try {
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${profile.user_id}-${Math.random()}.${fileExt}`;
+      const filePath = `${fileName}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from('avatars')
+        .upload(filePath, file);
+
+      if (uploadError) throw uploadError;
+
+      const { data } = supabase.storage.from('avatars').getPublicUrl(filePath);
+      
+      const { error: updateError } = await supabase
+        .from('profiles')
+        .update({ avatar_url: data.publicUrl })
+        .eq('user_id', profile.user_id);
+
+      if (updateError) throw updateError;
+      
+      await refreshProfile();
+      toast.success("Avatar updated successfully!");
+    } catch (error: any) {
+      toast.error(error.message || "Failed to upload avatar");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <div className="max-w-lg mx-auto px-4 py-6">
       <h1 className="text-xl font-bold mb-6">Edit Profile</h1>
@@ -64,7 +98,11 @@ export default function ProfileSettings() {
           </div>
           <div>
             <p className="font-semibold">@{profile?.username}</p>
-            <p className="text-xs text-muted-foreground">Avatar from profile photo</p>
+            <label className="text-xs text-primary cursor-pointer hover:underline flex items-center gap-1 mt-1 opacity-80 hover:opacity-100 transition-opacity">
+              {busy ? <Loader2 size={12} className="animate-spin" /> : <Upload size={12} />}
+              {busy ? "Uploading..." : "Change Photo"}
+              <input type="file" accept="image/*" className="hidden" onChange={handleAvatarUpload} disabled={busy} />
+            </label>
           </div>
         </div>
 

@@ -37,6 +37,7 @@ const FollowersPage = lazy(() => import("./pages/FollowersPage"));
 const MessagesPage = lazy(() => import("./pages/MessagesPage"));
 const CassiePage = lazy(() => import("./pages/CassiePage"));
 const ProfileSettings = lazy(() => import("./pages/ProfileSettings"));
+const MusicPage = lazy(() => import("./pages/MusicPage"));
 
 const queryClient = new QueryClient();
 
@@ -268,8 +269,14 @@ const App = () => {
                 <Route path="/followers/:userId" element={
                   <ProtectedLayoutPage><FollowersPage /></ProtectedLayoutPage>
                 } />
+                <Route path="/following/:userId" element={
+                  <ProtectedLayoutPage><FollowersPage /></ProtectedLayoutPage>
+                } />
                 <Route path="/cassie" element={
                   <ProtectedLayoutPage><CassiePage /></ProtectedLayoutPage>
+                } />
+                <Route path="/music" element={
+                  <ProtectedLayoutPage><MusicPage /></ProtectedLayoutPage>
                 } />
 
                 <Route path="/create" element={<UserRoute section="create" />} />

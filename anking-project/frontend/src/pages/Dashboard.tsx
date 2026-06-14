@@ -274,8 +274,8 @@ export default function Dashboard() {
 
   const quickActions = [
     { icon: FileText, label: "Write Post", path: "/create", color: "from-cosmic-terracotta to-cosmic-gold" },
-    { icon: Camera, label: "Upload Photo", path: "/create", color: "from-cosmic-gold to-cosmic-terracotta" },
-    { icon: Music, label: "Add Music", path: "/settings/profile", color: "from-cosmic-terracotta/70 to-cosmic-gold/70" },
+    { icon: Camera, label: "Upload Photo", path: "/settings/profile", color: "from-cosmic-gold to-cosmic-terracotta" },
+    { icon: Music, label: "Add Music", path: "/music", color: "from-cosmic-terracotta/70 to-cosmic-gold/70" },
     { icon: Users, label: "Invite Friends", path: "/invite", color: "from-cosmic-gold/70 to-cosmic-terracotta/70" },
   ];
 
