@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
-import { useFeedPosts } from "@/hooks";
+import { useDashboardActivityStats, useFeedPosts, useFeedRealtime, useLike, useNotifications, useTrendingTopics } from "@/hooks";
 import { formatRelativeTime } from "@/lib/utils";
 import type { Post } from "@/types";
 import { MotionWrapper } from "@/components/MotionWrapper";
@@ -82,7 +83,7 @@ function ActivityCard({ icon: Icon, label, value, change, color }: { icon: any; 
 }
 
 // ─── Notification Item Component ─────────────────────────────────────────────
-function NotificationItem({ icon: Icon, message, time, isRead }: { icon: any; message: string; time: string; isRead: boolean }) {
+function NotificationItem({ icon: Icon, message, time, isRead, onClick }: { icon: any; message: string; time: string; isRead: boolean; onClick?: () => void }) {
   const [isHovered, setIsHovered] = useState(false);
   
   return (
@@ -91,6 +92,7 @@ function NotificationItem({ icon: Icon, message, time, isRead }: { icon: any; me
       style={{ background: isHovered ? 'rgba(232, 220, 196, 0.05)' : !isRead ? 'rgba(232, 220, 196, 0.03)' : 'transparent' }}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
+      onClick={onClick}
     >
       <div className={`w-8 h-8 rounded-full flex items-center justify-center ${!isRead ? 'bg-cosmic-gold/20' : 'bg-white/5'}`}>
         <Icon size={14} className={!isRead ? 'text-cosmic-gold' : 'text-cosmic-text/30'} />
@@ -111,6 +113,16 @@ function MiniPost({ post, index, onAuthorClick }: {
   onAuthorClick: (userId: string) => void;
 }) {
   const [isHovered, setIsHovered] = useState(false);
+  const navigate = useNavigate();
+  const { liked, toggle: toggleLike } = useLike(post.id);
+  const sharePost = useCallback(async () => {
+    const url = `${window.location.origin}/profile/${post.user_id}`;
+    if (navigator.share) {
+      await navigator.share({ title: "House of Ravana dispatch", text: post.content.slice(0, 120), url });
+    } else {
+      await navigator.clipboard?.writeText(url);
+    }
+  }, [post.content, post.user_id]);
   
   return (
     <div 
@@ -133,20 +145,26 @@ function MiniPost({ post, index, onAuthorClick }: {
           {post.content.slice(80, 180)}{post.content.length > 180 ? "…" : ""}
         </p>
       )}
+      {post.image_url && (
+        <img src={post.image_url} alt="" loading="lazy" className="mb-3 max-h-56 w-full rounded-xl object-cover border border-cosmic-gold/10" />
+      )}
       <div className="flex items-center gap-3 text-[10px] text-cosmic-text/40">
+        {post.profiles?.avatar_url && (
+          <img src={post.profiles.avatar_url} alt="" loading="lazy" className="h-5 w-5 rounded-full object-cover" />
+        )}
         <span>By <button onClick={() => onAuthorClick(post.user_id)} className="underline hover:text-cosmic-gold transition-colors">
           {post.profiles?.display_name || post.profiles?.username}
         </button></span>
         <span>•</span>
         <span>{formatRelativeTime(post.created_at)}</span>
         <span>•</span>
-        <button className="flex items-center gap-1 hover:text-cosmic-terracotta transition-colors">
-          <Heart size={10} /> {post.likes_count}
+        <button onClick={() => toggleLike()} className={`flex items-center gap-1 hover:text-cosmic-terracotta transition-colors ${liked ? "text-cosmic-terracotta" : ""}`}>
+          <Heart size={10} className={liked ? "fill-current" : ""} /> {post.likes_count}
         </button>
-        <button className="flex items-center gap-1 hover:text-cosmic-gold transition-colors">
+        <button onClick={() => navigate(`/profile/${post.user_id}`)} className="flex items-center gap-1 hover:text-cosmic-gold transition-colors">
           <MessageSquare size={10} /> {post.comments_count}
         </button>
-        <button className="hover:text-cosmic-gold transition-colors">
+        <button onClick={sharePost} className="hover:text-cosmic-gold transition-colors" aria-label="Share post">
           <Share2 size={10} />
         </button>
       </div>
@@ -183,11 +201,16 @@ function NavItem({ icon: Icon, label, active, onClick, badge }: { icon: any; lab
 
 // ─── Main Component ──────────────────────────────────────────────────────────
 export default function Dashboard() {
-  const { profile, signOut } = useAuth();
+  const { profile, signOut, isOnline } = useAuth();
   const navigate = useNavigate();
-  const { data: posts, isLoading } = useFeedPosts();
-  const [activeNav, setActiveNav] = useState("home");
+  const location = useLocation();
+  const qc = useQueryClient();
+  const { data: posts, isLoading, isError, error, refetch, isFetching } = useFeedPosts();
+  const { data: activityStats } = useDashboardActivityStats(profile?.user_id);
+  const { data: trendingTopics = [] } = useTrendingTopics();
+  const { data: notificationRows = [], unreadCount, markAllRead } = useNotifications();
   const [greeting, setGreeting] = useState("");
+  useFeedRealtime();
 
   useEffect(() => {
     const hour = new Date().getHours();
@@ -210,39 +233,49 @@ export default function Dashboard() {
   const navigationItems = [
     { icon: Home, label: "Home", path: "/home", badge: 0 },
     { icon: Compass, label: "Explore", path: "/explore", badge: 0 },
-    { icon: MessageCircle, label: "Messages", path: "/messages", badge: 3 },
+    { icon: MessageCircle, label: "Messages", path: "/messages", badge: 0 },
     { icon: Users, label: "Community", path: "/friends", badge: 0 },
     { icon: Gamepad2, label: "Games", path: "/games", badge: 0 },
-    { icon: Bell, label: "Notifications", path: "/notifications", badge: 5 },
+    { icon: Bell, label: "Notifications", path: "/notifications", badge: unreadCount },
     { icon: Sparkles, label: "Cassie AI", path: "/cassie", badge: 0 },
   ];
 
-  const trendingTopics = [
-    { topic: "PrivacyMatters", posts: "12.4K", trend: "+124%" },
-    { topic: "CosmicUpdate", posts: "8.2K", trend: "+87%" },
-    { topic: "CassieAI", posts: "5.1K", trend: "+56%" },
-    { topic: "HOUSE OF RAVANADaily", posts: "3.8K", trend: "+32%" },
-  ];
-
   const activities = [
-    { icon: Heart, label: "Engagement", value: "2,847", change: "+23%", color: "text-cosmic-terracotta" },
-    { icon: Users, label: "New Followers", value: "156", change: "+12%", color: "text-cosmic-gold" },
-    { icon: MessageSquare, label: "Comments", value: "892", change: "+45%", color: "text-green-400" },
-    { icon: Share2, label: "Shares", value: "234", change: "+8%", color: "text-blue-400" },
-  ];
+    { icon: Heart, label: "Engagement", color: "text-cosmic-terracotta" },
+    { icon: Users, label: "New Followers", color: "text-cosmic-gold" },
+    { icon: MessageSquare, label: "Comments", color: "text-green-400" },
+    { icon: Bookmark, label: "Saves", color: "text-blue-400" },
+  ].map((item) => ({
+    ...item,
+    value: activityStats?.find((stat) => stat.label === item.label)?.value ?? "0",
+    change: activityStats?.find((stat) => stat.label === item.label)?.change ?? "0%",
+  }));
 
-  const notifications = [
-    { icon: UserPlus, message: "Sarah started following you", time: "2 min ago", isRead: false },
-    { icon: Heart, message: "John liked your post", time: "15 min ago", isRead: false },
-    { icon: MessageCircle, message: "New message from Alex", time: "1 hour ago", isRead: false },
-    { icon: Star, message: "You earned 'Top Writer' badge", time: "3 hours ago", isRead: true },
-    { icon: Calendar, message: "Weekly digest available", time: "Yesterday", isRead: true },
-  ];
+  const notifications = notificationRows.slice(0, 5).map((notification) => {
+    const actor = notification.actor?.display_name || notification.actor?.username || "Someone";
+    const icon = notification.type === "follow" ? UserPlus : notification.type === "comment" ? MessageCircle : notification.type === "mention" ? Mail : Heart;
+    const verb = notification.type === "follow"
+      ? "started following you"
+      : notification.type === "comment"
+        ? "commented on your post"
+        : notification.type === "mention"
+          ? "mentioned you"
+          : notification.type === "friend_request"
+            ? "sent a friend request"
+            : "liked your post";
+    return {
+      icon,
+      message: `${actor} ${verb}`,
+      time: formatRelativeTime(notification.created_at),
+      isRead: notification.read,
+      postId: notification.post_id,
+    };
+  });
 
   const quickActions = [
     { icon: FileText, label: "Write Post", path: "/create", color: "from-cosmic-terracotta to-cosmic-gold" },
-    { icon: Camera, label: "Upload Photo", path: "/upload", color: "from-cosmic-gold to-cosmic-terracotta" },
-    { icon: Music, label: "Add Music", path: "/music", color: "from-cosmic-terracotta/70 to-cosmic-gold/70" },
+    { icon: Camera, label: "Upload Photo", path: "/create", color: "from-cosmic-gold to-cosmic-terracotta" },
+    { icon: Music, label: "Add Music", path: "/settings/profile", color: "from-cosmic-terracotta/70 to-cosmic-gold/70" },
     { icon: Users, label: "Invite Friends", path: "/invite", color: "from-cosmic-gold/70 to-cosmic-terracotta/70" },
   ];
 
@@ -312,7 +345,7 @@ export default function Dashboard() {
                       </div>
                     )}
                   </div>
-                  <div className="absolute -bottom-1 -right-1 w-3 h-3 rounded-full bg-green-500 border-2 border-cosmic-space animate-pulse" />
+                  <div className={`absolute -bottom-1 -right-1 w-3 h-3 rounded-full border-2 border-cosmic-space ${isOnline ? "bg-green-500 animate-pulse" : "bg-gray-500"}`} />
                 </div>
               </div>
             </div>
@@ -337,10 +370,9 @@ export default function Dashboard() {
                       key={item.label}
                       icon={item.icon}
                       label={item.label}
-                      active={activeNav === item.label.toLowerCase()}
+                      active={location.pathname === item.path}
                       badge={item.badge}
                       onClick={() => {
-                        setActiveNav(item.label.toLowerCase());
                         goTo(item.path);
                       }}
                     />
@@ -454,7 +486,9 @@ export default function Dashboard() {
                     <span className="text-xl">👋</span>
                     <h2 className="font-orbitron text-sm font-bold text-cosmic-text">{greeting}, {profile?.display_name || profile?.username}!</h2>
                   </div>
-                  <p className="text-cosmic-text/50 text-xs">Your community is active. {posts?.length || 0} new dispatches today.</p>
+                  <p className="text-cosmic-text/50 text-xs">
+                    Your community is active. {(posts ?? []).filter((post) => new Date(post.created_at).toDateString() === new Date().toDateString()).length} new dispatches today.
+                  </p>
                   <div className="flex gap-2 mt-3">
                     <GlassButton variant="gradient" onClick={() => goTo("/create")} className="text-xs py-1.5">
                       <FileText size={12} />
@@ -475,12 +509,26 @@ export default function Dashboard() {
                     <Zap size={12} className="text-cosmic-gold" />
                     <span className="font-orbitron text-xs tracking-wider text-cosmic-gold uppercase">Today's Dispatches</span>
                   </div>
-                  <button className="text-cosmic-text/40 hover:text-cosmic-gold transition-colors group">
-                    <RefreshCw size={12} className="group-hover:rotate-180 transition-transform duration-500" />
+                  <button
+                    onClick={() => {
+                      qc.invalidateQueries({ queryKey: ["posts", "feed"] });
+                      refetch();
+                    }}
+                    className="text-cosmic-text/40 hover:text-cosmic-gold transition-colors group"
+                    aria-label="Refresh dispatches"
+                  >
+                    <RefreshCw size={12} className={`group-hover:rotate-180 transition-transform duration-500 ${isFetching ? "animate-spin" : ""}`} />
                   </button>
                 </div>
 
-                {!posts ? (
+                {isError ? (
+                  <div className="text-center py-12">
+                    <p className="text-cosmic-terracotta text-xs mb-3">{error instanceof Error ? error.message : "Unable to load dispatches."}</p>
+                    <GlassButton variant="secondary" onClick={() => refetch()}>
+                      Try again
+                    </GlassButton>
+                  </div>
+                ) : !posts ? (
                   <div className="text-center py-12">
                     <div className="w-8 h-8 border-2 border-cosmic-gold border-t-transparent rounded-full animate-spin mx-auto mb-3" />
                     <p className="text-cosmic-text/40 text-xs italic">Loading dispatches...</p>
@@ -551,6 +599,9 @@ export default function Dashboard() {
                   <span className="font-orbitron text-[9px] tracking-wider text-cosmic-gold uppercase">Trending Now</span>
                 </div>
                 <div className="space-y-1">
+                  {trendingTopics.length === 0 && (
+                    <p className="text-cosmic-text/35 text-xs italic py-2">No hashtags trending yet.</p>
+                  )}
                   {trendingTopics.map((topic, idx) => (
                     <TrendingTopic key={idx} {...topic} />
                   ))}
@@ -564,16 +615,19 @@ export default function Dashboard() {
                     <Bell size={12} className="text-cosmic-gold" />
                     <span className="font-orbitron text-[9px] tracking-wider text-cosmic-gold uppercase">Notifications</span>
                   </div>
-                  <button className="text-cosmic-text/30 text-[8px] font-mono hover:text-cosmic-gold transition-colors">
+                  <button onClick={markAllRead} className="text-cosmic-text/30 text-[8px] font-mono hover:text-cosmic-gold transition-colors">
                     Mark all read
                   </button>
                 </div>
                 <div className="space-y-1 max-h-80 overflow-y-auto custom-scroll">
+                  {notifications.length === 0 && (
+                    <p className="text-cosmic-text/35 text-xs italic py-3">No notifications yet.</p>
+                  )}
                   {notifications.map((notif, idx) => (
-                    <NotificationItem key={idx} {...notif} />
+                    <NotificationItem key={idx} {...notif} onClick={() => notif.postId ? navigate("/home") : navigate("/notifications")} />
                   ))}
                 </div>
-                <button className="w-full mt-3 text-center text-cosmic-text/30 text-[8px] font-mono hover:text-cosmic-gold transition-colors">
+                <button onClick={() => navigate("/notifications")} className="w-full mt-3 text-center text-cosmic-text/30 text-[8px] font-mono hover:text-cosmic-gold transition-colors">
                   View all notifications →
                 </button>
               </GlassCard>

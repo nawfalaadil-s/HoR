@@ -3,586 +3,513 @@ import { useNavigate } from "react-router-dom";
 import {
   ArrowRight,
   Bot,
-  Building2,
   CheckCircle2,
-  Cpu,
-  Database,
-  EyeOff,
+  ChevronDown,
+  Crown,
+  Gamepad2,
   Globe2,
-  HeartHandshake,
   LockKeyhole,
+  Medal,
   MessageCircle,
-  Rocket,
-  Satellite,
   Shield,
   Sparkles,
   Star,
+  Trophy,
   Users,
   Zap,
 } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
 import { GlassButton } from "@/components/GlassButton";
 import { GlassCard } from "@/components/GlassCard";
-import { BackgroundStars, FloatingOrbs } from "@/components/BackgroundElements";
-import { AnimatedGIF } from "@/components/AnimatedGIF";
 
-// All GIFs are working URLs
-const media = {
-  heroStationGif: "https://media.giphy.com/media/ThqIFhE2WsPiP5KcSn/giphy.gif",
-  galaxyGif: "https://media.giphy.com/media/3o6Zt6KHxJTbXCnSvu/giphy.gif",
-  privacyGif: "https://media.giphy.com/media/4euEwk32Mohjqh3GXP/giphy.gif",
-  communityGif: "https://media.giphy.com/media/gXvKrkAWoiuIyDntDi/giphy.gif",
-  technologyGif: "https://media.giphy.com/media/YYbubs7mPKVkVyJgk4/giphy.gif",
-  aiLabGif: "https://media.giphy.com/media/26tn33aiTi1jkl6H6/giphy.gif",
-  indiaTechGif: "https://media.giphy.com/media/VFqQX0lj2XZwBlY3i1/giphy.gif", // fixed
-  aiAssistantGif: "https://media.giphy.com/media/26tn33aiTi1jkl6H6/giphy.gif",
-  missionGif: "https://media.giphy.com/media/yMV5s5YEiANGr1UJDY/giphy.gif",
-};
+// ─── Sub-components ────────────────────────────────────────────────────────────
 
-// News / Discover cards – now with working GIFs
-const newsScenes = [
-  {
-    title: "Trending Discussions",
-    body: "See what members across the platform are talking about right now.",
-    gif: "https://media.giphy.com/media/3o7abB06u9bNzA8LC8/giphy.gif",
-    icon: Zap,
-  },
-  {
-    title: "Creators Spotlight",
-    body: "Discover creators, artists, writers, and innovators making an impact.",
-    gif: "https://media.giphy.com/media/l0HlNQKJ6pBQzJ7iM/giphy.gif",
-    icon: Sparkles,
-  },
-  {
-    title: "AI & Technology",
-    body: "Explore the latest breakthroughs in AI, software, and future tech.",
-    gif: "https://media.giphy.com/media/26tn33aiTi1jkl6H6/giphy.gif",
-    icon: Bot,
-  },
-  {
-    title: "Startups & Business",
-    body: "Ideas, entrepreneurship, innovation, and business growth.",
-    gif: "https://media.giphy.com/media/3o6ZtqJjJ6l7VgJZQc/giphy.gif",
-    icon: Building2,
-  },
-  {
-    title: "Gaming & Entertainment",
-    body: "Games, movies, streaming, music, and digital culture.",
-    gif: "https://media.giphy.com/media/xT9IgG50Fb7Mi0prBC/giphy.gif",
-    icon: Star,
-  },
-  {
-    title: "Communities",
-    body: "Join active groups, meet like-minded people, and grow together.",
-    gif: "https://media.giphy.com/media/3o7abB06u9bNzA8LC8/giphy.gif",
-    icon: Users,
-  },
-];
-
-const navItems = ["Privacy", "Community", "Technology", "India", "AI", "Mission", "Discover"];
-
-const stats = [
-  { value: "100%", label: "No ad tracking" },
-  { value: "2", label: "Core languages" },
-  { value: "24/7", label: "AI companion" },
-  { value: "0", label: "Data resale" },
-];
-
-const trustItems = [
-  { icon: Shield, text: "Privacy-first architecture" },
-  { icon: LockKeyhole, text: "Encrypted authentication" },
-  { icon: CheckCircle2, text: "Moderation with audit trails" },
-  { icon: Globe2, text: "Built for India and the world" },
-];
-
-const testimonials = [
-  {
-    quote: "It feels calm, premium, and human. The product makes privacy feel like power, not a compromise.",
-    name: "Kiran Raja",
-    role: "Founder, creator community",
-  },
-  {
-    quote: "The AI companion and moderation layer make this feel like a serious platform, not another noisy feed.",
-    name: "Nisha Rao",
-    role: "Cybersecurity analyst",
-  },
-  {
-    quote: "HOUSE OF RAVANA has the rare mix of Indian identity, modern infrastructure, and global polish.",
-    name: "Kabir Sen",
-    role: "Product strategist",
-  },
-];
-
-// Parallax hook with cleanup
-function useParallax() {
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const node = ref.current;
-    if (!node) return;
-
-    const onMove = (event: MouseEvent) => {
-      const rect = node.getBoundingClientRect();
-      const x = (event.clientX - rect.left) / rect.width - 0.5;
-      const y = (event.clientY - rect.top) / rect.height - 0.5;
-      node.style.setProperty("--parallax-x", `${x * 20}px`);
-      node.style.setProperty("--parallax-y", `${y * 20}px`);
-    };
-
-    node.addEventListener("mousemove", onMove);
-    return () => node.removeEventListener("mousemove", onMove);
-  }, []);
-
-  return ref;
+function Badge({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="inline-flex items-center gap-2 rounded-full border border-cosmic-gold/20 bg-cosmic-gold/10 px-3 py-1.5 text-[10px] font-mono uppercase tracking-[0.22em] text-cosmic-gold">
+      <span className="h-1.5 w-1.5 rounded-full bg-cosmic-gold animate-pulse" />
+      {children}
+    </span>
+  );
 }
 
-// Animated counter with proper cleanup
-function AnimatedCounter({ target, suffix = "", label }: { target: number; suffix?: string; label: string }) {
-  const [count, setCount] = useState(0);
-  const ref = useRef<HTMLDivElement>(null);
-  const [played, setPlayed] = useState(false);
-  const animationIdRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting || played) return;
-        setPlayed(true);
-        let start: number | null = null;
-
-        const tick = (timestamp: number) => {
-          if (!start) start = timestamp;
-          const progress = Math.min((timestamp - start) / 1600, 1);
-          setCount(Math.floor(progress * target));
-          if (progress < 1) {
-            animationIdRef.current = requestAnimationFrame(tick);
-          }
-        };
-
-        animationIdRef.current = requestAnimationFrame(tick);
-      },
-      { threshold: 0.4 }
-    );
-
-    const currentRef = ref.current;
-    if (currentRef) observer.observe(currentRef);
-    return () => {
-      if (currentRef) observer.unobserve(currentRef);
-      if (animationIdRef.current) cancelAnimationFrame(animationIdRef.current);
-    };
-  }, [played, target]);
-
+function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <div ref={ref} className="rounded-2xl border border-cosmic-gold/10 bg-cosmic-space/45 backdrop-blur-xl p-4 text-center luxury-hover">
-      <p className="font-orbitron text-3xl md:text-4xl font-bold gradient-text">
-        {count.toLocaleString()}
-        {suffix}
-      </p>
-      <p className="mt-2 text-[10px] font-mono uppercase tracking-[0.18em] text-cosmic-text/45">{label}</p>
+    <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-cosmic-gold/15 bg-cosmic-gold/8 px-3 py-1.5 text-[10px] font-mono uppercase tracking-[0.22em] text-cosmic-gold">
+      <span className="h-1.5 w-1.5 rounded-full bg-cosmic-gold animate-pulse" />
+      {children}
+    </p>
+  );
+}
+
+function StatCard({ value, label }: { value: string; label: string }) {
+  return (
+    <div className="rounded-2xl border border-cosmic-gold/10 bg-white/[0.03] backdrop-blur-xl p-4 text-center">
+      <p className="font-orbitron text-2xl md:text-3xl font-bold gradient-text">{value}</p>
+      <p className="mt-1.5 text-[10px] font-mono uppercase tracking-[0.18em] text-cosmic-text/45">{label}</p>
     </div>
   );
 }
 
-function MediaPanel({ gif, alt, label, className = "" }: { gif: string; alt: string; label: string; className?: string }) {
+function FeatureChip({ icon: Icon, text }: { icon: React.ElementType; text: string }) {
   return (
-    <div className={`relative overflow-hidden rounded-2xl border border-cosmic-gold/10 bg-white/[0.03] shadow-[0_24px_80px_rgba(0,0,0,0.45)] ${className}`}>
-      <AnimatedGIF src={gif} alt={alt} className="h-full min-h-[260px] w-full" cinematic />
-      <div className="absolute inset-0 bg-gradient-to-t from-cosmic-space via-cosmic-space/25 to-transparent" />
-      <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-3">
-        <span className="rounded-full border border-cosmic-gold/20 bg-cosmic-space/55 px-3 py-1.5 text-[10px] font-mono uppercase tracking-[0.2em] text-cosmic-gold backdrop-blur-xl">
-          {label}
-        </span>
-      </div>
+    <div className="flex items-center gap-3 rounded-2xl border border-cosmic-gold/10 bg-white/[0.025] p-4">
+      <Icon size={18} className="text-cosmic-gold shrink-0" />
+      <span className="text-sm text-cosmic-text/65">{text}</span>
     </div>
   );
 }
 
-function SectionHeader({ eyebrow, title, body }: { eyebrow: string; title: string; body: string }) {
-  return (
-    <div className="mb-8 max-w-3xl">
-      <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-cosmic-gold/15 bg-cosmic-gold/10 px-3 py-1.5 text-[10px] font-mono uppercase tracking-[0.22em] text-cosmic-gold">
-        <span className="h-1.5 w-1.5 rounded-full bg-cosmic-gold animate-pulse" />
-        {eyebrow}
-      </p>
-      <h2 className="font-orbitron text-3xl md:text-5xl font-bold text-cosmic-text">{title}</h2>
-      <p className="mt-4 text-base leading-relaxed text-cosmic-text/60">{body}</p>
-    </div>
-  );
-}
-
-function FeatureCard({ icon: Icon, title, body }: { icon: LucideIcon; title: string; body: string }) {
+function GameCard({ emoji, name, desc, players }: { emoji: string; name: string; desc: string; players: string }) {
   return (
     <GlassCard className="p-5 group luxury-hover" glow>
-      <Icon size="22" className="mb-4 text-cosmic-gold transition-transform duration-300 group-hover:scale-110" />
-      <h3 className="font-orbitron text-base text-cosmic-text">{title}</h3>
-      <p className="mt-2 text-sm leading-relaxed text-cosmic-text/55">{body}</p>
+      <div className="mb-3 flex items-center justify-between">
+        <span className="text-3xl">{emoji}</span>
+        <span className="text-[10px] font-mono text-cosmic-text/40 border border-cosmic-gold/10 rounded-full px-2 py-0.5">{players}</span>
+      </div>
+      <h3 className="font-orbitron text-base text-cosmic-text">{name}</h3>
+      <p className="mt-1.5 text-sm text-cosmic-text/50">{desc}</p>
+      <div className="mt-4 flex items-center gap-2 text-cosmic-gold text-xs font-mono">
+        <Zap size={12} />
+        Play & earn XP
+      </div>
     </GlassCard>
   );
 }
 
+function AchievementCard({ icon: Icon, name, desc, rarity }: { icon: React.ElementType; name: string; desc: string; rarity: "common" | "rare" | "legendary" }) {
+  const rarityStyles = {
+    common: "text-cosmic-text/60 border-cosmic-gold/10",
+    rare: "text-blue-400 border-blue-400/20",
+    legendary: "text-cosmic-gold border-cosmic-gold/30",
+  };
+  return (
+    <GlassCard className="p-4 flex items-center gap-4 luxury-hover" glow>
+      <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border bg-white/[0.03] ${rarityStyles[rarity]}`}>
+        <Icon size={22} />
+      </div>
+      <div className="min-w-0">
+        <p className="font-orbitron text-sm text-cosmic-text truncate">{name}</p>
+        <p className="mt-0.5 text-xs text-cosmic-text/45">{desc}</p>
+        <span className={`mt-1 inline-block text-[9px] font-mono uppercase tracking-wider ${rarityStyles[rarity]}`}>{rarity}</span>
+      </div>
+    </GlassCard>
+  );
+}
+
+function LeaderRow({ rank, name, score, avatar }: { rank: number; name: string; score: string; avatar: string }) {
+  const isTop3 = rank <= 3;
+  return (
+    <div className={`flex items-center gap-3 rounded-xl px-4 py-3 transition-colors hover:bg-white/[0.03] ${isTop3 ? "border border-cosmic-gold/15" : ""}`}>
+      <span className={`w-7 shrink-0 text-center font-orbitron text-sm ${rank === 1 ? "text-yellow-400" : rank === 2 ? "text-slate-300" : rank === 3 ? "text-amber-600" : "text-cosmic-text/30"}`}>
+        {rank <= 3 ? ["🥇","🥈","🥉"][rank - 1] : rank}
+      </span>
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-cosmic-terracotta/40 to-cosmic-gold/40 text-base">
+        {avatar}
+      </div>
+      <span className="flex-1 text-sm text-cosmic-text">{name}</span>
+      <span className="font-orbitron text-sm text-cosmic-gold">{score}</span>
+    </div>
+  );
+}
+
+function FaqItem({ q, a }: { q: string; a: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="border-b border-cosmic-gold/8 last:border-0">
+      <button
+        onClick={() => setOpen(!open)}
+        className="flex w-full items-center justify-between py-4 text-left text-sm font-medium text-cosmic-text hover:text-cosmic-gold transition-colors"
+      >
+        {q}
+        <ChevronDown size={16} className={`shrink-0 text-cosmic-gold/60 transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open && <p className="pb-4 text-sm leading-relaxed text-cosmic-text/55">{a}</p>}
+    </div>
+  );
+}
+
+// ─── Main Page ─────────────────────────────────────────────────────────────────
+
 export default function Index() {
   const navigate = useNavigate();
   const [loaded, setLoaded] = useState(false);
-  const heroRef = useParallax();
   const year = new Date().getFullYear();
 
-  useEffect(() => {
-    setLoaded(true);
-  }, []);
+  useEffect(() => { setLoaded(true); }, []);
+
+  const goJoin = () => navigate("/login");
 
   return (
-    <div className="min-h-screen cosmic-bg overflow-x-hidden">
-      <BackgroundStars />
-      <FloatingOrbs />
+    <div className="min-h-screen bg-[#0B0C10] overflow-x-hidden text-cosmic-text">
+      {/* Ambient background orbs */}
+      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+        <div className="absolute -top-32 -left-32 h-[600px] w-[600px] rounded-full bg-cosmic-terracotta/8 blur-[120px]" />
+        <div className="absolute top-1/2 -right-32 h-[500px] w-[500px] rounded-full bg-cosmic-gold/6 blur-[120px]" />
+        <div className="absolute -bottom-32 left-1/3 h-[400px] w-[400px] rounded-full bg-cosmic-terracotta/5 blur-[100px]" />
+      </div>
 
-      <header className={`fixed left-0 right-0 top-0 z-50 px-4 pt-4 transition-all duration-700 ${loaded ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0"}`}>
-        <GlassCard className="mx-auto max-w-7xl px-4 py-3" glow>
+      {/* ── NAV ── */}
+      <header className={`fixed inset-x-0 top-0 z-50 px-4 pt-4 transition-all duration-700 ${loaded ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0"}`}>
+        <GlassCard className="mx-auto max-w-7xl px-5 py-3" glow>
           <div className="flex items-center justify-between gap-4">
-            <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="flex items-center gap-3 text-left">
+            <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="flex items-center gap-3">
               <span className="relative flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-cosmic-terracotta to-cosmic-gold">
-                <span className="absolute inset-0 rounded-full bg-cosmic-gold/25 animate-ping" />
-                <Sparkles size={18} className="relative text-cosmic-space" />
+                <span className="absolute inset-0 rounded-full bg-cosmic-gold/20 animate-ping" />
+                <Sparkles size={18} className="relative text-[#0B0C10]" />
               </span>
-              <span>
-                <span className="block font-orbitron text-lg font-bold gradient-text">HOUSE OF RAVANA</span>
-                <span className="block text-[9px] font-mono uppercase tracking-[0.2em] text-cosmic-text/35">Ravana House</span>
-              </span>
+              <span className="font-orbitron text-lg font-bold gradient-text">HOUSE OF RAVANA</span>
             </button>
 
-            <nav className="hidden lg:flex items-center gap-5">
-              {navItems.map((item) => (
-                <a key={item} href={`#${item.toLowerCase().replace(" ", "-")}`} className="text-[10px] font-mono uppercase tracking-[0.18em] text-cosmic-text/45 transition-colors hover:text-cosmic-gold">
-                  {item}
+            <nav className="hidden lg:flex items-center gap-6">
+              {[["Games","#games"],["Achievements","#achievements"],["Leaderboard","#leaderboard"],["Community","#community"],["FAQ","#faq"]].map(([label, href]) => (
+                <a key={label} href={href} className="text-[11px] font-mono uppercase tracking-[0.16em] text-cosmic-text/45 transition-colors hover:text-cosmic-gold">
+                  {label}
                 </a>
               ))}
             </nav>
 
             <div className="flex items-center gap-2">
-              <GlassButton variant="secondary" onClick={() => navigate("/login")} className="hidden sm:inline-flex">
-                Sign In
-              </GlassButton>
-              <GlassButton variant="gradient" onClick={() => navigate("/login")}>
-                <Rocket size={14} />
-                Join
+              <GlassButton variant="secondary" onClick={goJoin} className="hidden sm:inline-flex text-sm">Sign In</GlassButton>
+              <GlassButton variant="gradient" onClick={goJoin} className="text-sm font-semibold">
+                Join Now <ArrowRight size={14} />
               </GlassButton>
             </div>
           </div>
         </GlassCard>
       </header>
 
-      <main>
-        {/* Hero section */}
-        <section ref={heroRef} className="relative min-h-screen overflow-hidden px-4 pt-28">
-          <div className="absolute inset-0">
-            <AnimatedGIF src={media.heroStationGif} alt="Space station orbiting Earth" className="absolute inset-0 h-full w-full rounded-none landing-parallax" cinematic />
-            <AnimatedGIF src={media.galaxyGif} alt="Moving stars, nebulae, and planets" className="absolute inset-0 h-full w-full rounded-none opacity-30 mix-blend-screen" cinematic />
-            <div className="absolute inset-0 bg-gradient-to-r from-cosmic-space via-cosmic-space/78 to-cosmic-space/18" />
-            <div className="absolute inset-0 bg-gradient-to-t from-cosmic-space via-cosmic-space/10 to-transparent" />
-          </div>
+      <main className="relative z-10">
 
-          <div className="relative z-10 mx-auto flex min-h-[calc(100vh-7rem)] max-w-5xl flex-col items-center justify-center text-center">
-            <div className={`max-w-4xl transition-all duration-700 ${loaded ? "translate-y-0 opacity-100" : "translate-y-10 opacity-0"}`}>
-              <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-cosmic-gold/20 bg-cosmic-space/50 px-4 py-2 text-[10px] font-mono uppercase tracking-[0.24em] text-cosmic-gold backdrop-blur-xl">
-                <Users size={13} />
-                Communities first. Privacy by design.
-              </div>
+        {/* ── HERO ── */}
+        <section className="relative min-h-screen flex flex-col items-center justify-center px-4 pt-28 pb-16 text-center overflow-hidden">
+          {/* Hero gradient mesh */}
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,rgba(201,122,99,0.18),transparent)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_50%_40%_at_80%_80%,rgba(232,220,196,0.07),transparent)]" />
 
-              <h1 className="font-orbitron text-5xl font-bold leading-[0.98] text-cosmic-text md:text-7xl xl:text-8xl max-w-3xl mx-auto">
-                HOUSE OF RAVANA
-              </h1>
-              <p className="mt-4 text-xl font-semibold tracking-[0.18em] text-cosmic-gold uppercase md:text-2xl">
-                A New Home for Creators, Thinkers, Builders, and Dreamers
-              </p>
+          <div className={`relative max-w-4xl mx-auto transition-all duration-700 ${loaded ? "translate-y-0 opacity-100" : "translate-y-10 opacity-0"}`}>
+            <Badge>Where every member is a legend</Badge>
 
-              <p className="mx-auto mt-6 max-w-3xl text-lg leading-relaxed text-cosmic-text/68">
-                Where communities thrive, conversations inspire, and meaningful connections create endless opportunities.
-              </p>
+            <h1 className="mt-6 font-orbitron text-5xl md:text-7xl xl:text-[88px] font-bold leading-[0.95] tracking-tight">
+              <span className="gradient-text">HOUSE OF</span>
+              <br />
+              <span className="gradient-text">RAVANA</span>
+            </h1>
 
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
-                <GlassButton variant="gradient" onClick={() => navigate("/login")} className="px-8 py-3">
-                  <Rocket size={16} />
-                  Enter The House
-                </GlassButton>
-                <GlassButton variant="secondary" onClick={() => document.getElementById("mission")?.scrollIntoView({ behavior: "smooth" })} className="px-8 py-3">
-                  <Star size={16} />
-                  Explore Mission
-                </GlassButton>
-              </div>
+            <p className="mt-4 text-lg md:text-xl font-medium tracking-[0.1em] text-cosmic-gold uppercase">
+              Play. Compete. Connect. Rise.
+            </p>
 
-              <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {stats.map((item) => (
-                  <div key={item.label} className="rounded-2xl border border-cosmic-gold/10 bg-cosmic-space/45 p-3 backdrop-blur-xl">
-                    <p className="font-orbitron text-xl text-cosmic-gold">{item.value}</p>
-                    <p className="mt-1 text-[9px] font-mono uppercase tracking-wider text-cosmic-text/42">{item.label}</p>
-                  </div>
-                ))}
-              </div>
+            <p className="mx-auto mt-5 max-w-2xl text-base md:text-lg leading-relaxed text-cosmic-text/60">
+              A premium social gaming platform where creators, gamers, and builders earn real rewards,
+              climb leaderboards, and build communities — without ads or surveillance.
+            </p>
+
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
+              <GlassButton variant="gradient" onClick={goJoin} className="px-8 py-3 text-base font-semibold">
+                <Sparkles size={16} />
+                Join Free — Start Playing
+              </GlassButton>
+              <GlassButton variant="secondary" onClick={() => document.getElementById("games")?.scrollIntoView({ behavior: "smooth" })} className="px-8 py-3 text-base">
+                Explore Games
+              </GlassButton>
+            </div>
+
+            <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <StatCard value="10K+" label="Members" />
+              <StatCard value="50K+" label="Games played" />
+              <StatCard value="24/7" label="AI companion" />
+              <StatCard value="0" label="Ads shown" />
             </div>
           </div>
-        </section>
 
-        {/* Stats counters */}
-        <section className="relative px-4 py-16">
-          <div className="mx-auto grid max-w-7xl grid-cols-2 gap-3 md:grid-cols-4">
-            <AnimatedCounter target={10000} suffix="+" label="Early members" />
-            <AnimatedCounter target={50000} suffix="+" label="Private messages" />
-            <AnimatedCounter target={24} suffix="/7" label="AI support" />
-            <AnimatedCounter target={99} suffix="%" label="Trust focus" />
+          {/* Scroll cue */}
+          <div className="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce">
+            <ChevronDown size={20} className="text-cosmic-gold/40" />
           </div>
         </section>
 
-        {/* Privacy Section */}
-        <section id="privacy" className="relative px-4 py-20">
-          <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-            <MediaPanel gif={media.privacyGif} alt="Animated cybersecurity operations center and secure servers" label="Cyber Defense Center" className="min-h-[440px]" />
-            <div>
-              <SectionHeader
-                eyebrow="Privacy"
-                title="A social platform that treats privacy as infrastructure."
-                body="The experience is designed around dignity: no advertisement economy, no cross-web tracking, no selling user data, and a moderation center that keeps safety visible."
-              />
-              <div className="grid sm:grid-cols-2 gap-4">
-                <FeatureCard icon={EyeOff} title="No surveillance feed" body="Engagement is not built on hidden behavioral extraction or off-platform profiling." />
-                <FeatureCard icon={Shield} title="Trust indicators" body="Clear privacy cues, secure authentication, and transparent safety workflows." />
-                <FeatureCard icon={LockKeyhole} title="Protected accounts" body="Authentication, user settings, and moderation actions stay accountable." />
-                <FeatureCard icon={Database} title="Respectful data" body="The platform keeps only what it needs to operate the community." />
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Community Section */}
-        <section id="community" className="relative px-4 py-20">
+        {/* ── GAMES ── */}
+        <section id="games" className="px-4 py-20">
           <div className="mx-auto max-w-7xl">
-            <SectionHeader
-              eyebrow="Community"
-              title="A premium public square with warmth and discipline."
-              body="HOUSE OF RAVANA is not another social media platform. It is a premium social ecosystem where creators, thinkers, builders, dreamers, entrepreneurs, students, professionals, and communities connect, collaborate, learn, and grow together."
-            />
-            <div className="grid gap-5 lg:grid-cols-[1.2fr_0.8fr]">
-              <MediaPanel gif={media.communityGif} alt="Real people collaborating and networking worldwide" label="Global Community Motion" className="min-h-[430px]" />
-              <div className="grid gap-4">
-                <FeatureCard icon={Users} title="Meaningful circles" body="Groups, followers, conversations, and recommendations help users find their people." />
-                <FeatureCard icon={MessageCircle} title="Conversation-first" body="Replies and messages sit at the center of the experience, not vanity metrics alone." />
-                <FeatureCard icon={HeartHandshake} title="Trust culture" body="Moderation, reporting, and profile reputation keep the ecosystem professional." />
-              </div>
+            <div className="mb-10">
+              <SectionLabel>Games</SectionLabel>
+              <h2 className="font-orbitron text-3xl md:text-5xl font-bold text-cosmic-text">Play & Earn XP</h2>
+              <p className="mt-4 max-w-xl text-base leading-relaxed text-cosmic-text/55">
+                Built-in games earn you real XP, achievements, and leaderboard rankings. Every match counts.
+              </p>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <GameCard emoji="🧠" name="Trivia Battle" desc="Race through knowledge rounds against the community. Categories from tech to culture." players="2.4K playing" />
+              <GameCard emoji="🐍" name="Snake Rivals" desc="Classic snake — upgraded with multiplier streaks and daily high-score boards." players="1.8K playing" />
+              <GameCard emoji="🃏" name="Memory Match" desc="Flip cards, beat the clock, and unlock rare badge tiers with perfect rounds." players="3.1K playing" />
+            </div>
+            <div className="mt-8 flex justify-center">
+              <GlassButton variant="gradient" onClick={goJoin} className="px-8 py-3 font-semibold">
+                <Gamepad2 size={16} />
+                Play Now — It's Free
+              </GlassButton>
             </div>
           </div>
         </section>
 
-        {/* Technology Section */}
-        <section id="technology" className="relative px-4 py-20">
+        {/* ── ACHIEVEMENTS ── */}
+        <section id="achievements" className="px-4 py-20">
           <div className="mx-auto max-w-7xl">
-            <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-end">
+            <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
               <div>
-                <SectionHeader
-                  eyebrow="Technology"
-                  title="Data centers, AI labs, space-grade interfaces."
-                  body="The visual language is cinematic, but the product promise is practical: fast access, modern infrastructure, installable web app patterns, and intelligent assistance."
-                />
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <FeatureCard icon={Cpu} title="Modern web stack" body="Responsive, animated, installable, and tuned for a polished app experience." />
-                  <FeatureCard icon={Zap} title="Fast interactions" body="Glass controls, smooth transitions, and lightweight sections built for repeat use." />
-                  <FeatureCard icon={Satellite} title="Cosmic identity" body="Deep-space visuals, stars, glow, gold, and terracotta create a memorable world." />
-                  <FeatureCard icon={Database} title="Operational foundation" body="Profiles, posts, moderation, messages, and AI features fit into one ecosystem." />
-                </div>
-              </div>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <MediaPanel gif={media.technologyGif} alt="Animated data centers and server infrastructure" label="Data Center Motion" className="min-h-[360px]" />
-                <MediaPanel gif={media.aiLabGif} alt="Futuristic computing facility with subtle motion" label="Computing Facility" className="min-h-[360px] sm:translate-y-10" />
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* India Section */}
-        <section id="india" className="relative px-4 py-20">
-          <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
-            <GlassCard className="p-0 overflow-hidden" cinematic glow>
-              <div className="relative min-h-[500px]">
-                <AnimatedGIF src={media.indiaTechGif} alt="Indian technology networking and business collaboration" className="absolute inset-0 h-full w-full rounded-none" cinematic />
-                <div className="absolute inset-0 bg-gradient-to-t from-cosmic-space via-cosmic-space/35 to-transparent" />
-                <div className="absolute bottom-6 left-6 right-6">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-cosmic-gold">India Tech Hub</p>
-                  <h3 className="mt-2 font-orbitron text-3xl text-cosmic-text">Made for India's scale, languages, and ambition.</h3>
-                </div>
-              </div>
-            </GlassCard>
-            <div>
-              <SectionHeader
-                eyebrow="India"
-                title="Rooted in India. Ready for everyone."
-                body="The platform carries an India-first spirit with Hindi and English support, local cultural texture, and a global quality bar."
-              />
-              <div className="grid gap-4">
-                <FeatureCard icon={Globe2} title="Multilingual identity" body="Designed for users who move naturally between English, Hindi, and broader community contexts." />
-                <FeatureCard icon={Building2} title="Startup-grade ambition" body="A polished ecosystem that feels credible to founders, creators, students, and professionals." />
-                <FeatureCard icon={Rocket} title="Future-facing culture" body="A luxury social layer that celebrates technology without losing human warmth." />
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* AI Section */}
-        <section id="ai" className="relative px-4 py-20">
-          <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-            <div>
-              <SectionHeader
-                eyebrow="AI Assistant"
-                title="Cassie turns the platform into a guided ecosystem."
-                body="A holographic assistant layer helps users navigate, write, discover, and stay oriented without making the product feel impersonal."
-              />
-              <div className="space-y-3">
-                {[
-                  "Personal recommendations for communities, profiles, and content.",
-                  "Helpful writing support for posts, replies, and onboarding.",
-                  "Contextual guidance that keeps privacy and safety easy to understand.",
-                ].map((item) => (
-                  <div key={item} className="flex items-center gap-3 rounded-2xl border border-cosmic-gold/10 bg-white/[0.025] p-4">
-                    <CheckCircle2 size={18} className="text-cosmic-gold shrink-0" />
-                    <span className="text-sm text-cosmic-text/65">{item}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <GlassCard className="relative p-4 overflow-hidden" cinematic glow>
-              <AnimatedGIF src={media.aiAssistantGif} alt="Holographic AI assistant interface" className="h-[460px] border border-cosmic-gold/10" cinematic />
-              <div className="absolute bottom-8 left-8 right-8 rounded-2xl border border-cosmic-gold/15 bg-cosmic-space/70 p-5 backdrop-blur-2xl">
-                <div className="flex items-center gap-3">
-                  <Bot className="text-cosmic-gold" />
-                  <div>
-                    <p className="font-orbitron text-lg text-cosmic-text">Cassie AI Assistant</p>
-                    <p className="text-sm text-cosmic-text/50">Online for onboarding, discovery, and support.</p>
-                  </div>
-                </div>
-              </div>
-            </GlassCard>
-          </div>
-        </section>
-
-        {/* Mission Section */}
-        <section id="mission" className="relative px-4 py-20">
-          <div className="mx-auto max-w-7xl">
-            <GlassCard className="overflow-hidden p-0" cinematic glow>
-              <div className="grid lg:grid-cols-[0.9fr_1.1fr]">
-                <MediaPanel gif={media.missionGif} alt="Astronaut spacewalk near Earth horizon" label="Deep-Space Mission" className="min-h-[460px] rounded-none border-0" />
-                <div className="p-6 md:p-10">
-                  <SectionHeader
-                    eyebrow="Mission"
-                    title="Build a place people actually want to return to."
-                    body="The mission is simple: make social media feel premium, protective, useful, and emotionally rewarding without turning people into products."
-                  />
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    {trustItems.map(({ icon: Icon, text }) => (
-                      <div key={text} className="flex items-center gap-3 rounded-2xl border border-cosmic-gold/10 bg-white/[0.025] p-4">
-                        <Icon size={18} className="text-cosmic-gold shrink-0" />
-                        <span className="text-sm text-cosmic-text/65">{text}</span>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                    <GlassButton variant="gradient" onClick={() => navigate("/login")} className="px-8 py-3">
-                      Start Now
-                      <ArrowRight size={16} />
-                    </GlassButton>
-                    <GlassButton variant="secondary" onClick={() => navigate("/about")} className="px-8 py-3">
-                      Read About
-                    </GlassButton>
-                  </div>
-                </div>
-              </div>
-            </GlassCard>
-          </div>
-        </section>
-
-        {/* Discover Section (formerly News) */}
-        <section id="discover" className="relative px-4 py-20">
-          <div className="mx-auto max-w-7xl">
-            <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-              <SectionHeader
-                eyebrow="Discover"
-                title="What The Community Is Talking About"
-                body="Explore trending discussions, creators, technology, startups, gaming, entertainment, AI, and the ideas shaping tomorrow."
-              />
-              <GlassCard className="p-4 lg:w-80" glow>
-                <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-cosmic-gold">Live community pulse</p>
-                <p className="mt-2 text-sm leading-relaxed text-cosmic-text/60">
-                  Discover what members are loving, sharing, and building right now.
+                <SectionLabel>Achievements & Rewards</SectionLabel>
+                <h2 className="font-orbitron text-3xl md:text-5xl font-bold text-cosmic-text">Every action earns something.</h2>
+                <p className="mt-4 max-w-xl text-base leading-relaxed text-cosmic-text/55">
+                  Post, play, reply, help — every interaction contributes to your profile reputation and unlocks exclusive badges displayed on your public profile.
                 </p>
+                <div className="mt-6 grid gap-3">
+                  <FeatureChip icon={CheckCircle2} text="Unlock badges for posts, games, and milestones" />
+                  <FeatureChip icon={Crown} text="Rare and legendary tiers for top contributors" />
+                  <FeatureChip icon={Trophy} text="Achievement history visible on your profile" />
+                  <FeatureChip icon={Star} text="XP multipliers on streaks and special events" />
+                </div>
+              </div>
+              <div className="grid gap-3">
+                <AchievementCard icon={Star} name="First Post" desc="Published your very first post" rarity="common" />
+                <AchievementCard icon={Zap} name="Speed Thinker" desc="Answered 10 trivia questions in under 5s each" rarity="rare" />
+                <AchievementCard icon={Crown} name="Community Pillar" desc="Received 500 reactions on your content" rarity="legendary" />
+                <AchievementCard icon={Trophy} name="Snake Champion" desc="Reached top 3 on the Snake leaderboard" rarity="legendary" />
+                <AchievementCard icon={Medal} name="Memory Master" desc="Completed a Memory Match with zero mistakes" rarity="rare" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ── LEADERBOARD ── */}
+        <section id="leaderboard" className="px-4 py-20">
+          <div className="mx-auto max-w-7xl">
+            <div className="grid gap-12 lg:grid-cols-[1fr_1.2fr] lg:items-center">
+              <div>
+                <SectionLabel>Leaderboards</SectionLabel>
+                <h2 className="font-orbitron text-3xl md:text-5xl font-bold text-cosmic-text">Compete. Climb. Dominate.</h2>
+                <p className="mt-4 max-w-xl text-base leading-relaxed text-cosmic-text/55">
+                  Global and game-specific leaderboards update in real-time. Your rank is your reputation.
+                </p>
+                <div className="mt-6 grid gap-3">
+                  <FeatureChip icon={Trophy} text="Global XP rankings updated every 24 hours" />
+                  <FeatureChip icon={Gamepad2} text="Per-game boards for Trivia, Snake, and Memory" />
+                  <FeatureChip icon={Users} text="Friend leaderboards to compete with your circle" />
+                </div>
+                <div className="mt-6">
+                  <GlassButton variant="gradient" onClick={goJoin} className="px-8 py-3 font-semibold">
+                    See Full Leaderboard <ArrowRight size={14} />
+                  </GlassButton>
+                </div>
+              </div>
+
+              <GlassCard className="p-5" glow>
+                <div className="mb-4 flex items-center justify-between">
+                  <p className="font-orbitron text-sm text-cosmic-text">🏆 Top Players This Week</p>
+                  <span className="text-[10px] font-mono text-cosmic-text/35 border border-cosmic-gold/10 rounded-full px-2 py-0.5">Live</span>
+                </div>
+                <div className="space-y-1">
+                  <LeaderRow rank={1} name="Arjun Sharma" score="4,820 XP" avatar="⚡" />
+                  <LeaderRow rank={2} name="Priya Nair" score="4,310 XP" avatar="🌟" />
+                  <LeaderRow rank={3} name="Rohan Mehta" score="3,990 XP" avatar="🔥" />
+                  <LeaderRow rank={4} name="Sana Malik" score="3,450 XP" avatar="💎" />
+                  <LeaderRow rank={5} name="Kiran Das" score="3,120 XP" avatar="🎯" />
+                  <LeaderRow rank={6} name="Aditi Rao" score="2,880 XP" avatar="✨" />
+                </div>
+                <div className="mt-4 rounded-xl bg-cosmic-gold/5 border border-cosmic-gold/10 p-3 text-center">
+                  <p className="text-xs text-cosmic-text/50">Your rank: <span className="font-orbitron text-cosmic-gold">#--</span> · <button onClick={goJoin} className="text-cosmic-gold hover:underline">Join to compete</button></p>
+                </div>
               </GlassCard>
             </div>
+          </div>
+        </section>
 
-            <div className="mt-2 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {newsScenes.map(({ title, body, gif, icon: Icon }) => (
-                <GlassCard key={title} className="group overflow-hidden p-0 luxury-hover" cinematic glow>
-                  <div className="relative h-60 overflow-hidden">
-                    <AnimatedGIF src={gif} alt={title} className="h-full w-full rounded-none transition-transform duration-700 group-hover:scale-105" cinematic />
-                    <div className="absolute inset-0 bg-gradient-to-t from-cosmic-space via-cosmic-space/25 to-transparent" />
-                    <div className="absolute left-4 top-4 flex h-11 w-11 items-center justify-center rounded-2xl border border-cosmic-gold/20 bg-cosmic-space/60 backdrop-blur-xl">
-                      <Icon size={20} className="text-cosmic-gold" />
-                    </div>
-                  </div>
-                  <div className="p-5">
-                    <h3 className="font-orbitron text-lg text-cosmic-text">{title}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-cosmic-text/58">{body}</p>
-                  </div>
+        {/* ── COMMUNITY & MESSAGING ── */}
+        <section id="community" className="px-4 py-20">
+          <div className="mx-auto max-w-7xl">
+            <div className="mb-10">
+              <SectionLabel>Community & Messaging</SectionLabel>
+              <h2 className="font-orbitron text-3xl md:text-5xl font-bold text-cosmic-text">Your circle, your rules.</h2>
+              <p className="mt-4 max-w-xl text-base leading-relaxed text-cosmic-text/55">
+                Encrypted private messages, public communities, and an AI companion that helps you navigate — all in one place.
+              </p>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {[
+                { icon: MessageCircle, title: "Private Messaging", body: "End-to-end encrypted DMs. No read receipts sold, no message scanning." },
+                { icon: Users, title: "Community Groups", body: "Create or join groups around your interests, skills, or region." },
+                { icon: Bot, title: "Cassie AI", body: "Your personal AI companion — helps with posts, discovery, and navigation." },
+                { icon: Globe2, title: "Multilingual", body: "Full Hindi and English support with more languages on the roadmap." },
+              ].map(({ icon: Icon, title, body }) => (
+                <GlassCard key={title} className="p-5 group luxury-hover" glow>
+                  <Icon size={22} className="mb-4 text-cosmic-gold transition-transform duration-300 group-hover:scale-110" />
+                  <h3 className="font-orbitron text-base text-cosmic-text">{title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-cosmic-text/50">{body}</p>
                 </GlassCard>
               ))}
             </div>
           </div>
         </section>
 
-        {/* Testimonials */}
-        <section className="relative px-4 py-20">
+        {/* ── PRIVACY & TRUST ── */}
+        <section className="px-4 py-20">
           <div className="mx-auto max-w-7xl">
-            <SectionHeader
-              eyebrow="Testimonials"
-              title="Trusted by people who care about signal."
-              body="A platform built for users who want community, privacy, identity, and technology to feel like one coherent world."
-            />
+            <GlassCard className="p-8 md:p-12 overflow-hidden" glow>
+              <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
+                <div>
+                  <SectionLabel>Privacy & Trust</SectionLabel>
+                  <h2 className="font-orbitron text-3xl md:text-4xl font-bold text-cosmic-text">
+                    A platform that treats your data like it's yours.
+                  </h2>
+                  <p className="mt-4 text-base leading-relaxed text-cosmic-text/55">
+                    No ad tracking. No data resale. No behavioral profiling. Privacy is infrastructure here, not a checkbox.
+                  </p>
+                  <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                    <FeatureChip icon={Shield} text="No ad network or third-party trackers" />
+                    <FeatureChip icon={LockKeyhole} text="Encrypted authentication & sessions" />
+                    <FeatureChip icon={CheckCircle2} text="Moderation with visible audit trails" />
+                    <FeatureChip icon={Globe2} text="GDPR-aligned data practices" />
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  {[
+                    { value: "0", label: "Ads shown ever", sub: "No advertising economy" },
+                    { value: "100%", label: "Private messages", sub: "Encrypted by default" },
+                    { value: "0", label: "Data sold", sub: "We never sell user data" },
+                    { value: "24/7", label: "Moderation", sub: "Human + AI safety layer" },
+                  ].map((s) => (
+                    <div key={s.label} className="rounded-2xl border border-cosmic-gold/10 bg-white/[0.02] p-4 text-center">
+                      <p className="font-orbitron text-2xl font-bold gradient-text">{s.value}</p>
+                      <p className="mt-1 text-xs font-semibold text-cosmic-text/70">{s.label}</p>
+                      <p className="mt-0.5 text-[10px] text-cosmic-text/35">{s.sub}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </GlassCard>
+          </div>
+        </section>
+
+        {/* ── SOCIAL PROOF ── */}
+        <section className="px-4 py-20">
+          <div className="mx-auto max-w-7xl">
+            <div className="mb-10 text-center">
+              <SectionLabel>What people say</SectionLabel>
+              <h2 className="font-orbitron text-3xl md:text-4xl font-bold text-cosmic-text">Trusted by early members</h2>
+            </div>
             <div className="grid gap-4 md:grid-cols-3">
-              {testimonials.map((item) => (
-                <GlassCard key={item.name} className="p-6 luxury-hover" glow>
-                  <div className="mb-4 flex gap-1 text-cosmic-gold">
-                    {[0, 1, 2, 3, 4].map((star) => (
-                      <Star key={star} size={14} className="fill-current" />
+              {[
+                { quote: "The games are addictive and the XP system keeps me coming back every day. It actually rewards you for participating.", name: "Kiran Raja", role: "Early member · Gamer", stars: 5 },
+                { quote: "Finally a platform where I can DM without worrying about being tracked. The AI companion is genuinely helpful too.", name: "Nisha Rao", role: "Cybersecurity analyst", stars: 5 },
+                { quote: "The leaderboard competition is real. I spent an entire weekend trying to get into top 10. No regrets.", name: "Kabir Sen", role: "Community builder", stars: 5 },
+              ].map((t) => (
+                <GlassCard key={t.name} className="p-6 luxury-hover" glow>
+                  <div className="mb-3 flex gap-0.5">
+                    {Array.from({ length: t.stars }).map((_, i) => (
+                      <Star key={i} size={13} className="fill-cosmic-gold text-cosmic-gold" />
                     ))}
                   </div>
-                  <p className="text-sm leading-relaxed text-cosmic-text/68">"{item.quote}"</p>
+                  <p className="text-sm leading-relaxed text-cosmic-text/65">"{t.quote}"</p>
                   <div className="mt-5 border-t border-cosmic-gold/10 pt-4">
-                    <p className="font-orbitron text-sm text-cosmic-text">{item.name}</p>
-                    <p className="mt-1 text-xs text-cosmic-text/40">{item.role}</p>
+                    <p className="font-orbitron text-sm text-cosmic-text">{t.name}</p>
+                    <p className="mt-0.5 text-xs text-cosmic-text/38">{t.role}</p>
                   </div>
                 </GlassCard>
               ))}
             </div>
           </div>
         </section>
+
+        {/* ── JOIN CTA ── */}
+        <section className="px-4 py-20">
+          <div className="mx-auto max-w-3xl">
+            <GlassCard className="p-10 md:p-16 text-center overflow-hidden relative" glow>
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_0%,rgba(201,122,99,0.15),transparent)]" />
+              <div className="relative">
+                <Sparkles size={40} className="mx-auto mb-5 text-cosmic-gold animate-float" />
+                <h2 className="font-orbitron text-2xl md:text-4xl font-bold text-cosmic-text">
+                  Ready to enter the house?
+                </h2>
+                <p className="mt-4 max-w-md mx-auto text-base text-cosmic-text/55">
+                  Join free. Play games. Earn achievements. Build your community. No credit card, no ads.
+                </p>
+                <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
+                  <GlassButton variant="gradient" onClick={goJoin} className="px-10 py-3.5 text-base font-semibold">
+                    Join Now — It's Free
+                    <ArrowRight size={16} />
+                  </GlassButton>
+                </div>
+                <p className="mt-4 text-xs text-cosmic-text/30">No spam. No ads. Cancel anytime.</p>
+              </div>
+            </GlassCard>
+          </div>
+        </section>
+
+        {/* ── FAQ ── */}
+        <section id="faq" className="px-4 py-20">
+          <div className="mx-auto max-w-3xl">
+            <div className="mb-10 text-center">
+              <SectionLabel>FAQ</SectionLabel>
+              <h2 className="font-orbitron text-3xl md:text-4xl font-bold text-cosmic-text">Common questions</h2>
+            </div>
+            <GlassCard className="p-6 md:p-8" glow>
+              {[
+                { q: "Is House of Ravana completely free to join?", a: "Yes. Creating an account, playing games, joining communities, and sending messages is completely free. There are no hidden charges or premium paywalls for core features." },
+                { q: "How does the XP and achievements system work?", a: "Every action on the platform earns XP — posting, playing games, replying to discussions, helping members. XP accumulates to level up your profile and unlock achievement badges. Rare and legendary badges are harder to earn and display prominently on your profile." },
+                { q: "Are my private messages actually private?", a: "Yes. Private messages are encrypted and never scanned for advertising or resold to third parties. We do not run an ad network. Messages are stored securely and accessible only to the participants." },
+                { q: "What is Cassie?", a: "Cassie is your built-in AI companion. She helps you discover communities, improve your posts, navigate the platform, and get contextual support. She's available 24/7 and learns your preferences over time." },
+                { q: "What languages does the platform support?", a: "House of Ravana currently supports English and Hindi with full UI localization. Additional Indian and global languages are on the roadmap." },
+                { q: "How are leaderboards calculated?", a: "Leaderboards rank members by XP earned in each category — global, per game, and weekly. Scores update daily. You can also view friend-only leaderboards to compete within your circle." },
+                { q: "Is my data sold or shared with advertisers?", a: "Never. House of Ravana does not run an advertising economy. We do not sell, share, or broker user data with any third parties. Revenue comes from platform growth, not from you." },
+              ].map((item) => (
+                <FaqItem key={item.q} q={item.q} a={item.a} />
+              ))}
+            </GlassCard>
+          </div>
+        </section>
+
       </main>
 
-      <footer className="relative border-t border-cosmic-gold/10 px-4 py-10">
-        <div className="mx-auto flex max-w-7xl flex-col gap-8 md:flex-row md:items-center md:justify-between">
-          <div>
-            <p className="font-orbitron text-xl gradient-text">HOUSE OF RAVANA</p>
-            <p className="mt-2 max-w-md text-sm text-cosmic-text/45">
-                Where communities thrive, conversations inspire, and meaningful connections create endless opportunities.
+      {/* ── FOOTER ── */}
+      <footer className="relative border-t border-cosmic-gold/8 px-4 py-12">
+        <div className="mx-auto max-w-7xl">
+          <div className="grid gap-8 md:grid-cols-[2fr_1fr_1fr_1fr]">
+            <div>
+              <p className="font-orbitron text-xl gradient-text">HOUSE OF RAVANA</p>
+              <p className="mt-2 max-w-xs text-sm text-cosmic-text/40 leading-relaxed">
+                A premium social gaming platform. Play, compete, connect, and build — without ads.
               </p>
+              <p className="mt-4 text-xs font-mono text-cosmic-text/25">Made with ❤️ in India.</p>
+            </div>
+            <div>
+              <p className="mb-3 text-[10px] font-mono uppercase tracking-[0.18em] text-cosmic-gold/60">Platform</p>
+              {[["Games", "#games"], ["Leaderboard", "#leaderboard"], ["Community", "#community"], ["Cassie AI", "/login"]].map(([l, h]) => (
+                <a key={l} href={h} className="block py-1 text-sm text-cosmic-text/38 transition-colors hover:text-cosmic-gold">{l}</a>
+              ))}
+            </div>
+            <div>
+              <p className="mb-3 text-[10px] font-mono uppercase tracking-[0.18em] text-cosmic-gold/60">Company</p>
+              {[["About", "/about"], ["Blog", "#"], ["Careers", "#"], ["Press", "#"]].map(([l, h]) => (
+                <a key={l} href={h} className="block py-1 text-sm text-cosmic-text/38 transition-colors hover:text-cosmic-gold">{l}</a>
+              ))}
+            </div>
+            <div>
+              <p className="mb-3 text-[10px] font-mono uppercase tracking-[0.18em] text-cosmic-gold/60">Legal</p>
+              {[["Privacy Policy", "/privacy-policy"], ["Terms of Service", "/terms"], ["Help Center", "/help"], ["Contact", "#"]].map(([l, h]) => (
+                <a key={l} href={h} className="block py-1 text-sm text-cosmic-text/38 transition-colors hover:text-cosmic-gold">{l}</a>
+              ))}
+            </div>
           </div>
-          <div className="flex flex-wrap gap-4">
-            {[
-              { label: "About", href: "/about" },
-              { label: "Privacy", href: "/privacy-policy" },
-              { label: "Terms", href: "/terms" },
-              { label: "Help", href: "/help" },
-            ].map((link) => (
-              <a key={link.href} href={link.href} className="text-[10px] font-mono uppercase tracking-[0.18em] text-cosmic-text/35 transition-colors hover:text-cosmic-gold">
-                {link.label}
-              </a>
-            ))}
+          <div className="mt-10 flex flex-col gap-2 border-t border-cosmic-gold/8 pt-6 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-[10px] font-mono uppercase tracking-[0.16em] text-cosmic-text/22">
+              © {year} House of Ravana. All rights reserved.
+            </p>
+            <div className="flex gap-4">
+              {["Privacy", "Terms", "Cookies"].map((l) => (
+                <a key={l} href="#" className="text-[10px] font-mono uppercase tracking-[0.14em] text-cosmic-text/22 hover:text-cosmic-gold transition-colors">{l}</a>
+              ))}
+            </div>
           </div>
-          <p className="text-[10px] font-mono uppercase tracking-[0.16em] text-cosmic-text/25">
-            Copyright {year} HOUSE OF RAVANA. Made in India.
-          </p>
         </div>
       </footer>
     </div>

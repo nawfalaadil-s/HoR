@@ -2,7 +2,7 @@ import { useEffect, useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import type { Post, Profile, Notification, SearchResult } from "@/types";
+import type { Achievement, Post, Profile, Notification, SearchResult } from "@/types";
 
 // ─── Stale-time constants ────────────────────────────────────────────────────
 const STALE = {
@@ -52,9 +52,32 @@ export function useFeedPosts() {
   });
 }
 
-export function useUserPosts(userId?: string, includeDrafts = false) {
+export function useFeedRealtime() {
+  const qc = useQueryClient();
+
+  useEffect(() => {
+    const channel = supabase
+      .channel("feed-posts")
+      .on("postgres_changes", { event: "*", schema: "public", table: "posts" }, () => {
+        qc.invalidateQueries({ queryKey: ["posts", "feed"] });
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: "likes" }, () => {
+        qc.invalidateQueries({ queryKey: ["posts"] });
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: "comments" }, () => {
+        qc.invalidateQueries({ queryKey: ["posts"] });
+      })
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [qc]);
+}
+
+export function useUserPosts(userId?: string, includeDrafts = false, limit = 50) {
   return useQuery({
-    queryKey: ["posts", "user", userId, includeDrafts],
+    queryKey: ["posts", "user", userId, includeDrafts, limit],
     staleTime: STALE.DEFAULT,
     queryFn: async (): Promise<Post[]> => {
       let q = supabase
@@ -62,11 +85,130 @@ export function useUserPosts(userId?: string, includeDrafts = false) {
         .select("*, profiles(username, display_name, avatar_url)")
         .eq("user_id", userId!);
       if (!includeDrafts) q = q.eq("is_draft", false);
-      const { data, error } = await q.order("created_at", { ascending: false });
+      const { data, error } = await q.order("created_at", { ascending: false }).limit(limit);
       if (error) throw error;
       return (data ?? []) as Post[];
     },
     enabled: !!userId,
+  });
+}
+
+const percentDelta = (current: number, previous: number) => {
+  if (previous === 0) return current > 0 ? 100 : 0;
+  return Math.round(((current - previous) / previous) * 100);
+};
+
+const formatSignedPercent = (value: number) => `${value >= 0 ? "+" : ""}${value}%`;
+
+export function useDashboardActivityStats(userId?: string) {
+  return useQuery({
+    queryKey: ["dashboard-activity", userId],
+    staleTime: STALE.SHORT,
+    queryFn: async () => {
+      if (!userId) return [];
+      const now = new Date();
+      const currentStart = new Date(now);
+      currentStart.setDate(currentStart.getDate() - 7);
+      const previousStart = new Date(now);
+      previousStart.setDate(previousStart.getDate() - 14);
+
+      const { data: userPosts, error: postsError } = await supabase
+        .from("posts")
+        .select("id, likes_count, comments_count, created_at")
+        .eq("user_id", userId)
+        .eq("is_draft", false)
+        .order("created_at", { ascending: false })
+        .limit(200);
+      if (postsError) throw postsError;
+
+      const postIds = (userPosts ?? []).map((post) => post.id);
+      const [followers, bookmarks] = await Promise.all([
+        supabase
+          .from("follows")
+          .select("created_at")
+          .eq("following_id", userId)
+          .gte("created_at", previousStart.toISOString()),
+        postIds.length
+          ? supabase
+              .from("bookmarks")
+              .select("created_at, post_id")
+              .in("post_id", postIds)
+              .gte("created_at", previousStart.toISOString())
+          : Promise.resolve({ data: [], error: null } as { data: { created_at: string }[]; error: null }),
+      ]);
+      if (followers.error) throw followers.error;
+      if (bookmarks.error) throw bookmarks.error;
+
+      const inCurrent = (date: string) => new Date(date) >= currentStart;
+      const inPrevious = (date: string) => {
+        const parsed = new Date(date);
+        return parsed >= previousStart && parsed < currentStart;
+      };
+
+      const currentPosts = (userPosts ?? []).filter((post) => inCurrent(post.created_at));
+      const previousPosts = (userPosts ?? []).filter((post) => inPrevious(post.created_at));
+      const currentEngagement = currentPosts.reduce((sum, post) => sum + (post.likes_count ?? 0) + (post.comments_count ?? 0), 0);
+      const previousEngagement = previousPosts.reduce((sum, post) => sum + (post.likes_count ?? 0) + (post.comments_count ?? 0), 0);
+      const currentComments = currentPosts.reduce((sum, post) => sum + (post.comments_count ?? 0), 0);
+      const previousComments = previousPosts.reduce((sum, post) => sum + (post.comments_count ?? 0), 0);
+      const currentFollowers = (followers.data ?? []).filter((row) => inCurrent(row.created_at)).length;
+      const previousFollowers = (followers.data ?? []).filter((row) => inPrevious(row.created_at)).length;
+      const currentSaves = (bookmarks.data ?? []).filter((row) => inCurrent(row.created_at)).length;
+      const previousSaves = (bookmarks.data ?? []).filter((row) => inPrevious(row.created_at)).length;
+
+      return [
+        { label: "Engagement", value: currentEngagement.toLocaleString(), change: formatSignedPercent(percentDelta(currentEngagement, previousEngagement)) },
+        { label: "New Followers", value: currentFollowers.toLocaleString(), change: formatSignedPercent(percentDelta(currentFollowers, previousFollowers)) },
+        { label: "Comments", value: currentComments.toLocaleString(), change: formatSignedPercent(percentDelta(currentComments, previousComments)) },
+        { label: "Saves", value: currentSaves.toLocaleString(), change: formatSignedPercent(percentDelta(currentSaves, previousSaves)) },
+      ];
+    },
+    enabled: !!userId,
+  });
+}
+
+export function useTrendingTopics() {
+  return useQuery({
+    queryKey: ["trending-topics"],
+    staleTime: STALE.SHORT,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("posts")
+        .select("content, created_at")
+        .eq("is_draft", false)
+        .eq("is_archived", false)
+        .eq("is_removed", false)
+        .order("created_at", { ascending: false })
+        .limit(100);
+      if (error) throw error;
+
+      const counts = new Map<string, { current: number; previous: number }>();
+      const currentStart = new Date();
+      currentStart.setDate(currentStart.getDate() - 7);
+      const previousStart = new Date();
+      previousStart.setDate(previousStart.getDate() - 14);
+
+      for (const post of data ?? []) {
+        const tags = post.content.match(/#[\p{L}\p{N}_-]+/gu) ?? [];
+        const bucket = new Date(post.created_at) >= currentStart ? "current" : new Date(post.created_at) >= previousStart ? "previous" : null;
+        if (!bucket) continue;
+        tags.forEach((tag) => {
+          const topic = tag.slice(1);
+          const existing = counts.get(topic) ?? { current: 0, previous: 0 };
+          existing[bucket] += 1;
+          counts.set(topic, existing);
+        });
+      }
+
+      return [...counts.entries()]
+        .sort((a, b) => b[1].current - a[1].current)
+        .slice(0, 4)
+        .map(([topic, count]) => ({
+          topic,
+          posts: count.current.toLocaleString(),
+          trend: formatSignedPercent(percentDelta(count.current, count.previous)),
+        }));
+    },
   });
 }
 
@@ -287,6 +429,72 @@ export function useBookmark(postId: string) {
   });
 
   return { bookmarked: !!bookmarked, toggle: toggle.mutate };
+}
+
+export function useUserAchievements(userId?: string) {
+  return useQuery({
+    queryKey: ["achievements", userId],
+    staleTime: STALE.STATIC,
+    queryFn: async (): Promise<Achievement[]> => {
+      if (!userId) return [];
+      const { data, error } = await supabase
+        .from("user_achievements")
+        .select("achievement:achievements(*)")
+        .eq("user_id", userId)
+        .order("earned_at", { ascending: false })
+        .limit(8);
+      if (error) throw error;
+      return (data ?? []).map((row: any) => row.achievement).filter(Boolean) as Achievement[];
+    },
+    enabled: !!userId,
+  });
+}
+
+export function useAdminAnalytics() {
+  return useQuery({
+    queryKey: ["admin-analytics"],
+    staleTime: STALE.SHORT,
+    queryFn: async () => {
+      const since = new Date();
+      since.setDate(since.getDate() - 10);
+      const iso = since.toISOString();
+
+      const [users, posts, likes, comments] = await Promise.all([
+        supabase.from("profiles").select("created_at").gte("created_at", iso),
+        supabase.from("posts").select("created_at, likes_count, comments_count").gte("created_at", iso),
+        supabase.from("likes").select("created_at").gte("created_at", iso),
+        supabase.from("comments").select("created_at").gte("created_at", iso),
+      ]);
+      if (users.error) throw users.error;
+      if (posts.error) throw posts.error;
+      if (likes.error) throw likes.error;
+      if (comments.error) throw comments.error;
+
+      const labels = Array.from({ length: 8 }, (_, index) => {
+        const day = new Date();
+        day.setDate(day.getDate() - (7 - index));
+        return day.toISOString().slice(0, 10);
+      });
+      const toSeries = (rows: { created_at: string }[] = []) => {
+        const counts = labels.map((label) => rows.filter((row) => row.created_at.slice(0, 10) === label).length);
+        const max = Math.max(1, ...counts);
+        return counts.map((count) => Math.max(4, Math.round((count / max) * 100)));
+      };
+
+      const activityRows = [...(posts.data ?? []), ...(likes.data ?? []), ...(comments.data ?? [])];
+      const engagementRows = [
+        ...(likes.data ?? []),
+        ...(comments.data ?? []),
+        ...(posts.data ?? []).flatMap((post) => Array.from({ length: (post.likes_count ?? 0) + (post.comments_count ?? 0) }, () => ({ created_at: post.created_at }))),
+      ];
+
+      return {
+        growthSeries: toSeries(users.data ?? []),
+        activitySeries: toSeries(activityRows),
+        engagementSeries: toSeries(engagementRows),
+      };
+    },
+  });
 }
 
 // ─── MODERATION ───────────────────────────────────────────────────────────────

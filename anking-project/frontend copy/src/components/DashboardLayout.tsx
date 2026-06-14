@@ -1,0 +1,119 @@
+import { type ElementType, type ReactNode } from "react";
+import { NavLink, useNavigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
+import {
+  Home, Compass, Bell, MessageCircle, User, Plus,
+  Gamepad2, Users, LogOut, Settings, Crown, Sparkles,
+} from "lucide-react";
+
+const NAV = [
+  { to: "/home",          icon: Home,          label: "Home" },
+  { to: "/explore",       icon: Compass,       label: "Explore" },
+  { to: "/notifications", icon: Bell,          label: "Notifications" },
+  { to: "/messages",      icon: MessageCircle, label: "Messages" },
+  { to: "/cassie",        icon: Sparkles,      label: "Cassie AI" },
+  { to: "/games",         icon: Gamepad2,      label: "Games" },
+  { to: "/friends",       icon: Users,         label: "Friends" },
+  { to: "/profile",       icon: User,          label: "Profile" },
+  { to: "/settings",      icon: Settings,      label: "Settings" },
+];
+
+function NavItem({ to, icon: Icon, label }: { to: string; icon: ElementType; label: string }) {
+  return (
+    <NavLink
+      to={to}
+      className={({ isActive }) =>
+        `flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-150 group
+         ${isActive
+           ? "bg-primary/15 text-primary border border-primary/25"
+           : "text-muted-foreground hover:bg-muted hover:text-foreground"
+         }`
+      }
+    >
+      <Icon size={20} className="flex-shrink-0" />
+      <span className="text-sm font-medium hidden lg:block">{label}</span>
+    </NavLink>
+  );
+}
+
+export default function DashboardLayout({ children }: { children: ReactNode }) {
+  const { profile, signOut } = useAuth();
+  const navigate = useNavigate();
+
+  return (
+    <div className="min-h-screen bg-background flex">
+      {/* ── Desktop Sidebar ── */}
+      <aside className="hidden md:flex flex-col w-16 lg:w-60 min-h-screen border-r border-border/50 px-2 py-4 gap-1 sticky top-0 h-screen overflow-y-auto shrink-0">
+        {/* Logo */}
+        <div className="flex items-center gap-2 px-3 py-2 mb-4">
+          <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-black font-bold text-sm">H</div>
+          <span className="font-bold text-lg hidden lg:block bg-gradient-to-r from-primary to-purple-400 bg-clip-text text-transparent">House of Ravana</span>
+        </div>
+
+        {/* Nav items */}
+        <nav className="flex flex-col gap-0.5 flex-1">
+          {NAV.map((item) => (
+            <NavItem key={item.to} {...item} />
+          ))}
+          {profile?.is_admin && (
+            <NavItem to="/admin" icon={Crown} label="Admin" />
+          )}
+        </nav>
+
+        {/* Create post button */}
+        <button
+          onClick={() => navigate("/create")}
+          className="flex items-center justify-center gap-2 mx-1 py-2.5 rounded-xl bg-primary text-black font-semibold text-sm hover:bg-primary/90 transition-colors mb-2"
+        >
+          <Plus size={18} />
+          <span className="hidden lg:block">Create</span>
+        </button>
+
+        {/* User mini-profile */}
+        <div className="flex items-center gap-2 px-2 py-2 rounded-xl hover:bg-muted cursor-pointer" onClick={() => navigate("/profile")}>
+          <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center overflow-hidden shrink-0">
+            {profile?.avatar_url
+              ? <img src={profile.avatar_url} className="w-full h-full object-cover" alt="" />
+              : <User size={16} className="text-primary" />
+            }
+          </div>
+          <div className="hidden lg:block overflow-hidden">
+            <p className="text-xs font-semibold truncate">{profile?.display_name || profile?.username}</p>
+            <p className="text-xs text-muted-foreground truncate">@{profile?.username}</p>
+          </div>
+          <button
+            onClick={(e) => { e.stopPropagation(); signOut(); }}
+            className="ml-auto hidden lg:flex p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground"
+            title="Sign out"
+          >
+            <LogOut size={14} />
+          </button>
+        </div>
+      </aside>
+
+      {/* ── Main content ── */}
+      <main className="flex-1 min-w-0 pb-20 md:pb-0">
+        {children}
+      </main>
+
+      {/* ── Mobile Bottom Nav ── */}
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-background/95 backdrop-blur border-t border-border/50 flex items-center justify-around px-2 py-2 safe-area-pb">
+        {[
+          { to: "/home",          icon: Home },
+          { to: "/explore",       icon: Compass },
+          { to: "/create",        icon: Plus, special: true },
+          { to: "/notifications", icon: Bell },
+          { to: "/profile",       icon: User },
+        ].map(({ to, icon: Icon, special }) => (
+          <NavLink key={to} to={to} className={({ isActive }) =>
+            `flex flex-col items-center justify-center p-2 rounded-xl transition-all
+             ${special ? "bg-primary text-black rounded-xl px-4 -mt-4 shadow-lg shadow-primary/30" : ""}
+             ${!special && isActive ? "text-primary" : !special ? "text-muted-foreground" : ""}`
+          }>
+            <Icon size={22} />
+          </NavLink>
+        ))}
+      </nav>
+    </div>
+  );
+}
