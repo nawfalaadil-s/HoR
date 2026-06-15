@@ -171,8 +171,26 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       return;
     }
 
+    const SESSION_TIMEOUT_MS = 60 * 60 * 1000; // 1 hour
+
     const loadSession = async () => {
       const { data: { session } } = await supabase.auth.getSession();
+      
+      // Check session age and clear if expired past timeout
+      if (session?.user) {
+        const createdAt = session.user.created_at ? new Date(session.user.created_at).getTime() : 0;
+        const expiresAt = session.expires_at ? session.expires_at * 1000 : createdAt + SESSION_TIMEOUT_MS;
+        if (Date.now() > expiresAt) {
+          await supabase.auth.signOut();
+          setSession(null);
+          setUser(null);
+          setProfile(null);
+          setIsOnline(false);
+          setLoading(false);
+          return;
+        }
+      }
+      
       setSession(session);
       setUser(session?.user ?? null);
       if (session?.user) {

@@ -1,4 +1,4 @@
-import { useState, useCallback, useDeferredValue, useEffect } from "react";
+import { useState, useCallback, useDeferredValue, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -10,7 +10,6 @@ import {
   BrainCircuit,
   Eye,
   FileText,
-  Flame,
   Gauge,
   LockKeyhole,
   Radio,
@@ -26,6 +25,7 @@ import {
 import {
   useAdminReports, useModerationLog, useBanUser,
   useUnbanUser, useRemovePost, useUpdateReport,
+  useAdminAnalytics,
 } from "@/hooks";
 import type { Profile, Post, Report, ReportStatus } from "@/types";
 import { MotionWrapper } from "@/components/MotionWrapper";
@@ -56,10 +56,6 @@ const adminMedia = {
     "https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=900&q=85",
   innovationGif: "https://media.giphy.com/media/26tn33aiTi1jkl6H6/giphy.gif",
 };
-
-const growthSeries: number[] = [];
-const activitySeries: number[] = [];
-const engagementSeries: number[] = [];
 
 function MiniBarChart({ data, tone = "gold" }: { data: number[]; tone?: "gold" | "terracotta" | "green" }) {
   const gradient =
@@ -123,16 +119,31 @@ const today = new Date().toLocaleDateString("en-IN", {
 
 type TabKey = "correspondents" | "dispatches" | "reports" | "moderation_log" | "pressroom";
 
+// ─── Pagination Hook ──────────────────────────────────────────────────────────
+function usePagination() {
+  const [page, setPage] = useState(0);
+  const next = useCallback(() => setPage(p => p + 1), []);
+  const prev = useCallback(() => setPage(p => Math.max(0, p - 1)), []);
+  const reset = useCallback(() => setPage(0), []);
+  return { page, next, prev, reset };
+}
+
 // ─── Main Component ──────────────────────────────────────────────────────────────
 export default function Admin() {
   const qc = useQueryClient();
   const { user } = useAuth();
+  const { data: analytics } = useAdminAnalytics();
+  const growthSeries = analytics?.growthSeries ?? [];
+  const activitySeries = analytics?.activitySeries ?? [];
+  const engagementSeries = analytics?.engagementSeries ?? [];
   const [tab, setTab]           = useState<TabKey>("correspondents");
   const [searchInput, setSearch] = useState("");
   const [reportFilter, setReportFilter] = useState<ReportStatus>("pending");
   const [confirmAction, setConfirmAction] = useState<{ type: 'ban' | 'remove', targetId: string, targetName?: string } | null>(null);
   const [confirmReason, setConfirmReason] = useState("");
   const search = useDeferredValue(searchInput);
+  const userPage = usePagination();
+  const postPage = usePagination();
 
   // Queries
   const { data: stats } = useQuery({
@@ -150,10 +161,10 @@ export default function Admin() {
   });
 
   const { data: users, isLoading: usersLoading, isError: usersError } = useQuery({
-    queryKey: ["admin-users", search],
+    queryKey: ["admin-users", search, userPage.page],
     staleTime: 60_000,
     queryFn: async (): Promise<Profile[]> => {
-      let q = supabase.from("profiles").select("*").order("created_at",{ascending:false}).limit(50);
+      let q = supabase.from("profiles").select("*").order("created_at",{ascending:false}).range(userPage.page * 50, (userPage.page + 1) * 50 - 1);
       if (search.trim()) {
         const sanitized = search.trim().replace(/[%_\\]/g, '\\$&');
         q = q.ilike("username",`%${sanitized}%`);
@@ -165,11 +176,11 @@ export default function Admin() {
   });
 
   const { data: posts, isLoading: postsLoading, isError: postsError } = useQuery({
-    queryKey: ["admin-posts"],
+    queryKey: ["admin-posts", postPage.page],
     staleTime: 60_000,
     queryFn: async (): Promise<Post[]> => {
       const { data, error } = await supabase.from("posts")
-        .select("*, profiles(username)").order("created_at",{ascending:false}).limit(50);
+        .select("*, profiles(username)").order("created_at",{ascending:false}).range(postPage.page * 50, (postPage.page + 1) * 50 - 1);
       if (error) throw error;
       return (data??[]) as Post[];
     },
@@ -184,7 +195,20 @@ export default function Admin() {
   const removePost   = useRemovePost();
   const updateReport = useUpdateReport();
 
-  const handleRefresh = useCallback(()=>qc.invalidateQueries({}), [qc]);
+  // Refresh only the active tab's queries
+  const handleUserRefresh = useCallback(() => {
+    qc.invalidateQueries({ queryKey: ["admin-users"] });
+    qc.invalidateQueries({ queryKey: ["admin-stats"] });
+  }, [qc]);
+  const handlePostRefresh = useCallback(() => {
+    qc.invalidateQueries({ queryKey: ["admin-posts"] });
+    qc.invalidateQueries({ queryKey: ["admin-stats"] });
+  }, [qc]);
+  const handleReportRefresh = useCallback(() => {
+    qc.invalidateQueries({ queryKey: ["admin-reports"] });
+    qc.invalidateQueries({ queryKey: ["admin-stats"] });
+  }, [qc]);
+
   const liveUsers = useCountUp(stats?.users ?? 0);
   const livePosts = useCountUp(stats?.posts ?? 0);
   const liveNotifications = useCountUp(stats?.notifs ?? 0);
@@ -194,19 +218,54 @@ export default function Admin() {
   const engagementScore = Math.min(99, 68 + Math.round(((stats?.posts ?? 0) / Math.max(1, stats?.users ?? 1)) * 8));
   const velocityScore = Math.min(99, 71 + Math.round(((stats?.notifs ?? 0) + (stats?.pendingReports ?? 0)) * 2));
 
+  // Tab-aware realtime subscriptions — only invalidate relevant queries
   useEffect(() => {
+    const currentTab = tab;
     const channel = supabase
       .channel("admin-command-center")
-      .on("postgres_changes", { event: "*", schema: "public", table: "profiles" }, handleRefresh)
-      .on("postgres_changes", { event: "*", schema: "public", table: "posts" }, handleRefresh)
-      .on("postgres_changes", { event: "*", schema: "public", table: "reports" }, handleRefresh)
-      .on("postgres_changes", { event: "*", schema: "public", table: "moderation_log" }, handleRefresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "profiles" }, () => {
+        qc.invalidateQueries({ queryKey: ["admin-users"] });
+        qc.invalidateQueries({ queryKey: ["admin-stats"] });
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: "posts" }, () => {
+        qc.invalidateQueries({ queryKey: ["admin-posts"] });
+        qc.invalidateQueries({ queryKey: ["admin-stats"] });
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: "reports" }, () => {
+        qc.invalidateQueries({ queryKey: ["admin-reports"] });
+        qc.invalidateQueries({ queryKey: ["admin-stats"] });
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: "moderation_log" }, () => {
+        qc.invalidateQueries({ queryKey: ["moderation-log"] });
+      })
       .subscribe();
 
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [handleRefresh]);
+  }, [qc, tab]);
+
+  // Pagination controls component
+  const PaginationControls = ({ page, onPrev, onNext, label }: { page: number; onPrev: () => void; onNext: () => void; label: string }) => (
+    <div className="flex items-center justify-between px-4 py-3 border-t border-cosmic-gold/10">
+      <span className="text-[10px] font-mono text-cosmic-text/40">Page {page + 1}</span>
+      <div className="flex gap-2">
+        <button
+          onClick={onPrev}
+          disabled={page === 0}
+          className="px-3 py-1 text-[10px] font-mono rounded border border-cosmic-gold/20 text-cosmic-text/60 hover:text-cosmic-gold disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+        >
+          ← Prev
+        </button>
+        <button
+          onClick={() => { onNext(); }}
+          className="px-3 py-1 text-[10px] font-mono rounded border border-cosmic-gold/20 text-cosmic-text/60 hover:text-cosmic-gold transition-colors"
+        >
+          Next →
+        </button>
+      </div>
+    </div>
+  );
 
   return (
     <MotionWrapper>
@@ -232,7 +291,7 @@ export default function Admin() {
                     </Link>
                     <span className="font-mono text-xs text-cosmic-text/50 tracking-wide">{today}</span>
                     <button
-                      onClick={handleRefresh}
+                      onClick={handleUserRefresh}
                       className="h-10 w-10 rounded-full border border-cosmic-gold/20 bg-cosmic-space/45 backdrop-blur-xl hover:border-cosmic-gold/45 transition-all"
                       aria-label="Refresh"
                     >
@@ -396,7 +455,7 @@ export default function Admin() {
               {(["correspondents","dispatches","reports","moderation_log","pressroom"] as TabKey[]).map(t => (
                 <button
                   key={t}
-                  onClick={() => setTab(t)}
+                  onClick={() => { setTab(t); userPage.reset(); postPage.reset(); }}
                   className={`px-4 py-2 text-xs font-mono tracking-wider uppercase transition-all rounded-t-lg
                     ${tab === t 
                       ? 'bg-cosmic-gold/10 text-cosmic-gold border-b-2 border-cosmic-gold' 
@@ -415,7 +474,7 @@ export default function Admin() {
                 <div className="ml-auto">
                   <input
                     value={searchInput}
-                    onChange={e => setSearch(e.target.value)}
+                    onChange={e => { setSearch(e.target.value); userPage.reset(); }}
                     placeholder="Search correspondents..."
                     className="px-3 py-1.5 rounded-lg bg-cosmic-space/50 border border-cosmic-gold/20 text-cosmic-text text-sm focus:outline-none focus:border-cosmic-gold/50 transition-colors w-48"
                   />
@@ -444,149 +503,159 @@ export default function Admin() {
           {/* ── CORRESPONDENTS ── */}
           {tab === "correspondents" && (
             <div className="cosmic-card overflow-x-auto">
-              <table className="w-full min-w-[800px]">
-                <thead>
-                  <tr className="border-b border-cosmic-gold/20">
-                    {["Correspondent", "Handle", "Posts", "Followers", "Joined", "Status", "Actions"].map(h => (
-                      <th key={h} className="text-left py-3 px-4 font-mono text-[10px] tracking-wider text-cosmic-text/40 uppercase">
-                        {h}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {usersLoading ? (
-                    <tr><td colSpan={7} className="py-8 text-center text-cosmic-text/40">Loading correspondents...</td></tr>
-                  ) : usersError ? (
-                    <tr><td colSpan={7} className="py-8 text-center text-cosmic-terracotta">Failed to load correspondents.</td></tr>
-                  ) : users?.map((u, i) => (
-                    <tr key={u.user_id} className={`border-b border-cosmic-gold/10 hover:bg-cosmic-gold/5 transition-colors`}>
-                      <td className="py-3 px-4">
-                        <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-full overflow-hidden border border-cosmic-gold/30 bg-gradient-to-br from-cosmic-terracotta/20 to-cosmic-gold/20 flex items-center justify-center">
-                            {u.avatar_url ? (
-                              <img src={u.avatar_url} className="w-full h-full object-cover" alt="" />
-                            ) : (
-                              <span className="font-orbitron text-sm font-bold text-cosmic-gold">
-                                {u.username?.[0]?.toUpperCase()}
-                              </span>
-                            )}
-                          </div>
-                          <span className="font-orbitron text-sm text-cosmic-text">
-                            {u.display_name || u.username}
-                          </span>
-                        </div>
-                      </td>
-                      <td className="py-3 px-4 font-mono text-xs text-cosmic-text/40">
-                        @{u.username}
-                      </td>
-                      <td className="py-3 px-4 font-mono text-sm text-cosmic-text/60">
-                        {u.posts_count ?? 0}
-                      </td>
-                      <td className="py-3 px-4 font-mono text-sm text-cosmic-text/60">
-                        {u.followers_count ?? 0}
-                      </td>
-                      <td className="py-3 px-4 font-mono text-xs text-cosmic-text/40">
-                        {new Date(u.created_at).toLocaleDateString("en-IN")}
-                      </td>
-                      <td className="py-3 px-4">
-                        {u.is_banned ? (
-                          <span className="flex items-center gap-1 text-xs text-cosmic-terracotta">
-                            <ShieldAlert size={12} /> Banned
-                          </span>
-                        ) : u.is_admin ? (
-                          <span className="text-xs px-2 py-1 rounded bg-cosmic-gold/20 text-cosmic-gold">
-                            Editor
-                          </span>
-                        ) : (
-                          <span className="text-xs text-cosmic-text/40">Correspondent</span>
-                        )}
-                      </td>
-                      <td className="py-3 px-4">
-                        {!u.is_banned ? (
-                          u.user_id !== user?.id ? (
-                            <button
-                              onClick={() => setConfirmAction({ type: 'ban', targetId: u.user_id, targetName: u.username })}
-                              className="text-xs px-3 py-1 rounded border border-cosmic-terracotta/50 text-cosmic-terracotta hover:bg-cosmic-terracotta/10 transition-all"
-                            >
-                              Ban
-                            </button>
-                          ) : (
-                            <span className="text-xs text-cosmic-text/40">Current User</span>
-                          )
-                        ) : (
-                          <button
-                            onClick={() => unbanUser.mutate(u.user_id)}
-                            className="text-xs px-3 py-1 rounded border border-green-500/50 text-green-500 hover:bg-green-500/10 transition-all"
-                          >
-                            Unban
-                          </button>
-                        )}
-                      </td>
+              <div className="min-w-0 inline-block min-w-full align-middle">
+                <table className="w-full">
+                  <thead>
+                    <tr className="border-b border-cosmic-gold/20">
+                      {["Correspondent", "Handle", "Posts", "Followers", "Joined", "Status", "Actions"].map(h => (
+                        <th key={h} className="text-left py-3 px-2 sm:px-4 font-mono text-[10px] tracking-wider text-cosmic-text/40 uppercase whitespace-nowrap">
+                          {h}
+                        </th>
+                      ))}
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {usersLoading ? (
+                      <tr><td colSpan={7} className="py-8 text-center text-cosmic-text/40">Loading correspondents...</td></tr>
+                    ) : usersError ? (
+                      <tr><td colSpan={7} className="py-8 text-center text-cosmic-terracotta">Failed to load correspondents.</td></tr>
+                    ) : users?.length === 0 ? (
+                      <tr><td colSpan={7} className="py-8 text-center text-cosmic-text/40">No correspondents found.</td></tr>
+                    ) : users?.map((u) => (
+                      <tr key={u.user_id} className={`border-b border-cosmic-gold/10 hover:bg-cosmic-gold/5 transition-colors`}>
+                        <td className="py-3 px-2 sm:px-4 whitespace-nowrap">
+                          <div className="flex items-center gap-2 sm:gap-3">
+                            <div className="w-8 h-8 rounded-full overflow-hidden border border-cosmic-gold/30 bg-gradient-to-br from-cosmic-terracotta/20 to-cosmic-gold/20 flex items-center justify-center shrink-0">
+                              {u.avatar_url ? (
+                                <img src={u.avatar_url} className="w-full h-full object-cover" alt="" />
+                              ) : (
+                                <span className="font-orbitron text-sm font-bold text-cosmic-gold">
+                                  {u.username?.[0]?.toUpperCase()}
+                                </span>
+                              )}
+                            </div>
+                            <span className="font-orbitron text-sm text-cosmic-text truncate max-w-[80px] sm:max-w-none">
+                              {u.display_name || u.username}
+                            </span>
+                          </div>
+                        </td>
+                        <td className="py-3 px-2 sm:px-4 font-mono text-xs text-cosmic-text/40 whitespace-nowrap">
+                          @{u.username}
+                        </td>
+                        <td className="py-3 px-2 sm:px-4 font-mono text-sm text-cosmic-text/60 whitespace-nowrap">
+                          {u.posts_count ?? 0}
+                        </td>
+                        <td className="py-3 px-2 sm:px-4 font-mono text-sm text-cosmic-text/60 whitespace-nowrap">
+                          {u.followers_count ?? 0}
+                        </td>
+                        <td className="py-3 px-2 sm:px-4 font-mono text-xs text-cosmic-text/40 whitespace-nowrap">
+                          {new Date(u.created_at).toLocaleDateString("en-IN")}
+                        </td>
+                        <td className="py-3 px-2 sm:px-4 whitespace-nowrap">
+                          {u.is_banned ? (
+                            <span className="flex items-center gap-1 text-xs text-cosmic-terracotta">
+                              <ShieldAlert size={12} /> Banned
+                            </span>
+                          ) : u.is_admin ? (
+                            <span className="text-xs px-2 py-1 rounded bg-cosmic-gold/20 text-cosmic-gold">
+                              Editor
+                            </span>
+                          ) : (
+                            <span className="text-xs text-cosmic-text/40">Correspondent</span>
+                          )}
+                        </td>
+                        <td className="py-3 px-2 sm:px-4 whitespace-nowrap">
+                          {!u.is_banned ? (
+                            u.user_id !== user?.id ? (
+                              <button
+                                onClick={() => setConfirmAction({ type: 'ban', targetId: u.user_id, targetName: u.username })}
+                                className="text-xs px-3 py-1 rounded border border-cosmic-terracotta/50 text-cosmic-terracotta hover:bg-cosmic-terracotta/10 transition-all"
+                              >
+                                Ban
+                              </button>
+                            ) : (
+                              <span className="text-xs text-cosmic-text/40">Current User</span>
+                            )
+                          ) : (
+                            <button
+                              onClick={() => unbanUser.mutate(u.user_id)}
+                              className="text-xs px-3 py-1 rounded border border-green-500/50 text-green-500 hover:bg-green-500/10 transition-all"
+                            >
+                              Unban
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <PaginationControls page={userPage.page} onPrev={userPage.prev} onNext={userPage.next} label="correspondents" />
             </div>
           )}
 
           {/* ── DISPATCHES ── */}
           {tab === "dispatches" && (
             <div className="cosmic-card overflow-x-auto">
-              <table className="w-full min-w-[800px]">
-                <thead>
-                  <tr className="border-b border-cosmic-gold/20">
-                    {["Author", "Content", "Likes", "Status", "Date", "Action"].map(h => (
-                      <th key={h} className="text-left py-3 px-4 font-mono text-[10px] tracking-wider text-cosmic-text/40 uppercase">
-                        {h}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {postsLoading ? (
-                    <tr><td colSpan={6} className="py-8 text-center text-cosmic-text/40">Loading dispatches...</td></tr>
-                  ) : postsError ? (
-                    <tr><td colSpan={6} className="py-8 text-center text-cosmic-terracotta">Failed to load dispatches.</td></tr>
-                  ) : posts?.map((p, i) => (
-                    <tr key={p.id} className={`border-b border-cosmic-gold/10 hover:bg-cosmic-gold/5 transition-colors`}>
-                      <td className="py-3 px-4 font-mono text-xs text-cosmic-text/40">
-                        @{p.profiles?.username}
-                      </td>
-                      <td className="py-3 px-4 text-sm text-cosmic-text/70 max-w-md truncate">
-                        {p.content}
-                      </td>
-                      <td className="py-3 px-4 text-sm text-cosmic-text/60">
-                        {p.likes_count}
-                      </td>
-                      <td className="py-3 px-4">
-                        {p.is_removed ? (
-                          <span className="text-xs text-cosmic-terracotta">◆ Removed</span>
-                        ) : p.is_draft ? (
-                          <span className="text-xs text-cosmic-text/40">Draft</span>
-                        ) : (
-                          <span className="text-xs text-cosmic-gold">◆ Live</span>
-                        )}
-                      </td>
-                      <td className="py-3 px-4 font-mono text-xs text-cosmic-text/40">
-                        {new Date(p.created_at).toLocaleDateString("en-IN")}
-                      </td>
-                      <td className="py-3 px-4">
-                        {!p.is_removed ? (
-                          <button
-                            onClick={() => setConfirmAction({ type: 'remove', targetId: p.id })}
-                            className="text-xs px-3 py-1 rounded border border-cosmic-terracotta/50 text-cosmic-terracotta hover:bg-cosmic-terracotta/10 transition-all"
-                          >
-                            Remove
-                          </button>
-                        ) : (
-                          <span className="text-xs text-cosmic-text/40">Removed</span>
-                        )}
-                      </td>
+              <div className="min-w-0 inline-block min-w-full align-middle">
+                <table className="w-full">
+                  <thead>
+                    <tr className="border-b border-cosmic-gold/20">
+                      {["Author", "Content", "Likes", "Status", "Date", "Action"].map(h => (
+                        <th key={h} className="text-left py-3 px-2 sm:px-4 font-mono text-[10px] tracking-wider text-cosmic-text/40 uppercase whitespace-nowrap">
+                          {h}
+                        </th>
+                      ))}
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {postsLoading ? (
+                      <tr><td colSpan={6} className="py-8 text-center text-cosmic-text/40">Loading dispatches...</td></tr>
+                    ) : postsError ? (
+                      <tr><td colSpan={6} className="py-8 text-center text-cosmic-terracotta">Failed to load dispatches.</td></tr>
+                    ) : posts?.length === 0 ? (
+                      <tr><td colSpan={6} className="py-8 text-center text-cosmic-text/40">No dispatches found.</td></tr>
+                    ) : posts?.map((p) => (
+                      <tr key={p.id} className={`border-b border-cosmic-gold/10 hover:bg-cosmic-gold/5 transition-colors`}>
+                        <td className="py-3 px-2 sm:px-4 font-mono text-xs text-cosmic-text/40 whitespace-nowrap">
+                          @{p.profiles?.username}
+                        </td>
+                        <td className="py-3 px-2 sm:px-4 text-sm text-cosmic-text/70 max-w-[120px] sm:max-w-md truncate">
+                          {p.content}
+                        </td>
+                        <td className="py-3 px-2 sm:px-4 text-sm text-cosmic-text/60 whitespace-nowrap">
+                          {p.likes_count}
+                        </td>
+                        <td className="py-3 px-2 sm:px-4 whitespace-nowrap">
+                          {p.is_removed ? (
+                            <span className="text-xs text-cosmic-terracotta">Removed</span>
+                          ) : p.is_draft ? (
+                            <span className="text-xs text-cosmic-text/40">Draft</span>
+                          ) : (
+                            <span className="text-xs text-cosmic-gold">Live</span>
+                          )}
+                        </td>
+                        <td className="py-3 px-2 sm:px-4 font-mono text-xs text-cosmic-text/40 whitespace-nowrap">
+                          {new Date(p.created_at).toLocaleDateString("en-IN")}
+                        </td>
+                        <td className="py-3 px-2 sm:px-4 whitespace-nowrap">
+                          {!p.is_removed ? (
+                            <button
+                              onClick={() => setConfirmAction({ type: 'remove', targetId: p.id })}
+                              className="text-xs px-3 py-1 rounded border border-cosmic-terracotta/50 text-cosmic-terracotta hover:bg-cosmic-terracotta/10 transition-all"
+                            >
+                              Remove
+                            </button>
+                          ) : (
+                            <span className="text-xs text-cosmic-text/40">Removed</span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <PaginationControls page={postPage.page} onPrev={postPage.prev} onNext={postPage.next} label="dispatches" />
             </div>
           )}
 

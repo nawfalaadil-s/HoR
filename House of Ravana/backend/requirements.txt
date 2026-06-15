@@ -1,0 +1,9 @@
+# ── Backend Dependencies ─────────────────────────────────────
+# House of Ravana uses stdlib urllib for Supabase & OpenAI API calls
+# No django-rest-framework or corsheaders required
+
+django>=5.2.0,<6.0.0
+python-dotenv>=1.0.0
+
+# ── Production deployment ────────────────────────────────────
+gunicorn>=23.0.0

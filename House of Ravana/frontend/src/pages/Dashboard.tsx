@@ -357,7 +357,7 @@ export default function Dashboard() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             
             {/* LEFT COLUMN - Navigation & Profile */}
-            <aside className="lg:col-span-3 space-y-4">
+            <aside className="hidden lg:block lg:col-span-3 space-y-4">
               {/* Navigation */}
               <GlassCard className="p-4">
                 <div className="flex items-center gap-2 mb-3 pb-2 border-b border-cosmic-gold/10">
