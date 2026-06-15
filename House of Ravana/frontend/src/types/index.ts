@@ -10,6 +10,7 @@ export interface Profile {
   language:        string;
   theme:           string;
   is_admin:        boolean;
+  is_moderator:    boolean;   // ← Moderator role for admin dashboard access
   is_verified:     boolean;   // ← Only declare ONCE
   is_banned:       boolean;
   ban_reason:      string | null;

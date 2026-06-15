@@ -4,6 +4,7 @@ import os
 import time
 import uuid
 from collections import defaultdict
+from datetime import datetime, timedelta
 
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
@@ -23,6 +24,7 @@ MAX_HISTORY      = 10   # messages kept per session (last N)
 CONTEXT_PAIRS    = 5    # last N user/assistant pairs sent to OpenAI
 RATE_LIMIT       = int(os.environ.get("CASSIE_RATE_LIMIT", "10"))  # requests per minute per user
 RATE_WINDOW      = 60   # seconds
+MAX_MESSAGE_LENGTH = 2000  # Maximum message length to prevent abuse
 
 SYSTEM_PROMPT = (
     "You are Cassie, a warm, smart, and upbeat AI companion built into AnKing — "
@@ -143,12 +145,26 @@ def chat(request):
     except (json.JSONDecodeError, ValueError):
         return JsonResponse({"error": "Invalid JSON"}, status=400)
 
-    user_id    = body.get("user_id", "anonymous")
+    user_id    = body.get("user_id")
     session_id = body.get("session_id") or str(uuid.uuid4())
     user_msg   = (body.get("message") or "").strip()
 
+    # Security: Require authentication - no anonymous access
+    if not user_id or user_id == "anonymous":
+        return JsonResponse(
+            {"error": "Authentication required. Please log in to use Cassie."},
+            status=401,
+        )
+
     if not user_msg:
         return JsonResponse({"error": "message is required"}, status=400)
+
+    # Security: Limit message length to prevent abuse
+    if len(user_msg) > MAX_MESSAGE_LENGTH:
+        return JsonResponse(
+            {"error": f"Message too long. Maximum length is {MAX_MESSAGE_LENGTH} characters."},
+            status=400,
+        )
 
     # Rate limit
     if _is_rate_limited(user_id):

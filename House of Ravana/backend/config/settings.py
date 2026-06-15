@@ -21,7 +21,11 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = environ.get('DJANGO_SECRET_KEY', 'replace-this-in-production-use-env-var')
+# In production, DJANGO_SECRET_KEY must be set as an environment variable.
+# The application will not start without it in production (DEBUG=False).
+SECRET_KEY = environ.get('DJANGO_SECRET_KEY')
+if not SECRET_KEY and not DEBUG:
+    raise ValueError("DJANGO_SECRET_KEY environment variable is required in production")
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = environ.get('DJANGO_DEBUG', 'False').lower() == 'true'

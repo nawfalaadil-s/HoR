@@ -172,22 +172,41 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
 
     const SESSION_TIMEOUT_MS = 60 * 60 * 1000; // 1 hour
+    const SESSION_WARNING_MS = 5 * 60 * 1000; // 5 minute warning before expiry
+    let sessionCheckInterval: ReturnType<typeof setInterval> | null = null;
+
+    // Helper to clear session state
+    const clearSessionState = async () => {
+      // Clean up presence channel
+      if (presenceChannel) {
+        await presenceChannel.untrack();
+        await supabase.removeChannel(presenceChannel);
+        setPresenceChannel(null);
+      }
+      setUser(null);
+      setSession(null);
+      setProfile(null);
+      setIsOnline(false);
+      setLoading(false);
+    };
 
     const loadSession = async () => {
       const { data: { session } } = await supabase.auth.getSession();
       
       // Check session age and clear if expired past timeout
       if (session?.user) {
-        const createdAt = session.user.created_at ? new Date(session.user.created_at).getTime() : 0;
-        const expiresAt = session.expires_at ? session.expires_at * 1000 : createdAt + SESSION_TIMEOUT_MS;
+        const expiresAt = session.expires_at ? session.expires_at * 1000 : Date.now() + SESSION_TIMEOUT_MS;
+        const timeUntilExpiry = expiresAt - Date.now();
+        
         if (Date.now() > expiresAt) {
           await supabase.auth.signOut();
-          setSession(null);
-          setUser(null);
-          setProfile(null);
-          setIsOnline(false);
-          setLoading(false);
+          await clearSessionState();
           return;
+        }
+        
+        // Log warning if session is about to expire
+        if (timeUntilExpiry < SESSION_WARNING_MS) {
+          console.warn(`Session expiring in ${Math.round(timeUntilExpiry / 1000)} seconds`);
         }
       }
       
@@ -203,6 +222,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     };
 
     loadSession();
+
+    // Periodically check session validity
+    sessionCheckInterval = setInterval(async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        await clearSessionState();
+      }
+    }, 60000); // Check every minute
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
       setLoading(true);
@@ -225,6 +252,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     return () => {
       subscription.unsubscribe();
+      if (sessionCheckInterval) clearInterval(sessionCheckInterval);
       if (presenceChannel) {
         presenceChannel.untrack();
         supabase.removeChannel(presenceChannel);

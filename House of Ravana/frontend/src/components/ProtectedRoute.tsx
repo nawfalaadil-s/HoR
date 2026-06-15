@@ -23,6 +23,9 @@ export const AdminRoute = ({ children }: { children: ReactNode }) => {
   if (!user) return <Navigate to="/admin/login" state={{ from: location }} replace />;
   // If profile is not yet loaded, show spinner to avoid premature redirect
   if (!profile) return <Spinner />;
-  if (!profile.is_admin) return <Navigate to="/admin/login" replace />;
+  // Allow access to both admins and moderators
+  if (!profile.is_admin && !profile.is_moderator) {
+    return <Navigate to="/admin/login" replace />;
+  }
   return <>{children}</>;
 };
