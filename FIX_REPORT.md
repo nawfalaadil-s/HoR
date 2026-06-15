@@ -169,6 +169,108 @@ All three items flagged in the deleted-files audit were confirmed **already fixe
 
 ---
 
+## 10. Admin Dashboard Mobile Responsiveness
+
+### Issue
+The Admin dashboard had hardcoded `min-w-[800px]` and `min-w-[900px]` on tables, causing severe horizontal scrolling on mobile devices. The tables used `whitespace-nowrap` extensively, forcing content off-screen on small screens. No responsive alternatives existed for mobile users.
+
+### Fix
+Replaced all four data tables (Correspondents, Dispatches, Reports, Moderation Log) with **responsive dual-layout**:
+- **Mobile (<768px)**: Card-based layout using `divide-y` containers with stacked info, compact stat grids, and inline action buttons — no horizontal scrolling
+- **Desktop (≥768px)**: Original table layout preserved unchanged via `hidden md:block` / `md:hidden` pattern
+
+Specific changes:
+- **Correspondents**: Mobile cards show avatar, name/handle, 3-column stat grid (Posts/Followers/Joined), status badge, and Ban/Unban action
+- **Dispatches**: Mobile cards show author, content preview (line-clamp-2), likes/date inline, status badge, and Remove action
+- **Reports**: Mobile cards show reporter, target info, reason/description, status badge, and inline action buttons (Review/Action/Dismiss/Ban/Remove)
+- **Mod Log**: Mobile cards show timestamp, action badge, moderator → target chain, and reason
+- Removed all `min-w-[800px]` and `min-w-[900px]` constraints
+- Removed duplicate "Correspondents" sections that were accidentally duplicated during earlier edits
+
+Kept all desktop table behavior identical: full-width tables, overflow-x-auto for small-desktop windows, identical column layout and styling.
+
+### Build Verification
+
+```
+npx tsc --noEmit   → ✓ No TypeScript errors
+```
+
+---
+
+## 11. Admin Session Security – Inactivity Timeout
+
+### Issue
+Admin users had no session timeout protection. An admin who walked away from their computer would remain logged in indefinitely, creating a security vulnerability — anyone with physical access to the device could access the admin panel.
+
+### Fix
+Added `useAdminSession()` hook in `hooks/index.ts` and integrated it into the Admin dashboard:
+
+**`useAdminSession` hook** — Tracks user activity (mouse, keyboard, scroll, touch) and enforces a session timeout:
+- **15-minute inactivity timeout** — configurable via `timeoutMs` option
+- **2-minute warning modal** — shown before timeout, allowing the user to extend their session
+- **Auto-logout** — when timeout expires, the user is automatically signed out via Supabase
+- **Admin-only** — by default only enforces for admin users (`adminOnly: true`)
+- **Activity reset** — any user interaction (tab switches, search, filter changes) resets the timer
+
+**Warning modal UI** — Displays when the user has 2 minutes remaining:
+- Shows remaining time in seconds (large, prominent)
+- "Stay Logged In" button to reset the timer
+- "Log Out" button for immediate logout
+- Cosmic-themed styling matching the existing design
+
+**Integration in Admin.tsx**:
+- Imported `useAdminSession` from hooks
+- Added hook call with 15min timeout, 2min warning
+- Added `handleTabChange` callback that resets timer on tab switches
+- Added `resetTimer()` calls to search input and filter button handlers
+- Added session timeout warning modal JSX
+
+### Build Verification
+
+```
+npx tsc --noEmit   → ✓ No TypeScript errors
+```
+
+---
+
+## 12. Admin Mobile Touch Targets — Improved for Accessibility
+
+### Issue
+Mobile action buttons in Admin table card views (Ban, Unban, Remove) had sub-44px touch targets, making them difficult to tap accurately on mobile devices. This violated WCAG accessibility guidelines for touch target sizing.
+
+### Fix
+Increased all mobile action buttons to meet minimum 44×44px touch target requirements:
+- **Correspondents mobile cards**: "Ban User" and "Unban User" buttons now use `px-4 py-2`, `min-h-[44px]`, and `text-sm` for larger, easier-to-tap targets
+- **Dispatches mobile cards**: "Remove Post" button similarly enlarged with `px-4 py-2`, `min-h-[44px]`
+- Desktop table action buttons remain unchanged (smaller, appropriate for mouse interaction)
+
+---
+
+## 13. Admin Session Timeout — Added Visible Session Indicator
+
+### Issue
+The admin session timeout feature was implemented but users had no visibility into their remaining session time until the warning modal appeared. This could be disorienting — users might be working and suddenly see a timeout warning with no prior indication.
+
+### Fix
+Added a persistent **Session Active** indicator bar above the tab navigation:
+- **Green pulsing dot** with ping animation shows session is active
+- **"Session Active" label** clearly identifies the indicator
+- **Countdown timer** displays "Auto-logout in X min" so users always know remaining time
+- Updates in real-time as the session timer counts down
+- Visible on all screen sizes (desktop and mobile)
+
+---
+
+## 14. Admin Tab Bar — Fixed Mobile Horizontal Overflow
+
+### Issue
+The admin tab bar with 5 tabs (Correspondents, Dispatches, Reports, Mod Log, Pressroom) plus filter buttons could overflow horizontally on narrow mobile screens with no scroll capability.
+
+### Fix
+Added `overflow-x-auto` and `flex-nowrap` to the tab bar container, allowing horizontal scrolling on mobile devices when tabs don't fit. Added `pb-2` for proper spacing during scroll.
+
+---
+
 ## Summary of Changes
 
 | File | Change |
@@ -177,6 +279,6 @@ All three items flagged in the deleted-files audit were confirmed **already fixe
 | `src/components/GlassHero.tsx` | Moved to `backup_unused/` (unused) |
 | `src/index.css` | Added `bg-background`, `post-card`, `safe-area-pb`, `custom-scroll` classes |
 | `src/pages/ThemeSelector.tsx` | Rewrote to use `useAuth()` instead of unmounted `ThemeContext` |
-| `src/pages/Admin.tsx` | Added `usePagination()`, targeted query invalidation, pagination controls |
-| `src/hooks/index.ts` | Fixed `useAdminAnalytics` engagement double-counting |
+| `src/pages/Admin.tsx` | Added `usePagination()`, targeted query invalidation, pagination controls, **responsive mobile cards for all tables**, **session timeout with warning modal**, **session active indicator**, **improved mobile touch targets (44px min)**, **horizontal-scrollable tab bar** |
+| `src/hooks/index.ts` | Fixed `useAdminAnalytics` engagement double-counting, **added `useAdminSession()` hook** |
 | `FIX_REPORT.md` | This file |

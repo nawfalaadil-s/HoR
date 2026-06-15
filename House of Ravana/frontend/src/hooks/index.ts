@@ -1,4 +1,4 @@
-import { useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -629,4 +629,107 @@ export function useUpdateReport() {
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-reports"] }),
   });
+}
+
+// ─── ADMIN SESSION TIMEOUT ──────────────────────────────────────────────────────
+export interface UseAdminSessionOptions {
+  /** Inactivity timeout in milliseconds (default: 15 minutes) */
+  timeoutMs?: number;
+  /** Warning before timeout in milliseconds (default: 2 minutes) */
+  warningMs?: number;
+  /** Only enforce for admin users (default: true) */
+  adminOnly?: boolean;
+}
+
+export interface UseAdminSessionResult {
+  /** Time remaining until session timeout (ms) */
+  remainingMs: number;
+  /** Whether the warning modal should be shown */
+  showWarning: boolean;
+  /** Whether the session has expired */
+  expired: boolean;
+  /** Reset the inactivity timer (call on user activity) */
+  resetTimer: () => void;
+  /** Force logout (call when user confirms or timeout expires) */
+  forceLogout: () => Promise<void>;
+}
+
+/**
+ * Admin session timeout hook — automatically logs out inactive admin users.
+ * Shows a warning modal before timeout, allowing the user to extend their session.
+ */
+export function useAdminSession(options: UseAdminSessionOptions = {}): UseAdminSessionResult {
+  const {
+    timeoutMs = 15 * 60 * 1000,   // 15 minutes default
+    warningMs = 2 * 60 * 1000,     // 2 minutes warning
+    adminOnly = true,
+  } = options;
+
+  const { user, profile, signOut } = useAuth();
+  const [remainingMs, setRemainingMs] = useState(timeoutMs);
+  const [showWarning, setShowWarning] = useState(false);
+  const [expired, setExpired] = useState(false);
+  const lastActivityRef = useRef(Date.now());
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const forceLogout = useCallback(async () => {
+    if (timerRef.current) clearInterval(timerRef.current);
+    await signOut();
+  }, [signOut]);
+
+  const resetTimer = useCallback(() => {
+    lastActivityRef.current = Date.now();
+    setShowWarning(false);
+    setExpired(false);
+    setRemainingMs(timeoutMs);
+  }, [timeoutMs]);
+
+  // Only run for admin users (if adminOnly is true)
+  const isAdmin = profile?.is_admin ?? false;
+  const shouldEnforce = !adminOnly || isAdmin;
+
+  useEffect(() => {
+    if (!shouldEnforce || !user) return;
+
+    // Track user activity events
+    const activityEvents = ['mousedown', 'keydown', 'scroll', 'touchstart', 'click'];
+    const handleActivity = () => {
+      lastActivityRef.current = Date.now();
+      setShowWarning(false);
+    };
+
+    activityEvents.forEach(event => {
+      window.addEventListener(event, handleActivity);
+    });
+
+    // Check every second
+    timerRef.current = setInterval(() => {
+      const elapsed = Date.now() - lastActivityRef.current;
+      const remaining = timeoutMs - elapsed;
+
+      if (remaining <= 0) {
+        // Timeout expired
+        setExpired(true);
+        setShowWarning(false);
+        setRemainingMs(0);
+        if (timerRef.current) clearInterval(timerRef.current);
+        forceLogout();
+      } else if (remaining <= warningMs && !showWarning) {
+        // Show warning
+        setShowWarning(true);
+        setRemainingMs(remaining);
+      } else {
+        setRemainingMs(remaining);
+      }
+    }, 1000);
+
+    return () => {
+      activityEvents.forEach(event => {
+        window.removeEventListener(event, handleActivity);
+      });
+      if (timerRef.current) clearInterval(timerRef.current);
+    };
+  }, [shouldEnforce, user, timeoutMs, warningMs, showWarning, forceLogout]);
+
+  return { remainingMs, showWarning, expired, resetTimer, forceLogout };
 }

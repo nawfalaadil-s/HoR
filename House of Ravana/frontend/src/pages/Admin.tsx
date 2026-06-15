@@ -25,7 +25,7 @@ import {
 import {
   useAdminReports, useModerationLog, useBanUser,
   useUnbanUser, useRemovePost, useUpdateReport,
-  useAdminAnalytics,
+  useAdminAnalytics, useAdminSession,
 } from "@/hooks";
 import type { Profile, Post, Report, ReportStatus } from "@/types";
 import { MotionWrapper } from "@/components/MotionWrapper";
@@ -144,6 +144,20 @@ export default function Admin() {
   const search = useDeferredValue(searchInput);
   const userPage = usePagination();
   const postPage = usePagination();
+
+  // Admin session timeout (15 min inactivity, 2 min warning)
+  const { showWarning, remainingMs, resetTimer, forceLogout } = useAdminSession({
+    timeoutMs: 15 * 60 * 1000,
+    warningMs: 2 * 60 * 1000,
+  });
+
+  // Reset timer on any admin activity (tab switches, search, filter changes, etc.)
+  const handleTabChange = useCallback((t: TabKey) => {
+    setTab(t);
+    userPage.reset();
+    postPage.reset();
+    resetTimer();
+  }, [resetTimer, userPage, postPage]);
 
   // Queries
   const { data: stats } = useQuery({
@@ -449,13 +463,31 @@ export default function Admin() {
             </GlassCard>
           </div>
 
+          {/* Session timeout indicator (visible on all screens) */}
+          {user && (
+            <div className="flex items-center justify-between mb-4 px-2">
+              <div className="flex items-center gap-2">
+                <div className="relative">
+                  <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+                  <div className="absolute inset-0 w-2 h-2 rounded-full bg-green-500 animate-ping opacity-50" />
+                </div>
+                <span className="text-[10px] font-mono text-cosmic-text/40 uppercase tracking-wider">
+                  Session Active
+                </span>
+              </div>
+              <span className="text-[10px] font-mono text-cosmic-text/30">
+                Auto-logout in {Math.ceil(remainingMs / 60000)} min
+              </span>
+            </div>
+          )}
+
           {/* Tab bar */}
-          <div className="border-b border-cosmic-gold/20 mb-6">
-            <div className="flex flex-wrap gap-1">
+          <div className="border-b border-cosmic-gold/20 mb-6 overflow-x-auto">
+            <div className="flex flex-nowrap gap-1 pb-2">
               {(["correspondents","dispatches","reports","moderation_log","pressroom"] as TabKey[]).map(t => (
                 <button
                   key={t}
-                  onClick={() => { setTab(t); userPage.reset(); postPage.reset(); }}
+                  onClick={() => handleTabChange(t)}
                   className={`px-4 py-2 text-xs font-mono tracking-wider uppercase transition-all rounded-t-lg
                     ${tab === t 
                       ? 'bg-cosmic-gold/10 text-cosmic-gold border-b-2 border-cosmic-gold' 
@@ -474,7 +506,7 @@ export default function Admin() {
                 <div className="ml-auto">
                   <input
                     value={searchInput}
-                    onChange={e => { setSearch(e.target.value); userPage.reset(); }}
+                    onChange={e => { setSearch(e.target.value); userPage.reset(); resetTimer(); }}
                     placeholder="Search correspondents..."
                     className="px-3 py-1.5 rounded-lg bg-cosmic-space/50 border border-cosmic-gold/20 text-cosmic-text text-sm focus:outline-none focus:border-cosmic-gold/50 transition-colors w-48"
                   />
@@ -485,7 +517,7 @@ export default function Admin() {
                   {(["pending","reviewing","actioned","dismissed"] as ReportStatus[]).map(s => (
                     <button
                       key={s}
-                      onClick={() => setReportFilter(s)}
+                      onClick={() => { setReportFilter(s); resetTimer(); }}
                       className={`px-3 py-1 text-xs font-mono tracking-wider uppercase rounded transition-all
                         ${reportFilter === s 
                           ? 'bg-cosmic-gold/20 text-cosmic-gold' 
@@ -502,30 +534,22 @@ export default function Admin() {
 
           {/* ── CORRESPONDENTS ── */}
           {tab === "correspondents" && (
-            <div className="cosmic-card overflow-x-auto">
-              <div className="min-w-0 inline-block min-w-full align-middle">
-                <table className="w-full">
-                  <thead>
-                    <tr className="border-b border-cosmic-gold/20">
-                      {["Correspondent", "Handle", "Posts", "Followers", "Joined", "Status", "Actions"].map(h => (
-                        <th key={h} className="text-left py-3 px-2 sm:px-4 font-mono text-[10px] tracking-wider text-cosmic-text/40 uppercase whitespace-nowrap">
-                          {h}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {usersLoading ? (
-                      <tr><td colSpan={7} className="py-8 text-center text-cosmic-text/40">Loading correspondents...</td></tr>
-                    ) : usersError ? (
-                      <tr><td colSpan={7} className="py-8 text-center text-cosmic-terracotta">Failed to load correspondents.</td></tr>
-                    ) : users?.length === 0 ? (
-                      <tr><td colSpan={7} className="py-8 text-center text-cosmic-text/40">No correspondents found.</td></tr>
-                    ) : users?.map((u) => (
-                      <tr key={u.user_id} className={`border-b border-cosmic-gold/10 hover:bg-cosmic-gold/5 transition-colors`}>
-                        <td className="py-3 px-2 sm:px-4 whitespace-nowrap">
-                          <div className="flex items-center gap-2 sm:gap-3">
-                            <div className="w-8 h-8 rounded-full overflow-hidden border border-cosmic-gold/30 bg-gradient-to-br from-cosmic-terracotta/20 to-cosmic-gold/20 flex items-center justify-center shrink-0">
+            <div className="cosmic-card p-0">
+              {usersLoading ? (
+                <div className="py-8 text-center text-cosmic-text/40">Loading correspondents...</div>
+              ) : usersError ? (
+                <div className="py-8 text-center text-cosmic-terracotta">Failed to load correspondents.</div>
+              ) : users?.length === 0 ? (
+                <div className="py-8 text-center text-cosmic-text/40">No correspondents found.</div>
+              ) : (
+                <>
+                  {/* Mobile card view */}
+                  <div className="divide-y divide-cosmic-gold/10 md:hidden">
+                    {users?.map((u) => (
+                      <div key={u.user_id} className="p-4 space-y-3">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-full overflow-hidden border border-cosmic-gold/30 bg-gradient-to-br from-cosmic-terracotta/20 to-cosmic-gold/20 flex items-center justify-center shrink-0">
                               {u.avatar_url ? (
                                 <img src={u.avatar_url} className="w-full h-full object-cover" alt="" />
                               ) : (
@@ -534,288 +558,396 @@ export default function Admin() {
                                 </span>
                               )}
                             </div>
-                            <span className="font-orbitron text-sm text-cosmic-text truncate max-w-[80px] sm:max-w-none">
-                              {u.display_name || u.username}
-                            </span>
+                            <div>
+                              <p className="font-orbitron text-sm text-cosmic-text">{u.display_name || u.username}</p>
+                              <p className="font-mono text-[10px] text-cosmic-text/40">@{u.username}</p>
+                            </div>
                           </div>
-                        </td>
-                        <td className="py-3 px-2 sm:px-4 font-mono text-xs text-cosmic-text/40 whitespace-nowrap">
-                          @{u.username}
-                        </td>
-                        <td className="py-3 px-2 sm:px-4 font-mono text-sm text-cosmic-text/60 whitespace-nowrap">
-                          {u.posts_count ?? 0}
-                        </td>
-                        <td className="py-3 px-2 sm:px-4 font-mono text-sm text-cosmic-text/60 whitespace-nowrap">
-                          {u.followers_count ?? 0}
-                        </td>
-                        <td className="py-3 px-2 sm:px-4 font-mono text-xs text-cosmic-text/40 whitespace-nowrap">
-                          {new Date(u.created_at).toLocaleDateString("en-IN")}
-                        </td>
-                        <td className="py-3 px-2 sm:px-4 whitespace-nowrap">
-                          {u.is_banned ? (
-                            <span className="flex items-center gap-1 text-xs text-cosmic-terracotta">
-                              <ShieldAlert size={12} /> Banned
-                            </span>
-                          ) : u.is_admin ? (
-                            <span className="text-xs px-2 py-1 rounded bg-cosmic-gold/20 text-cosmic-gold">
-                              Editor
-                            </span>
-                          ) : (
-                            <span className="text-xs text-cosmic-text/40">Correspondent</span>
-                          )}
-                        </td>
-                        <td className="py-3 px-2 sm:px-4 whitespace-nowrap">
+                          <div>
+                            {u.is_banned ? (
+                              <span className="flex items-center gap-1 text-xs text-cosmic-terracotta"><ShieldAlert size={12} /> Banned</span>
+                            ) : u.is_admin ? (
+                              <span className="text-xs px-2 py-1 rounded bg-cosmic-gold/20 text-cosmic-gold">Editor</span>
+                            ) : (
+                              <span className="text-xs text-cosmic-text/40">Correspondent</span>
+                            )}
+                          </div>
+                        </div>
+                        <div className="grid grid-cols-3 gap-2 text-center">
+                          <div className="rounded-lg border border-cosmic-gold/10 bg-white/[0.02] p-2">
+                            <p className="font-orbitron text-sm text-cosmic-text">{u.posts_count ?? 0}</p>
+                            <p className="text-[9px] font-mono text-cosmic-text/40 uppercase">Posts</p>
+                          </div>
+                          <div className="rounded-lg border border-cosmic-gold/10 bg-white/[0.02] p-2">
+                            <p className="font-orbitron text-sm text-cosmic-text">{u.followers_count ?? 0}</p>
+                            <p className="text-[9px] font-mono text-cosmic-text/40 uppercase">Followers</p>
+                          </div>
+                          <div className="rounded-lg border border-cosmic-gold/10 bg-white/[0.02] p-2">
+                            <p className="font-orbitron text-sm text-cosmic-text">{new Date(u.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</p>
+                            <p className="text-[9px] font-mono text-cosmic-text/40 uppercase">Joined</p>
+                          </div>
+                        </div>
+                        <div className="flex justify-end gap-2">
                           {!u.is_banned ? (
                             u.user_id !== user?.id ? (
                               <button
                                 onClick={() => setConfirmAction({ type: 'ban', targetId: u.user_id, targetName: u.username })}
-                                className="text-xs px-3 py-1 rounded border border-cosmic-terracotta/50 text-cosmic-terracotta hover:bg-cosmic-terracotta/10 transition-all"
+                                className="text-sm px-4 py-2 rounded-lg border border-cosmic-terracotta/50 text-cosmic-terracotta hover:bg-cosmic-terracotta/10 transition-all min-h-[44px] flex items-center justify-center"
                               >
-                                Ban
+                                Ban User
                               </button>
                             ) : (
-                              <span className="text-xs text-cosmic-text/40">Current User</span>
+                              <span className="text-xs text-cosmic-text/40 py-2">Current User</span>
                             )
                           ) : (
                             <button
                               onClick={() => unbanUser.mutate(u.user_id)}
-                              className="text-xs px-3 py-1 rounded border border-green-500/50 text-green-500 hover:bg-green-500/10 transition-all"
+                              className="text-sm px-4 py-2 rounded-lg border border-green-500/50 text-green-500 hover:bg-green-500/10 transition-all min-h-[44px] flex items-center justify-center"
                             >
-                              Unban
+                              Unban User
                             </button>
                           )}
-                        </td>
-                      </tr>
+                        </div>
+                      </div>
                     ))}
-                  </tbody>
-                </table>
-              </div>
+                  </div>
+                  {/* Desktop table view */}
+                  <div className="hidden md:block overflow-x-auto">
+                    <table className="w-full">
+                      <thead>
+                        <tr className="border-b border-cosmic-gold/20">
+                          {["Correspondent", "Handle", "Posts", "Followers", "Joined", "Status", "Actions"].map(h => (
+                            <th key={h} className="text-left py-3 px-4 font-mono text-[10px] tracking-wider text-cosmic-text/40 uppercase whitespace-nowrap">
+                              {h}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {users?.map((u) => (
+                          <tr key={u.user_id} className={`border-b border-cosmic-gold/10 hover:bg-cosmic-gold/5 transition-colors`}>
+                            <td className="py-3 px-4 whitespace-nowrap">
+                              <div className="flex items-center gap-3">
+                                <div className="w-8 h-8 rounded-full overflow-hidden border border-cosmic-gold/30 bg-gradient-to-br from-cosmic-terracotta/20 to-cosmic-gold/20 flex items-center justify-center shrink-0">
+                                  {u.avatar_url ? (
+                                    <img src={u.avatar_url} className="w-full h-full object-cover" alt="" />
+                                  ) : (
+                                    <span className="font-orbitron text-sm font-bold text-cosmic-gold">
+                                      {u.username?.[0]?.toUpperCase()}
+                                    </span>
+                                  )}
+                                </div>
+                                <span className="font-orbitron text-sm text-cosmic-text truncate max-w-[140px]">
+                                  {u.display_name || u.username}
+                                </span>
+                              </div>
+                            </td>
+                            <td className="py-3 px-4 font-mono text-xs text-cosmic-text/40 whitespace-nowrap">
+                              @{u.username}
+                            </td>
+                            <td className="py-3 px-4 font-mono text-sm text-cosmic-text/60 whitespace-nowrap">
+                              {u.posts_count ?? 0}
+                            </td>
+                            <td className="py-3 px-4 font-mono text-sm text-cosmic-text/60 whitespace-nowrap">
+                              {u.followers_count ?? 0}
+                            </td>
+                            <td className="py-3 px-4 font-mono text-xs text-cosmic-text/40 whitespace-nowrap">
+                              {new Date(u.created_at).toLocaleDateString("en-IN")}
+                            </td>
+                            <td className="py-3 px-4 whitespace-nowrap">
+                              {u.is_banned ? (
+                                <span className="flex items-center gap-1 text-xs text-cosmic-terracotta">
+                                  <ShieldAlert size={12} /> Banned
+                                </span>
+                              ) : u.is_admin ? (
+                                <span className="text-xs px-2 py-1 rounded bg-cosmic-gold/20 text-cosmic-gold">Editor</span>
+                              ) : (
+                                <span className="text-xs text-cosmic-text/40">Correspondent</span>
+                              )}
+                            </td>
+                            <td className="py-3 px-4 whitespace-nowrap">
+                              {!u.is_banned ? (
+                                u.user_id !== user?.id ? (
+                                  <button
+                                    onClick={() => setConfirmAction({ type: 'ban', targetId: u.user_id, targetName: u.username })}
+                                    className="text-xs px-3 py-1 rounded border border-cosmic-terracotta/50 text-cosmic-terracotta hover:bg-cosmic-terracotta/10 transition-all"
+                                  >
+                                    Ban
+                                  </button>
+                                ) : (
+                                  <span className="text-xs text-cosmic-text/40">Current User</span>
+                                )
+                              ) : (
+                                <button
+                                  onClick={() => unbanUser.mutate(u.user_id)}
+                                  className="text-xs px-3 py-1 rounded border border-green-500/50 text-green-500 hover:bg-green-500/10 transition-all"
+                                >
+                                  Unban
+                                </button>
+                              )}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              )}
               <PaginationControls page={userPage.page} onPrev={userPage.prev} onNext={userPage.next} label="correspondents" />
             </div>
           )}
 
           {/* ── DISPATCHES ── */}
           {tab === "dispatches" && (
-            <div className="cosmic-card overflow-x-auto">
-              <div className="min-w-0 inline-block min-w-full align-middle">
-                <table className="w-full">
-                  <thead>
-                    <tr className="border-b border-cosmic-gold/20">
-                      {["Author", "Content", "Likes", "Status", "Date", "Action"].map(h => (
-                        <th key={h} className="text-left py-3 px-2 sm:px-4 font-mono text-[10px] tracking-wider text-cosmic-text/40 uppercase whitespace-nowrap">
-                          {h}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {postsLoading ? (
-                      <tr><td colSpan={6} className="py-8 text-center text-cosmic-text/40">Loading dispatches...</td></tr>
-                    ) : postsError ? (
-                      <tr><td colSpan={6} className="py-8 text-center text-cosmic-terracotta">Failed to load dispatches.</td></tr>
-                    ) : posts?.length === 0 ? (
-                      <tr><td colSpan={6} className="py-8 text-center text-cosmic-text/40">No dispatches found.</td></tr>
-                    ) : posts?.map((p) => (
-                      <tr key={p.id} className={`border-b border-cosmic-gold/10 hover:bg-cosmic-gold/5 transition-colors`}>
-                        <td className="py-3 px-2 sm:px-4 font-mono text-xs text-cosmic-text/40 whitespace-nowrap">
-                          @{p.profiles?.username}
-                        </td>
-                        <td className="py-3 px-2 sm:px-4 text-sm text-cosmic-text/70 max-w-[120px] sm:max-w-md truncate">
-                          {p.content}
-                        </td>
-                        <td className="py-3 px-2 sm:px-4 text-sm text-cosmic-text/60 whitespace-nowrap">
-                          {p.likes_count}
-                        </td>
-                        <td className="py-3 px-2 sm:px-4 whitespace-nowrap">
-                          {p.is_removed ? (
-                            <span className="text-xs text-cosmic-terracotta">Removed</span>
-                          ) : p.is_draft ? (
-                            <span className="text-xs text-cosmic-text/40">Draft</span>
-                          ) : (
-                            <span className="text-xs text-cosmic-gold">Live</span>
-                          )}
-                        </td>
-                        <td className="py-3 px-2 sm:px-4 font-mono text-xs text-cosmic-text/40 whitespace-nowrap">
-                          {new Date(p.created_at).toLocaleDateString("en-IN")}
-                        </td>
-                        <td className="py-3 px-2 sm:px-4 whitespace-nowrap">
+            <div className="cosmic-card p-0">
+              {postsLoading ? (
+                <div className="py-8 text-center text-cosmic-text/40">Loading dispatches...</div>
+              ) : postsError ? (
+                <div className="py-8 text-center text-cosmic-terracotta">Failed to load dispatches.</div>
+              ) : posts?.length === 0 ? (
+                <div className="py-8 text-center text-cosmic-text/40">No dispatches found.</div>
+              ) : (
+                <>
+                  {/* Mobile card view */}
+                  <div className="divide-y divide-cosmic-gold/10 md:hidden">
+                    {posts?.map((p) => (
+                      <div key={p.id} className="p-4 space-y-3">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <p className="font-orbitron text-sm text-cosmic-text">@{p.profiles?.username}</p>
+                            <p className="text-xs text-cosmic-text/50 mt-1 line-clamp-2">{p.content}</p>
+                          </div>
+                          <div className="shrink-0">
+                            {p.is_removed ? (
+                              <span className="text-xs text-cosmic-terracotta">Removed</span>
+                            ) : p.is_draft ? (
+                              <span className="text-xs text-cosmic-text/40">Draft</span>
+                            ) : (
+                              <span className="text-xs text-cosmic-gold">Live</span>
+                            )}
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <div className="flex gap-3 text-xs text-cosmic-text/40">
+                            <span>❤️ {p.likes_count}</span>
+                            <span>{new Date(p.created_at).toLocaleDateString("en-IN")}</span>
+                          </div>
                           {!p.is_removed ? (
                             <button
                               onClick={() => setConfirmAction({ type: 'remove', targetId: p.id })}
-                              className="text-xs px-3 py-1 rounded border border-cosmic-terracotta/50 text-cosmic-terracotta hover:bg-cosmic-terracotta/10 transition-all"
+                              className="text-sm px-4 py-2 rounded-lg border border-cosmic-terracotta/50 text-cosmic-terracotta hover:bg-cosmic-terracotta/10 transition-all min-h-[44px] flex items-center justify-center"
                             >
-                              Remove
+                              Remove Post
                             </button>
                           ) : (
-                            <span className="text-xs text-cosmic-text/40">Removed</span>
+                            <span className="text-xs text-cosmic-text/40 py-2">Removed</span>
                           )}
-                        </td>
-                      </tr>
+                        </div>
+                      </div>
                     ))}
-                  </tbody>
-                </table>
-              </div>
+                  </div>
+                  {/* Desktop table view */}
+                  <div className="hidden md:block overflow-x-auto">
+                    <table className="w-full">
+                      <thead>
+                        <tr className="border-b border-cosmic-gold/20">
+                          {["Author", "Content", "Likes", "Status", "Date", "Action"].map(h => (
+                            <th key={h} className="text-left py-3 px-4 font-mono text-[10px] tracking-wider text-cosmic-text/40 uppercase whitespace-nowrap">
+                              {h}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {posts?.map((p) => (
+                          <tr key={p.id} className={`border-b border-cosmic-gold/10 hover:bg-cosmic-gold/5 transition-colors`}>
+                            <td className="py-3 px-4 font-mono text-xs text-cosmic-text/40 whitespace-nowrap">@{p.profiles?.username}</td>
+                            <td className="py-3 px-4 text-sm text-cosmic-text/70 max-w-[120px] sm:max-w-md truncate">{p.content}</td>
+                            <td className="py-3 px-4 text-sm text-cosmic-text/60 whitespace-nowrap">{p.likes_count}</td>
+                            <td className="py-3 px-4 whitespace-nowrap">
+                              {p.is_removed ? <span className="text-xs text-cosmic-terracotta">Removed</span> : p.is_draft ? <span className="text-xs text-cosmic-text/40">Draft</span> : <span className="text-xs text-cosmic-gold">Live</span>}
+                            </td>
+                            <td className="py-3 px-4 font-mono text-xs text-cosmic-text/40 whitespace-nowrap">{new Date(p.created_at).toLocaleDateString("en-IN")}</td>
+                            <td className="py-3 px-4 whitespace-nowrap">
+                              {!p.is_removed ? (
+                                <button onClick={() => setConfirmAction({ type: 'remove', targetId: p.id })} className="text-xs px-3 py-1 rounded border border-cosmic-terracotta/50 text-cosmic-terracotta hover:bg-cosmic-terracotta/10 transition-all">Remove</button>
+                              ) : <span className="text-xs text-cosmic-text/40">Removed</span>}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              )}
               <PaginationControls page={postPage.page} onPrev={postPage.prev} onNext={postPage.next} label="dispatches" />
             </div>
           )}
 
           {/* ── REPORTS ── */}
           {tab === "reports" && (
-            <div className="cosmic-card overflow-x-auto">
+            <div className="cosmic-card p-0">
               {!reports?.length ? (
                 <div className="py-16 text-center">
                   <ShieldCheck size={40} className="text-cosmic-gold mx-auto mb-3 opacity-50" />
-                  <p className="font-orbitron text-lg italic text-cosmic-text/40">
-                    No {reportFilter} reports. The House of Ravana is in good order.
-                  </p>
+                  <p className="font-orbitron text-lg italic text-cosmic-text/40">No {reportFilter} reports.</p>
                 </div>
               ) : (
-                <table className="w-full min-w-[900px]">
-                  <thead>
-                    <tr className="border-b border-cosmic-gold/20">
-                      {["Filed By", "Target", "Reason", "Description", "Status", "Actions"].map(h => (
-                        <th key={h} className="text-left py-3 px-4 font-mono text-[10px] tracking-wider text-cosmic-text/40 uppercase">
-                          {h}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {reportsLoading ? (
-                      <tr><td colSpan={6} className="py-8 text-center text-cosmic-text/40">Loading reports...</td></tr>
-                    ) : reportsError ? (
-                      <tr><td colSpan={6} className="py-8 text-center text-cosmic-terracotta">Failed to load reports.</td></tr>
-                    ) : reports?.map((r, i) => (
-                      <tr key={r.id} className={`border-b border-cosmic-gold/10 hover:bg-cosmic-gold/5 transition-colors`}>
-                        <td className="py-3 px-4 font-mono text-xs text-cosmic-text/40">
-                          @{r.reporter?.username}
-                        </td>
-                        <td className="py-3 px-4 text-sm text-cosmic-text/60">
-                          {r.reported_post_id && (
-                            <span>Post: "{(r.post?.content ?? '').slice(0,40)}…"</span>
-                          )}
-                          {r.reported_user_id && (
-                            <span>
-                              User: @{r.user?.username}
-                              {r.user?.is_banned && <span className="ml-2 text-cosmic-terracotta">BANNED</span>}
-                            </span>
-                          )}
+                <>
+                  {/* Mobile card view */}
+                  <div className="divide-y divide-cosmic-gold/10 md:hidden">
+                    {reports?.map((r) => (
+                      <div key={r.id} className="p-4 space-y-3">
+                        <div className="flex items-center justify-between">
+                          <p className="font-mono text-xs text-cosmic-text/40">@{r.reporter?.username}</p>
+                          <span className={`text-[10px] px-2 py-0.5 rounded border ${REPORT_STATUS_STYLE[r.status]}`}>{r.status}</span>
+                        </div>
+                        <div className="text-sm text-cosmic-text/60">
+                          {r.reported_post_id && <span>Post: "{(r.post?.content ?? '').slice(0,60)}…"</span>}
+                          {r.reported_user_id && <span>User: @{r.user?.username}{r.user?.is_banned && <span className="ml-2 text-cosmic-terracotta">BANNED</span>}</span>}
                           {r.reported_comment_id && <span>Comment</span>}
-                        </td>
-                        <td className="py-3 px-4 font-mono text-xs text-cosmic-text/40">
-                          {r.reason.replace(/_/g, " ")}
-                        </td>
-                        <td className="py-3 px-4 text-sm text-cosmic-text/50 max-w-xs truncate">
-                          {r.description || <span className="italic opacity-50">None</span>}
-                        </td>
-                        <td className="py-3 px-4">
-                          <span className={`text-xs px-2 py-1 rounded border ${REPORT_STATUS_STYLE[r.status]}`}>
-                            {r.status}
-                          </span>
-                        </td>
-                        <td className="py-3 px-4">
-                          <div className="flex gap-2 flex-wrap">
-                            {r.status === "pending" && (
-                              <>
-                                <button
-                                  onClick={() => updateReport.mutate({ id: r.id, status: "reviewing" })}
-                                  className="text-xs px-2 py-1 rounded border border-cosmic-gold/30 text-cosmic-text/60 hover:bg-cosmic-gold/10 transition-all"
-                                >
-                                  Review
-                                </button>
-                                <button
-                                  onClick={() => updateReport.mutate({ id: r.id, status: "actioned" })}
-                                  className="text-xs px-2 py-1 rounded border border-cosmic-terracotta/50 text-cosmic-terracotta hover:bg-cosmic-terracotta/10 transition-all"
-                                >
-                                  Action
-                                </button>
-                                <button
-                                  onClick={() => updateReport.mutate({ id: r.id, status: "dismissed" })}
-                                  className="text-xs px-2 py-1 rounded border border-cosmic-text/20 text-cosmic-text/40 hover:bg-cosmic-gold/10 transition-all"
-                                >
-                                  Dismiss
-                                </button>
-                              </>
-                            )}
-                            {r.reported_user_id && !r.user?.is_banned && r.status === "reviewing" && (
-                              <button
-                                onClick={() => setConfirmAction({ type: 'ban', targetId: r.reported_user_id!, targetName: r.user?.username })}
-                                className="text-xs px-2 py-1 rounded bg-cosmic-terracotta/20 text-cosmic-terracotta border border-cosmic-terracotta/30"
-                              >
-                                Ban User
-                              </button>
-                            )}
-                            {r.reported_post_id && r.status === "reviewing" && (
-                              <button
-                                onClick={() => setConfirmAction({ type: 'remove', targetId: r.reported_post_id! })}
-                                className="text-xs px-2 py-1 rounded bg-cosmic-terracotta/20 text-cosmic-terracotta border border-cosmic-terracotta/30"
-                              >
-                                Remove Post
-                              </button>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
+                        </div>
+                        <div className="flex flex-wrap gap-1">
+                          <span className="text-[10px] font-mono text-cosmic-text/40 bg-white/[0.03] px-2 py-0.5 rounded">{r.reason.replace(/_/g, " ")}</span>
+                          <span className="text-xs text-cosmic-text/50 ml-1">{r.description || <span className="italic opacity-50">None</span>}</span>
+                        </div>
+                        <div className="flex flex-wrap gap-2 pt-1">
+                          {r.status === "pending" && (
+                            <>
+                              <button onClick={() => updateReport.mutate({ id: r.id, status: "reviewing" })} className="text-xs px-2 py-1 rounded border border-cosmic-gold/30 text-cosmic-text/60 hover:bg-cosmic-gold/10 transition-all">Review</button>
+                              <button onClick={() => updateReport.mutate({ id: r.id, status: "actioned" })} className="text-xs px-2 py-1 rounded border border-cosmic-terracotta/50 text-cosmic-terracotta hover:bg-cosmic-terracotta/10 transition-all">Action</button>
+                              <button onClick={() => updateReport.mutate({ id: r.id, status: "dismissed" })} className="text-xs px-2 py-1 rounded border border-cosmic-text/20 text-cosmic-text/40 hover:bg-cosmic-gold/10 transition-all">Dismiss</button>
+                            </>
+                          )}
+                          {r.reported_user_id && !r.user?.is_banned && r.status === "reviewing" && (
+                            <button onClick={() => setConfirmAction({ type: 'ban', targetId: r.reported_user_id!, targetName: r.user?.username })} className="text-xs px-2 py-1 rounded bg-cosmic-terracotta/20 text-cosmic-terracotta border border-cosmic-terracotta/30">Ban User</button>
+                          )}
+                          {r.reported_post_id && r.status === "reviewing" && (
+                            <button onClick={() => setConfirmAction({ type: 'remove', targetId: r.reported_post_id! })} className="text-xs px-2 py-1 rounded bg-cosmic-terracotta/20 text-cosmic-terracotta border border-cosmic-terracotta/30">Remove Post</button>
+                          )}
+                        </div>
+                      </div>
                     ))}
-                  </tbody>
-                </table>
+                  </div>
+                  {/* Desktop table view */}
+                  <div className="hidden md:block overflow-x-auto">
+                    <table className="w-full">
+                      <thead>
+                        <tr className="border-b border-cosmic-gold/20">
+                          {["Filed By", "Target", "Reason", "Description", "Status", "Actions"].map(h => (
+                            <th key={h} className="text-left py-3 px-4 font-mono text-[10px] tracking-wider text-cosmic-text/40 uppercase whitespace-nowrap">{h}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {reportsLoading ? (
+                          <tr><td colSpan={6} className="py-8 text-center text-cosmic-text/40">Loading reports...</td></tr>
+                        ) : reportsError ? (
+                          <tr><td colSpan={6} className="py-8 text-center text-cosmic-terracotta">Failed to load reports.</td></tr>
+                        ) : reports?.map((r) => (
+                          <tr key={r.id} className="border-b border-cosmic-gold/10 hover:bg-cosmic-gold/5 transition-colors">
+                            <td className="py-3 px-4 font-mono text-xs text-cosmic-text/40 whitespace-nowrap">@{r.reporter?.username}</td>
+                            <td className="py-3 px-4 text-sm text-cosmic-text/60">
+                              {r.reported_post_id && <span>Post: "{(r.post?.content ?? '').slice(0,40)}…"</span>}
+                              {r.reported_user_id && <span>User: @{r.user?.username}{r.user?.is_banned && <span className="ml-2 text-cosmic-terracotta">BANNED</span>}</span>}
+                              {r.reported_comment_id && <span>Comment</span>}
+                            </td>
+                            <td className="py-3 px-4 font-mono text-xs text-cosmic-text/40 whitespace-nowrap">{r.reason.replace(/_/g, " ")}</td>
+                            <td className="py-3 px-4 text-sm text-cosmic-text/50 max-w-xs truncate">{r.description || <span className="italic opacity-50">None</span>}</td>
+                            <td className="py-3 px-4 whitespace-nowrap"><span className={`text-xs px-2 py-1 rounded border ${REPORT_STATUS_STYLE[r.status]}`}>{r.status}</span></td>
+                            <td className="py-3 px-4 whitespace-nowrap">
+                              <div className="flex gap-2 flex-wrap">
+                                {r.status === "pending" && (
+                                  <>
+                                    <button onClick={() => updateReport.mutate({ id: r.id, status: "reviewing" })} className="text-xs px-2 py-1 rounded border border-cosmic-gold/30 text-cosmic-text/60 hover:bg-cosmic-gold/10 transition-all">Review</button>
+                                    <button onClick={() => updateReport.mutate({ id: r.id, status: "actioned" })} className="text-xs px-2 py-1 rounded border border-cosmic-terracotta/50 text-cosmic-terracotta hover:bg-cosmic-terracotta/10 transition-all">Action</button>
+                                    <button onClick={() => updateReport.mutate({ id: r.id, status: "dismissed" })} className="text-xs px-2 py-1 rounded border border-cosmic-text/20 text-cosmic-text/40 hover:bg-cosmic-gold/10 transition-all">Dismiss</button>
+                                  </>
+                                )}
+                                {r.reported_user_id && !r.user?.is_banned && r.status === "reviewing" && (
+                                  <button onClick={() => setConfirmAction({ type: 'ban', targetId: r.reported_user_id!, targetName: r.user?.username })} className="text-xs px-2 py-1 rounded bg-cosmic-terracotta/20 text-cosmic-terracotta border border-cosmic-terracotta/30">Ban User</button>
+                                )}
+                                {r.reported_post_id && r.status === "reviewing" && (
+                                  <button onClick={() => setConfirmAction({ type: 'remove', targetId: r.reported_post_id! })} className="text-xs px-2 py-1 rounded bg-cosmic-terracotta/20 text-cosmic-terracotta border border-cosmic-terracotta/30">Remove Post</button>
+                                )}
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
               )}
             </div>
           )}
 
           {/* ── MODERATION LOG ── */}
           {tab === "moderation_log" && (
-            <div className="cosmic-card overflow-x-auto">
+            <div className="cosmic-card p-0">
               {!modLog?.length ? (
                 <div className="py-16 text-center">
-                  <p className="font-orbitron text-lg italic text-cosmic-text/40">
-                    No moderation actions recorded yet.
-                  </p>
+                  <p className="font-orbitron text-lg italic text-cosmic-text/40">No moderation actions recorded yet.</p>
                 </div>
               ) : (
-                <table className="w-full min-w-[800px]">
-                  <thead>
-                    <tr className="border-b border-cosmic-gold/20">
-                      {["Time", "Moderator", "Action", "Target", "Reason"].map(h => (
-                        <th key={h} className="text-left py-3 px-4 font-mono text-[10px] tracking-wider text-cosmic-text/40 uppercase">
-                          {h}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {modLogLoading ? (
-                      <tr><td colSpan={5} className="py-8 text-center text-cosmic-text/40">Loading moderation log...</td></tr>
-                    ) : modLogError ? (
-                      <tr><td colSpan={5} className="py-8 text-center text-cosmic-terracotta">Failed to load moderation log.</td></tr>
-                    ) : modLog?.map((entry, i) => (
-                      <tr key={entry.id} className={`border-b border-cosmic-gold/10 hover:bg-cosmic-gold/5 transition-colors`}>
-                        <td className="py-3 px-4 font-mono text-xs text-cosmic-text/40 whitespace-nowrap">
-                          {new Date(entry.created_at).toLocaleString("en-IN", { dateStyle: "short", timeStyle: "short" })}
-                        </td>
-                        <td className="py-3 px-4 font-mono text-xs text-cosmic-text/40">
-                          @{entry.moderator?.username}
-                        </td>
-                        <td className="py-3 px-4">
-                          <span className={`text-xs px-2 py-1 rounded ${
-                            entry.action.includes("ban") ? "bg-cosmic-terracotta/20 text-cosmic-terracotta" :
-                            entry.action.includes("remove") ? "bg-orange-500/20 text-orange-400" :
-                            "bg-green-500/20 text-green-400"
-                          }`}>
+                <>
+                  {/* Mobile card view */}
+                  <div className="divide-y divide-cosmic-gold/10 md:hidden">
+                    {modLog?.map((entry) => (
+                      <div key={entry.id} className="p-4 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="font-mono text-[10px] text-cosmic-text/40">{new Date(entry.created_at).toLocaleString("en-IN", { dateStyle: "short", timeStyle: "short" })}</span>
+                          <span className={`text-[10px] px-2 py-0.5 rounded ${entry.action.includes("ban") ? "bg-cosmic-terracotta/20 text-cosmic-terracotta" : entry.action.includes("remove") ? "bg-orange-500/20 text-orange-400" : "bg-green-500/20 text-green-400"}`}>
                             {entry.action.replace(/_/g, " ")}
                           </span>
-                        </td>
-                        <td className="py-3 px-4 font-mono text-xs text-cosmic-text/40">
-                          {entry.target_user_id ? `user:${entry.target_user_id.slice(0,8)}…` : ""}
-                          {entry.target_post_id ? `post:${entry.target_post_id.slice(0,8)}…` : ""}
-                        </td>
-                        <td className="py-3 px-4 text-xs text-cosmic-text/50 max-w-xs truncate">
-                          {entry.reason || "—"}
-                        </td>
-                      </tr>
+                        </div>
+                        <div className="flex items-center gap-3 text-xs">
+                          <span className="font-mono text-cosmic-text/40">@{entry.moderator?.username}</span>
+                          <span className="text-cosmic-text/30">→</span>
+                          <span className="font-mono text-cosmic-text/40">
+                            {entry.target_user_id ? `user:${entry.target_user_id.slice(0,8)}…` : ""}
+                            {entry.target_post_id ? `post:${entry.target_post_id.slice(0,8)}…` : ""}
+                          </span>
+                        </div>
+                        <p className="text-xs text-cosmic-text/50">{entry.reason || "—"}</p>
+                      </div>
                     ))}
-                  </tbody>
-                </table>
+                  </div>
+                  {/* Desktop table view */}
+                  <div className="hidden md:block overflow-x-auto">
+                    <table className="w-full">
+                      <thead>
+                        <tr className="border-b border-cosmic-gold/20">
+                          {["Time", "Moderator", "Action", "Target", "Reason"].map(h => (
+                            <th key={h} className="text-left py-3 px-4 font-mono text-[10px] tracking-wider text-cosmic-text/40 uppercase whitespace-nowrap">{h}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {modLogLoading ? (
+                          <tr><td colSpan={5} className="py-8 text-center text-cosmic-text/40">Loading moderation log...</td></tr>
+                        ) : modLogError ? (
+                          <tr><td colSpan={5} className="py-8 text-center text-cosmic-terracotta">Failed to load moderation log.</td></tr>
+                        ) : modLog?.map((entry) => (
+                          <tr key={entry.id} className="border-b border-cosmic-gold/10 hover:bg-cosmic-gold/5 transition-colors">
+                            <td className="py-3 px-4 font-mono text-xs text-cosmic-text/40 whitespace-nowrap">{new Date(entry.created_at).toLocaleString("en-IN", { dateStyle: "short", timeStyle: "short" })}</td>
+                            <td className="py-3 px-4 font-mono text-xs text-cosmic-text/40 whitespace-nowrap">@{entry.moderator?.username}</td>
+                            <td className="py-3 px-4 whitespace-nowrap">
+                              <span className={`text-xs px-2 py-1 rounded ${entry.action.includes("ban") ? "bg-cosmic-terracotta/20 text-cosmic-terracotta" : entry.action.includes("remove") ? "bg-orange-500/20 text-orange-400" : "bg-green-500/20 text-green-400"}`}>
+                                {entry.action.replace(/_/g, " ")}
+                              </span>
+                            </td>
+                            <td className="py-3 px-4 font-mono text-xs text-cosmic-text/40 whitespace-nowrap">
+                              {entry.target_user_id ? `user:${entry.target_user_id.slice(0,8)}…` : ""}
+                              {entry.target_post_id ? `post:${entry.target_post_id.slice(0,8)}…` : ""}
+                            </td>
+                            <td className="py-3 px-4 text-xs text-cosmic-text/50 max-w-xs truncate">{entry.reason || "—"}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
               )}
             </div>
           )}
@@ -924,6 +1056,42 @@ export default function Admin() {
         </div>
       )}
 
+      {/* Session Timeout Warning Modal */}
+      {showWarning && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4">
+          <div className="bg-cosmic-space border border-cosmic-gold/30 rounded-xl p-6 max-w-md w-full shadow-2xl animate-zoom-in">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="h-10 w-10 rounded-full bg-cosmic-gold/20 flex items-center justify-center shrink-0">
+                <ShieldAlert size={20} className="text-cosmic-gold" />
+              </div>
+              <h3 className="font-orbitron text-lg text-cosmic-text">Session Timeout</h3>
+            </div>
+            <p className="text-sm text-cosmic-text/60 mb-2">
+              Your admin session will expire due to inactivity in:
+            </p>
+            <p className="font-orbitron text-2xl text-cosmic-gold mb-4">
+              {Math.ceil(remainingMs / 1000)} seconds
+            </p>
+            <p className="text-xs text-cosmic-text/40 mb-6">
+              Click "Stay Logged In" to continue your session, or you will be automatically logged out.
+            </p>
+            <div className="flex justify-end gap-3">
+              <button
+                onClick={forceLogout}
+                className="px-4 py-2 rounded-lg text-cosmic-text/60 hover:bg-white/5 transition-colors text-sm"
+              >
+                Log Out
+              </button>
+              <button
+                onClick={resetTimer}
+                className="px-4 py-2 rounded-lg bg-cosmic-gold/20 text-cosmic-gold border border-cosmic-gold/30 hover:bg-cosmic-gold/30 transition-colors text-sm"
+              >
+                Stay Logged In
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </MotionWrapper>
   );
 }
