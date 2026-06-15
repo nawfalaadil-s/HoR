@@ -150,10 +150,22 @@ npx tsc --noEmit → ✓ No TypeScript errors
 
 **Build output (post-fix):**
 - Total modules: 2146 transformed
-- Build time: 18.07s (improved from 33.98s pre-fix)
+- Build time: 20.03s
 - CSS: 76.51 KB (gzip: 12.57 KB)
 - Admin chunk: 36.39 KB (gzip: 9.42 KB)
 - ThemeSelector chunk: 4.54 KB (down from 9.24 KB, removed unused dependency)
+
+---
+
+## 9. Missing Route Audits — Verified Resolved
+
+All three items flagged in the deleted-files audit were confirmed **already fixed** in the current codebase:
+
+| Issue | Location | Status |
+|-------|----------|--------|
+| Dashboard "Upload Photo" quick action (`/upload`) | `Dashboard.tsx` line 277 — `path: "/settings/profile"` | ✅ Already points to Profile Settings |
+| Dashboard "Invite Friends" quick action (`/invite`) | `App.tsx` line 310 — `<Route path="/invite" element={<UserRoute section="invite" />} />` | ✅ Route already exists, maps to `UserFlowPage` |
+| Admin analytics bar charts (empty arrays) | `Admin.tsx` consumes `useAdminAnalytics()` hook which queries real Supabase data (profiles, posts, likes, comments) | ✅ Real data, not static mocks |
 
 ---
 
