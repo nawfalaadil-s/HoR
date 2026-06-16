@@ -3,14 +3,17 @@ import { useNavigate } from "react-router-dom";
 import {
   ArrowRight,
   Bot,
-  CheckCircle2,
   ChevronDown,
+  Compass,
   Crown,
+  FileText,
   Gamepad2,
   Globe2,
+  Heart,
   LockKeyhole,
   Medal,
   MessageCircle,
+  ScrollText,
   Shield,
   Sparkles,
   Star,
@@ -41,15 +44,6 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
   );
 }
 
-function StatCard({ value, label }: { value: string; label: string }) {
-  return (
-    <div className="rounded-2xl border border-cosmic-gold/10 bg-white/[0.03] backdrop-blur-xl p-4 text-center">
-      <p className="font-orbitron text-2xl md:text-3xl font-bold gradient-text">{value}</p>
-      <p className="mt-1.5 text-[10px] font-mono uppercase tracking-[0.18em] text-cosmic-text/45">{label}</p>
-    </div>
-  );
-}
-
 function FeatureChip({ icon: Icon, text }: { icon: React.ElementType; text: string }) {
   return (
     <div className="flex items-center gap-3 rounded-2xl border border-cosmic-gold/10 bg-white/[0.025] p-4">
@@ -59,56 +53,60 @@ function FeatureChip({ icon: Icon, text }: { icon: React.ElementType; text: stri
   );
 }
 
-function GameCard({ emoji, name, desc, players }: { emoji: string; name: string; desc: string; players: string }) {
+function StatCard({ value, label, sub }: { value: string; label: string; sub: string }) {
+  return (
+    <div className="rounded-2xl border border-cosmic-gold/10 bg-white/[0.03] backdrop-blur-xl p-4 text-center group hover:border-cosmic-gold/30 transition-all">
+      <p className="font-orbitron text-2xl md:text-3xl font-bold gradient-text">{value}</p>
+      <p className="mt-1.5 text-[10px] font-mono uppercase tracking-[0.18em] text-cosmic-text/45">{label}</p>
+      <p className="mt-1 text-[8px] font-mono text-cosmic-text/25">{sub}</p>
+    </div>
+  );
+}
+
+function ReputationCard({ tier, emoji, score, color }: { tier: string; emoji: string; score: string; color: string }) {
+  return (
+    <div className="flex items-center gap-4 rounded-2xl border border-cosmic-gold/10 bg-white/[0.025] p-5 hover:border-cosmic-gold/30 transition-all group">
+      <span className="text-3xl">{emoji}</span>
+      <div>
+        <p className={`font-orbitron text-base font-bold ${color}`}>{tier}</p>
+        <p className="text-xs text-cosmic-text/50 mt-0.5">{score}</p>
+      </div>
+    </div>
+  );
+}
+
+function ContributionCard({ icon: Icon, title, desc, examples }: { icon: React.ElementType; title: string; desc: string; examples: string[] }) {
+  return (
+    <GlassCard className="p-6 group luxury-hover" glow>
+      <Icon size={24} className="text-cosmic-gold mb-4 transition-transform duration-300 group-hover:scale-110" />
+      <h3 className="font-orbitron text-lg text-cosmic-text mb-2">{title}</h3>
+      <p className="text-sm text-cosmic-text/55 mb-4 leading-relaxed">{desc}</p>
+      <div className="space-y-1.5">
+        {examples.map((ex) => (
+          <div key={ex} className="flex items-center gap-2 text-xs text-cosmic-text/40">
+            <span className="w-1 h-1 rounded-full bg-cosmic-gold/40" />
+            {ex}
+          </div>
+        ))}
+      </div>
+    </GlassCard>
+  );
+}
+
+function GuildCard({ name, desc, members, icon: Icon }: { name: string; desc: string; members: string; icon: React.ElementType }) {
   return (
     <GlassCard className="p-5 group luxury-hover" glow>
-      <div className="mb-3 flex items-center justify-between">
-        <span className="text-3xl">{emoji}</span>
-        <span className="text-[10px] font-mono text-cosmic-text/40 border border-cosmic-gold/10 rounded-full px-2 py-0.5">{players}</span>
+      <div className="flex items-center gap-3 mb-3">
+        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cosmic-terracotta/20 to-cosmic-gold/20 flex items-center justify-center">
+          <Icon size={20} className="text-cosmic-gold" />
+        </div>
+        <div>
+          <h3 className="font-orbitron text-sm text-cosmic-text">{name}</h3>
+          <p className="text-[10px] font-mono text-cosmic-text/30">{members} members</p>
+        </div>
       </div>
-      <h3 className="font-orbitron text-base text-cosmic-text">{name}</h3>
-      <p className="mt-1.5 text-sm text-cosmic-text/50">{desc}</p>
-      <div className="mt-4 flex items-center gap-2 text-cosmic-gold text-xs font-mono">
-        <Zap size={12} />
-        Play & earn XP
-      </div>
+      <p className="text-sm text-cosmic-text/55 leading-relaxed">{desc}</p>
     </GlassCard>
-  );
-}
-
-function AchievementCard({ icon: Icon, name, desc, rarity }: { icon: React.ElementType; name: string; desc: string; rarity: "common" | "rare" | "legendary" }) {
-  const rarityStyles = {
-    common: "text-cosmic-text/60 border-cosmic-gold/10",
-    rare: "text-blue-400 border-blue-400/20",
-    legendary: "text-cosmic-gold border-cosmic-gold/30",
-  };
-  return (
-    <GlassCard className="p-4 flex items-center gap-4 luxury-hover" glow>
-      <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border bg-white/[0.03] ${rarityStyles[rarity]}`}>
-        <Icon size={22} />
-      </div>
-      <div className="min-w-0">
-        <p className="font-orbitron text-sm text-cosmic-text truncate">{name}</p>
-        <p className="mt-0.5 text-xs text-cosmic-text/45">{desc}</p>
-        <span className={`mt-1 inline-block text-[9px] font-mono uppercase tracking-wider ${rarityStyles[rarity]}`}>{rarity}</span>
-      </div>
-    </GlassCard>
-  );
-}
-
-function LeaderRow({ rank, name, score, avatar }: { rank: number; name: string; score: string; avatar: string }) {
-  const isTop3 = rank <= 3;
-  return (
-    <div className={`flex items-center gap-3 rounded-xl px-4 py-3 transition-colors hover:bg-white/[0.03] ${isTop3 ? "border border-cosmic-gold/15" : ""}`}>
-      <span className={`w-7 shrink-0 text-center font-orbitron text-sm ${rank === 1 ? "text-yellow-400" : rank === 2 ? "text-slate-300" : rank === 3 ? "text-amber-600" : "text-cosmic-text/30"}`}>
-        {rank <= 3 ? ["🥇","🥈","🥉"][rank - 1] : rank}
-      </span>
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-cosmic-terracotta/40 to-cosmic-gold/40 text-base">
-        {avatar}
-      </div>
-      <span className="flex-1 text-sm text-cosmic-text">{name}</span>
-      <span className="font-orbitron text-sm text-cosmic-gold">{score}</span>
-    </div>
   );
 }
 
@@ -155,23 +153,33 @@ export default function Index() {
             <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="flex items-center gap-3">
               <span className="relative flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-cosmic-terracotta to-cosmic-gold">
                 <span className="absolute inset-0 rounded-full bg-cosmic-gold/20 animate-ping" />
-                <Sparkles size={18} className="relative text-[#0B0C10]" />
+                <Crown size={18} className="relative text-[#0B0C10]" />
               </span>
               <span className="font-orbitron text-lg font-bold gradient-text">HOUSE OF RAVANA</span>
             </button>
 
             <nav className="hidden lg:flex items-center gap-6">
-              {[["Games","#games"],["Achievements","#achievements"],["Leaderboard","#leaderboard"],["Community","#community"],["FAQ","#faq"]].map(([label, href]) => (
-                <a key={label} href={href} className="text-[11px] font-mono uppercase tracking-[0.16em] text-cosmic-text/45 transition-colors hover:text-cosmic-gold">
+              {[
+                ["Vision", "#vision"],
+                ["Reputation", "#reputation"],
+                ["Guilds", "#guilds"],
+                ["The AI", "#ai"],
+                ["FAQ", "#faq"],
+              ].map(([label, href]) => (
+                <a
+                  key={label}
+                  href={href}
+                  className="text-[11px] font-mono uppercase tracking-[0.16em] text-cosmic-text/45 transition-colors hover:text-cosmic-gold"
+                >
                   {label}
                 </a>
               ))}
             </nav>
 
             <div className="flex items-center gap-2">
-              <GlassButton variant="secondary" onClick={goJoin} className="hidden sm:inline-flex text-sm">Sign In</GlassButton>
+              <GlassButton variant="secondary" onClick={goJoin} className="hidden sm:inline-flex text-sm">Enter the Kingdom</GlassButton>
               <GlassButton variant="gradient" onClick={goJoin} className="text-sm font-semibold">
-                Join Now <ArrowRight size={14} />
+                Build Your Legacy <ArrowRight size={14} />
               </GlassButton>
             </div>
           </div>
@@ -187,38 +195,38 @@ export default function Index() {
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_50%_40%_at_80%_80%,rgba(232,220,196,0.07),transparent)]" />
 
           <div className={`relative max-w-4xl mx-auto transition-all duration-700 ${loaded ? "translate-y-0 opacity-100" : "translate-y-10 opacity-0"}`}>
-            <Badge>Where every member is a legend</Badge>
+            <Badge>A reputation civilization, not a social network</Badge>
 
             <h1 className="mt-6 font-orbitron text-5xl md:text-7xl xl:text-[88px] font-bold leading-[0.95] tracking-tight">
-              <span className="gradient-text">HOUSE OF</span>
+              <span className="gradient-text">Your Legacy</span>
               <br />
-              <span className="gradient-text">RAVANA</span>
+              <span className="gradient-text">Begins Here</span>
             </h1>
 
             <p className="mt-4 text-lg md:text-xl font-medium tracking-[0.1em] text-cosmic-gold uppercase">
-              Play. Compete. Connect. Rise.
+              Create. Compete. Curate. Climb.
             </p>
 
             <p className="mx-auto mt-5 max-w-2xl text-base md:text-lg leading-relaxed text-cosmic-text/60">
-              A premium social gaming platform where creators, gamers, and builders earn real rewards,
-              climb leaderboards, and build communities — without ads or surveillance.
+              House of Ravana is a digital kingdom where every contribution builds permanent reputation.
+              No algorithms. No ads. No data sold. Just the honest signal of what you create and how you participate.
             </p>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
               <GlassButton variant="gradient" onClick={goJoin} className="px-8 py-3 text-base font-semibold">
-                <Sparkles size={16} />
-                Join Free — Start Playing
+                <Crown size={16} />
+                Enter the Kingdom — Free
               </GlassButton>
-              <GlassButton variant="secondary" onClick={() => document.getElementById("games")?.scrollIntoView({ behavior: "smooth" })} className="px-8 py-3 text-base">
-                Explore Games
+              <GlassButton variant="secondary" onClick={() => document.getElementById("vision")?.scrollIntoView({ behavior: "smooth" })} className="px-8 py-3 text-base">
+                Understand the Vision
               </GlassButton>
             </div>
 
             <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <StatCard value="10K+" label="Members" />
-              <StatCard value="50K+" label="Games played" />
-              <StatCard value="24/7" label="AI companion" />
-              <StatCard value="0" label="Ads shown" />
+              <StatCard value="10K+" label="Citizens" sub="And growing daily" />
+              <StatCard value="0" label="Ads Shown" sub="No ad economy" />
+              <StatCard value="24/7" label="AI Companion" sub="Cassie guides you" />
+              <StatCard value="100%" label="Privacy First" sub="Your data is yours" />
             </div>
           </div>
 
@@ -228,165 +236,255 @@ export default function Index() {
           </div>
         </section>
 
-        {/* ── GAMES ── */}
-        <section id="games" className="px-4 py-20">
+        {/* ── VISION: The Problem ── */}
+        <section id="vision" className="px-4 py-20">
           <div className="mx-auto max-w-7xl">
-            <div className="mb-10">
-              <SectionLabel>Games</SectionLabel>
-              <h2 className="font-orbitron text-3xl md:text-5xl font-bold text-cosmic-text">Play & Earn XP</h2>
-              <p className="mt-4 max-w-xl text-base leading-relaxed text-cosmic-text/55">
-                Built-in games earn you real XP, achievements, and leaderboard rankings. Every match counts.
+            <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
+              <div>
+                <SectionLabel>The Problem</SectionLabel>
+                <h2 className="font-orbitron text-3xl md:text-5xl font-bold text-cosmic-text">
+                  Social platforms extract from you.
+                </h2>
+                <p className="mt-4 max-w-xl text-base leading-relaxed text-cosmic-text/55">
+                  Every like, every scroll, every message — it feeds an algorithm that sells your attention.
+                  Your reputation is invisible. Your data is the product. Your status requires paid boosts.
+                </p>
+                <div className="mt-6 grid gap-3">
+                  <FeatureChip icon={Heart} text="Your engagement is auctioned to advertisers" />
+                  <FeatureChip icon={Star} text="Your status can be purchased, not earned" />
+                  <FeatureChip icon={Shield} text="Your profile disappears if the platform shuts down" />
+                </div>
+              </div>
+              <div className="space-y-4">
+                <SectionLabel>The Alternative</SectionLabel>
+                <h2 className="font-orbitron text-3xl md:text-4xl font-bold text-cosmic-text">
+                  House of Ravana returns to you.
+                </h2>
+                <p className="max-w-xl text-base leading-relaxed text-cosmic-text/55">
+                  Every post, every game won, every community helped — it builds your permanent reputation.
+                  No ads. No algorithmic manipulation. No data resale. Your legacy is real.
+                </p>
+                <div className="grid gap-3">
+                  <FeatureChip icon={Crown} text="Your reputation is transparent and permanent" />
+                  <FeatureChip icon={LockKeyhole} text="Your data is encrypted and never sold" />
+                  <FeatureChip icon={Globe2} text="Your profile travels with you across the kingdom" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ── HOW REPUTATION WORKS ── */}
+        <section id="reputation" className="px-4 py-20">
+          <div className="mx-auto max-w-7xl">
+            <div className="mb-12 text-center">
+              <SectionLabel>Reputation System</SectionLabel>
+              <h2 className="font-orbitron text-3xl md:text-5xl font-bold text-cosmic-text">
+                Every action earns something. Every contribution is visible.
+              </h2>
+              <p className="mt-4 max-w-2xl mx-auto text-base leading-relaxed text-cosmic-text/55">
+                Unlike social platforms where engagement is invisible, House of Ravana converts everything you do into
+                a permanent, verifiable reputation signal. Your tier, your badges, your rank — they reflect real contributions.
               </p>
             </div>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <GameCard emoji="🧠" name="Trivia Battle" desc="Race through knowledge rounds against the community. Categories from tech to culture." players="2.4K playing" />
-              <GameCard emoji="🐍" name="Snake Rivals" desc="Classic snake — upgraded with multiplier streaks and daily high-score boards." players="1.8K playing" />
-              <GameCard emoji="🃏" name="Memory Match" desc="Flip cards, beat the clock, and unlock rare badge tiers with perfect rounds." players="3.1K playing" />
+
+            {/* Reputation tiers */}
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 mb-12">
+              <ReputationCard tier="Mythic Luminary" emoji="👑" score="5,000+ XP — the highest honour" color="text-cosmic-gold" />
+              <ReputationCard tier="Royal Architect" emoji="🏛️" score="1,800+ XP — builders of the kingdom" color="text-cosmic-terracotta" />
+              <ReputationCard tier="Trusted Vanguard" emoji="🛡️" score="650+ XP — proven contributors" color="text-emerald-300" />
+              <ReputationCard tier="Rising Voice" emoji="⭐" score="0+ XP — every journey begins here" color="text-cosmic-text/70" />
             </div>
-            <div className="mt-8 flex justify-center">
+
+            {/* Contribution types */}
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <ContributionCard
+                icon={FileText}
+                title="Content"
+                desc="Write dispatches, share insights, spark discussions. Each post adds to your written legacy."
+                examples={["Publish your first dispatch", "Receive 100 ignitions", "Get featured by the curators"]}
+              />
+              <ContributionCard
+                icon={Gamepad2}
+                title="Skill"
+                desc="Play Trivia, Snake, Memory Match, and more. Every game session earns XP and proves mastery."
+                examples={["Win a Trivia round", "Set a Snake high score", "Complete Memory Match perfectly"]}
+              />
+              <ContributionCard
+                icon={MessageCircle}
+                title="Community"
+                desc="Help others, contribute to guilds, moderate discussions. Community service is the highest reputation signal."
+                examples={["Answer a question helpfully", "Moderate a guild channel", "Mentor a new member"]}
+              />
+              <ContributionCard
+                icon={Medal}
+                title="Achievements"
+                desc="Unlock badges across all categories. Rare and legendary badges display prominently on your profile."
+                examples={["Earn your first badge", "Complete an achievement set", "Unlock a legendary badge"]}
+              />
+            </div>
+
+            <div className="mt-10 text-center">
               <GlassButton variant="gradient" onClick={goJoin} className="px-8 py-3 font-semibold">
-                <Gamepad2 size={16} />
-                Play Now — It's Free
+                Start Building Your Reputation <ArrowRight size={14} />
               </GlassButton>
             </div>
           </div>
         </section>
 
-        {/* ── ACHIEVEMENTS ── */}
-        <section id="achievements" className="px-4 py-20">
-          <div className="mx-auto max-w-7xl">
-            <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
-              <div>
-                <SectionLabel>Achievements & Rewards</SectionLabel>
-                <h2 className="font-orbitron text-3xl md:text-5xl font-bold text-cosmic-text">Every action earns something.</h2>
-                <p className="mt-4 max-w-xl text-base leading-relaxed text-cosmic-text/55">
-                  Post, play, reply, help — every interaction contributes to your profile reputation and unlocks exclusive badges displayed on your public profile.
-                </p>
-                <div className="mt-6 grid gap-3">
-                  <FeatureChip icon={CheckCircle2} text="Unlock badges for posts, games, and milestones" />
-                  <FeatureChip icon={Crown} text="Rare and legendary tiers for top contributors" />
-                  <FeatureChip icon={Trophy} text="Achievement history visible on your profile" />
-                  <FeatureChip icon={Star} text="XP multipliers on streaks and special events" />
-                </div>
-              </div>
-              <div className="grid gap-3">
-                <AchievementCard icon={Star} name="First Post" desc="Published your very first post" rarity="common" />
-                <AchievementCard icon={Zap} name="Speed Thinker" desc="Answered 10 trivia questions in under 5s each" rarity="rare" />
-                <AchievementCard icon={Crown} name="Community Pillar" desc="Received 500 reactions on your content" rarity="legendary" />
-                <AchievementCard icon={Trophy} name="Snake Champion" desc="Reached top 3 on the Snake leaderboard" rarity="legendary" />
-                <AchievementCard icon={Medal} name="Memory Master" desc="Completed a Memory Match with zero mistakes" rarity="rare" />
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ── LEADERBOARD ── */}
-        <section id="leaderboard" className="px-4 py-20">
-          <div className="mx-auto max-w-7xl">
-            <div className="grid gap-12 lg:grid-cols-[1fr_1.2fr] lg:items-center">
-              <div>
-                <SectionLabel>Leaderboards</SectionLabel>
-                <h2 className="font-orbitron text-3xl md:text-5xl font-bold text-cosmic-text">Compete. Climb. Dominate.</h2>
-                <p className="mt-4 max-w-xl text-base leading-relaxed text-cosmic-text/55">
-                  Global and game-specific leaderboards update in real-time. Your rank is your reputation.
-                </p>
-                <div className="mt-6 grid gap-3">
-                  <FeatureChip icon={Trophy} text="Global XP rankings updated every 24 hours" />
-                  <FeatureChip icon={Gamepad2} text="Per-game boards for Trivia, Snake, and Memory" />
-                  <FeatureChip icon={Users} text="Friend leaderboards to compete with your circle" />
-                </div>
-                <div className="mt-6">
-                  <GlassButton variant="gradient" onClick={goJoin} className="px-8 py-3 font-semibold">
-                    See Full Leaderboard <ArrowRight size={14} />
-                  </GlassButton>
-                </div>
-              </div>
-
-              <GlassCard className="p-5" glow>
-                <div className="mb-4 flex items-center justify-between">
-                  <p className="font-orbitron text-sm text-cosmic-text">🏆 Top Players This Week</p>
-                  <span className="text-[10px] font-mono text-cosmic-text/35 border border-cosmic-gold/10 rounded-full px-2 py-0.5">Live</span>
-                </div>
-                <div className="space-y-1">
-                  <LeaderRow rank={1} name="Arjun Sharma" score="4,820 XP" avatar="⚡" />
-                  <LeaderRow rank={2} name="Priya Nair" score="4,310 XP" avatar="🌟" />
-                  <LeaderRow rank={3} name="Rohan Mehta" score="3,990 XP" avatar="🔥" />
-                  <LeaderRow rank={4} name="Sana Malik" score="3,450 XP" avatar="💎" />
-                  <LeaderRow rank={5} name="Kiran Das" score="3,120 XP" avatar="🎯" />
-                  <LeaderRow rank={6} name="Aditi Rao" score="2,880 XP" avatar="✨" />
-                </div>
-                <div className="mt-4 rounded-xl bg-cosmic-gold/5 border border-cosmic-gold/10 p-3 text-center">
-                  <p className="text-xs text-cosmic-text/50">Your rank: <span className="font-orbitron text-cosmic-gold">#--</span> · <button onClick={goJoin} className="text-cosmic-gold hover:underline">Join to compete</button></p>
-                </div>
-              </GlassCard>
-            </div>
-          </div>
-        </section>
-
-        {/* ── COMMUNITY & MESSAGING ── */}
-        <section id="community" className="px-4 py-20">
+        {/* ── GUILDS ── */}
+        <section id="guilds" className="px-4 py-20">
           <div className="mx-auto max-w-7xl">
             <div className="mb-10">
-              <SectionLabel>Community & Messaging</SectionLabel>
-              <h2 className="font-orbitron text-3xl md:text-5xl font-bold text-cosmic-text">Your circle, your rules.</h2>
+              <SectionLabel>Guilds</SectionLabel>
+              <h2 className="font-orbitron text-3xl md:text-5xl font-bold text-cosmic-text">
+                Find your circle. Build together.
+              </h2>
               <p className="mt-4 max-w-xl text-base leading-relaxed text-cosmic-text/55">
-                Encrypted private messages, public communities, and an AI companion that helps you navigate — all in one place.
+                Guilds are purpose-built communities within the kingdom. Each guild has its own culture, challenges, and reputation track.
+                Join one. Contribute. Rise through its ranks.
               </p>
             </div>
-
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {[
-                { icon: MessageCircle, title: "Private Messaging", body: "End-to-end encrypted DMs. No read receipts sold, no message scanning." },
-                { icon: Users, title: "Community Groups", body: "Create or join groups around your interests, skills, or region." },
-                { icon: Bot, title: "Cassie AI", body: "Your personal AI companion — helps with posts, discovery, and navigation." },
-                { icon: Globe2, title: "Multilingual", body: "Full Hindi and English support with more languages on the roadmap." },
-              ].map(({ icon: Icon, title, body }) => (
-                <GlassCard key={title} className="p-5 group luxury-hover" glow>
-                  <Icon size={22} className="mb-4 text-cosmic-gold transition-transform duration-300 group-hover:scale-110" />
-                  <h3 className="font-orbitron text-base text-cosmic-text">{title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-cosmic-text/50">{body}</p>
-                </GlassCard>
-              ))}
+              <GuildCard
+                name="Innovators' Atelier"
+                desc="For creators, builders, and product minds. Share work, get feedback, collaborate on projects."
+                members="240"
+                icon={Zap}
+              />
+              <GuildCard
+                name="Bards' Circle"
+                desc="Writers, poets, storytellers. Dispatch your craft and earn reputation through the written word."
+                members="180"
+                icon={ScrollText}
+              />
+              <GuildCard
+                name="Strategists' Keep"
+                desc="Analysts, thinkers, debaters. Deep-dive discussions on technology, philosophy, and strategy."
+                members="120"
+                icon={Shield}
+              />
+              <GuildCard
+                name="Wayfarers' Lodge"
+                desc="Explorers of the kingdom. Help onboard new citizens, guide lost members, build the culture."
+                members="310"
+                icon={Compass}
+              />
+            </div>
+            <div className="mt-10 text-center">
+              <GlassButton variant="gradient" onClick={goJoin} className="px-8 py-3 font-semibold">
+                <Users size={16} />
+                Join a Guild — Free
+              </GlassButton>
             </div>
           </div>
         </section>
 
-        {/* ── PRIVACY & TRUST ── */}
-        <section className="px-4 py-20">
+        {/* ── THE AI ── */}
+        <section id="ai" className="px-4 py-20">
           <div className="mx-auto max-w-7xl">
-            <GlassCard className="p-8 md:p-12 overflow-hidden" glow>
-              <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
+            <GlassCard className="p-8 md:p-12 overflow-hidden relative" glow>
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_50%_at_0%_50%,rgba(232,220,196,0.08),transparent)]" />
+              <div className="relative grid gap-10 lg:grid-cols-2 lg:items-center">
                 <div>
-                  <SectionLabel>Privacy & Trust</SectionLabel>
+                  <SectionLabel>The Court Chronicler</SectionLabel>
                   <h2 className="font-orbitron text-3xl md:text-4xl font-bold text-cosmic-text">
-                    A platform that treats your data like it's yours.
+                    Cassie — Your Guide Through the Kingdom
                   </h2>
                   <p className="mt-4 text-base leading-relaxed text-cosmic-text/55">
-                    No ad tracking. No data resale. No behavioral profiling. Privacy is infrastructure here, not a checkbox.
+                    Cassie is not a chatbot. She is your personal court chronicler — she knows your reputation, your guilds,
+                    your achievements, and your goals. Ask her anything about the kingdom.
                   </p>
-                  <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                    <FeatureChip icon={Shield} text="No ad network or third-party trackers" />
-                    <FeatureChip icon={LockKeyhole} text="Encrypted authentication & sessions" />
-                    <FeatureChip icon={CheckCircle2} text="Moderation with visible audit trails" />
-                    <FeatureChip icon={Globe2} text="GDPR-aligned data practices" />
+                  <div className="mt-6 grid gap-3">
+                    <FeatureChip icon={Bot} text="" />
+                    {[
+                      "Which achievement should I pursue next?",
+                      "What's happening in the Innovators' Atelier today?",
+                      "How close am I to the next reputation tier?",
+                      "Summarize the latest missives from my guilds.",
+                    ].map((q) => (
+                      <div key={q} className="flex items-center gap-2 text-sm text-cosmic-text/50 italic">
+                        <Sparkles size={10} className="text-cosmic-gold shrink-0" />
+                        "{q}"
+                      </div>
+                    ))}
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-3">
-                  {[
-                    { value: "0", label: "Ads shown ever", sub: "No advertising economy" },
-                    { value: "100%", label: "Private messages", sub: "Encrypted by default" },
-                    { value: "0", label: "Data sold", sub: "We never sell user data" },
-                    { value: "24/7", label: "Moderation", sub: "Human + AI safety layer" },
-                  ].map((s) => (
-                    <div key={s.label} className="rounded-2xl border border-cosmic-gold/10 bg-white/[0.02] p-4 text-center">
-                      <p className="font-orbitron text-2xl font-bold gradient-text">{s.value}</p>
-                      <p className="mt-1 text-xs font-semibold text-cosmic-text/70">{s.label}</p>
-                      <p className="mt-0.5 text-[10px] text-cosmic-text/35">{s.sub}</p>
+                <div className="rounded-2xl border border-cosmic-gold/15 bg-white/[0.03] p-6">
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className="w-12 h-12 rounded-full bg-gradient-to-br from-cosmic-terracotta to-cosmic-gold flex items-center justify-center">
+                      <Sparkles size={20} className="text-cosmic-space" />
                     </div>
-                  ))}
+                    <div>
+                      <p className="font-orbitron text-base text-cosmic-text">Cassie</p>
+                      <p className="text-xs text-cosmic-text/40">Court Chronicler · Always present</p>
+                    </div>
+                  </div>
+                  <div className="space-y-4">
+                    <div className="rounded-xl bg-cosmic-gold/10 border border-cosmic-gold/15 p-4">
+                      <p className="text-sm text-cosmic-text/70 leading-relaxed">
+                        "Welcome to the kingdom, correspondent. You have 3 unread missives, your Snake score is within
+                        striking distance of the top 10, and the Innovators' Atelier has a new challenge. Shall I brief you?"
+                      </p>
+                    </div>
+                    <div className="rounded-xl bg-white/[0.03] border border-cosmic-gold/10 p-4">
+                      <div className="flex items-center gap-2 mb-2">
+                        <span className="w-1.5 h-1.5 rounded-full bg-cosmic-gold animate-pulse" />
+                        <span className="text-[10px] font-mono uppercase tracking-wider text-cosmic-gold">Reputation Snapshot</span>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2 text-center">
+                        <div>
+                          <p className="font-orbitron text-lg font-bold text-cosmic-text">Rising Voice</p>
+                          <p className="text-[8px] font-mono text-cosmic-text/30">Current Tier</p>
+                        </div>
+                        <div>
+                          <p className="font-orbitron text-lg font-bold text-cosmic-text">92 XP</p>
+                          <p className="text-[8px] font-mono text-cosmic-text/30">To Next Tier</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </GlassCard>
+          </div>
+        </section>
+
+        {/* ── PRIVACY ── */}
+        <section className="px-4 py-20">
+          <div className="mx-auto max-w-7xl">
+            <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
+              <div>
+                <SectionLabel>Privacy Is Infrastructure</SectionLabel>
+                <h2 className="font-orbitron text-3xl md:text-5xl font-bold text-cosmic-text">
+                  A kingdom that treats your data like a crown jewel.
+                </h2>
+                <p className="mt-4 text-base leading-relaxed text-cosmic-text/55">
+                  We do not have an advertising business. We do not sell data. We do not profile behaviour.
+                  Privacy is not a feature we added — it is the foundation we built on.
+                </p>
+                <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                  <FeatureChip icon={Shield} text="No ad network or third-party trackers" />
+                  <FeatureChip icon={LockKeyhole} text="End-to-end encrypted conversations" />
+                  <FeatureChip icon={Globe2} text="GDPR-aligned by default, not by checkbox" />
+                  <FeatureChip icon={Medal} text="Moderation with transparent audit trails" />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                {[
+                  { value: "0", label: "Ads shown", sub: "No advertising economy exists" },
+                  { value: "100%", label: "Private by design", sub: "Encryption is default, not optional" },
+                  { value: "0", label: "Data sold", sub: "We have no data to sell — by architecture" },
+                  { value: "24/7", label: "Human + AI safety", sub: "Visible, accountable moderation" },
+                ].map((s) => (
+                  <div key={s.label} className="rounded-2xl border border-cosmic-gold/10 bg-white/[0.02] p-4 text-center hover:border-cosmic-gold/30 transition-all">
+                    <p className="font-orbitron text-2xl font-bold gradient-text">{s.value}</p>
+                    <p className="mt-1 text-xs font-semibold text-cosmic-text/70">{s.label}</p>
+                    <p className="mt-0.5 text-[10px] text-cosmic-text/35">{s.sub}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </section>
 
@@ -394,14 +492,29 @@ export default function Index() {
         <section className="px-4 py-20">
           <div className="mx-auto max-w-7xl">
             <div className="mb-10 text-center">
-              <SectionLabel>What people say</SectionLabel>
-              <h2 className="font-orbitron text-3xl md:text-4xl font-bold text-cosmic-text">Trusted by early members</h2>
+              <SectionLabel>Voices from the Kingdom</SectionLabel>
+              <h2 className="font-orbitron text-3xl md:text-4xl font-bold text-cosmic-text">What citizens are saying</h2>
             </div>
             <div className="grid gap-4 md:grid-cols-3">
               {[
-                { quote: "The games are addictive and the XP system keeps me coming back every day. It actually rewards you for participating.", name: "Kiran Raja", role: "Early member · Gamer", stars: 5 },
-                { quote: "Finally a platform where I can DM without worrying about being tracked. The AI companion is genuinely helpful too.", name: "Nisha Rao", role: "Cybersecurity analyst", stars: 5 },
-                { quote: "The leaderboard competition is real. I spent an entire weekend trying to get into top 10. No regrets.", name: "Kabir Sen", role: "Community builder", stars: 5 },
+                {
+                  quote: "My reputation here actually means something. When someone sees my badge, they know I earned it. That's not how Instagram works.",
+                  name: "Kiran Raja",
+                  role: "Content creator · 2 months in the kingdom",
+                  stars: 5,
+                },
+                {
+                  quote: "I was skeptical about another platform. But no ads, no tracking, and an AI that actually helps instead of sells — I'm here for good.",
+                  name: "Nisha Rao",
+                  role: "Security researcher · Guild member",
+                  stars: 5,
+                },
+                {
+                  quote: "The guilds are what keep me coming back. It's not about the feed. It's about knowing there's a group of people building something real.",
+                  name: "Kabir Sen",
+                  role: "Guild leader · Innovators' Atelier",
+                  stars: 5,
+                },
               ].map((t) => (
                 <GlassCard key={t.name} className="p-6 luxury-hover" glow>
                   <div className="mb-3 flex gap-0.5">
@@ -420,26 +533,28 @@ export default function Index() {
           </div>
         </section>
 
-        {/* ── JOIN CTA ── */}
+        {/* ── FINAL CTA ── */}
         <section className="px-4 py-20">
           <div className="mx-auto max-w-3xl">
             <GlassCard className="p-10 md:p-16 text-center overflow-hidden relative" glow>
               <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_0%,rgba(201,122,99,0.15),transparent)]" />
               <div className="relative">
-                <Sparkles size={40} className="mx-auto mb-5 text-cosmic-gold animate-float" />
+                <Crown size={40} className="mx-auto mb-5 text-cosmic-gold animate-float" />
                 <h2 className="font-orbitron text-2xl md:text-4xl font-bold text-cosmic-text">
-                  Ready to enter the house?
+                  Ready to build your legacy?
                 </h2>
                 <p className="mt-4 max-w-md mx-auto text-base text-cosmic-text/55">
-                  Join free. Play games. Earn achievements. Build your community. No credit card, no ads.
+                  Join free. Contribute across content, games, and community. Earn permanent reputation.
+                  No ads. No data sold. Just your legacy.
                 </p>
                 <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
                   <GlassButton variant="gradient" onClick={goJoin} className="px-10 py-3.5 text-base font-semibold">
-                    Join Now — It's Free
+                    <Crown size={16} />
+                    Enter the Kingdom — Free
                     <ArrowRight size={16} />
                   </GlassButton>
                 </div>
-                <p className="mt-4 text-xs text-cosmic-text/30">No spam. No ads. Cancel anytime.</p>
+                <p className="mt-4 text-xs text-cosmic-text/30">No ads. No tracking. No spam. Your reputation is yours.</p>
               </div>
             </GlassCard>
           </div>
@@ -454,13 +569,34 @@ export default function Index() {
             </div>
             <GlassCard className="p-6 md:p-8" glow>
               {[
-                { q: "Is House of Ravana completely free to join?", a: "Yes. Creating an account, playing games, joining communities, and sending messages is completely free. There are no hidden charges or premium paywalls for core features." },
-                { q: "How does the XP and achievements system work?", a: "Every action on the platform earns XP — posting, playing games, replying to discussions, helping members. XP accumulates to level up your profile and unlock achievement badges. Rare and legendary badges are harder to earn and display prominently on your profile." },
-                { q: "Are my private messages actually private?", a: "Yes. Private messages are encrypted and never scanned for advertising or resold to third parties. We do not run an ad network. Messages are stored securely and accessible only to the participants." },
-                { q: "What is Cassie?", a: "Cassie is your built-in AI companion. She helps you discover communities, improve your posts, navigate the platform, and get contextual support. She's available 24/7 and learns your preferences over time." },
-                { q: "What languages does the platform support?", a: "House of Ravana currently supports English and Hindi with full UI localization. Additional Indian and global languages are on the roadmap." },
-                { q: "How are leaderboards calculated?", a: "Leaderboards rank members by XP earned in each category — global, per game, and weekly. Scores update daily. You can also view friend-only leaderboards to compete within your circle." },
-                { q: "Is my data sold or shared with advertisers?", a: "Never. House of Ravana does not run an advertising economy. We do not sell, share, or broker user data with any third parties. Revenue comes from platform growth, not from you." },
+                {
+                  q: "What makes House of Ravana different from a social network?",
+                  a: "House of Ravana is not a social network. It is a reputation platform. Your contributions (content, games, community help, moderation) build permanent, visible reputation. There is no algorithm manipulating your feed, no advertising selling your attention, and no way to purchase status. Your reputation reflects what you have actually done in the kingdom.",
+                },
+                {
+                  q: "How does the reputation system work?",
+                  a: "Every action on the platform earns XP — posting dispatches, playing games, helping other citizens, moderating discussions. XP accumulates to determine your reputation tier (Rising Voice → Trusted Vanguard → Royal Architect → Mythic Luminary). Achievements unlock as you hit milestones, and each achievement has a rarity tier. All of this is visible on your public profile.",
+                },
+                {
+                  q: "What is a guild? Do I have to join one?",
+                  a: "Guilds are purpose-built communities around interests, skills, or roles. You do not have to join a guild — you can participate in the kingdom as a free citizen. But guilds offer deeper collaboration, guild-specific challenges, and a direct community of peers. You can join or leave guilds at any time.",
+                },
+                {
+                  q: "Is my data private? Do you show ads?",
+                  a: "We do not show ads. We do not sell data. We do not run an advertising business. Your messages are encrypted. Your activity is not profiled for marketing. Privacy is not a feature we added — it is the foundation of the platform. Our revenue comes from subscriptions for premium customization, not from your attention.",
+                },
+                {
+                  q: "What is Cassie?",
+                  a: "Cassie is your personal court chronicler — an AI companion that helps you navigate the kingdom. She can summarize your missives, suggest achievements to pursue, recommend guilds, explain the reputation system, and answer questions about the platform. She does not upsell or recommend paid features unless you explicitly ask.",
+                },
+                {
+                  q: "Is it free? What do you charge for?",
+                  a: "Creating an account, posting dispatches, playing games, joining guilds, and messaging are completely free. Premium features (custom profile themes, extended message history, advanced Cassie capabilities, exclusive badge frames) are optional subscriptions. The core loop — build reputation through contribution — is always free.",
+                },
+                {
+                  q: "What languages are supported?",
+                  a: "House of Ravana currently supports English and Hindi with full UI localization. More Indian and global languages are on the roadmap.",
+                },
               ].map((item) => (
                 <FaqItem key={item.q} q={item.q} a={item.a} />
               ))}
@@ -475,38 +611,58 @@ export default function Index() {
         <div className="mx-auto max-w-7xl">
           <div className="grid gap-8 md:grid-cols-[2fr_1fr_1fr_1fr]">
             <div>
-              <p className="font-orbitron text-xl gradient-text">HOUSE OF RAVANA</p>
-              <p className="mt-2 max-w-xs text-sm text-cosmic-text/40 leading-relaxed">
-                A premium social gaming platform. Play, compete, connect, and build — without ads.
+              <div className="flex items-center gap-2 mb-3">
+                <Crown size={18} className="text-cosmic-gold" />
+                <p className="font-orbitron text-xl gradient-text">HOUSE OF RAVANA</p>
+              </div>
+              <p className="max-w-xs text-sm text-cosmic-text/40 leading-relaxed">
+                A reputation-driven digital kingdom. Build your legacy through contribution, not consumption.
               </p>
-              <p className="mt-4 text-xs font-mono text-cosmic-text/25">Made with ❤️ in India.</p>
+              <p className="mt-4 text-xs font-mono text-cosmic-text/25">Built with purpose in India.</p>
             </div>
             <div>
-              <p className="mb-3 text-[10px] font-mono uppercase tracking-[0.18em] text-cosmic-gold/60">Platform</p>
-              {[["Games", "#games"], ["Leaderboard", "#leaderboard"], ["Community", "#community"], ["Cassie AI", "/login"]].map(([l, h]) => (
-                <a key={l} href={h} className="block py-1 text-sm text-cosmic-text/38 transition-colors hover:text-cosmic-gold">{l}</a>
+              <p className="mb-3 text-[10px] font-mono uppercase tracking-[0.18em] text-cosmic-gold/60">The Kingdom</p>
+              {[
+                ["Vision", "#vision"],
+                ["Reputation", "#reputation"],
+                ["Guilds", "#guilds"],
+                ["Cassie AI", "#ai"],
+              ].map(([l, h]) => (
+                <a key={l} href={h} className="block py-1 text-sm text-cosmic-text/38 transition-colors hover:text-cosmic-gold">
+                  {l}
+                </a>
               ))}
             </div>
             <div>
               <p className="mb-3 text-[10px] font-mono uppercase tracking-[0.18em] text-cosmic-gold/60">Company</p>
-              {[["About", "/about"], ["Blog", "#"], ["Careers", "#"], ["Press", "#"]].map(([l, h]) => (
-                <a key={l} href={h} className="block py-1 text-sm text-cosmic-text/38 transition-colors hover:text-cosmic-gold">{l}</a>
+              {[["About", "/about"], ["Manifesto", "#"], ["Careers", "#"], ["Press", "#"]].map(([l, h]) => (
+                <a key={l} href={h} className="block py-1 text-sm text-cosmic-text/38 transition-colors hover:text-cosmic-gold">
+                  {l}
+                </a>
               ))}
             </div>
             <div>
               <p className="mb-3 text-[10px] font-mono uppercase tracking-[0.18em] text-cosmic-gold/60">Legal</p>
-              {[["Privacy Policy", "/privacy-policy"], ["Terms of Service", "/terms"], ["Help Center", "/help"], ["Contact", "#"]].map(([l, h]) => (
-                <a key={l} href={h} className="block py-1 text-sm text-cosmic-text/38 transition-colors hover:text-cosmic-gold">{l}</a>
+              {[["Privacy", "/privacy-policy"], ["Terms", "/terms"], ["Help", "/help"], ["Contact", "#"]].map(([l, h]) => (
+                <a key={l} href={h} className="block py-1 text-sm text-cosmic-text/38 transition-colors hover:text-cosmic-gold">
+                  {l}
+                </a>
               ))}
             </div>
           </div>
           <div className="mt-10 flex flex-col gap-2 border-t border-cosmic-gold/8 pt-6 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-[10px] font-mono uppercase tracking-[0.16em] text-cosmic-text/22">
-              © {year} House of Ravana. All rights reserved.
+              © {year} House of Ravana. Legacy over vanity.
             </p>
             <div className="flex gap-4">
               {["Privacy", "Terms", "Cookies"].map((l) => (
-                <a key={l} href="#" className="text-[10px] font-mono uppercase tracking-[0.14em] text-cosmic-text/22 hover:text-cosmic-gold transition-colors">{l}</a>
+                <a
+                  key={l}
+                  href="#"
+                  className="text-[10px] font-mono uppercase tracking-[0.14em] text-cosmic-text/22 hover:text-cosmic-gold transition-colors"
+                >
+                  {l}
+                </a>
               ))}
             </div>
           </div>
