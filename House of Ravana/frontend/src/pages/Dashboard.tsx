@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
-import { useDashboardActivityStats, useFeedPosts, useFeedRealtime, useLike, useNotifications, useTrendingTopics } from "@/hooks";
+import { useDashboardActivityStats, useFeedPosts, useFeedRealtime, useLike, useNotifications, useTrendingTopics, useUserAchievements, useAllAchievements, useLeaderboard } from "@/hooks";
 import { formatRelativeTime } from "@/lib/utils";
 import type { Post } from "@/types";
 import { MotionWrapper } from "@/components/MotionWrapper";
@@ -12,8 +12,8 @@ import { BackgroundStars, FloatingOrbs } from "@/components/BackgroundElements";
 import { 
   Home, Compass, MessageCircle, Users, Gamepad2, Bell, 
   Sparkles, Bookmark, Heart, FileText, Settings, LogOut,
-  ChevronRight, Star, Zap, Shield, Globe, Camera, Music,
-  TrendingUp, Award, Clock, Calendar, Mail, PlusCircle,
+  ChevronRight, ChevronUp, Star, Zap, Shield, Globe, Camera, Music,
+  TrendingUp, Award, Clock, Calendar, Mail, PlusCircle, Flame, Target, Trophy, Medal,
   UserPlus, Share2, ThumbsUp, MessageSquare, MoreHorizontal, RefreshCw
 } from "lucide-react";
 
@@ -210,13 +210,47 @@ export default function Dashboard() {
   const { data: trendingTopics = [] } = useTrendingTopics();
   const { data: notificationRows = [], unreadCount, markAllRead } = useNotifications();
   const [greeting, setGreeting] = useState("");
+  const [showBackToTop, setShowBackToTop] = useState(false);
+  const { data: userAchievements = [] } = useUserAchievements(profile?.user_id);
+  const { data: allAchievements = [] } = useAllAchievements();
+  const { data: leaderboard } = useLeaderboard(profile?.user_id);
   useFeedRealtime();
+
+  // ─── Daily Login Streak (localStorage) ──────────────────────────────────────
+  const [loginStreak, setLoginStreak] = useState(0);
+  useEffect(() => {
+    if (!profile?.user_id) return;
+    const key = `hor_streak_${profile.user_id}`;
+    const today = new Date().toDateString();
+    const stored = localStorage.getItem(key);
+    const data: { count: number; lastLogin: string } = stored ? JSON.parse(stored) : { count: 0, lastLogin: "" };
+    const last = data.lastLogin ? new Date(data.lastLogin) : null;
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    let count = data.count;
+    if (data.lastLogin === today) {
+      // Already logged in today — keep streak
+    } else if (last && last.toDateString() === yesterday.toDateString()) {
+      count = data.count + 1;
+    } else if (data.lastLogin !== today) {
+      count = 1;
+    }
+    localStorage.setItem(key, JSON.stringify({ count, lastLogin: today }));
+    setLoginStreak(count);
+  }, [profile?.user_id]);
 
   useEffect(() => {
     const hour = new Date().getHours();
     if (hour < 12) setGreeting("Good Morning");
     else if (hour < 17) setGreeting("Good Afternoon");
     else setGreeting("Good Evening");
+  }, []);
+
+  // Back-to-top scroll listener
+  useEffect(() => {
+    const onScroll = () => setShowBackToTop(window.scrollY > 400);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   const postsCount = useCountUp(profile?.posts_count ?? 0);
@@ -279,6 +313,38 @@ export default function Dashboard() {
     { icon: Users, label: "Invite Friends", path: "/invite", color: "from-cosmic-gold/70 to-cosmic-terracotta/70" },
   ];
 
+  // ─── Gamification derived values ──────────────────────────────────────────────
+  const myXp = leaderboard?.myEntry?.points ?? 0;
+  const myLevel = myXp > 0 ? Math.floor(myXp / 500) + 1 : 0;
+  const xpToNext = myXp > 0 ? 500 - (myXp % 500) : 0;
+  const achievementCount = userAchievements.length;
+  const totalAchievements = allAchievements.length;
+  const achievementPct = totalAchievements > 0 ? Math.round((achievementCount / totalAchievements) * 100) : 0;
+  const myRank = leaderboard?.myEntry?.rank ?? null;
+
+  // ─── Welcome back detection ─────────────────────────────────────────────────
+  const isReturning = unreadCount > 0 || (notificationRows.length > 0 && notificationRows.some((n) => !n.read));
+
+  // ─── Getting started completeness ───────────────────────────────────────────
+  const hasAvatar = !!profile?.avatar_url;
+  const hasBio = !!profile?.bio && profile.bio.length > 0;
+  const hasPosts = (profile?.posts_count ?? 0) > 0;
+  const hasFollowers = (profile?.followers_count ?? 0) > 0;
+  const setupItems = [
+    { label: "Add a profile photo", done: hasAvatar },
+    { label: "Write your bio", done: hasBio },
+    { label: "Publish your first post", done: hasPosts },
+    { label: "Get your first follower", done: hasFollowers },
+  ];
+  const setupDone = setupItems.filter((s) => s.done).length;
+  const showGettingStarted = setupDone < setupItems.length;
+
+  // ─── Daily featured content ─────────────────────────────────────────────────
+  const featuredPost = (posts ?? []).reduce<Post | null>((best, post) => {
+    if (!best) return post;
+    return (post.likes_count ?? 0) > (best.likes_count ?? 0) ? post : best;
+  }, null);
+
   const today = new Date().toLocaleDateString("en-IN", {
     weekday: "long", day: "numeric", month: "long", year: "numeric",
   });
@@ -300,7 +366,7 @@ export default function Dashboard() {
 
   return (
     <MotionWrapper>
-      <div className="min-h-screen cosmic-bg overflow-hidden">
+      <div className="min-h-screen cosmic-bg overflow-x-hidden">
         <BackgroundStars />
         <FloatingOrbs />
 
@@ -353,7 +419,7 @@ export default function Dashboard() {
         </header>
 
         {/* Main Content */}
-        <div className="relative z-10 max-w-7xl mx-auto px-6 py-8">
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-8 pb-28 lg:pb-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             
             {/* LEFT COLUMN - Navigation & Profile */}
@@ -440,6 +506,179 @@ export default function Dashboard() {
                   ))}
                 </div>
               </GlassCard>
+
+              {/* ── Daily Login Streak ── */}
+              {loginStreak > 0 && (
+                <GlassCard className="p-4" glow>
+                  <div className="flex items-center gap-2 mb-3 pb-2 border-b border-cosmic-gold/10">
+                    <Flame size={12} className="text-cosmic-gold" />
+                    <span className="font-orbitron text-[9px] tracking-wider text-cosmic-gold uppercase">Daily Streak</span>
+                  </div>
+                  <div className="text-center">
+                    <p className="font-orbitron text-3xl font-bold gradient-text">{loginStreak}</p>
+                    <p className="text-cosmic-text/40 text-[9px] font-mono tracking-wider mt-1">
+                      {loginStreak === 1 ? "day in a row" : "days in a row"} 🔥
+                    </p>
+                  </div>
+                </GlassCard>
+              )}
+
+              {/* ── XP & Level ── */}
+              {myXp > 0 && (
+                <GlassCard className="p-4" glow>
+                  <div className="flex items-center gap-2 mb-3 pb-2 border-b border-cosmic-gold/10">
+                    <Medal size={12} className="text-cosmic-gold" />
+                    <span className="font-orbitron text-[9px] tracking-wider text-cosmic-gold uppercase">Level {myLevel}</span>
+                  </div>
+                  <div className="text-center">
+                    <p className="font-orbitron text-2xl font-bold gradient-text">{myXp.toLocaleString()} XP</p>
+                    <div className="mt-2 h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-cosmic-terracotta to-cosmic-gold"
+                        style={{ width: `${Math.round(((myXp % 500) / 500) * 100)}%` }}
+                      />
+                    </div>
+                    <p className="text-cosmic-text/35 text-[8px] font-mono mt-1">{xpToNext} XP to Level {myLevel + 1}</p>
+                  </div>
+                </GlassCard>
+              )}
+
+              {/* ── Achievement Progress ── */}
+              {totalAchievements > 0 && (
+                <GlassCard className="p-4">
+                  <div className="flex items-center gap-2 mb-3 pb-2 border-b border-cosmic-gold/10">
+                    <Trophy size={12} className="text-cosmic-gold" />
+                    <span className="font-orbitron text-[9px] tracking-wider text-cosmic-gold uppercase">Achievements</span>
+                  </div>
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-cosmic-text/60 text-[9px] font-mono">{achievementCount} / {totalAchievements} earned</span>
+                    <span className="text-cosmic-gold text-[9px] font-mono">{achievementPct}%</span>
+                  </div>
+                  <div className="h-1.5 rounded-full bg-white/[0.06] overflow-hidden mb-3">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-cosmic-terracotta to-cosmic-gold"
+                      style={{ width: `${achievementPct}%` }}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    {userAchievements.slice(0, 3).map((a) => (
+                      <div key={a.id} className="flex items-center gap-2 text-[9px]">
+                        <span>{a.icon}</span>
+                        <span className="text-cosmic-text/60 truncate">{a.name}</span>
+                        <span className="ml-auto text-cosmic-gold font-mono">+{a.points}</span>
+                      </div>
+                    ))}
+                  </div>
+                  {totalAchievements > 3 && (
+                    <button onClick={() => goTo("/achievements")} className="w-full mt-2 text-center text-cosmic-gold/60 text-[8px] font-mono hover:text-cosmic-gold transition-colors">
+                      View all achievements →
+                    </button>
+                  )}
+                </GlassCard>
+              )}
+
+              {/* ── Leaderboard Position ── */}
+              {myRank !== null && myXp > 0 && (
+                <GlassCard className="p-4">
+                  <div className="flex items-center gap-2 mb-3 pb-2 border-b border-cosmic-gold/10">
+                    <TrendingUp size={12} className="text-cosmic-gold" />
+                    <span className="font-orbitron text-[9px] tracking-wider text-cosmic-gold uppercase">Your Rank</span>
+                  </div>
+                  <div className="text-center">
+                    <p className="font-orbitron text-2xl font-bold gradient-text">#{myRank}</p>
+                    <p className="text-cosmic-text/40 text-[8px] font-mono mt-1">on the leaderboard</p>
+                  </div>
+                  {leaderboard?.top && leaderboard.top.length > 0 && (
+                    <div className="mt-3 space-y-1.5">
+                      {leaderboard.top.slice(0, 3).map((entry) => (
+                        <div key={entry.user_id} className={`flex items-center gap-2 text-[9px] px-2 py-1 rounded-lg ${entry.user_id === profile?.user_id ? "bg-cosmic-gold/5 border border-cosmic-gold/10" : ""}`}>
+                          <span className={`w-4 text-center font-mono ${entry.rank === 1 ? "text-yellow-400" : entry.rank === 2 ? "text-gray-300" : "text-amber-600"}`}>
+                            {entry.rank}
+                          </span>
+                          <span className="text-cosmic-text/60 truncate flex-1">{entry.profiles?.display_name || entry.profiles?.username}</span>
+                          <span className="text-cosmic-gold font-mono">{entry.points}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  <button onClick={() => goTo("/leaderboards")} className="w-full mt-2 text-center text-cosmic-gold/60 text-[8px] font-mono hover:text-cosmic-gold transition-colors">
+                    View full leaderboard →
+                  </button>
+                </GlassCard>
+              )}
+
+              {/* ── Getting Started (new users only) ── */}
+              {showGettingStarted && (
+                <GlassCard className="p-4">
+                  <div className="flex items-center gap-2 mb-3 pb-2 border-b border-cosmic-gold/10">
+                    <Target size={12} className="text-cosmic-gold" />
+                    <span className="font-orbitron text-[9px] tracking-wider text-cosmic-gold uppercase">Getting Started</span>
+                  </div>
+                  <div className="space-y-2">
+                    {setupItems.map((item) => (
+                      <div key={item.label} className="flex items-center gap-2 text-[9px]">
+                        <span className={`w-4 h-4 rounded-full flex items-center justify-center text-[8px] ${item.done ? "bg-cosmic-gold/20 text-cosmic-gold" : "border border-cosmic-gold/20 text-cosmic-text/30"}`}>
+                          {item.done ? "✓" : "○"}
+                        </span>
+                        <span className={item.done ? "text-cosmic-text/40 line-through" : "text-cosmic-text/60"}>{item.label}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="mt-3 text-center">
+                    <span className="text-[8px] font-mono text-cosmic-text/35">{setupDone}/{setupItems.length} completed</span>
+                  </div>
+                </GlassCard>
+              )}
+
+              {/* ── Weekly Challenge ── */}
+              {activityStats && activityStats.length > 0 && (
+                <GlassCard className="p-4">
+                  <div className="flex items-center gap-2 mb-3 pb-2 border-b border-cosmic-gold/10">
+                    <Target size={12} className="text-cosmic-gold" />
+                    <span className="font-orbitron text-[9px] tracking-wider text-cosmic-gold uppercase">Weekly Goal</span>
+                  </div>
+                  <div className="space-y-2">
+                    {[
+                      { label: "Get 10 likes this week", stat: "Engagement", target: 10 },
+                      { label: "Gain 3 new followers", stat: "New Followers", target: 3 },
+                      { label: "Receive 5 comments", stat: "Comments", target: 5 },
+                    ].map((challenge) => {
+                      const current = parseInt(activityStats.find((s) => s.label === challenge.stat)?.value ?? "0") || 0;
+                      const pct = Math.min(100, Math.round((current / challenge.target) * 100));
+                      return (
+                        <div key={challenge.label}>
+                          <div className="flex items-center justify-between mb-1">
+                            <span className="text-[9px] text-cosmic-text/60">{challenge.label}</span>
+                            <span className="text-[8px] font-mono text-cosmic-gold">{Math.min(current, challenge.target)}/{challenge.target}</span>
+                          </div>
+                          <div className="h-1 rounded-full bg-white/[0.06] overflow-hidden">
+                            <div
+                              className={`h-full rounded-full transition-all duration-500 ${pct >= 100 ? "bg-green-400" : "bg-gradient-to-r from-cosmic-terracotta to-cosmic-gold"}`}
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </GlassCard>
+              )}
+
+              {/* ── Welcome Back Card ── */}
+              {isReturning && (
+                <GlassCard className="p-4" glow>
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="text-lg">👋</span>
+                    <span className="font-orbitron text-[9px] tracking-wider text-cosmic-gold uppercase">Welcome Back</span>
+                  </div>
+                  <p className="text-cosmic-text/50 text-[9px] leading-relaxed">
+                    You have {unreadCount > 0 ? `${unreadCount} unread notification${unreadCount > 1 ? "s" : ""}` : "new activity"}. Check what's new.
+                  </p>
+                  <button onClick={() => goTo("/notifications")} className="w-full mt-2 text-center text-cosmic-gold text-[8px] font-mono hover:tracking-[0.15em] transition-all">
+                    View notifications →
+                  </button>
+                </GlassCard>
+              )}
 
               {/* Cassie Widget */}
               <GlassCard 
@@ -647,12 +886,85 @@ export default function Dashboard() {
                   <div className="w-1 h-1 rounded-full bg-cosmic-gold/30" />
                 </div>
               </GlassCard>
+
+              {/* ── Daily Featured Content ── */}
+              {featuredPost && (
+                <GlassCard className="p-4 cursor-pointer group" glow onClick={() => goTo("/home")}>
+                  <div className="flex items-center gap-2 mb-3 pb-2 border-b border-cosmic-gold/10">
+                    <Star size={12} className="text-cosmic-gold" />
+                    <span className="font-orbitron text-[9px] tracking-wider text-cosmic-gold uppercase">Top Post Today</span>
+                  </div>
+                  <p className="text-cosmic-text/70 text-[9px] leading-relaxed group-hover:text-cosmic-text transition-colors">
+                    {featuredPost.content.slice(0, 120)}{featuredPost.content.length > 120 ? "…" : ""}
+                  </p>
+                  <div className="flex items-center gap-3 mt-2 text-[8px] text-cosmic-text/35">
+                    {featuredPost.profiles?.avatar_url && (
+                      <img src={featuredPost.profiles.avatar_url} alt="" loading="lazy" className="h-4 w-4 rounded-full object-cover" />
+                    )}
+                    <span>{featuredPost.profiles?.display_name || featuredPost.profiles?.username}</span>
+                    <span>•</span>
+                    <span className="flex items-center gap-1"><Heart size={8} /> {featuredPost.likes_count}</span>
+                    <span>•</span>
+                    <span className="flex items-center gap-1"><MessageSquare size={8} /> {featuredPost.comments_count}</span>
+                  </div>
+                </GlassCard>
+              )}
             </aside>
           </div>
         </div>
 
+        {/* Mobile Bottom Navigation */}
+        <nav className="lg:hidden fixed inset-x-0 bottom-0 z-50 safe-area-pb">
+          <div className="mx-3 mb-3 rounded-2xl border border-cosmic-gold/15 bg-[#0B0C10]/90 backdrop-blur-xl">
+            <div className="flex items-center justify-around py-2">
+              {[
+                { icon: Home, label: "Home", path: "/home" },
+                { icon: Compass, label: "Explore", path: "/explore" },
+                { icon: PlusCircle, label: "Create", path: "/create", accent: true },
+                { icon: MessageCircle, label: "Messages", path: "/messages" },
+                { icon: Bell, label: "Alerts", path: "/notifications", badge: unreadCount },
+              ].map((item) => (
+                <button
+                  key={item.label}
+                  onClick={() => goTo(item.path)}
+                  className={`relative flex flex-col items-center justify-center gap-0.5 w-14 h-14 rounded-xl transition-colors ${
+                    location.pathname === item.path
+                      ? "text-cosmic-gold"
+                      : "text-cosmic-text/40 active:text-cosmic-gold"
+                  }`}
+                >
+                  {item.accent ? (
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-cosmic-terracotta to-cosmic-gold flex items-center justify-center">
+                      <item.icon size={20} className="text-[#0B0C10]" />
+                    </div>
+                  ) : (
+                    <item.icon size={20} />
+                  )}
+                  <span className="text-[9px] font-mono tracking-wider">{item.label}</span>
+                  {"badge" in item && item.badge ? (
+                    <span className="absolute top-1 right-2 min-w-[16px] h-4 flex items-center justify-center rounded-full bg-cosmic-terracotta text-[8px] font-mono text-white px-1">
+                      {item.badge}
+                    </span>
+                  ) : null}
+                </button>
+              ))}
+            </div>
+          </div>
+        </nav>
+
+        {/* Back to Top (mobile) */}
+        {showBackToTop && (
+          <button
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            className="lg:hidden fixed bottom-28 right-4 z-50 w-11 h-11 rounded-full border border-cosmic-gold/20 bg-[#0B0C10]/80 backdrop-blur-xl flex items-center justify-center text-cosmic-gold shadow-lg active:scale-90 transition-transform"
+            aria-label="Back to top"
+          >
+            <ChevronUp size={20} />
+          </button>
+        )}
+
         {/* Glass Footer */}
-        <footer className="relative z-10 border-t border-cosmic-gold/10 py-5 px-6 mt-8">
+        <footer className="relative z-10 border-t border-cosmic-gold/10 py-5 px-4 sm:px-6 mt-8 pb-24 lg:pb-5 safe-area-pb">
           <div className="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-4">
             <div className="flex items-center gap-3">
               <span className="font-mono text-[8px] tracking-wider text-cosmic-text/30 uppercase flex items-center gap-2">

@@ -451,6 +451,43 @@ export function useUserAchievements(userId?: string) {
   });
 }
 
+export function useAllAchievements() {
+  return useQuery({
+    queryKey: ["achievements", "all"],
+    staleTime: STALE.STATIC,
+    queryFn: async (): Promise<Achievement[]> => {
+      const { data, error } = await supabase
+        .from("achievements")
+        .select("*")
+        .order("points", { ascending: true });
+      if (error) throw error;
+      return (data ?? []) as Achievement[];
+    },
+  });
+}
+
+export function useLeaderboard(userId?: string) {
+  return useQuery({
+    queryKey: ["leaderboard", userId],
+    staleTime: STALE.DEFAULT,
+    queryFn: async () => {
+      const { data: entries, error } = await supabase
+        .from("leaderboard_entries")
+        .select("user_id, points, profiles(username, display_name, avatar_url)")
+        .order("points", { ascending: false })
+        .limit(50);
+      if (error) throw error;
+
+      const rows = (entries ?? []) as any[];
+      const ranked = rows.map((row, idx) => ({ ...row, rank: idx + 1 }));
+      const myEntry = userId ? ranked.find((r) => r.user_id === userId) : null;
+
+      return { top: ranked.slice(0, 5), myEntry };
+    },
+    enabled: true,
+  });
+}
+
 export function useAdminAnalytics() {
   return useQuery({
     queryKey: ["admin-analytics"],
