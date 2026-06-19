@@ -14,7 +14,7 @@ import {
   Sparkles, Bookmark, Heart, FileText, Settings, LogOut,
   ChevronRight, ChevronUp, Star, Zap, Shield, Globe, Camera, Music,
   TrendingUp, Award, Clock, Calendar, Mail, PlusCircle, Flame, Target, Trophy, Medal,
-  UserPlus, Share2, ThumbsUp, MessageSquare, MoreHorizontal, RefreshCw
+  UserPlus, Share2, ThumbsUp, MessageSquare, MoreHorizontal, RefreshCw, Menu, X
 } from "lucide-react";
 
 // ─── Animated counter ─────────────────────────────────────────────────────────
@@ -205,6 +205,7 @@ export default function Dashboard() {
   const navigate = useNavigate();
   const location = useLocation();
   const qc = useQueryClient();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { data: posts, isLoading, isError, error, refetch, isFetching } = useFeedPosts();
   const { data: activityStats } = useDashboardActivityStats(profile?.user_id);
   const { data: trendingTopics = [] } = useTrendingTopics();
@@ -260,6 +261,7 @@ export default function Dashboard() {
   const goTo = useCallback((path: string) => navigate(path), [navigate]);
   const onAuthorClick = useCallback((userId: string) => navigate(`/profile/${userId}`), [navigate]);
   const handleSignOut = useCallback(async () => {
+    setMobileMenuOpen(false);
     await signOut();
     navigate("/login");
   }, [signOut, navigate]);
@@ -374,6 +376,14 @@ export default function Dashboard() {
         <header className="relative z-20 mx-6 mt-6">
           <GlassCard className="px-6 py-3">
             <div className="flex items-center justify-between flex-wrap gap-4">
+              {/* Mobile hamburger */}
+              <button
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="lg:hidden p-2 rounded-xl text-cosmic-text/60 hover:text-cosmic-gold hover:bg-white/[0.03] transition-all"
+                aria-label="Toggle menu"
+              >
+                {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+              </button>
               <div className="flex items-center gap-3">
                 <div className="relative">
                   <div className="absolute inset-0 rounded-full bg-cosmic-gold/20 animate-ping" />
@@ -422,6 +432,55 @@ export default function Dashboard() {
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-8 pb-28 lg:pb-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             
+            {/* MOBILE DRAWER */}
+            {mobileMenuOpen && (
+              <div className="lg:hidden fixed inset-0 z-50">
+                <div className="absolute inset-0 bg-cosmic-space/80 backdrop-blur-sm" onClick={() => setMobileMenuOpen(false)} />
+                <div className="absolute left-0 top-0 bottom-0 w-72 max-w-[80vw] bg-cosmic-space border-r border-cosmic-gold/10 p-4 overflow-y-auto">
+                  <div className="flex items-center justify-between mb-4 pb-3 border-b border-cosmic-gold/10">
+                    <span className="font-orbitron text-sm font-bold gradient-text">Menu</span>
+                    <button onClick={() => setMobileMenuOpen(false)} className="p-2 rounded-xl text-cosmic-text/60 hover:text-cosmic-gold transition-colors">
+                      <X size={18} />
+                    </button>
+                  </div>
+                  <div className="space-y-1">
+                    {navigationItems.map((item) => (
+                      <button
+                        key={item.label}
+                        onClick={() => { goTo(item.path); setMobileMenuOpen(false); }}
+                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 min-h-[44px]
+                          ${location.pathname === item.path ? 'glass-card border-cosmic-gold/30 text-cosmic-gold' : 'text-cosmic-text/60 hover:text-cosmic-text'}`}
+                      >
+                        <item.icon size={18} />
+                        <span className="font-mono text-sm tracking-wide">{item.label}</span>
+                        {item.badge && item.badge > 0 && (
+                          <span className="ml-auto text-[9px] px-1.5 py-0.5 rounded-full bg-cosmic-terracotta/30 text-cosmic-terracotta">
+                            {item.badge}
+                          </span>
+                        )}
+                      </button>
+                    ))}
+                    <div className="pt-2 mt-2 border-t border-cosmic-gold/10">
+                      <button
+                        onClick={() => { goTo("/settings"); setMobileMenuOpen(false); }}
+                        className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-cosmic-text/60 hover:text-cosmic-text transition-all min-h-[44px]"
+                      >
+                        <Settings size={18} />
+                        <span className="font-mono text-sm tracking-wide">Settings</span>
+                      </button>
+                      <button
+                        onClick={handleSignOut}
+                        className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-cosmic-terracotta/80 hover:text-cosmic-terracotta hover:bg-cosmic-terracotta/10 transition-all min-h-[44px]"
+                      >
+                        <LogOut size={18} />
+                        <span className="font-mono text-sm tracking-wide">Sign Out</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* LEFT COLUMN - Navigation & Profile */}
             <aside className="hidden lg:block lg:col-span-3 space-y-4">
               {/* Navigation */}
@@ -816,8 +875,8 @@ export default function Dashboard() {
               </GlassCard>
             </main>
 
-            {/* RIGHT COLUMN - Activity & Notifications */}
-            <aside className="lg:col-span-3 space-y-4">
+            {/* RIGHT COLUMN - Activity & Notifications (desktop) */}
+            <aside className="hidden lg:block lg:col-span-3 space-y-4">
               {/* Activity Stats */}
               <GlassCard className="p-4">
                 <div className="flex items-center gap-2 mb-3 pb-2 border-b border-cosmic-gold/10">
@@ -911,6 +970,78 @@ export default function Dashboard() {
               )}
             </aside>
           </div>
+        </div>
+
+        {/* RIGHT COLUMN - Activity & Notifications (mobile) */}
+        <div className="lg:hidden space-y-4">
+          {/* Activity Stats */}
+          <GlassCard className="p-4">
+            <div className="flex items-center gap-2 mb-3 pb-2 border-b border-cosmic-gold/10">
+              <TrendingUp size={12} className="text-cosmic-gold" />
+              <span className="font-orbitron text-[9px] tracking-wider text-cosmic-gold uppercase">Activity Stats</span>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              {activities.map((activity, idx) => (
+                <ActivityCard key={idx} {...activity} />
+              ))}
+            </div>
+          </GlassCard>
+
+          {/* Trending Topics */}
+          <GlassCard className="p-4">
+            <div className="flex items-center gap-2 mb-3 pb-2 border-b border-cosmic-gold/10">
+              <TrendingUp size={12} className="text-cosmic-gold" />
+              <span className="font-orbitron text-[9px] tracking-wider text-cosmic-gold uppercase">Trending Now</span>
+            </div>
+            <div className="space-y-1">
+              {trendingTopics.length === 0 && (
+                <p className="text-cosmic-text/35 text-xs italic py-2">No hashtags trending yet.</p>
+              )}
+              {trendingTopics.map((topic, idx) => (
+                <TrendingTopic key={idx} {...topic} />
+              ))}
+            </div>
+          </GlassCard>
+
+          {/* Notifications */}
+          <GlassCard className="p-4">
+            <div className="flex items-center justify-between mb-3 pb-2 border-b border-cosmic-gold/10">
+              <div className="flex items-center gap-2">
+                <Bell size={12} className="text-cosmic-gold" />
+                <span className="font-orbitron text-[9px] tracking-wider text-cosmic-gold uppercase">Notifications</span>
+              </div>
+              <button onClick={markAllRead} className="text-cosmic-text/30 text-[8px] font-mono hover:text-cosmic-gold transition-colors">
+                Mark all read
+              </button>
+            </div>
+            <div className="space-y-1 max-h-80 overflow-y-auto custom-scroll">
+              {notifications.length === 0 && (
+                <p className="text-cosmic-text/35 text-xs italic py-3">No notifications yet.</p>
+              )}
+              {notifications.map((notif, idx) => (
+                <NotificationItem key={idx} {...notif} onClick={() => notif.postId ? navigate("/home") : navigate("/notifications")} />
+              ))}
+            </div>
+            <button onClick={() => navigate("/notifications")} className="w-full mt-3 text-center text-cosmic-text/30 text-[8px] font-mono hover:text-cosmic-gold transition-colors">
+              View all notifications →
+            </button>
+          </GlassCard>
+
+          {/* Daily Quote */}
+          <GlassCard className="p-4 text-center">
+            <Sparkles size={14} className="text-cosmic-gold mx-auto mb-2 opacity-60" />
+            <p className="font-orbitron text-[9px] italic text-cosmic-text/60 leading-relaxed">
+              "A free press is the guardian of a free people."
+            </p>
+            <p className="font-mono text-[7px] tracking-wider text-cosmic-gold/40 mt-2">
+              — The HOUSE OF RAVANA Credo
+            </p>
+            <div className="mt-2 flex items-center justify-center gap-1">
+              <div className="w-1 h-1 rounded-full bg-cosmic-gold/30" />
+              <div className="w-1 h-1 rounded-full bg-cosmic-gold/30" />
+              <div className="w-1 h-1 rounded-full bg-cosmic-gold/30" />
+            </div>
+          </GlassCard>
         </div>
 
         {/* Mobile Bottom Navigation */}

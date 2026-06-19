@@ -1,4 +1,5 @@
-import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, useCallback, useRef, type ReactNode } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase, isSupabaseConfigured } from "@/integrations/supabase/client";
 import type { Profile } from "@/types";
@@ -31,6 +32,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [loading, setLoading] = useState(isSupabaseConfigured);
   const [isOnline, setIsOnline] = useState(false);
   const [presenceChannel, setPresenceChannel] = useState<ReturnType<typeof supabase.channel> | null>(null);
+  const isInitialLoad = useRef(true);
+  const queryClient = useQueryClient();
 
   const fetchProfile = useCallback(async (userId: string): Promise<void> => {
     try {
@@ -55,16 +58,26 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, [user, fetchProfile]);
 
   const signOut = useCallback(async (): Promise<void> => {
-    // Clean up presence channel
-    if (presenceChannel) {
-      await presenceChannel.untrack();
-      await supabase.removeChannel(presenceChannel);
-      setPresenceChannel(null);
-    }
+    // Clear all React Query cached data
+    await queryClient.clear();
+    
+    // Clear presence channel (Realtime subscription)
+    setPresenceChannel(current => {
+      if (current) {
+        current.untrack();
+        supabase.removeChannel(current);
+      }
+      return null;
+    });
+    
+    // Clear localStorage streaks
+    localStorage.removeItem("loginStreak");
+    localStorage.removeItem("lastLoginDate");
+    
     await supabase.auth.signOut();
     setUser(null); setSession(null); setProfile(null);
     setIsOnline(false);
-  }, [presenceChannel]);
+  }, [queryClient]);
 
   // Apply theme to document
   const applyTheme = useCallback((theme: string) => {
@@ -177,12 +190,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     // Helper to clear session state
     const clearSessionState = async () => {
-      // Clean up presence channel
-      if (presenceChannel) {
-        await presenceChannel.untrack();
-        await supabase.removeChannel(presenceChannel);
-        setPresenceChannel(null);
-      }
+      setPresenceChannel(current => {
+        if (current) {
+          current.untrack();
+          supabase.removeChannel(current);
+        }
+        return null;
+      });
       setUser(null);
       setSession(null);
       setProfile(null);
@@ -191,6 +205,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     };
 
     const loadSession = async () => {
+      isInitialLoad.current = true;
       const { data: { session } } = await supabase.auth.getSession();
       
       // Check session age and clear if expired past timeout
@@ -219,6 +234,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         setProfile(null);
       }
       setLoading(false);
+      isInitialLoad.current = false;
     };
 
     loadSession();
@@ -232,7 +248,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }, 60000); // Check every minute
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
-      setLoading(true);
+      if (!isInitialLoad.current) {
+        setLoading(true);
+      }
       setSession(session);
       setUser(session?.user ?? null);
       if (session?.user) {

@@ -138,6 +138,7 @@ export default function Index() {
   useEffect(() => { setLoaded(true); }, []);
 
   const goJoin = () => navigate("/login");
+  const goSignup = () => navigate("/login?mode=signup");
 
   return (
     <div className="min-h-screen bg-[#0B0C10] overflow-x-hidden text-cosmic-text">
@@ -170,7 +171,7 @@ export default function Index() {
 
             <div className="flex items-center gap-2">
               <GlassButton variant="secondary" onClick={goJoin} className="hidden sm:inline-flex text-sm">Sign In</GlassButton>
-              <GlassButton variant="gradient" onClick={goJoin} className="text-sm font-semibold">
+              <GlassButton variant="gradient" onClick={goSignup} className="text-sm font-semibold">
                 Join Now <ArrowRight size={14} />
               </GlassButton>
             </div>
@@ -205,7 +206,7 @@ export default function Index() {
             </p>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
-              <GlassButton variant="gradient" onClick={goJoin} className="px-8 py-3 text-base font-semibold">
+              <GlassButton variant="gradient" onClick={goSignup} className="px-8 py-3 text-base font-semibold">
                 <Sparkles size={16} />
                 Join Free — Start Playing
               </GlassButton>
@@ -244,10 +245,10 @@ export default function Index() {
               <GameCard emoji="🃏" name="Memory Match" desc="Flip cards, beat the clock, and unlock rare badge tiers with perfect rounds." players="3.1K playing" />
             </div>
             <div className="mt-8 flex justify-center">
-              <GlassButton variant="gradient" onClick={goJoin} className="px-8 py-3 font-semibold">
-                <Gamepad2 size={16} />
-                Play Now — It's Free
-              </GlassButton>
+                <GlassButton variant="gradient" onClick={goSignup} className="px-8 py-3 font-semibold">
+                  <Gamepad2 size={16} />
+                  Play Now — It's Free
+                </GlassButton>
             </div>
           </div>
         </section>
@@ -296,7 +297,7 @@ export default function Index() {
                   <FeatureChip icon={Users} text="Friend leaderboards to compete with your circle" />
                 </div>
                 <div className="mt-6">
-                  <GlassButton variant="gradient" onClick={goJoin} className="px-8 py-3 font-semibold">
+                  <GlassButton variant="gradient" onClick={goSignup} className="px-8 py-3 font-semibold">
                     See Full Leaderboard <ArrowRight size={14} />
                   </GlassButton>
                 </div>
@@ -434,7 +435,7 @@ export default function Index() {
                   Join free. Play games. Earn achievements. Build your community. No credit card, no ads.
                 </p>
                 <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
-                  <GlassButton variant="gradient" onClick={goJoin} className="px-10 py-3.5 text-base font-semibold">
+                  <GlassButton variant="gradient" onClick={goSignup} className="px-10 py-3.5 text-base font-semibold">
                     Join Now — It's Free
                     <ArrowRight size={16} />
                   </GlassButton>
