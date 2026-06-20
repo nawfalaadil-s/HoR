@@ -17,6 +17,8 @@ Run these files in the Supabase SQL Editor **in this exact order**:
 | 11 | `11_groups_events.sql` | groups, group_members, events, event_attendees |
 | 12 | `12_games_achievements.sql` | achievements, user_achievements, leaderboard_entries |
 | 13 | `13_activity_search.sql` | activity_log, search_all() RPC, FTS indexes |
+| 19 | `19_xp_system.sql` | xp_transactions, award_xp(), award_game_xp(), XP triggers |
+| 20 | `20_login_streak.sql` | login_streak, last_login_date columns, update_login_streak() RPC |
 
 ## Notes
 - Each migration depends on the previous ones — do **not** skip or reorder

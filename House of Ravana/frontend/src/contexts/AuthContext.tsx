@@ -70,10 +70,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       return null;
     });
     
-    // Clear localStorage streaks
-    localStorage.removeItem("loginStreak");
-    localStorage.removeItem("lastLoginDate");
-    
     await supabase.auth.signOut();
     setUser(null); setSession(null); setProfile(null);
     setIsOnline(false);
@@ -230,6 +226,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       if (session?.user) {
         await fetchProfile(session.user.id);
         await setupPresence(session.user.id);
+        // Update login streak via RPC (fire-and-forget)
+        supabase.rpc("update_login_streak", { p_user_id: session.user.id }).catch(() => {});
       } else {
         setProfile(null);
       }

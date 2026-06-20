@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Gamepad2, Sparkles, Trophy, Zap } from "lucide-react";
 import { SnakeGame, MemoryMatch } from "@/games";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 import type { Achievement, LeaderboardEntry } from "@/types";
 
 const RARITY_STYLE: Record<Achievement["rarity"], string> = {
@@ -156,7 +157,9 @@ export default function GamesPage() {
               ← Back to games
             </button>
           </div>
-          <SnakeGame onScoreUpdate={handleScoreUpdate} />
+          <ErrorBoundary>
+            <SnakeGame onScoreUpdate={handleScoreUpdate} />
+          </ErrorBoundary>
         </div>
       )}
 
@@ -171,7 +174,9 @@ export default function GamesPage() {
               ← Back to games
             </button>
           </div>
-          <MemoryMatch onScoreUpdate={handleScoreUpdate} />
+          <ErrorBoundary>
+            <MemoryMatch onScoreUpdate={handleScoreUpdate} />
+          </ErrorBoundary>
         </div>
       )}
 

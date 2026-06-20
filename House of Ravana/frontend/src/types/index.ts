@@ -17,6 +17,8 @@ export interface Profile {
   followers_count: number;
   following_count: number;
   posts_count:     number;
+  xp:              number;    // ← XP system
+  level:           number;    // ← Level system
   created_at:      string;
   updated_at:      string;
 }

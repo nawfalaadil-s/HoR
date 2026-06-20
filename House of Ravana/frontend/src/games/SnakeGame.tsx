@@ -165,12 +165,13 @@ export default function SnakeGame({ onScoreUpdate }: SnakeGameProps) {
       return hs;
     });
 
-    // Supabase
+    // Supabase — award XP via RPC (atomic, prevents duplicates)
     if (user?.id && finalScore > 0) {
-      supabase.from("leaderboard_entries").upsert(
-        { user_id: user.id, points: finalScore, updated_at: new Date().toISOString() },
-        { onConflict: "user_id" }
-      ).then(() => onScoreUpdate(finalScore));
+      supabase.rpc("award_game_xp", {
+        p_user_id:   user.id,
+        p_game_name: "snake",
+        p_score:     finalScore,
+      }).then(() => onScoreUpdate(finalScore));
     }
   }, [draw, user?.id, onScoreUpdate]);
 

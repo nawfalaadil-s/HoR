@@ -1,8 +1,18 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient, useInfiniteQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import type { Achievement, Post, Profile, Notification, SearchResult } from "@/types";
+
+// ─── FEED FILTER TYPES ───────────────────────────────────────────────────────
+export type FeedFilter = "all" | "trending" | "latest" | "following";
+
+export const FEED_FILTER_LABELS: Record<FeedFilter, string> = {
+  all:       "✨ All",
+  trending:  "🔥 Trending",
+  latest:    "⏰ Latest",
+  following: "👥 Following",
+};
 
 // ─── Stale-time constants ────────────────────────────────────────────────────
 const STALE = {
@@ -11,6 +21,8 @@ const STALE = {
   LONG:    120_000,  // 2 min – search
   STATIC:  3_600_000, // 1 hr  – achievements, leaderboard
 } as const;
+
+const PAGE_SIZE = 10;
 
 // ─── PROFILE ─────────────────────────────────────────────────────────────────
 export function useProfile(userId?: string) {
@@ -26,6 +38,24 @@ export function useProfile(userId?: string) {
         .single();
       if (error) throw error;
       return data as Profile;
+    },
+    enabled: !!userId,
+  });
+}
+
+export function useUserXp(userId?: string) {
+  return useQuery({
+    queryKey: ["user-xp", userId],
+    staleTime: STALE.SHORT,
+    queryFn: async (): Promise<{ xp: number; level: number } | null> => {
+      if (!userId) return null;
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("xp, level")
+        .eq("user_id", userId)
+        .single();
+      if (error) throw error;
+      return data as { xp: number; level: number };
     },
     enabled: !!userId,
   });
@@ -50,6 +80,133 @@ export function useFeedPosts() {
     },
     enabled: !!user,
   });
+}
+
+/** Infinite-scroll feed hook with filter support. Preserves useFeedPosts(). */
+export function useFeedPostsInfinite(filter: FeedFilter = "all") {
+  const { user } = useAuth();
+  const qc = useQueryClient();
+
+  const buildQuery = useCallback(
+    (cursor?: string) => {
+      let q = supabase
+        .from("posts")
+        .select("*, profiles(username, display_name, avatar_url, is_verified)")
+        .eq("is_draft", false)
+        .eq("is_archived", false)
+        .limit(PAGE_SIZE);
+
+      if (filter === "trending") {
+        // Order by engagement (likes + comments) descending, then by created_at as tiebreaker
+        q = q
+          .order("likes_count", { ascending: false })
+          .order("comments_count", { ascending: false })
+          .order("created_at", { ascending: false });
+        if (cursor) {
+          q = q.lt("created_at", cursor);
+        }
+      } else if (filter === "following" && user?.id) {
+        // Only posts from users the current user follows
+        q = q.not("user_id", "eq", user.id);
+        // Use an OR-like approach: we fetch followed user IDs separately
+        void user.id; // used below
+      } else {
+        // "all" or "latest" — simple chronological
+        q = q.order("created_at", { ascending: false });
+        if (cursor) {
+          q = q.lt("created_at", cursor);
+        }
+      }
+
+      return q;
+    },
+    [filter, user?.id],
+  );
+
+  const fetchFollowingIds = useCallback(async (): Promise<string[]> => {
+    if (!user?.id || filter !== "following") return [];
+    const { data } = await supabase
+      .from("follows")
+      .select("following_id")
+      .eq("follower_id", user.id);
+    return (data ?? []).map((r) => r.following_id);
+  }, [user?.id, filter]);
+
+  return useInfiniteQuery({
+    queryKey: ["posts", "feed", "infinite", filter, user?.id],
+    staleTime: STALE.DEFAULT,
+    queryFn: async ({ pageParam }: { pageParam: string | undefined }): Promise<Post[]> => {
+      // For "following" filter, we need to fetch followed user IDs and then posts from them
+      if (filter === "following") {
+        const followingIds = await fetchFollowingIds();
+        if (followingIds.length === 0) return [];
+
+        let q = supabase
+          .from("posts")
+          .select("*, profiles(username, display_name, avatar_url, is_verified)")
+          .eq("is_draft", false)
+          .eq("is_archived", false)
+          .in("user_id", followingIds)
+          .order("created_at", { ascending: false })
+          .limit(PAGE_SIZE);
+
+        if (pageParam) {
+          q = q.lt("created_at", pageParam);
+        }
+
+        const { data, error } = await q;
+        if (error) throw error;
+        return (data ?? []) as Post[];
+      }
+
+      const q = buildQuery(pageParam);
+      const { data, error } = await q;
+      if (error) throw error;
+      return (data ?? []) as Post[];
+    },
+    getNextPageParam: (lastPage: Post[]) => {
+      if (lastPage.length < PAGE_SIZE) return undefined;
+      return lastPage[lastPage.length - 1]?.created_at;
+    },
+    initialPageParam: undefined as string | undefined,
+    enabled: !!user,
+  });
+}
+
+/** Realtime subscription for new-post indicator */
+export function useFeedNewPostsCount() {
+  const { user } = useAuth();
+  const [count, setCount] = useState(0);
+  const latestRef = useRef<string>(new Date().toISOString());
+
+  useEffect(() => {
+    if (!user) return;
+
+    const channel = supabase
+      .channel("feed-new-posts")
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "posts" },
+        (payload) => {
+          // Ignore own posts and drafts
+          if (payload.new && (payload.new as any).user_id !== user.id && !(payload.new as any).is_draft) {
+            setCount((c) => c + 1);
+          }
+        },
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [user]);
+
+  const reset = useCallback(() => {
+    setCount(0);
+    latestRef.current = new Date().toISOString();
+  }, []);
+
+  return { count, reset };
 }
 
 export function useFeedRealtime() {

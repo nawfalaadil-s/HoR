@@ -42,7 +42,10 @@
 | **Fix** | Swap the CTA text to be benefit-forward. On lines 208–211: |
 | | **Before:** `Join Free — Start Playing` |
 | | **After:** `Join Free — Start Earning` |
-| **Reason** | "Start Earning" taps into the reward/XP mechanic, which is the unique hook (gaming platforms are common; earning real reputation/XP for *all* actions is different). It also directly echoes the "Real Rewards" promise in the new headline, creating message consistency. |
+| | On lines 208–211: |
+| | **Before:** `Enter the Kingdom — Free` |
+| | **After:** `Join the House — Free` |
+| **Reason** | "Start Earning" taps into the reward/XP mechanic, which is the unique hook (gaming platforms are common; earning real reputation/XP for *all* actions is different). It also directly echoes the "Real Rewards" promise in the new headline, creating message consistency. "Join the House" is warmer and more social than "Enter the Kingdom". |
 | **Priority** | 🟡 **Medium** — The CTA is already functional; this is a copy optimisation that improves conversion by aligning with the new value prop. |
 
 ---

@@ -1,12 +1,179 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
-import { useFeedPosts, useCreatePost, useLike, useBookmark } from "@/hooks";
+import { useFeedPostsInfinite, useCreatePost, useLike, useBookmark, useFeedNewPostsCount, useFeedRealtime, FEED_FILTER_LABELS } from "@/hooks";
+import type { FeedFilter } from "@/hooks";
 import { formatRelativeTime } from "@/lib/utils";
-import { Heart, MessageCircle, Bookmark, Image, Send, Flag, AlertTriangle, Sparkles, Star } from "lucide-react";
+import { Heart, MessageCircle, Bookmark, Image, Send, Flag, AlertTriangle, Sparkles, Star, RefreshCw, Compass } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import ReportModal from "@/components/ReportModal";
 import { MotionWrapper } from "@/components/MotionWrapper";
 import type { Post } from "@/types";
+
+// ─── Feed filter ─────────────────────────────────────────────────────────────
+const FILTERS: FeedFilter[] = ["all", "trending", "latest", "following"];
+
+// ─── Infinite scroll sentinel ─────────────────────────────────────────────────
+function InfiniteScrollSentinel({ onVisible, disabled }: { onVisible: () => void; disabled: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (disabled || !ref.current) return;
+    const el = ref.current;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) onVisible();
+      },
+      { rootMargin: "400px" },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [disabled, onVisible]);
+
+  return <div ref={ref} className="h-4" />;
+}
+
+// ─── New posts banner ────────────────────────────────────────────────────────
+function NewPostsBanner({ count, onRefresh }: { count: number; onRefresh: () => void }) {
+  if (count === 0) return null;
+
+  return (
+    <button
+      onClick={onRefresh}
+      className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-gradient-to-r from-cosmic-terracotta/20 to-cosmic-gold/20 border border-cosmic-gold/30 text-cosmic-gold text-sm font-medium animate-slide-down hover:from-cosmic-terracotta/30 hover:to-cosmic-gold/30 transition-all duration-300 group"
+    >
+      <Sparkles size={16} className="animate-pulse" />
+      <span>{count} new {count === 1 ? "post" : "posts"} — tap to view</span>
+      <RefreshCw size={14} className="group-hover:rotate-180 transition-transform duration-500" />
+    </button>
+  );
+}
+
+// ─── Feed filter bar ─────────────────────────────────────────────────────────
+function FeedFilterBar({ active, onChange }: { active: FeedFilter; onChange: (f: FeedFilter) => void }) {
+  return (
+    <div className="flex gap-1.5 p-1 rounded-2xl bg-cosmic-space/40 border border-cosmic-gold/10 overflow-x-auto no-scrollbar">
+      {FILTERS.map((f) => {
+        const isActive = f === active;
+        return (
+          <button
+            key={f}
+            onClick={() => onChange(f)}
+            className={`
+              flex-1 whitespace-nowrap px-3 py-2 rounded-xl text-xs font-orbitron tracking-wider transition-all duration-300
+              ${isActive
+                ? "bg-gradient-to-r from-cosmic-terracotta/30 to-cosmic-gold/30 text-cosmic-gold border border-cosmic-gold/30 shadow-lg shadow-cosmic-gold/10"
+                : "text-cosmic-text/40 hover:text-cosmic-text/70 border border-transparent"
+              }
+            `}
+          >
+            {FEED_FILTER_LABELS[f]}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+// ─── Better loading skeleton ──────────────────────────────────────────────────
+function FeedSkeleton() {
+  return (
+    <div className="space-y-5">
+      {Array.from({ length: 3 }).map((_, i) => (
+        <div key={i} className="cosmic-card p-5 animate-pulse">
+          <div className="flex gap-3 mb-4">
+            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-cosmic-terracotta/10 to-cosmic-gold/10 skeleton-shimmer" />
+            <div className="flex-1 space-y-2">
+              <div className="h-3 w-28 rounded-full bg-cosmic-text/5 skeleton-shimmer" />
+              <div className="h-2 w-20 rounded-full bg-cosmic-text/5 skeleton-shimmer" />
+            </div>
+          </div>
+          <div className="space-y-2 mb-4">
+            <div className="h-3 w-full rounded-full bg-cosmic-text/5 skeleton-shimmer" />
+            <div className="h-3 w-3/4 rounded-full bg-cosmic-text/5 skeleton-shimmer" />
+          </div>
+          <div className="flex gap-4 pt-2 border-t border-cosmic-gold/5">
+            <div className="h-3 w-12 rounded-full bg-cosmic-text/5 skeleton-shimmer" />
+            <div className="h-3 w-12 rounded-full bg-cosmic-text/5 skeleton-shimmer" />
+            <div className="h-3 w-12 rounded-full bg-cosmic-text/5 skeleton-shimmer ml-auto" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ─── Better empty feed ────────────────────────────────────────────────────────
+function FeedEmpty({ filter }: { filter: FeedFilter }) {
+  const navigate = useNavigate();
+
+  const config: Record<FeedFilter, { emoji: string; title: string; subtitle: string; cta: { label: string; action: () => void }[] }> = {
+    all: {
+      emoji: "🌌",
+      title: "No posts yet",
+      subtitle: "Be the first to share something cosmic!",
+      cta: [
+        { label: "Share your first post", action: () => document.querySelector<HTMLTextAreaElement>("textarea")?.focus() },
+        { label: "Explore trending", action: () => navigate("/explore") },
+        { label: "Find people to follow", action: () => navigate("/explore") },
+      ],
+    },
+    trending: {
+      emoji: "🔥",
+      title: "No trending posts",
+      subtitle: "Posts with high engagement will appear here",
+      cta: [
+        { label: "View all posts", action: () => navigate("/home") },
+        { label: "Share something", action: () => document.querySelector<HTMLTextAreaElement>("textarea")?.focus() },
+      ],
+    },
+    latest: {
+      emoji: "⏰",
+      title: "No recent posts",
+      subtitle: "Check back later or follow more people",
+      cta: [
+        { label: "View all posts", action: () => navigate("/home") },
+        { label: "Explore trending", action: () => navigate("/explore") },
+      ],
+    },
+    following: {
+      emoji: "👥",
+      title: "Your feed is quiet",
+      subtitle: "Follow more people to see their posts here",
+      cta: [
+        { label: "Discover users", action: () => navigate("/explore") },
+        { label: "View all posts", action: () => navigate("/home") },
+      ],
+    },
+  };
+
+  const c = config[filter];
+
+  return (
+    <div className="cosmic-card p-12 text-center">
+      <div className="relative w-24 h-24 mx-auto mb-4">
+        <div className="absolute inset-0 rounded-full bg-gradient-to-br from-cosmic-terracotta/20 to-cosmic-gold/20 animate-pulse" />
+        <span className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-3xl">
+          {c.emoji}
+        </span>
+      </div>
+      <h3 className="text-lg font-orbitron font-bold text-cosmic-text mb-2">{c.title}</h3>
+      <p className="text-cosmic-text/60 text-sm font-light tracking-wide mb-6">
+        {c.subtitle}
+      </p>
+      <div className="flex flex-wrap justify-center gap-3">
+        {c.cta.map((btn, idx) => (
+          <button
+            key={idx}
+            onClick={btn.action}
+            className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-cosmic-terracotta to-cosmic-gold text-cosmic-space text-xs font-semibold font-orbitron tracking-wider hover:shadow-lg hover:shadow-cosmic-gold/20 transition-all duration-300"
+          >
+            {btn.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 // ─── Post card ────────────────────────────────────────────────────────────────
 function PostCard({ post }: { post: Post }) {
@@ -120,7 +287,7 @@ function PostCard({ post }: { post: Post }) {
         </div>
 
         {/* Planetary ring decoration */}
-        <div className="absolute -top-2 -right-2 w-16 h-16 opacity-0 group-hover:opacity-20 transition-opacity duration-500">
+        <div className="absolute -top-2 -right-2 w-16 h-16 opacity-0 group-hover:opacity-20 transition-opacity duration-500 pointer-events-none">
           <div className="absolute inset-0 rounded-full border border-cosmic-gold/30 animate-spin-slow" />
           <div className="absolute inset-2 rounded-full border border-cosmic-terracotta/20 animate-spin-slower" />
         </div>
@@ -186,28 +353,36 @@ function CreatePost() {
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 export default function Home() {
-  const { data: posts, isLoading } = useFeedPosts();
+  const [filter, setFilter] = useState<FeedFilter>("all");
+  const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage, refetch } = useFeedPostsInfinite(filter);
+  const { count: newPostsCount, reset: resetNewPosts } = useFeedNewPostsCount();
+
+  // Activate realtime for posts/likes/comments
+  useFeedRealtime();
+
+  const allPosts = data?.pages.flatMap((page) => page) ?? [];
+
+  const handleRefresh = useCallback(() => {
+    refetch();
+    resetNewPosts();
+  }, [refetch, resetNewPosts]);
+
+  const handleFilterChange = useCallback((f: FeedFilter) => {
+    setFilter(f);
+  }, []);
 
   return (
     <MotionWrapper>
       <div className="min-h-screen cosmic-bg">
         {/* Animated stars background */}
         <div className="stars-container">
-          <div className="star" />
-          <div className="star" />
-          <div className="star" />
-          <div className="star" />
-          <div className="star" />
-          <div className="star" />
-          <div className="star" />
-          <div className="star" />
-          <div className="star" />
-          <div className="star" />
+          <div className="star" /><div className="star" /><div className="star" /><div className="star" /><div className="star" />
+          <div className="star" /><div className="star" /><div className="star" /><div className="star" /><div className="star" />
         </div>
         
         <div className="max-w-2xl mx-auto px-4 py-8 relative z-10">
           {/* Header with cosmic flair */}
-          <div className="flex items-center justify-between mb-8">
+          <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-3">
               <div className="relative">
                 <div className="w-10 h-10 rounded-full bg-gradient-to-br from-cosmic-terracotta to-cosmic-gold flex items-center justify-center animate-pulse-glow">
@@ -215,49 +390,69 @@ export default function Home() {
                 </div>
                 <div className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-cosmic-gold animate-ping-slow" />
               </div>
-              <h1 className="text-2xl font-bold font-orbitron tracking-wider bg-gradient-to-r from-cosmic-text to-cosmic-gold bg-clip-text text-transparent">
-                COSMIC FEED
-              </h1>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-cosmic-text/40 font-mono tracking-wider">
-                {new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
-              </span>
-            </div>
-          </div>
-          
-          <div className="flex flex-col gap-5">
-            <CreatePost />
-            
-            {isLoading && Array.from({ length: 3 }).map((_, i) => (
-              <div key={i} className="cosmic-card p-5">
-                <div className="flex gap-3 mb-4">
-                  <div className="skeleton-glass w-10 h-10 rounded-full" />
-                  <div className="flex-1 space-y-2">
-                    <div className="skeleton-glass h-3 w-28" />
-                    <div className="skeleton-glass h-2 w-20" />
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <div className="skeleton-glass h-3 w-full" />
-                  <div className="skeleton-glass h-3 w-3/4" />
-                </div>
-              </div>
-            ))}
-            
-            {!isLoading && !posts?.length && (
-              <div className="cosmic-card p-12 text-center">
-                <div className="relative w-20 h-20 mx-auto mb-4">
-                  <div className="absolute inset-0 rounded-full bg-gradient-to-br from-cosmic-terracotta/20 to-cosmic-gold/20 animate-pulse" />
-                  <Sparkles size={32} className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-cosmic-gold" />
-                </div>
-                <p className="text-cosmic-text/60 text-sm font-light tracking-wide">
-                  No posts yet. Be the first to share something cosmic! ✨
+              <div>
+                <h1 className="text-2xl font-bold font-orbitron tracking-wider bg-gradient-to-r from-cosmic-text to-cosmic-gold bg-clip-text text-transparent">
+                  COSMIC FEED
+                </h1>
+                <p className="text-[10px] text-cosmic-text/40 font-mono tracking-wider">
+                  {new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                 </p>
               </div>
+            </div>
+            {allPosts.length > 0 && (
+              <span className="text-xs text-cosmic-text/30 font-mono">
+                {allPosts.length} posts
+              </span>
             )}
+          </div>
+          
+          <div className="flex flex-col gap-4">
+            {/* Filter bar */}
+            <FeedFilterBar active={filter} onChange={handleFilterChange} />
+
+            <CreatePost />
             
-            {posts?.map(post => <PostCard key={post.id} post={post} />)}
+            {/* New posts banner */}
+            <NewPostsBanner count={newPostsCount} onRefresh={handleRefresh} />
+            
+            {/* Loading state */}
+            {isLoading && <FeedSkeleton />}
+            
+            {/* Error state */}
+            {!isLoading && data && allPosts.length === 0 && <FeedEmpty filter={filter} />}
+            
+            {/* Posts list */}
+            {allPosts.map((post) => (
+              <PostCard key={post.id} post={post} />
+            ))}
+
+            {/* Infinite scroll sentinel */}
+            {hasNextPage && (
+              <InfiniteScrollSentinel
+                onVisible={fetchNextPage}
+                disabled={isFetchingNextPage || !hasNextPage}
+              />
+            )}
+
+            {/* Loading more */}
+            {isFetchingNextPage && (
+              <div className="flex items-center justify-center py-6">
+                <div className="flex items-center gap-3 px-6 py-3 rounded-2xl bg-cosmic-space/60 border border-cosmic-gold/10">
+                  <div className="w-4 h-4 border-2 border-cosmic-gold border-t-transparent rounded-full animate-spin" />
+                  <span className="text-xs text-cosmic-text/40 font-mono">Loading more...</span>
+                </div>
+              </div>
+            )}
+
+            {/* End of feed */}
+            {!hasNextPage && allPosts.length > 0 && (
+              <div className="text-center py-8">
+                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-cosmic-gold/5 border border-cosmic-gold/10">
+                  <Compass size={14} className="text-cosmic-gold/40" />
+                  <span className="text-xs text-cosmic-text/30 font-mono">You've reached the edge of the cosmos</span>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>

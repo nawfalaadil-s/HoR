@@ -86,12 +86,11 @@ export default function TriviaGame({ onScoreUpdate }: TriviaGameProps) {
     if (!user?.id || score === 0) return;
     setSaving(true);
     try {
-      await supabase.rpc("award_achievement", { p_user_id: user.id, p_slug: "first_post" });
-      await supabase.from("leaderboard_entries").upsert({
-        user_id: user.id,
-        points: score,
-        updated_at: new Date().toISOString(),
-      }, { onConflict: "user_id" });
+      await supabase.rpc("award_game_xp", {
+        p_user_id:   user.id,
+        p_game_name: "trivia",
+        p_score:     score,
+      });
       onScoreUpdate(score);
     } catch (err) {
       console.error("Failed to save score:", err);
