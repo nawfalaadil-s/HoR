@@ -143,7 +143,7 @@ export default function Admin() {
   const [confirmReason, setConfirmReason] = useState("");
   const search = useDeferredValue(searchInput);
   const userPage = usePagination();
-  const postPage = usePagination();
+const createPage = usePagination();
 
   // Admin session timeout (15 min inactivity, 2 min warning)
   const { showWarning, remainingMs, resetTimer, forceLogout } = useAdminSession({
@@ -155,7 +155,7 @@ export default function Admin() {
   const handleTabChange = useCallback((t: TabKey) => {
     setTab(t);
     userPage.reset();
-    postPage.reset();
+createPage.reset();
     resetTimer();
   }, [resetTimer, userPage, postPage]);
 

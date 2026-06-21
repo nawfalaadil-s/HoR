@@ -123,7 +123,7 @@ function HelpNeededCard({
         {helpRequests.slice(0, 2).map((request) => (
           <div 
             key={request.id}
-            onClick={() => navigate(`/post/${request.id}`)}
+onClick={() => navigate(`/create/${request.id}`)}
             className="p-3 rounded-xl bg-cosmic-terracotta/5 border border-cosmic-terracotta/10 cursor-pointer hover:border-cosmic-terracotta/30 transition-all duration-300"
           >
             <div className="flex items-start gap-3">

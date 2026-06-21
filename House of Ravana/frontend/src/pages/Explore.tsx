@@ -492,7 +492,7 @@ export default function Explore() {
                       key={post.id} 
                       post={post} 
                       onAuthorClick={(userId) => navigate(`/profile/${userId}`)}
-                      onPostClick={(postId) => navigate(`/post/${postId}`)}
+onPostClick={(postId) => navigate(`/create/${postId}`)}
                     />
                   ))}
                 </div>
