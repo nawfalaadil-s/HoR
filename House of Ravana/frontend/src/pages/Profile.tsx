@@ -63,8 +63,8 @@ function OnlineStatus({ userId }: { userId: string }) {
   );
 }
 
-// ─── Post Card Component ─────────────────────────────────────────────────────
-function ProfilePostCard({ post, onLike, isLiked }: { 
+// ─── Creation Card Component ─────────────────────────────────────────────────
+function ProfileCreationCard({ post, onLike, isLiked }: { 
   post: any; 
   onLike: () => void; 
   isLiked: boolean;
@@ -183,7 +183,7 @@ export default function Profile() {
         .select("id")
         .eq("follower_id", currentProfile.user_id)
         .eq("following_id", targetUserId)
-        .maybeSingle(); // Use maybeSingle instead of single to avoid 406 error
+        .maybeSingle();
       
       if (!error && data) {
         setIsFollowing(true);
@@ -231,7 +231,7 @@ export default function Profile() {
       await supabase.rpc('increment_likes', { post_id: postId });
       refetch();
     } catch (error) {
-      console.error('Error liking post:', error);
+      console.error('Error liking creation:', error);
     }
   };
 
@@ -460,41 +460,41 @@ export default function Profile() {
           </GlassCard>
         </div>
 
-        {/* Posts Section */}
+        {/* Creations Section */}
         <GlassCard className="p-6" glow>
           <div className="flex items-center justify-between mb-4 pb-2 border-b border-cosmic-gold/10">
             <div className="flex items-center gap-2">
               <Sparkles size={12} className="text-cosmic-gold" />
               <span className="font-orbitron text-xs tracking-wider text-cosmic-gold uppercase">
-                {isOwnProfile ? "Your Dispatches" : `@${profileUser.username}'s Dispatches`}
+                {isOwnProfile ? "Your Creations" : `@${profileUser.username}'s Creations`}
               </span>
             </div>
             <span className="text-cosmic-text/30 text-[8px] font-mono">
-              {posts?.length || 0} posts
+              {posts?.length || 0} creations
             </span>
           </div>
 
           {postsLoading ? (
             <div className="text-center py-12">
               <div className="w-8 h-8 border-2 border-cosmic-gold border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-              <p className="text-cosmic-text/40 text-xs italic">Loading dispatches...</p>
+              <p className="text-cosmic-text/40 text-xs italic">Loading creations...</p>
             </div>
           ) : !posts || posts.length === 0 ? (
             <div className="text-center py-12">
               <Sparkles size={32} className="text-cosmic-gold/30 mx-auto mb-3" />
               <p className="font-orbitron text-sm italic text-cosmic-text/40">
-                {isOwnProfile ? "You haven't posted yet" : `@${profileUser.username} hasn't posted yet`}
+                {isOwnProfile ? "You haven't created anything yet" : `@${profileUser.username} hasn't created anything yet`}
               </p>
               {isOwnProfile && (
                 <GlassButton variant="gradient" className="mt-4" onClick={() => navigate("/create")}>
-                  Write Your First Post →
+                  Create Your First Idea →
                 </GlassButton>
               )}
             </div>
           ) : (
             <div className="space-y-4">
               {posts.map((post) => (
-                <ProfilePostCard 
+                <ProfileCreationCard 
                   key={post.id} 
                   post={post} 
                   onLike={() => handleLike(post.id)}
@@ -537,7 +537,7 @@ export default function Profile() {
         <div className="max-w-4xl mx-auto flex flex-wrap justify-between items-center gap-4">
           <span className="font-mono text-[8px] tracking-wider text-cosmic-text/30 uppercase flex items-center gap-2">
             <span className="w-1 h-1 rounded-full bg-cosmic-gold animate-pulse" />
-            Profile · Posts · Connections
+            Profile · Creations · Connections
             <span className="w-1 h-1 rounded-full bg-cosmic-gold animate-pulse" />
           </span>
           <span className="font-mono text-[8px] text-cosmic-text/30">

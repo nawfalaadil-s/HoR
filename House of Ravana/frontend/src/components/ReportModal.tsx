@@ -61,7 +61,7 @@ export default function ReportModal({ postId, userId, commentId, onClose }: Prop
           <div className="flex items-center gap-2">
             <Flag size={16} className="text-red-400" />
             <h2 className="font-semibold text-sm">
-              Report {postId ? "Post" : userId ? "User" : "Comment"}
+              Report {postId ? "Creation" : userId ? "User" : "Comment"}
             </h2>
           </div>
           <button onClick={onClose} aria-label="Close" className="p-1 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors">

@@ -32,11 +32,11 @@ const SETTINGS_ITEMS: { label: string; icon: ElementType; to: string }[] = [
 ];
 
 const INFO_CONTENT: Record<string, { title: string; body: string }> = {
-  privacy:       { title: "Privacy Settings",  body: "Your account is private by default. Only your followers can see your posts." },
+  privacy:       { title: "Privacy Settings",  body: "Your account is private by default. Only your followers can see your creations." },
   security:      { title: "Security",          body: "Keep your account safe:\n• Use a strong, unique password\n• Never share your credentials\n• Log out on shared devices\n\nTo delete your account, contact support@houseofravana.app" },
   accessibility: { title: "Accessibility",     body: "House of Ravana supports screen readers, keyboard navigation, high contrast, and system font scaling." },
   help:          { title: "Help",              body: "Common questions:\n\n• Reset password: use 'Forgot Password' on the login page.\n• Delete account: Settings → Security → contact support.\n• Report abuse: use the Report page." },
-  report:        { title: "Report an Issue",   body: "Email: support@houseofravana.app\n\nInclude:\n1. What happened\n2. Username or post URL\n3. Screenshots if possible\n\nWe respond within 48 hours." },
+  report:        { title: "Report an Issue",   body: "Email: support@houseofravana.app\n\nInclude:\n1. What happened\n2. Username or creation URL\n3. Screenshots if possible\n\nWe respond within 48 hours." },
   terms:         { title: "Terms of Service",  body: "By using House of Ravana you agree to use it lawfully. You own your content. We may suspend accounts violating guidelines." },
   "privacy-policy": { title: "Privacy Policy", body: "We collect only what's needed to run the platform. We never sell your data or show ads. Data is encrypted via Supabase." },
   about:         { title: "About House of Ravana",      body: "House of Ravana is a privacy-first social platform built in India 🇮🇳.\n\nNo ads. No tracking. No data selling.\n\nFeatures: multilingual support, AI companion Cassie, gamification, and PWA." },
@@ -58,10 +58,10 @@ function CreateSection() {
 
   return (
     <div className="max-w-lg mx-auto px-4 py-6">
-      <h1 className="text-xl font-bold mb-5">Create Post</h1>
+      <h1 className="text-xl font-bold mb-5">Create</h1>
       <div className="post-card p-5 space-y-4">
         <textarea value={content} onChange={e => setContent(e.target.value)}
-          placeholder="What's on your mind?" rows={6} aria-label="Post content"
+          placeholder="What's on your mind?" rows={6} aria-label="Creation content"
           className="w-full bg-transparent text-sm resize-none focus:outline-none placeholder:text-muted-foreground" />
         <div className="flex items-center justify-between pt-3 border-t border-border/40">
           <label className="flex items-center gap-2 text-sm text-muted-foreground cursor-pointer">
@@ -186,7 +186,7 @@ export default function UserFlowPage({ section }: { section: Section }) {
 
   switch (section) {
     case "create":    return <CreateSection />;
-    case "my-posts":  return <PostList queryKey="my-posts" userId={userId} isDraft={false} title="My Posts" emptyMsg="You haven't posted anything yet." />;
+    case "my-posts":  return <PostList queryKey="my-posts" userId={userId} isDraft={false} title="My Creations" emptyMsg="You haven't created anything yet." />;
     case "drafts":    return <PostList queryKey="drafts"   userId={userId} isDraft={true}  title="Drafts"   emptyMsg="No drafts saved." />;
     case "settings":  return <SettingsSection />;
     case "language":  return <LanguageSection />;
@@ -195,7 +195,7 @@ export default function UserFlowPage({ section }: { section: Section }) {
     case "events":    return <Soon title="Events" />;
     case "invite":    return <Soon title="Invite Friends" />;
     case "saved":     return <Soon title="Saved" />;
-    case "liked":     return <Soon title="Liked Posts" />;
+    case "liked":     return <Soon title="Liked Creations" />;
     case "bookmarks": return <Soon title="Bookmarks" />;
     case "albums":    return <Soon title="Albums" />;
     case "achievements":  return <Soon title="Achievements" />;

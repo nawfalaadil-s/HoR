@@ -1,26 +1,26 @@
 // ─── Shared domain types ─────────────────────────────────────────────────────
 
 export interface Profile {
-  user_id:         string;
-  username:        string;
-  display_name:    string | null;
-  avatar_url:      string | null;
-  bio:             string | null;
-  website:         string | null;
-  language:        string;
-  theme:           string;
-  is_admin:        boolean;
-  is_moderator:    boolean;   // ← Moderator role for admin dashboard access
-  is_verified:     boolean;   // ← Only declare ONCE
-  is_banned:       boolean;
-  ban_reason:      string | null;
-  followers_count: number;
-  following_count: number;
-  posts_count:     number;
-  xp:              number;    // ← XP system
-  level:           number;    // ← Level system
-  created_at:      string;
-  updated_at:      string;
+  user_id:          string;
+  username:         string;
+  display_name:     string | null;
+  avatar_url:       string | null;
+  bio:              string | null;
+  website:          string | null;
+  language:         string;
+  theme:            string;
+  is_admin:         boolean;
+  is_moderator:     boolean;   // ← Moderator role for admin dashboard access
+  is_verified:      boolean;   // ← Only declare ONCE
+  is_banned:        boolean;
+  ban_reason:       string | null;
+  followers_count:  number;
+  following_count:  number;
+  posts_count:  number;
+  xp:               number;    // ← XP system
+  level:            number;    // ← Level system
+  created_at:       string;
+  updated_at:       string;
 }
 
 export interface Post {

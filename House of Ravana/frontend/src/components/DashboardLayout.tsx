@@ -64,7 +64,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           )}
         </nav>
 
-        {/* Create post button */}
+        {/* Create button */}
         <button
           onClick={() => navigate("/create")}
           className="flex items-center justify-center gap-2 mx-1 py-2.5 rounded-xl bg-primary text-black font-semibold text-sm hover:bg-primary/90 transition-colors mb-2"

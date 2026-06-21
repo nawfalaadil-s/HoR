@@ -1,4 +1,4 @@
-  import { useState, useCallback, useRef, useEffect, memo } from "react";
+import { useState, useCallback, useRef, useEffect, memo } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useFeedPostsInfinite, useCreatePost, useLike, useBookmark, useFeedNewPostsCount, useFeedRealtime, FEED_FILTER_LABELS } from "@/hooks";
 import type { FeedFilter } from "@/hooks";
@@ -32,8 +32,8 @@ function InfiniteScrollSentinel({ onVisible, disabled }: { onVisible: () => void
   return <div ref={ref} className="h-4" />;
 }
 
-// ─── New posts banner ────────────────────────────────────────────────────────
-function NewPostsBanner({ count, onRefresh }: { count: number; onRefresh: () => void }) {
+// ─── New creations banner ────────────────────────────────────────────────────
+function NewCreationsBanner({ count, onRefresh }: { count: number; onRefresh: () => void }) {
   if (count === 0) return null;
 
   return (
@@ -42,7 +42,7 @@ function NewPostsBanner({ count, onRefresh }: { count: number; onRefresh: () => 
       className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-gradient-to-r from-cosmic-terracotta/20 to-cosmic-gold/20 border border-cosmic-gold/30 text-cosmic-gold text-sm font-medium animate-slide-down hover:from-cosmic-terracotta/30 hover:to-cosmic-gold/30 transition-all duration-300 group"
     >
       <Sparkles size={16} className="animate-pulse" />
-      <span>{count} new {count === 1 ? "post" : "posts"} — tap to view</span>
+      <span>{count} new {count === 1 ? "creation" : "creations"} — tap to view</span>
       <RefreshCw size={14} className="group-hover:rotate-180 transition-transform duration-500" />
     </button>
   );
@@ -110,39 +110,39 @@ const FeedEmpty = memo(function FeedEmpty({ filter }: { filter: FeedFilter }) {
   const config: Record<FeedFilter, { emoji: string; title: string; subtitle: string; cta: { label: string; action: () => void }[] }> = {
     all: {
       emoji: "🌌",
-      title: "No posts yet",
-      subtitle: "Be the first to share something cosmic!",
+      title: "No creations yet",
+      subtitle: "Be the first to create something cosmic!",
       cta: [
-        { label: "Share your first post", action: () => document.querySelector<HTMLTextAreaElement>("textarea")?.focus() },
+        { label: "Create your first idea", action: () => document.querySelector<HTMLTextAreaElement>("textarea")?.focus() },
         { label: "Explore trending", action: () => navigate("/explore") },
         { label: "Find people to follow", action: () => navigate("/explore") },
       ],
     },
     trending: {
       emoji: "🔥",
-      title: "No trending posts",
-      subtitle: "Posts with high engagement will appear here",
+      title: "No trending creations",
+      subtitle: "Creations with high engagement will appear here",
       cta: [
-        { label: "View all posts", action: () => navigate("/home") },
-        { label: "Share something", action: () => document.querySelector<HTMLTextAreaElement>("textarea")?.focus() },
+        { label: "View all creations", action: () => navigate("/home") },
+        { label: "Create something", action: () => document.querySelector<HTMLTextAreaElement>("textarea")?.focus() },
       ],
     },
     latest: {
       emoji: "⏰",
-      title: "No recent posts",
+      title: "No recent creations",
       subtitle: "Check back later or follow more people",
       cta: [
-        { label: "View all posts", action: () => navigate("/home") },
+        { label: "View all creations", action: () => navigate("/home") },
         { label: "Explore trending", action: () => navigate("/explore") },
       ],
     },
     following: {
       emoji: "👥",
       title: "Your feed is quiet",
-      subtitle: "Follow more people to see their posts here",
+      subtitle: "Follow more people to see their creations here",
       cta: [
         { label: "Discover users", action: () => navigate("/explore") },
-        { label: "View all posts", action: () => navigate("/home") },
+        { label: "View all creations", action: () => navigate("/home") },
       ],
     },
   };
@@ -176,20 +176,20 @@ const FeedEmpty = memo(function FeedEmpty({ filter }: { filter: FeedFilter }) {
   );
 });
 
-// ─── Post card ────────────────────────────────────────────────────────────────
-const PostCard = memo(function PostCard({ post }: { post: Post }) {
+// ─── Creation card ────────────────────────────────────────────────────────────
+const CreationCard = memo(function CreationCard({ post }: { post: Post }) {
   const navigate = useNavigate();
   const { liked, toggle: toggleLike } = useLike(post.id);
   const { bookmarked, toggle: toggleBookmark } = useBookmark(post.id);
   const [reporting, setReporting] = useState(false);
 
-  // Removed posts show a tombstone
+  // Removed creations show a tombstone
   if (post.is_removed) {
     return (
       <div className="cosmic-card p-5 flex items-center gap-3 opacity-60">
         <AlertTriangle size={16} className="text-cosmic-gold shrink-0" />
         <p className="text-sm text-cosmic-text/60 italic">
-          This post was removed for violating community guidelines.
+          This creation was removed for violating community guidelines.
         </p>
       </div>
     );
@@ -234,7 +234,7 @@ const PostCard = memo(function PostCard({ post }: { post: Post }) {
           {/* Report button */}
           <button 
             onClick={() => setReporting(true)}
-            aria-label="Report post"
+            aria-label="Report creation"
             className="p-2 rounded-xl text-cosmic-text/40 hover:text-cosmic-terracotta hover:bg-cosmic-terracotta/10 transition-all duration-300 opacity-0 group-hover:opacity-100"
           >
             <Flag size={14} />
@@ -275,7 +275,7 @@ const PostCard = memo(function PostCard({ post }: { post: Post }) {
           </button>
           <button 
             onClick={() => setReporting(true)}
-            aria-label="Report post"
+            aria-label="Report creation"
             className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm text-cosmic-text/40 hover:text-cosmic-terracotta hover:bg-cosmic-terracotta/10 transition-all duration-300">
             <Flag size={14} />
           </button>
@@ -302,8 +302,8 @@ const PostCard = memo(function PostCard({ post }: { post: Post }) {
   );
 });
 
-// ─── Create post ──────────────────────────────────────────────────────────────
-const CreatePost = memo(function CreatePost() {
+// ─── Create creation ──────────────────────────────────────────────────────────
+const CreateCreation = memo(function CreateCreation() {
   const { profile } = useAuth();
   const [content, setContent] = useState("");
   const { mutate, isPending } = useCreatePost();
@@ -328,9 +328,9 @@ const CreatePost = memo(function CreatePost() {
           <textarea 
             value={content} 
             onChange={e => setContent(e.target.value)}
-            placeholder="Share your cosmic thoughts..." 
+            placeholder="What would you like to create today?" 
             rows={3} 
-            aria-label="Post content"
+            aria-label="Creation content"
             className="w-full bg-transparent text-sm resize-none focus:outline-none placeholder:text-cosmic-text/30 text-cosmic-text/80 font-light" 
           />
           <div className="flex items-center justify-between mt-3 pt-3 border-t border-cosmic-gold/10">
@@ -345,7 +345,7 @@ const CreatePost = memo(function CreatePost() {
               disabled={!content.trim() || isPending}
               className="flex items-center gap-2 px-5 py-2 rounded-full bg-gradient-to-r from-cosmic-terracotta to-cosmic-gold text-cosmic-space text-sm font-semibold disabled:opacity-50 hover:shadow-lg hover:shadow-cosmic-gold/20 transition-all duration-300">
               <Send size={14} /> 
-              <span className="font-orbitron text-xs tracking-wider">POST</span>
+              <span className="font-orbitron text-xs tracking-wider">CREATE</span>
             </button>
           </div>
         </div>
@@ -360,7 +360,7 @@ export default function Home() {
   const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage, refetch } = useFeedPostsInfinite(filter);
   const { count: newPostsCount, reset: resetNewPosts } = useFeedNewPostsCount();
 
-  // Activate realtime for posts/likes/comments
+  // Activate realtime for creations/likes/comments
   useFeedRealtime();
 
   const allPosts = data?.pages.flatMap((page) => page) ?? [];
@@ -395,7 +395,7 @@ export default function Home() {
               </div>
               <div>
                 <h1 className="text-2xl font-bold font-orbitron tracking-wider bg-gradient-to-r from-cosmic-text to-cosmic-gold bg-clip-text text-transparent">
-                  COSMIC FEED
+                  CREATIONS
                 </h1>
                 <p className="text-[10px] text-cosmic-text/40 font-mono tracking-wider">
                   {new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
@@ -404,7 +404,7 @@ export default function Home() {
             </div>
             {allPosts.length > 0 && (
               <span className="text-xs text-cosmic-text/30 font-mono">
-                {allPosts.length} posts
+                {allPosts.length} creations
               </span>
             )}
           </div>
@@ -413,10 +413,10 @@ export default function Home() {
             {/* Filter bar */}
             <FeedFilterBar active={filter} onChange={handleFilterChange} />
 
-            <CreatePost />
+            <CreateCreation />
             
-            {/* New posts banner */}
-            <NewPostsBanner count={newPostsCount} onRefresh={handleRefresh} />
+            {/* New creations banner */}
+            <NewCreationsBanner count={newPostsCount} onRefresh={handleRefresh} />
             
             {/* Loading state */}
             {isLoading && <FeedSkeleton />}
@@ -424,9 +424,9 @@ export default function Home() {
             {/* Error state */}
             {!isLoading && data && allPosts.length === 0 && <FeedEmpty filter={filter} />}
             
-            {/* Posts list */}
+            {/* Creations list */}
             {allPosts.map((post) => (
-              <PostCard key={post.id} post={post} />
+              <CreationCard key={post.id} post={post} />
             ))}
 
             {/* Infinite scroll sentinel */}

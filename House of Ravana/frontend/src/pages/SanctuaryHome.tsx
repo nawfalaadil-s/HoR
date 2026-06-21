@@ -4,9 +4,13 @@ import { useNavigate } from "react-router-dom";
 import { 
   Heart, Users, Compass, Sparkles, Trophy, Calendar,
   MessageCircle, BookOpen, Target, HandHeart, UserPlus,
-  ChevronRight, Star, Zap, Globe, Gift, ArrowRight
+  ChevronRight, Star, Zap, Globe, Gift, ArrowRight,
+  Smile, RefreshCw
 } from "lucide-react";
 import { MotionWrapper } from "@/components/MotionWrapper";
+import { useHappiness } from "@/contexts/HappinessContext";
+import HappinessEngine from "@/components/HappinessEngine";
+import AdaptiveContent from "@/components/AdaptiveContent";
 import type { 
   Quest, DailyBriefing, KingdomEvent, Relationship, 
   Creation, Profile, Guild 
@@ -53,89 +57,29 @@ function WelcomeCard({ profile }: { profile: Profile | null }) {
   );
 }
 
-// ─── Continue Your Journey Card ───────────────────────────────────────────────
-function ContinueJourneyCard({ 
-  activeQuest, 
-  inProgressCreations 
-}: { 
-  activeQuest: Quest | null;
-  inProgressCreations: Creation[];
-}) {
-  const navigate = useNavigate();
+// ─── Happiness Engine Card (replaces static "Continue Your Journey") ──────────
+function HappinessCard() {
+  const { hasActiveMood, clearMood } = useHappiness();
 
   return (
     <div className="cosmic-card p-5">
       <div className="flex items-center gap-2 mb-4">
-        <Target size={18} className="text-cosmic-gold" />
+        <Smile size={18} className="text-cosmic-gold" />
         <h3 className="text-sm font-orbitron font-bold text-cosmic-text tracking-wider">
-          CONTINUE YOUR JOURNEY
+          HOW ARE YOU TODAY?
         </h3>
+        {hasActiveMood && (
+          <button
+            onClick={clearMood}
+            className="ml-auto p-1.5 rounded-lg bg-cosmic-space/20 border border-cosmic-gold/10 
+              text-cosmic-text/40 hover:text-cosmic-text/70 transition-all"
+            title="Reset"
+          >
+            <RefreshCw size={12} />
+          </button>
+        )}
       </div>
-      
-      {activeQuest ? (
-        <div className="space-y-3">
-          <div className="flex items-start justify-between">
-            <div className="flex-1">
-              <h4 className="text-sm font-semibold text-cosmic-text mb-1">
-                {activeQuest.title}
-              </h4>
-              <p className="text-xs text-cosmic-text/60 mb-2">
-                {activeQuest.description}
-              </p>
-              <div className="flex items-center gap-2">
-                <div className="flex-1 h-2 bg-cosmic-space/40 rounded-full overflow-hidden">
-                  <div 
-                    className="h-full bg-gradient-to-r from-cosmic-terracotta to-cosmic-gold transition-all duration-500"
-                    style={{ width: `${(activeQuest.progress / activeQuest.max_progress) * 100}%` }}
-                  />
-                </div>
-                <span className="text-xs text-cosmic-text/40 font-mono">
-                  {activeQuest.progress}/{activeQuest.max_progress}
-                </span>
-              </div>
-            </div>
-            <Zap size={16} className="text-cosmic-gold shrink-0 ml-3" />
-          </div>
-          <button 
-            onClick={() => navigate("/quests")}
-            className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-cosmic-gold/10 border border-cosmic-gold/20 text-cosmic-gold text-xs font-orbitron tracking-wider hover:bg-cosmic-gold/20 transition-all duration-300"
-          >
-            Continue Quest
-            <ArrowRight size={14} />
-          </button>
-        </div>
-      ) : inProgressCreations.length > 0 ? (
-        <div className="space-y-3">
-          <p className="text-xs text-cosmic-text/60 mb-2">You have works in progress:</p>
-          {inProgressCreations.slice(0, 2).map((creation) => (
-            <div 
-              key={creation.id}
-              onClick={() => navigate("/my-posts")}
-              className="p-3 rounded-xl bg-cosmic-space/30 border border-cosmic-gold/10 cursor-pointer hover:border-cosmic-gold/30 transition-all duration-300"
-            >
-              <h4 className="text-sm font-medium text-cosmic-text mb-1">
-                {creation.title || "Untitled Creation"}
-              </h4>
-              <p className="text-xs text-cosmic-text/40 capitalize">
-                {creation.type.replace("_", " ")}
-              </p>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <div className="text-center py-6">
-          <BookOpen size={32} className="text-cosmic-text/20 mx-auto mb-3" />
-          <p className="text-sm text-cosmic-text/60 mb-3">
-            Your journey awaits. Start by creating something meaningful.
-          </p>
-          <button 
-            onClick={() => navigate("/create")}
-            className="px-4 py-2 rounded-full bg-gradient-to-r from-cosmic-terracotta to-cosmic-gold text-cosmic-space text-xs font-orbitron tracking-wider hover:shadow-lg hover:shadow-cosmic-gold/20 transition-all duration-300"
-          >
-            Begin Your Journey
-          </button>
-        </div>
-      )}
+      <HappinessEngine />
     </div>
   );
 }
@@ -561,11 +505,11 @@ export default function SanctuaryHome() {
             {/* 2. Daily Briefing Preview */}
             <DailyBriefingPreview briefing={dailyBriefing} />
             
-            {/* 3. Continue Your Journey */}
-            <ContinueJourneyCard 
-              activeQuest={activeQuest}
-              inProgressCreations={inProgressCreations}
-            />
+            {/* 3. Happiness Engine - How are you today? */}
+            <HappinessCard />
+            
+            {/* 4. Adaptive Content (mood-driven suggestions) */}
+            <AdaptiveContent />
             
             {/* 4. Someone Needs Your Help */}
             <HelpNeededCard 

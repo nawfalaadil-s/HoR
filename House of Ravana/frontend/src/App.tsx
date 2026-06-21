@@ -1,4 +1,3 @@
-import { lazy, Suspense, useEffect } from "react";
 import type { ReactNode } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -7,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { LanguageProvider } from "@/contexts/LanguageContext";
+import { HappinessProvider } from "@/contexts/HappinessContext";
 import { AdminRoute, ProtectedRoute } from "@/components/ProtectedRoute";
 import RouteMetadata from "@/components/RouteMetadata";
 import DashboardLayout from "@/components/DashboardLayout";
@@ -43,6 +43,8 @@ const Creations = lazy(() => import("./pages/Creations"));
 const CassieGuide = lazy(() => import("./pages/CassieGuide"));
 const Kingdom = lazy(() => import("./pages/Kingdom"));
 const Impact = lazy(() => import("./pages/Impact"));
+const GuildsPage = lazy(() => import("./pages/guilds/GuildsPage"));
+const GuildDetailPage = lazy(() => import("./pages/guilds/GuildDetailPage"));
 const SanctuaryGate = lazy(() => import("./pages/locations/SanctuaryGate"));
 const GreatHall = lazy(() => import("./pages/locations/GreatHall"));
 const GuildDistrict = lazy(() => import("./pages/locations/GuildDistrict"));
@@ -203,7 +205,8 @@ const App = () => {
       <TooltipProvider>
         <AuthProvider>
           <LanguageProvider>
-            <ThemeSync />
+            <HappinessProvider>
+              <ThemeSync />
             <Toaster />
             <Sonner />
             <BrowserRouter
@@ -236,6 +239,8 @@ const App = () => {
                   <Route path="/relationships" element={<ProtectedLayoutPage><Relationships /></ProtectedLayoutPage>} />
                   <Route path="/creations" element={<ProtectedLayoutPage><Creations /></ProtectedLayoutPage>} />
                   <Route path="/kingdom" element={<ProtectedLayoutPage><Kingdom /></ProtectedLayoutPage>} />
+                  <Route path="/guilds" element={<ProtectedLayoutPage><GuildsPage /></ProtectedLayoutPage>} />
+                  <Route path="/guilds/:slug" element={<ProtectedLayoutPage><GuildDetailPage /></ProtectedLayoutPage>} />
                   <Route path="/kingdom/sanctuary-gate" element={<ProtectedLayoutPage><SanctuaryGate /></ProtectedLayoutPage>} />
                   <Route path="/kingdom/great-hall" element={<ProtectedLayoutPage><GreatHall /></ProtectedLayoutPage>} />
                   <Route path="/kingdom/guild-district" element={<ProtectedLayoutPage><GuildDistrict /></ProtectedLayoutPage>} />
@@ -282,8 +287,9 @@ const App = () => {
                   <Route path="*" element={<NotFound />} />
                 </Routes>
               </Suspense>
-            <CassieDigitalGuide />
+              <CassieDigitalGuide />
             </BrowserRouter>
+            </HappinessProvider>
           </LanguageProvider>
         </AuthProvider>
       </TooltipProvider>

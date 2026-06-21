@@ -79,7 +79,7 @@ function TrendingHashtag({ tag, posts, trend, rank }: { tag: string; posts: stri
               {tag}
             </p>
           </div>
-          <p className="text-cosmic-text/30 text-[10px] font-mono">{posts} posts</p>
+          <p className="text-cosmic-text/30 text-[10px] font-mono">{posts} creations</p>
         </div>
       </div>
       <div className="flex items-center gap-2">
@@ -135,7 +135,7 @@ function UserCard({ profile, onClick }: { profile: Profile; onClick: () => void 
         <div className="flex items-center gap-2 mt-1">
           <span className="text-cosmic-text/30 text-[9px]">{profile.followers_count?.toLocaleString()} followers</span>
           <span className="text-cosmic-text/20">•</span>
-          <span className="text-cosmic-text/30 text-[9px]">{profile.posts_count?.toLocaleString()} posts</span>
+          <span className="text-cosmic-text/30 text-[9px]">{profile.following_count?.toLocaleString()} following</span>
         </div>
       </div>
       <GlassButton 
@@ -154,8 +154,8 @@ function UserCard({ profile, onClick }: { profile: Profile; onClick: () => void 
   );
 }
 
-// ─── Post Card Component ─────────────────────────────────────────────────────
-function PostCard({ post, onAuthorClick, onPostClick }: { 
+// ─── Creation Card Component ─────────────────────────────────────────────────
+function CreationCard({ post, onAuthorClick, onPostClick }: { 
   post: Post; 
   onAuthorClick: (userId: string) => void; 
   onPostClick: (postId: string) => void;
@@ -330,7 +330,7 @@ export default function Explore() {
                 </span>
                 <p className="text-[8px] text-cosmic-text/40 font-mono tracking-wider flex items-center gap-2">
                   <span className="w-1 h-1 rounded-full bg-cosmic-gold animate-pulse" />
-                  DISCOVER NEW CONTENT
+                  DISCOVER NEW CREATIONS
                   <span className="w-1 h-1 rounded-full bg-cosmic-gold animate-pulse" />
                 </p>
               </div>
@@ -339,7 +339,7 @@ export default function Explore() {
               <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-cosmic-text/30" />
               <input
                 type="text"
-                placeholder="Search posts or users..."
+                placeholder="Search creations or users..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-9 pr-4 py-2 rounded-xl glass-input text-sm w-48 md:w-64"
@@ -420,7 +420,7 @@ export default function Explore() {
               <p className="font-orbitron text-sm font-bold text-cosmic-text">
                 {posts?.length || 0}
               </p>
-              <p className="text-cosmic-text/30 text-[9px] font-mono">Posts available</p>
+              <p className="text-cosmic-text/30 text-[9px] font-mono">Creations available</p>
               <div className="mt-2 flex items-center justify-center gap-1">
                 <div className="w-1 h-1 rounded-full bg-cosmic-gold/30" />
                 <div className="w-1 h-1 rounded-full bg-cosmic-gold/30" />
@@ -429,7 +429,7 @@ export default function Explore() {
             </GlassCard>
           </aside>
 
-          {/* CENTER COLUMN - Posts Feed */}
+          {/* CENTER COLUMN - Creations Feed */}
           <main className="lg:col-span-6 space-y-4">
             {/* Popular Users Section */}
             {profiles && profiles.length > 0 && (
@@ -437,7 +437,7 @@ export default function Explore() {
                 <div className="flex items-center justify-between mb-3 pb-2 border-b border-cosmic-gold/10">
                   <div className="flex items-center gap-2">
                     <Users size={12} className="text-cosmic-gold" />
-                    <span className="font-orbitron text-[9px] tracking-wider text-cosmic-gold uppercase">Popular Users</span>
+                    <span className="font-orbitron text-[9px] tracking-wider text-cosmic-gold uppercase">Popular Creators</span>
                   </div>
                   <button className="text-cosmic-text/30 text-[8px] font-mono hover:text-cosmic-gold transition-colors">
                     View all
@@ -455,12 +455,12 @@ export default function Explore() {
               </GlassCard>
             )}
 
-            {/* Posts Feed */}
+            {/* Creations Feed */}
             <GlassCard className="p-4" glow>
               <div className="flex items-center gap-2 mb-3 pb-2 border-b border-cosmic-gold/10">
                 <Compass size={12} className="text-cosmic-gold" />
                 <span className="font-orbitron text-[9px] tracking-wider text-cosmic-gold uppercase">
-                  {sortBy === "trending" ? "Trending Posts" : sortBy === "latest" ? "Latest Posts" : "Top Posts"}
+                  {sortBy === "trending" ? "Trending Creations" : sortBy === "latest" ? "Latest Creations" : "Top Creations"}
                 </span>
                 <span className="ml-auto text-cosmic-text/30 text-[8px] font-mono">
                   {filteredPosts?.length || 0} results
@@ -474,7 +474,7 @@ export default function Explore() {
                       <Loader2 size={24} className="text-cosmic-gold animate-spin" />
                     </div>
                   </div>
-                  <p className="text-cosmic-text/50 text-sm font-mono tracking-wider">Discovering content...</p>
+                  <p className="text-cosmic-text/50 text-sm font-mono tracking-wider">Discovering creations...</p>
                 </div>
               ) : filteredPosts?.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-16">
@@ -482,13 +482,13 @@ export default function Explore() {
                     <div className="absolute inset-0 rounded-full bg-cosmic-gold/10 animate-pulse" />
                     <Sparkles size={32} className="text-cosmic-gold/40 relative z-10" />
                   </div>
-                  <p className="font-orbitron text-base font-semibold text-cosmic-text/80 mb-2">No posts found</p>
+                  <p className="font-orbitron text-base font-semibold text-cosmic-text/80 mb-2">No creations found</p>
                   <p className="text-cosmic-text/40 text-xs font-mono">Try adjusting your search or sort options</p>
                 </div>
               ) : (
                 <div className="space-y-4">
                   {filteredPosts?.map((post) => (
-                    <PostCard 
+                    <CreationCard 
                       key={post.id} 
                       post={post} 
                       onAuthorClick={(userId) => navigate(`/profile/${userId}`)}
@@ -520,8 +520,8 @@ export default function Explore() {
               </div>
               <div className="space-y-3">
                 {[
-                  { icon: Hash, text: "Follow hashtags to see related content", color: "text-cosmic-terracotta" },
-                  { icon: Users, text: "Connect with active community members", color: "text-cosmic-gold" },
+                  { icon: Hash, text: "Follow hashtags to see related creations", color: "text-cosmic-terracotta" },
+                  { icon: Users, text: "Connect with active community creators", color: "text-cosmic-gold" },
                   { icon: Heart, text: "Like and comment to boost engagement", color: "text-pink-400" },
                   { icon: Sparkles, text: "Check trending section daily", color: "text-purple-400" },
                 ].map((tip, idx) => (
@@ -546,7 +546,7 @@ export default function Explore() {
                 </div>
                 <div className="p-2 rounded-lg glass-morphism">
                   <p className="font-orbitron text-lg font-bold text-cosmic-terracotta">50K+</p>
-                  <p className="text-cosmic-text/30 text-[8px] font-mono">Posts</p>
+                  <p className="text-cosmic-text/30 text-[8px] font-mono">Creations</p>
                 </div>
                 <div className="p-2 rounded-lg glass-morphism">
                   <p className="font-orbitron text-lg font-bold text-green-400">100K+</p>
@@ -578,7 +578,7 @@ export default function Explore() {
         <div className="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-4">
           <span className="font-mono text-[8px] tracking-wider text-cosmic-text/30 uppercase flex items-center gap-2">
             <span className="w-1 h-1 rounded-full bg-cosmic-gold animate-pulse" />
-            Explore · Discover · Connect
+            Explore · Create · Connect
             <span className="w-1 h-1 rounded-full bg-cosmic-gold animate-pulse" />
           </span>
           <span className="font-mono text-[8px] text-cosmic-text/30">
