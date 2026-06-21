@@ -9,11 +9,11 @@ const TYPE_ICONS: Record<Notification["type"], string> = {
 };
 
 const TYPE_TEXT: Record<Notification["type"], string> = {
-  like: "liked your post",
-  comment: "commented on your post",
-  friend_request: "sent you a friend request",
-  follow: "started following you",
-  mention: "mentioned you",
+  like: "appreciated your creation",
+  comment: "responded to your creation",
+  friend_request: "wants to connect with you",
+  follow: "added you as a companion",
+  mention: "referenced you",
 };
 
 export default function Notifications() {

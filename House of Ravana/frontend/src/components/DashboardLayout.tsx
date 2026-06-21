@@ -4,17 +4,21 @@ import { useAuth } from "@/contexts/AuthContext";
 import {
   Home, Compass, Bell, MessageCircle, User, Plus,
   Gamepad2, Users, LogOut, Settings, Crown, Sparkles,
+  Heart, Target, BookOpen, Globe, Trophy, Castle,
 } from "lucide-react";
 
 const NAV = [
-  { to: "/home",          icon: Home,          label: "Home" },
+  { to: "/kingdom",       icon: Globe,         label: "Kingdom" },
+  { to: "/home",          icon: Home,          label: "Sanctuary" },
+  { to: "/journey",       icon: User,          label: "Journey" },
+  { to: "/relationships", icon: Heart,         label: "Relationships" },
+  { to: "/creations",     icon: BookOpen,      label: "Creations" },
+  { to: "/cassie-guide",  icon: Sparkles,      label: "Cassie" },
+  { to: "/impact",        icon: Trophy,        label: "Impact" },
   { to: "/explore",       icon: Compass,       label: "Explore" },
   { to: "/notifications", icon: Bell,          label: "Notifications" },
   { to: "/messages",      icon: MessageCircle, label: "Messages" },
-  { to: "/cassie",        icon: Sparkles,      label: "Cassie AI" },
   { to: "/games",         icon: Gamepad2,      label: "Games" },
-  { to: "/friends",       icon: Users,         label: "Friends" },
-  { to: "/profile",       icon: User,          label: "Profile" },
   { to: "/settings",      icon: Settings,      label: "Settings" },
 ];
 

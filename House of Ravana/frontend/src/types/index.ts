@@ -164,3 +164,141 @@ export interface ModerationLog {
   created_at:       string;
   moderator?: Pick<Profile, "username" | "avatar_url">;
 }
+
+// ─── Sanctuary Types ───────────────────────────────────────────────────────────
+
+export type RelationshipType =
+  | "walk_together"      // Casual companionship
+  | "mentor"             // Guide and support others
+  | "apprentice"         // Learn from a mentor
+  | "trusted_ally"       // Deep mutual trust
+  | "guild_companion"    // Same community
+  | "creative_partner"   // Co-create and inspire
+  | "study_partner"      // Learn together
+  | "family_circle";     // Deepest bond
+
+export type CreationType =
+  | "idea"
+  | "artwork"
+  | "project"
+  | "journal"
+  | "lesson"
+  | "challenge"
+  | "story"
+  | "help_request"
+  | "collaboration";
+
+export type QuestStatus = "active" | "completed" | "abandoned";
+export type QuestDifficulty = "easy" | "medium" | "hard" | "epic";
+
+export interface Relationship {
+  id:              string;
+  user_id:         string;
+  related_user_id: string;
+  type:            RelationshipType;
+  created_at:      string;
+  updated_at:      string;
+  related_user?: Pick<Profile, "user_id" | "username" | "display_name" | "avatar_url" | "xp" | "level">;
+}
+
+export interface Creation {
+  id:             string;
+  user_id:        string;
+  type:           CreationType;
+  title:          string | null;
+  content:        string;
+  image_url:      string | null;
+  status:         string;
+  is_public:      boolean;
+  likes_count:    number;
+  comments_count: number;
+  collaborations_count: number;
+  created_at:     string;
+  updated_at:     string;
+  profiles?: Pick<Profile, "username" | "display_name" | "avatar_url" | "is_verified">;
+}
+
+export interface Quest {
+  id:              string;
+  title:           string;
+  description:     string;
+  difficulty:      QuestDifficulty;
+  xp_reward:       number;
+  requirements:    string[];
+  status:          QuestStatus;
+  progress:        number;
+  max_progress:    number;
+  created_at:      string;
+  completed_at:    string | null;
+}
+
+export interface Journey {
+  user_id:           string;
+  milestones:         Milestone[];
+  friendships_count:  number;
+  collaborations_count: number;
+  communities_joined: number;
+  skills_learned:     number;
+  quests_completed:   number;
+  kindness_shown:     number;
+  projects_created:   number;
+  total_xp:           number;
+  level:              number;
+}
+
+export interface Milestone {
+  id:          string;
+  type:        string;
+  title:       string;
+  description: string;
+  achieved_at: string;
+  icon:        string | null;
+}
+
+export interface DailyBriefing {
+  id:              string;
+  user_id:         string;
+  date:            string;
+  friends_need_help: number;
+  quests_completed: number;
+  invitations:      number;
+  achievements:     number;
+  celebrations:     number;
+  upcoming_events:  number;
+  summary:          string;
+  read:             boolean;
+  created_at:       string;
+}
+
+export interface KingdomEvent {
+  id:          string;
+  title:       string;
+  description: string;
+  season:      string;
+  start_date:  string;
+  end_date:    string;
+  participants: number;
+  max_participants: number;
+  rewards:     string[];
+  status:      string;
+  created_at:  string;
+}
+
+export interface Guild {
+  id:          string;
+  name:        string;
+  description: string;
+  icon:        string | null;
+  member_count: number;
+  is_public:   boolean;
+  created_at:  string;
+}
+
+export interface GuildMembership {
+  id:         string;
+  guild_id:   string;
+  user_id:    string;
+  role:       string;
+  joined_at:  string;
+  guild?: Pick<Guild, "id" | "name" | "description" | "icon" | "member_count">;
+}

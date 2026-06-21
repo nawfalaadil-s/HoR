@@ -12,19 +12,19 @@ import RouteMetadata from "@/components/RouteMetadata";
 import DashboardLayout from "@/components/DashboardLayout";
 import PublicInfoPage from "@/pages/PublicInfoPage";
 import AdminLogin from "@/pages/AdminLogin";
-import CassieBubble from "@/components/CassieBubble";
+import CassieDigitalGuide from "@/components/CassieDigitalGuide";
 import Login from "./pages/Login";
 import { ForgotPassword } from "./pages/ForgotPassword";
 import { ResetPassword } from "./pages/ResetPassword";
 import NotFound from "./pages/NotFound";
-import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
+import { isSupabaseConfigured } from "@/integrations/supabase/client";
 
 // Lazy imports
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Admin = lazy(() => import("./pages/Admin"));
 const Profile = lazy(() => import("./pages/Profile"));
 const Index = lazy(() => import("./pages/Index"));
-const Home = lazy(() => import("./pages/Home"));
+const Home = lazy(() => import("./pages/SanctuaryHome"));
 const Explore = lazy(() => import("./pages/Explore"));
 const ThemeSelector = lazy(() => import("./pages/ThemeSelector"));
 const UserProfile = lazy(() => import("./pages/UserProfile"));
@@ -36,6 +36,21 @@ const GamesPage = lazy(() => import("./pages/GamesPage"));
 const FollowersPage = lazy(() => import("./pages/FollowersPage"));
 const MessagesPage = lazy(() => import("./pages/MessagesPage"));
 const CassiePage = lazy(() => import("./pages/CassiePage"));
+const Journey = lazy(() => import("./pages/Journey"));
+const LivingJourney = lazy(() => import("./pages/LivingJourney"));
+const Relationships = lazy(() => import("./pages/Relationships"));
+const Creations = lazy(() => import("./pages/Creations"));
+const CassieGuide = lazy(() => import("./pages/CassieGuide"));
+const Kingdom = lazy(() => import("./pages/Kingdom"));
+const Impact = lazy(() => import("./pages/Impact"));
+const SanctuaryGate = lazy(() => import("./pages/locations/SanctuaryGate"));
+const GreatHall = lazy(() => import("./pages/locations/GreatHall"));
+const GuildDistrict = lazy(() => import("./pages/locations/GuildDistrict"));
+const CreationForge = lazy(() => import("./pages/locations/CreationForge"));
+const JourneyGarden = lazy(() => import("./pages/locations/JourneyGarden"));
+const CassiesLibrary = lazy(() => import("./pages/locations/CassiesLibrary"));
+const QuestGrounds = lazy(() => import("./pages/locations/QuestGrounds"));
+const CelebrationSquare = lazy(() => import("./pages/locations/CelebrationSquare"));
 const ProfileSettings = lazy(() => import("./pages/ProfileSettings"));
 const MusicPage = lazy(() => import("./pages/MusicPage"));
 
@@ -59,13 +74,9 @@ function ThemeSync() {
   const { profile } = useAuth();
 
   useEffect(() => {
-    // Get theme from profile or localStorage fallback
     let theme = profile?.theme || localStorage.getItem('theme') || 'cosmic';
     
-    // Apply theme to document root
     const root = document.documentElement;
-    
-    // Remove existing theme classes
     root.classList.remove('light', 'dark', 'cosmic');
     root.classList.add(theme);
     
@@ -93,17 +104,11 @@ function ThemeSync() {
       root.style.setProperty('--cosmic-text', '#F7F4EF');
     }
 
-    // Save theme preference
     localStorage.setItem('theme', theme);
   }, [profile?.theme]);
 
   return null;
 }
-
-// ─── Online Presence Tracker (Removed - Duplicate of AuthContext) ─────────────
-// Presence tracking is handled centrally in AuthContext.tsx to avoid
-// duplicate Realtime channels, memory leaks, and conflicting presence state.
-// See: AuthContext.tsx → setupPresence()
 
 const ProtectedLayoutPage = ({ children }: { children: ReactNode }) => (
   <ProtectedRoute>
@@ -172,7 +177,6 @@ const LandingRoute = () => {
   return <Index />;
 };
 
-// ─── Main App Component ───────────────────────────────────────────────────────
 const SupabaseConfigError = () => (
   <div className="min-h-screen cosmic-bg flex items-center justify-center p-6">
     <div className="cosmic-card p-8 max-w-xl text-center">
@@ -199,182 +203,91 @@ const App = () => {
       <TooltipProvider>
         <AuthProvider>
           <LanguageProvider>
-          {/* Theme Sync - applies theme from AuthContext profile */}
-          <ThemeSync />
-          {/* Online Presence Tracker handled by AuthContext */}
-          <Toaster />
-          <Sonner />
-          <BrowserRouter
-            future={{
-              v7_startTransition: true,
-              v7_relativeSplatPath: true,
-            }}
-          >
-            <RouteMetadata />
-            <Suspense fallback={<PageLoader />}>
-              <Routes>
-                <Route
-                  path="/"
-                  element={<LandingRoute />}
-                />
-                <Route path="/landing" element={<Index />} />
-                <Route path="/login" element={<Login />} />
-                <Route path="/forgot-password" element={<ForgotPassword />} />
-                <Route path="/reset-password" element={<ResetPassword />} />
-                <Route path="/admin/login" element={<AdminLogin />} />
-                <Route
-                  path="/admin"
-                  element={
-                    <AdminRoute>
-                      <Admin />
-                    </AdminRoute>
-                  }
-                />
+            <ThemeSync />
+            <Toaster />
+            <Sonner />
+            <BrowserRouter
+              future={{
+                v7_startTransition: true,
+                v7_relativeSplatPath: true,
+              }}
+            >
+              <RouteMetadata />
+              <Suspense fallback={<PageLoader />}>
+                <Routes>
+                  <Route path="/" element={<LandingRoute />} />
+                  <Route path="/landing" element={<Index />} />
+                  <Route path="/login" element={<Login />} />
+                  <Route path="/forgot-password" element={<ForgotPassword />} />
+                  <Route path="/reset-password" element={<ResetPassword />} />
+                  <Route path="/admin/login" element={<AdminLogin />} />
+                  <Route path="/admin" element={<AdminRoute><Admin /></AdminRoute>} />
 
-                <Route
-                  path="/dashboard"
-                  element={
-                    <ProtectedLayoutPage>
-                      <Dashboard />
-                    </ProtectedLayoutPage>
-                  }
-                />
-                <Route
-                  path="/home"
-                  element={
-                    <ProtectedLayoutPage>
-                      <Home />
-                    </ProtectedLayoutPage>
-                  }
-                />
-                <Route
-                  path="/explore"
-                  element={
-                    <ProtectedLayoutPage>
-                      <Explore />
-                    </ProtectedLayoutPage>
-                  }
-                />
-                <Route
-                  path="/notifications"
-                  element={
-                    <ProtectedLayoutPage>
-                      <Notifications />
-                    </ProtectedLayoutPage>
-                  }
-                />
-                <Route path="/messages" element={
-                  <ProtectedLayoutPage><MessagesPage /></ProtectedLayoutPage>
-                } />
-                <Route path="/followers/:userId" element={
-                  <ProtectedLayoutPage><FollowersPage /></ProtectedLayoutPage>
-                } />
-                <Route path="/following/:userId" element={
-                  <ProtectedLayoutPage><FollowersPage /></ProtectedLayoutPage>
-                } />
-                <Route path="/cassie" element={
-                  <ProtectedLayoutPage><CassiePage /></ProtectedLayoutPage>
-                } />
-                <Route path="/music" element={
-                  <ProtectedLayoutPage><MusicPage /></ProtectedLayoutPage>
-                } />
+                  <Route path="/dashboard" element={<ProtectedLayoutPage><Dashboard /></ProtectedLayoutPage>} />
+                  <Route path="/home" element={<ProtectedLayoutPage><Home /></ProtectedLayoutPage>} />
+                  <Route path="/explore" element={<ProtectedLayoutPage><Explore /></ProtectedLayoutPage>} />
+                  <Route path="/notifications" element={<ProtectedLayoutPage><Notifications /></ProtectedLayoutPage>} />
+                  <Route path="/messages" element={<ProtectedLayoutPage><MessagesPage /></ProtectedLayoutPage>} />
+                  <Route path="/followers/:userId" element={<ProtectedLayoutPage><FollowersPage /></ProtectedLayoutPage>} />
+                  <Route path="/following/:userId" element={<ProtectedLayoutPage><FollowersPage /></ProtectedLayoutPage>} />
+                  <Route path="/cassie" element={<ProtectedLayoutPage><CassiePage /></ProtectedLayoutPage>} />
+                  <Route path="/cassie-guide" element={<ProtectedLayoutPage><CassieGuide /></ProtectedLayoutPage>} />
+                  <Route path="/journey" element={<ProtectedLayoutPage><LivingJourney /></ProtectedLayoutPage>} />
+                  <Route path="/relationships" element={<ProtectedLayoutPage><Relationships /></ProtectedLayoutPage>} />
+                  <Route path="/creations" element={<ProtectedLayoutPage><Creations /></ProtectedLayoutPage>} />
+                  <Route path="/kingdom" element={<ProtectedLayoutPage><Kingdom /></ProtectedLayoutPage>} />
+                  <Route path="/kingdom/sanctuary-gate" element={<ProtectedLayoutPage><SanctuaryGate /></ProtectedLayoutPage>} />
+                  <Route path="/kingdom/great-hall" element={<ProtectedLayoutPage><GreatHall /></ProtectedLayoutPage>} />
+                  <Route path="/kingdom/guild-district" element={<ProtectedLayoutPage><GuildDistrict /></ProtectedLayoutPage>} />
+                  <Route path="/kingdom/creation-forge" element={<ProtectedLayoutPage><CreationForge /></ProtectedLayoutPage>} />
+                  <Route path="/kingdom/journey-garden" element={<ProtectedLayoutPage><JourneyGarden /></ProtectedLayoutPage>} />
+                  <Route path="/kingdom/cassies-library" element={<ProtectedLayoutPage><CassiesLibrary /></ProtectedLayoutPage>} />
+                  <Route path="/kingdom/quest-grounds" element={<ProtectedLayoutPage><QuestGrounds /></ProtectedLayoutPage>} />
+                  <Route path="/kingdom/celebration-square" element={<ProtectedLayoutPage><CelebrationSquare /></ProtectedLayoutPage>} />
+                  <Route path="/impact" element={<ProtectedLayoutPage><Impact /></ProtectedLayoutPage>} />
+                  <Route path="/music" element={<ProtectedLayoutPage><MusicPage /></ProtectedLayoutPage>} />
 
-                <Route path="/create" element={<UserRoute section="create" />} />
-                <Route
-                  path="/profile"
-                  element={
-                    <ProtectedLayoutPage>
-                      <Profile />
-                    </ProtectedLayoutPage>
-                  }
-                />
-                <Route
-                  path="/profile/:userId"
-                  element={
-                    <ProtectedLayoutPage>
-                      <UserProfile />
-                    </ProtectedLayoutPage>
-                  }
-                />
-                <Route path="/friends" element={<UserRoute section="friends" />} />
-                <Route
-                  path="/friend-requests"
-                  element={
-                    <ProtectedLayoutPage>
-                      <FriendRequests />
-                    </ProtectedLayoutPage>
-                  }
-                />
-                <Route path="/groups" element={<UserRoute section="groups" />} />
-                <Route path="/events" element={<UserRoute section="events" />} />
-                <Route path="/invite" element={<UserRoute section="invite" />} />
-
-                <Route path="/my-posts" element={<UserRoute section="my-posts" />} />
-                <Route path="/drafts" element={<UserRoute section="drafts" />} />
-                <Route path="/saved" element={<UserRoute section="saved" />} />
-                <Route path="/liked" element={<UserRoute section="liked" />} />
-                <Route path="/bookmarks" element={<UserRoute section="bookmarks" />} />
-                <Route path="/albums" element={<UserRoute section="albums" />} />
-
-                <Route
-                  path="/games"
-                  element={
-                    <ProtectedLayoutPage>
-                      <GamesPage />
-                    </ProtectedLayoutPage>
-                  }
-                />
-                <Route path="/achievements" element={<UserRoute section="achievements" />} />
-                <Route path="/leaderboards" element={<UserRoute section="leaderboards" />} />
-                <Route path="/activity" element={<UserRoute section="activity" />} />
-                <Route path="/recent" element={<UserRoute section="recent" />} />
-
-                <Route
-                  path="/settings/profile"
-                  element={
-                    <ProtectedLayoutPage>
-                      <ProfileSettings />
-                    </ProtectedLayoutPage>
-                  }
-                />
-                <Route path="/settings" element={<UserRoute section="settings" />} />
-                <Route path="/language" element={<UserRoute section="language" />} />
-                <Route path="/privacy" element={<UserRoute section="privacy" />} />
-                <Route path="/security" element={<UserRoute section="security" />} />
-                <Route path="/accessibility" element={<UserRoute section="accessibility" />} />
-                <Route
-                  path="/theme"
-                  element={
-                    <ProtectedLayoutPage>
-                      <ThemeSelector />
-                    </ProtectedLayoutPage>
-                  }
-                />
-
-                <Route
-                  path="/search"
-                  element={
-                    <ProtectedLayoutPage>
-                      <SearchResults />
-                    </ProtectedLayoutPage>
-                  }
-                />
-
-                <Route path="/help" element={<HybridInfoRoute section="help" />} />
-                <Route path="/report" element={<HybridInfoRoute section="report" />} />
-                <Route path="/terms" element={<HybridInfoRoute section="terms" />} />
-                <Route path="/privacy-policy" element={<HybridInfoRoute section="privacy-policy" />} />
-                <Route path="/about" element={<HybridInfoRoute section="about" />} />
-
-                <Route path="*" element={<NotFound />} />
-              </Routes>
-            </Suspense>
-            <CassieBubble />
-          </BrowserRouter>
+                  <Route path="/create" element={<UserRoute section="create" />} />
+                  <Route path="/profile" element={<ProtectedLayoutPage><Profile /></ProtectedLayoutPage>} />
+                  <Route path="/profile/:userId" element={<ProtectedLayoutPage><UserProfile /></ProtectedLayoutPage>} />
+                  <Route path="/friends" element={<UserRoute section="friends" />} />
+                  <Route path="/friend-requests" element={<ProtectedLayoutPage><FriendRequests /></ProtectedLayoutPage>} />
+                  <Route path="/groups" element={<UserRoute section="groups" />} />
+                  <Route path="/events" element={<UserRoute section="events" />} />
+                  <Route path="/invite" element={<UserRoute section="invite" />} />
+                  <Route path="/my-posts" element={<UserRoute section="my-posts" />} />
+                  <Route path="/drafts" element={<UserRoute section="drafts" />} />
+                  <Route path="/saved" element={<UserRoute section="saved" />} />
+                  <Route path="/liked" element={<UserRoute section="liked" />} />
+                  <Route path="/bookmarks" element={<UserRoute section="bookmarks" />} />
+                  <Route path="/albums" element={<UserRoute section="albums" />} />
+                  <Route path="/games" element={<ProtectedLayoutPage><GamesPage /></ProtectedLayoutPage>} />
+                  <Route path="/achievements" element={<UserRoute section="achievements" />} />
+                  <Route path="/leaderboards" element={<UserRoute section="leaderboards" />} />
+                  <Route path="/activity" element={<UserRoute section="activity" />} />
+                  <Route path="/recent" element={<UserRoute section="recent" />} />
+                  <Route path="/settings/profile" element={<ProtectedLayoutPage><ProfileSettings /></ProtectedLayoutPage>} />
+                  <Route path="/settings" element={<UserRoute section="settings" />} />
+                  <Route path="/language" element={<UserRoute section="language" />} />
+                  <Route path="/privacy" element={<UserRoute section="privacy" />} />
+                  <Route path="/security" element={<UserRoute section="security" />} />
+                  <Route path="/accessibility" element={<UserRoute section="accessibility" />} />
+                  <Route path="/theme" element={<ProtectedLayoutPage><ThemeSelector /></ProtectedLayoutPage>} />
+                  <Route path="/search" element={<ProtectedLayoutPage><SearchResults /></ProtectedLayoutPage>} />
+                  <Route path="/help" element={<HybridInfoRoute section="help" />} />
+                  <Route path="/report" element={<HybridInfoRoute section="report" />} />
+                  <Route path="/terms" element={<HybridInfoRoute section="terms" />} />
+                  <Route path="/privacy-policy" element={<HybridInfoRoute section="privacy-policy" />} />
+                  <Route path="/about" element={<HybridInfoRoute section="about" />} />
+                  <Route path="*" element={<NotFound />} />
+                </Routes>
+              </Suspense>
+            <CassieDigitalGuide />
+            </BrowserRouter>
           </LanguageProvider>
-      </AuthProvider>
-    </TooltipProvider>
-  </QueryClientProvider>
+        </AuthProvider>
+      </TooltipProvider>
+    </QueryClientProvider>
   );
 };
 

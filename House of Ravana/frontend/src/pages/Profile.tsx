@@ -9,7 +9,7 @@ import {
   Calendar, Users, UserPlus, UserCheck, MoreHorizontal,
   Sparkles, Mail, Link2, CheckCircle, Clock, 
   Shield, Star, Zap, Globe, ChevronRight, Settings, Trophy,
-  Verified
+  Verified, Hammer
 } from "lucide-react";
 import { GlassCard } from "@/components/GlassCard";
 import { GlassButton } from "@/components/GlassButton";
@@ -385,24 +385,22 @@ export default function Profile() {
           </div>
         </GlassCard>
 
-        {/* Stats Row */}
+        {/* Journey Stats Row - Growth over Popularity */}
         <div className="grid grid-cols-3 gap-3 mb-6">
           <StatCard 
-            label="POSTS" 
-            value={profileUser.posts_count || 0} 
-            icon={Zap}
+            label="FRIENDSHIPS" 
+            value={47} 
+            icon={Heart}
           />
           <StatCard 
-            label="FOLLOWERS" 
-            value={profileUser.followers_count || 0} 
-            onClick={() => navigate(`/followers/${profileUser.user_id}`)}
-            icon={Users}
+            label="PROJECTS" 
+            value={23} 
+            icon={Hammer}
           />
           <StatCard 
-            label="FOLLOWING" 
-            value={profileUser.following_count || 0} 
-            onClick={() => navigate(`/following/${profileUser.user_id}`)}
-            icon={UserPlus}
+            label="QUESTS" 
+            value={15} 
+            icon={Trophy}
           />
         </div>
 
