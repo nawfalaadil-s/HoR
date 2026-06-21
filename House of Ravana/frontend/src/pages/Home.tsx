@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef, useEffect } from "react";
+  import { useState, useCallback, useRef, useEffect, memo } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useFeedPostsInfinite, useCreatePost, useLike, useBookmark, useFeedNewPostsCount, useFeedRealtime, FEED_FILTER_LABELS } from "@/hooks";
 import type { FeedFilter } from "@/hooks";
@@ -51,13 +51,14 @@ function NewPostsBanner({ count, onRefresh }: { count: number; onRefresh: () => 
 // ─── Feed filter bar ─────────────────────────────────────────────────────────
 function FeedFilterBar({ active, onChange }: { active: FeedFilter; onChange: (f: FeedFilter) => void }) {
   return (
-    <div className="flex gap-1.5 p-1 rounded-2xl bg-cosmic-space/40 border border-cosmic-gold/10 overflow-x-auto no-scrollbar">
+    <div className="flex gap-1.5 p-1 rounded-2xl bg-cosmic-space/40 border border-cosmic-gold/10 overflow-x-auto no-scrollbar" role="group" aria-label="Feed filter">
       {FILTERS.map((f) => {
         const isActive = f === active;
         return (
           <button
             key={f}
             onClick={() => onChange(f)}
+            aria-pressed={isActive}
             className={`
               flex-1 whitespace-nowrap px-3 py-2 rounded-xl text-xs font-orbitron tracking-wider transition-all duration-300
               ${isActive
@@ -103,7 +104,7 @@ function FeedSkeleton() {
 }
 
 // ─── Better empty feed ────────────────────────────────────────────────────────
-function FeedEmpty({ filter }: { filter: FeedFilter }) {
+const FeedEmpty = memo(function FeedEmpty({ filter }: { filter: FeedFilter }) {
   const navigate = useNavigate();
 
   const config: Record<FeedFilter, { emoji: string; title: string; subtitle: string; cta: { label: string; action: () => void }[] }> = {
@@ -173,10 +174,10 @@ function FeedEmpty({ filter }: { filter: FeedFilter }) {
       </div>
     </div>
   );
-}
+});
 
 // ─── Post card ────────────────────────────────────────────────────────────────
-function PostCard({ post }: { post: Post }) {
+const PostCard = memo(function PostCard({ post }: { post: Post }) {
   const navigate = useNavigate();
   const { liked, toggle: toggleLike } = useLike(post.id);
   const { bookmarked, toggle: toggleBookmark } = useBookmark(post.id);
@@ -267,6 +268,7 @@ function PostCard({ post }: { post: Post }) {
           </button>
           <button 
             aria-label="Comments"
+            onClick={() => navigate(`/post/${post.id}`)}
             className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm text-cosmic-text/40 hover:text-cosmic-gold hover:bg-cosmic-gold/10 transition-all duration-300">
             <MessageCircle size={16} />
             <span>{post.comments_count}</span>
@@ -298,10 +300,10 @@ function PostCard({ post }: { post: Post }) {
       )}
     </>
   );
-}
+});
 
 // ─── Create post ──────────────────────────────────────────────────────────────
-function CreatePost() {
+const CreatePost = memo(function CreatePost() {
   const { profile } = useAuth();
   const [content, setContent] = useState("");
   const { mutate, isPending } = useCreatePost();
@@ -318,9 +320,9 @@ function CreatePost() {
           {profile?.avatar_url
             ? <img src={profile.avatar_url} className="w-full h-full object-cover" alt="" />
             : <div className="w-full h-full flex items-center justify-center text-cosmic-gold font-bold font-orbitron text-sm">
-              {profile?.username?.[0]?.toUpperCase()}
-            </div>
-          }
+                {profile?.username?.[0]?.toUpperCase()}
+              </div>
+            }
         </div>
         <div className="flex-1">
           <textarea 
@@ -334,6 +336,7 @@ function CreatePost() {
           <div className="flex items-center justify-between mt-3 pt-3 border-t border-cosmic-gold/10">
             <button 
               aria-label="Add image"
+              onClick={() => window.alert('Image upload coming soon!')}
               className="text-cosmic-text/40 hover:text-cosmic-gold transition-all duration-300 p-2 rounded-xl hover:bg-cosmic-gold/10">
               <Image size={18} />
             </button>
@@ -349,7 +352,7 @@ function CreatePost() {
       </div>
     </div>
   );
-}
+});
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 export default function Home() {
@@ -380,7 +383,7 @@ export default function Home() {
           <div className="star" /><div className="star" /><div className="star" /><div className="star" /><div className="star" />
         </div>
         
-        <div className="max-w-2xl mx-auto px-4 py-8 relative z-10">
+        <main className="max-w-2xl mx-auto px-4 py-8 relative z-10">
           {/* Header with cosmic flair */}
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-3">
@@ -454,7 +457,7 @@ export default function Home() {
               </div>
             )}
           </div>
-        </div>
+        </main>
       </div>
     </MotionWrapper>
   );

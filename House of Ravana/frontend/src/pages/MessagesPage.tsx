@@ -151,6 +151,7 @@ export default function MessagesPage() {
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
   const [otherParticipants, setOtherParticipants] = useState<Record<string, Profile>>({});
+  const [searchQuery, setSearchQuery] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -278,7 +279,7 @@ export default function MessagesPage() {
   }, [sendMessage]);
 
   const startNewConversation = async () => {
-    console.log("Start new conversation");
+    navigate("/explore");
   };
 
   // Hooks must be called before any early returns
@@ -346,6 +347,8 @@ export default function MessagesPage() {
                 <input
                   type="text"
                   placeholder="Search conversations..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full pl-9 pr-3 py-2 rounded-xl glass-input text-sm"
                 />
               </div>
@@ -456,8 +459,8 @@ export default function MessagesPage() {
                     className="flex-1 bg-cosmic-space/30 border border-cosmic-gold/10 rounded-xl px-4 py-2.5 text-sm text-cosmic-text placeholder:text-cosmic-text/20 focus:outline-none focus:border-cosmic-gold/30 transition-all"
                   />
                   <button 
-                    onClick={() => window.alert('Emoji picker coming soon!')}
                     className="p-2 rounded-xl glass-morphism hover:border-cosmic-gold/30 transition-all"
+                    title="Emoji picker coming soon"
                   >
                     <Smile size={14} className="text-cosmic-text/60" />
                   </button>

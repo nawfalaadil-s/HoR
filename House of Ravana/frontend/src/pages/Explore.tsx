@@ -3,14 +3,15 @@ import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
 import { 
   Compass, TrendingUp, Users, Heart, MessageCircle, 
-  Sparkles, Star, Flame, Hash, Clock, Eye, 
-  ChevronRight, Search, Filter, Loader2, Verified
+  Sparkles, Star, Flame, Hash, Clock, 
+  ChevronRight, Search, Loader2, Verified
 } from "lucide-react";
 import { formatRelativeTime } from "@/lib/utils";
 import type { Post, Profile } from "@/types";
 import { GlassCard } from "@/components/GlassCard";
 import { GlassButton } from "@/components/GlassButton";
 import { BackgroundStars, FloatingOrbs } from "@/components/BackgroundElements";
+import { useLike, useFollow } from "@/hooks";
 import { useState, useEffect } from "react";
 
 // ─── Custom Hook for Online Status ───────────────────────────────────────────
@@ -96,6 +97,7 @@ function TrendingHashtag({ tag, posts, trend, rank }: { tag: string; posts: stri
 function UserCard({ profile, onClick }: { profile: Profile; onClick: () => void }) {
   const [isHovered, setIsHovered] = useState(false);
   const isOnline = useOnlineStatus(profile.user_id);
+  const { isFollowing, toggle: toggleFollow, busy: followBusy } = useFollow(profile.user_id);
   
   return (
     <div 
@@ -136,9 +138,17 @@ function UserCard({ profile, onClick }: { profile: Profile; onClick: () => void 
           <span className="text-cosmic-text/30 text-[9px]">{profile.posts_count?.toLocaleString()} posts</span>
         </div>
       </div>
-      <GlassButton variant="secondary" className="text-[10px] py-1.5 px-3">
+      <GlassButton 
+        variant="secondary" 
+        className="text-[10px] py-1.5 px-3"
+        onClick={(e) => {
+          e.stopPropagation();
+          toggleFollow();
+        }}
+        disabled={followBusy}
+      >
         <Users size={10} />
-        Follow
+        {isFollowing ? "Following" : "Follow"}
       </GlassButton>
     </div>
   );
@@ -151,7 +161,7 @@ function PostCard({ post, onAuthorClick, onPostClick }: {
   onPostClick: (postId: string) => void;
 }) {
   const [isHovered, setIsHovered] = useState(false);
-  const [isLiked, setIsLiked] = useState(false);
+  const { liked, toggle: toggleLike } = useLike(post.id);
   
   return (
     <GlassCard 
@@ -201,19 +211,15 @@ function PostCard({ post, onAuthorClick, onPostClick }: {
           </p>
           <div className="flex items-center gap-4 text-cosmic-text/40">
             <button 
-              className={`flex items-center gap-1.5 text-xs transition-all duration-300 hover:scale-110 ${isLiked ? 'text-cosmic-terracotta' : 'hover:text-cosmic-terracotta'}`}
-              onClick={(e) => { e.stopPropagation(); setIsLiked(!isLiked); }}
+              className={`flex items-center gap-1.5 text-xs transition-all duration-300 hover:scale-110 ${liked ? 'text-cosmic-terracotta' : 'hover:text-cosmic-terracotta'}`}
+              onClick={(e) => { e.stopPropagation(); toggleLike(); }}
             >
-              <Heart size={14} className={isLiked ? 'fill-current' : ''} />
-              <span>{(post.likes_count || 0) + (isLiked ? 1 : 0)}</span>
+              <Heart size={14} className={liked ? 'fill-current' : ''} />
+              <span>{post.likes_count || 0}</span>
             </button>
             <button className="flex items-center gap-1.5 text-xs hover:text-cosmic-gold transition-all duration-300 hover:scale-110">
               <MessageCircle size={14} />
               <span>{post.comments_count || 0}</span>
-            </button>
-            <button className="flex items-center gap-1.5 text-xs hover:text-cosmic-gold transition-all duration-300 hover:scale-110">
-              <Eye size={14} />
-              <span>{Math.floor((post.likes_count || 0) * 2.5)}</span>
             </button>
           </div>
         </div>
@@ -226,20 +232,19 @@ function PostCard({ post, onAuthorClick, onPostClick }: {
 }
 
 // ─── Category Pill Component ─────────────────────────────────────────────────
-function CategoryPill({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
+function CategoryPill({ label, active }: { label: string; active: boolean }) {
   return (
-    <button
-      onClick={onClick}
+    <span
       className={`
         px-4 py-1.5 rounded-full text-xs font-mono tracking-wider transition-all duration-300
         ${active 
           ? 'bg-gradient-to-r from-cosmic-terracotta/30 to-cosmic-gold/30 text-cosmic-gold border border-cosmic-gold/30' 
-          : 'glass-morphism text-cosmic-text/50 hover:text-cosmic-text/70'
+          : 'text-cosmic-text/40'
         }
       `}
     >
       {label}
-    </button>
+    </span>
   );
 }
 
@@ -330,20 +335,15 @@ export default function Explore() {
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-2">
-              <div className="relative">
-                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-cosmic-text/30" />
-                <input
-                  type="text"
-                  placeholder="Search posts or users..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-9 pr-4 py-2 rounded-xl glass-input text-sm w-48 md:w-64"
-                />
-              </div>
-              <button className="p-2 rounded-xl glass-morphism hover:border-cosmic-gold/30 transition-all">
-                <Filter size={14} className="text-cosmic-text/50" />
-              </button>
+            <div className="relative">
+              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-cosmic-text/30" />
+              <input
+                type="text"
+                placeholder="Search posts or users..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-9 pr-4 py-2 rounded-xl glass-input text-sm w-48 md:w-64"
+              />
             </div>
           </div>
         </GlassCard>
@@ -367,7 +367,6 @@ export default function Explore() {
                     key={cat} 
                     label={cat} 
                     active={selectedCategory === cat.toLowerCase()}
-                    onClick={() => setSelectedCategory(cat.toLowerCase())}
                   />
                 ))}
               </div>
@@ -469,15 +468,22 @@ export default function Explore() {
               </div>
 
               {postsLoading ? (
-                <div className="text-center py-12">
-                  <Loader2 size={24} className="text-cosmic-gold mx-auto mb-3 animate-spin" />
-                  <p className="text-cosmic-text/40 text-xs italic">Discovering content...</p>
+                <div className="flex flex-col items-center justify-center py-16">
+                  <div className="relative mb-4">
+                    <div className="w-12 h-12 rounded-2xl glass-morphism flex items-center justify-center">
+                      <Loader2 size={24} className="text-cosmic-gold animate-spin" />
+                    </div>
+                  </div>
+                  <p className="text-cosmic-text/50 text-sm font-mono tracking-wider">Discovering content...</p>
                 </div>
               ) : filteredPosts?.length === 0 ? (
-                <div className="text-center py-12">
-                  <Sparkles size={32} className="text-cosmic-gold/30 mx-auto mb-3" />
-                  <p className="font-orbitron text-sm italic text-cosmic-text/40">No posts found</p>
-                  <p className="text-cosmic-text/30 text-[10px] mt-1">Try adjusting your search</p>
+                <div className="flex flex-col items-center justify-center py-16">
+                  <div className="relative mb-4">
+                    <div className="absolute inset-0 rounded-full bg-cosmic-gold/10 animate-pulse" />
+                    <Sparkles size={32} className="text-cosmic-gold/40 relative z-10" />
+                  </div>
+                  <p className="font-orbitron text-base font-semibold text-cosmic-text/80 mb-2">No posts found</p>
+                  <p className="text-cosmic-text/40 text-xs font-mono">Try adjusting your search or sort options</p>
                 </div>
               ) : (
                 <div className="space-y-4">
