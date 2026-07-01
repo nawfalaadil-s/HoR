@@ -238,11 +238,11 @@ export default function Index() {
 
   const faqItems = useMemo(() => [
     { q: "What makes House of Ravana different?", a: "House of Ravana is not a social network. It is a reputation platform. Your contributions build permanent, visible reputation. No algorithms, no advertising, no purchased status." },
-    { q: "How does the reputation system work?", a: "Every action earns XP — posting, playing games, helping others. XP determines your reputation tier. Achievements unlock at milestones. All visible on your public profile." },
+    { q: "How does the reputation system work?", a: "Every action earns XP — creating, playing games, helping others. XP determines your reputation tier. Achievements unlock at milestones. All visible on your public profile." },
     { q: "What is a guild? Do I have to join one?", a: "Guilds are communities around interests. You don't have to join one. But guilds offer deeper collaboration and challenges." },
     { q: "Is my data private? Do you show ads?", a: "We do not show ads. We do not sell data. Your messages are encrypted. Privacy is our foundation." },
     { q: "What is Cassie?", a: "Cassie is your AI court chronicler. She helps you navigate the kingdom, suggests achievements, and answers questions. No upselling." },
-    { q: "Is it free?", a: "Creating an account, posting, playing games, and messaging are free. Premium features like custom themes are optional subscriptions." },
+    { q: "Is it free?", a: "Creating an account, creating content, playing games, and messaging are free. Premium features like custom themes are optional subscriptions." },
   ], []);
 
   const testimonials = useMemo(() => [
@@ -458,7 +458,7 @@ export default function Index() {
                   House of Ravana returns to you.
                 </h2>
                 <p className="max-w-xl text-base leading-relaxed text-cosmic-text/55">
-                  Every post, every game won, every community helped — it builds your permanent reputation.
+                  Every creation, every game won, every community helped — it builds your permanent reputation.
                   No ads. No algorithmic manipulation. No data resale. Your legacy is real.
                 </p>
                 <div className="grid gap-3">
@@ -506,14 +506,14 @@ export default function Index() {
                   Post, play, reply, help — every interaction contributes to your profile reputation and unlocks exclusive badges displayed on your public profile.
                 </p>
                 <div className="mt-6 grid gap-3">
-                  <FeatureChip icon={CheckCircle2} text="Unlock badges for posts, games, and milestones" />
+                  <FeatureChip icon={CheckCircle2} text="Unlock badges for creations, games, and milestones" />
                   <FeatureChip icon={Crown} text="Rare and legendary tiers for top contributors" />
                   <FeatureChip icon={Trophy} text="Achievement history visible on your profile" />
                   <FeatureChip icon={Star} text="XP multipliers on streaks and special events" />
                 </div>
               </div>
               <div className="grid gap-3">
-                <AchievementCard icon={Star} name="First Post" desc="Published your very first post" rarity="common" />
+                <AchievementCard icon={Star} name="First Creation" desc="Published your very first creation" rarity="common" />
                 <AchievementCard icon={Zap} name="Speed Thinker" desc="Answered 10 trivia questions in under 5s each" rarity="rare" />
                 <AchievementCard icon={Crown} name="Community Pillar" desc="Received 500 reactions on your content" rarity="legendary" />
                 <AchievementCard icon={Trophy} name="Snake Champion" desc="Reached top 3 on the Snake leaderboard" rarity="legendary" />
@@ -588,7 +588,7 @@ export default function Index() {
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <ContributionCard icon={FileText} title="Content" desc="Write dispatches, share insights, spark discussions. Each post adds to your written legacy." examples={["Publish your first dispatch", "Receive 100 ignitions", "Get featured by the curators"]} />
+              <ContributionCard icon={FileText} title="Content" desc="Write dispatches, share insights, spark discussions. Each creation adds to your written legacy." examples={["Publish your first dispatch", "Receive 100 ignitions", "Get featured by the curators"]} />
               <ContributionCard icon={Gamepad2} title="Skill" desc="Play Trivia, Snake, Memory Match, and more. Every game session earns XP and proves mastery." examples={["Win a Trivia round", "Set a Snake high score", "Complete Memory Match perfectly"]} />
               <ContributionCard icon={MessageCircle} title="Community" desc="Help others, contribute to guilds, moderate discussions. Community service is the highest reputation signal." examples={["Answer a question helpfully", "Moderate a guild channel", "Mentor a new member"]} />
               <ContributionCard icon={Medal} title="Achievements" desc="Unlock badges across all categories. Rare and legendary badges display prominently on your profile." examples={["Earn your first badge", "Complete an achievement set", "Unlock a legendary badge"]} />

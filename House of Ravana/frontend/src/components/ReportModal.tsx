@@ -5,7 +5,7 @@ import { Flag, X, CheckCircle } from "lucide-react";
 import type { ReportReason } from "@/types";
 
 interface Props {
-  postId?:    string;
+  creationId?: string;
   userId?:    string;
   commentId?: string;
   onClose:    () => void;
@@ -21,7 +21,7 @@ const REASONS: { value: ReportReason; label: string; desc: string }[] = [
   { value: "other",          label: "Other",          desc: "Something else not listed above" },
 ];
 
-export default function ReportModal({ postId, userId, commentId, onClose }: Props) {
+export default function ReportModal({ creationId, userId, commentId, onClose }: Props) {
   const { user } = useAuth();
   const [reason, setReason]       = useState<ReportReason | "">("");
   const [description, setDescription] = useState("");
@@ -36,7 +36,7 @@ export default function ReportModal({ postId, userId, commentId, onClose }: Prop
     try {
       const { error } = await supabase.from("reports").insert({
         reporter_id:         user.id,
-        reported_post_id:    postId    ?? null,
+        reported_post_id:    creationId    ?? null,
         reported_user_id:    userId    ?? null,
         reported_comment_id: commentId ?? null,
         reason,
@@ -49,7 +49,7 @@ export default function ReportModal({ postId, userId, commentId, onClose }: Prop
     } finally {
       setBusy(false);
     }
-  }, [reason, description, user, postId, userId, commentId]);
+  }, [reason, description, user, creationId, userId, commentId]);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
@@ -61,7 +61,7 @@ export default function ReportModal({ postId, userId, commentId, onClose }: Prop
           <div className="flex items-center gap-2">
             <Flag size={16} className="text-red-400" />
             <h2 className="font-semibold text-sm">
-              Report {postId ? "Creation" : userId ? "User" : "Comment"}
+              Report {creationId ? "Creation" : userId ? "User" : "Comment"}
             </h2>
           </div>
           <button onClick={onClose} aria-label="Close" className="p-1 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors">

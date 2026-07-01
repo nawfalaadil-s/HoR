@@ -61,11 +61,11 @@ export function useUserXp(userId?: string) {
   });
 }
 
-// ─── POSTS ───────────────────────────────────────────────────────────────────
-export function useFeedPosts() {
+// ─── CREATIONS ───────────────────────────────────────────────────────────────
+export function useFeedCreations() {
   const { user } = useAuth();
   return useQuery({
-    queryKey: ["posts", "feed"],
+    queryKey: ["creations", "feed"],
     staleTime: STALE.DEFAULT,
     queryFn: async (): Promise<Post[]> => {
       const { data, error } = await supabase
@@ -82,8 +82,11 @@ export function useFeedPosts() {
   });
 }
 
-/** Infinite-scroll feed hook with filter support. Preserves useFeedPosts(). */
-export function useFeedPostsInfinite(filter: FeedFilter = "all") {
+/** @deprecated Use useFeedCreations instead */
+export const useFeedPosts = useFeedCreations;
+
+/** Infinite-scroll feed hook with filter support. */
+export function useFeedCreationsInfinite(filter: FeedFilter = "all") {
   const { user } = useAuth();
   const qc = useQueryClient();
 
@@ -97,7 +100,6 @@ export function useFeedPostsInfinite(filter: FeedFilter = "all") {
         .limit(PAGE_SIZE);
 
       if (filter === "trending") {
-        // Order by engagement (likes + comments) descending, then by created_at as tiebreaker
         q = q
           .order("likes_count", { ascending: false })
           .order("comments_count", { ascending: false })
@@ -106,12 +108,9 @@ export function useFeedPostsInfinite(filter: FeedFilter = "all") {
           q = q.lt("created_at", cursor);
         }
       } else if (filter === "following" && user?.id) {
-        // Only posts from users the current user follows
         q = q.not("user_id", "eq", user.id);
-        // Use an OR-like approach: we fetch followed user IDs separately
-        void user.id; // used below
+        void user.id;
       } else {
-        // "all" or "latest" — simple chronological
         q = q.order("created_at", { ascending: false });
         if (cursor) {
           q = q.lt("created_at", cursor);
@@ -133,10 +132,9 @@ export function useFeedPostsInfinite(filter: FeedFilter = "all") {
   }, [user?.id, filter]);
 
   return useInfiniteQuery({
-    queryKey: ["posts", "feed", "infinite", filter, user?.id],
+    queryKey: ["creations", "feed", "infinite", filter, user?.id],
     staleTime: STALE.DEFAULT,
     queryFn: async ({ pageParam }: { pageParam: string | undefined }): Promise<Post[]> => {
-      // For "following" filter, we need to fetch followed user IDs and then posts from them
       if (filter === "following") {
         const followingIds = await fetchFollowingIds();
         if (followingIds.length === 0) return [];
@@ -173,8 +171,11 @@ export function useFeedPostsInfinite(filter: FeedFilter = "all") {
   });
 }
 
-/** Realtime subscription for new-post indicator */
-export function useFeedNewPostsCount() {
+/** @deprecated Use useFeedCreationsInfinite instead */
+export const useFeedPostsInfinite = useFeedCreationsInfinite;
+
+/** Realtime subscription for new-creation indicator */
+export function useFeedNewCreationsCount() {
   const { user } = useAuth();
   const [count, setCount] = useState(0);
   const latestRef = useRef<string>(new Date().toISOString());
@@ -183,12 +184,11 @@ export function useFeedNewPostsCount() {
     if (!user) return;
 
     const channel = supabase
-      .channel("feed-new-posts")
+      .channel("feed-new-creations")
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "posts" },
         (payload) => {
-          // Ignore own posts and drafts
           if (payload.new && (payload.new as any).user_id !== user.id && !(payload.new as any).is_draft) {
             setCount((c) => c + 1);
           }
@@ -209,20 +209,23 @@ export function useFeedNewPostsCount() {
   return { count, reset };
 }
 
+/** @deprecated Use useFeedNewCreationsCount instead */
+export const useFeedNewPostsCount = useFeedNewCreationsCount;
+
 export function useFeedRealtime() {
   const qc = useQueryClient();
 
   useEffect(() => {
     const channel = supabase
-      .channel("feed-posts")
+      .channel("feed-creations")
       .on("postgres_changes", { event: "*", schema: "public", table: "posts" }, () => {
-        qc.invalidateQueries({ queryKey: ["posts", "feed"] });
+        qc.invalidateQueries({ queryKey: ["creations", "feed"] });
       })
       .on("postgres_changes", { event: "*", schema: "public", table: "likes" }, () => {
-        qc.invalidateQueries({ queryKey: ["posts"] });
+        qc.invalidateQueries({ queryKey: ["creations"] });
       })
       .on("postgres_changes", { event: "*", schema: "public", table: "comments" }, () => {
-        qc.invalidateQueries({ queryKey: ["posts"] });
+        qc.invalidateQueries({ queryKey: ["creations"] });
       })
       .subscribe();
 
@@ -232,10 +235,10 @@ export function useFeedRealtime() {
   }, [qc]);
 }
 
-export function useUserPosts(userId?: string, includeDrafts = false, limit = 50) {
+export function useUserCreations(userId?: string, includeDrafts = false, limit = 50) {
   const upperLimit = Math.min(limit, 100);
   return useQuery({
-    queryKey: ["posts", "user", userId, includeDrafts, upperLimit],
+    queryKey: ["creations", "user", userId, includeDrafts, upperLimit],
     staleTime: STALE.DEFAULT,
     queryFn: async (): Promise<Post[]> => {
       let q = supabase
@@ -250,6 +253,9 @@ export function useUserPosts(userId?: string, includeDrafts = false, limit = 50)
     enabled: !!userId,
   });
 }
+
+/** @deprecated Use useUserCreations instead */
+export const useUserPosts = useUserCreations;
 
 const percentDelta = (current: number, previous: number) => {
   if (previous === 0) return current > 0 ? 100 : 0;
@@ -370,7 +376,7 @@ export function useTrendingTopics() {
   });
 }
 
-export function useCreatePost() {
+export function useCreateCreation() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async ({
@@ -392,35 +398,41 @@ export function useCreatePost() {
       if (error) throw error;
       return data as Post;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["posts"] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["creations"] }),
   });
 }
 
-export function useDeletePost() {
+/** @deprecated Use useCreateCreation instead */
+export const useCreatePost = useCreateCreation;
+
+export function useDeleteCreation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (postId: string): Promise<void> => {
-      const { error } = await supabase.from("posts").delete().eq("id", postId);
+    mutationFn: async (creationId: string): Promise<void> => {
+      const { error } = await supabase.from("posts").delete().eq("id", creationId);
       if (error) throw error;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["posts"] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["creations"] }),
   });
 }
 
+/** @deprecated Use useDeleteCreation instead */
+export const useDeletePost = useDeleteCreation;
+
 // ─── LIKES ───────────────────────────────────────────────────────────────────
-export function useLike(postId: string) {
+export function useLike(creationId: string) {
   const { user } = useAuth();
   const qc = useQueryClient();
 
   const { data: liked } = useQuery({
-    queryKey: ["like", postId, user?.id],
+    queryKey: ["like", creationId, user?.id],
     staleTime: STALE.DEFAULT,
     queryFn: async (): Promise<boolean> => {
       if (!user) return false;
       const { data } = await supabase
         .from("likes")
         .select("post_id")
-        .eq("post_id", postId)
+        .eq("post_id", creationId)
         .eq("user_id", user.id)
         .maybeSingle();
       return !!data;
@@ -432,14 +444,14 @@ export function useLike(postId: string) {
     mutationFn: async (): Promise<void> => {
       if (!user) throw new Error("Not authenticated");
       if (liked) {
-        await supabase.from("likes").delete().eq("post_id", postId).eq("user_id", user.id);
+        await supabase.from("likes").delete().eq("post_id", creationId).eq("user_id", user.id);
       } else {
-        await supabase.from("likes").insert({ post_id: postId, user_id: user.id });
+        await supabase.from("likes").insert({ post_id: creationId, user_id: user.id });
       }
     },
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["like", postId] });
-      qc.invalidateQueries({ queryKey: ["posts"] });
+      qc.invalidateQueries({ queryKey: ["like", creationId] });
+      qc.invalidateQueries({ queryKey: ["creations"] });
     },
   });
 
@@ -518,7 +530,6 @@ export function useNotifications() {
     qc.invalidateQueries({ queryKey: ["notifications"] });
   }, [user?.id, qc]);
 
-  // Realtime subscription
   useEffect(() => {
     if (!user?.id) return;
     const channel = supabase
@@ -553,19 +564,19 @@ export function useSearch(query: string) {
 }
 
 // ─── BOOKMARK ────────────────────────────────────────────────────────────────
-export function useBookmark(postId: string) {
+export function useBookmark(creationId: string) {
   const { user } = useAuth();
   const qc = useQueryClient();
 
   const { data: bookmarked } = useQuery({
-    queryKey: ["bookmark", postId, user?.id],
+    queryKey: ["bookmark", creationId, user?.id],
     staleTime: STALE.DEFAULT,
     queryFn: async (): Promise<boolean> => {
       if (!user) return false;
       const { data } = await supabase
         .from("bookmarks")
         .select("post_id")
-        .eq("post_id", postId)
+        .eq("post_id", creationId)
         .eq("user_id", user.id)
         .maybeSingle();
       return !!data;
@@ -578,12 +589,12 @@ export function useBookmark(postId: string) {
       if (!user) throw new Error("Not authenticated");
       if (bookmarked) {
         await supabase.from("bookmarks").delete()
-          .eq("post_id", postId).eq("user_id", user.id);
+          .eq("post_id", creationId).eq("user_id", user.id);
       } else {
-        await supabase.from("bookmarks").insert({ post_id: postId, user_id: user.id });
+        await supabase.from("bookmarks").insert({ post_id: creationId, user_id: user.id });
       }
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["bookmark", postId] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["bookmark", creationId] }),
   });
 
   return { bookmarked: !!bookmarked, toggle: toggle.mutate };
@@ -676,10 +687,8 @@ export function useAdminAnalytics() {
         return counts.map((count) => Math.max(4, Math.round((count / max) * 100)));
       };
 
-      // Activity: posts created, likes given, comments given
       const activityRows = [...(posts.data ?? []), ...(likes.data ?? []), ...(comments.data ?? [])];
       
-      // Engagement: likes + comments received on posts (use the count fields on posts)
       const engagementRows = (posts.data ?? []).flatMap((post) => {
         const count = (post.likes_count ?? 0) + (post.comments_count ?? 0);
         return Array.from({ length: Math.min(count, 100) }, () => ({ created_at: post.created_at }));
@@ -701,16 +710,16 @@ export function useReport() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async ({
-      postId, userId, commentId, reason, description,
+      creationId, userId, commentId, reason, description,
     }: {
-      postId?: string; userId?: string; commentId?: string;
+      creationId?: string; userId?: string; commentId?: string;
       reason: string; description?: string;
     }): Promise<void> => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("Not authenticated");
       const { error } = await supabase.from("reports").insert({
         reporter_id:         user.id,
-        reported_post_id:    postId    ?? null,
+        reported_post_id:    creationId ?? null,
         reported_user_id:    userId    ?? null,
         reported_comment_id: commentId ?? null,
         reason,
@@ -792,22 +801,25 @@ export function useUnbanUser() {
   });
 }
 
-export function useRemovePost() {
+export function useRemoveCreation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ postId, reason }: { postId: string; reason: string }): Promise<void> => {
+    mutationFn: async ({ creationId, reason }: { creationId: string; reason: string }): Promise<void> => {
       const { error } = await supabase.rpc("remove_post", {
-        p_post_id: postId, p_reason: reason,
+        p_post_id: creationId, p_reason: reason,
       });
       if (error) throw error;
     },
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["posts"] });
+      qc.invalidateQueries({ queryKey: ["creations"] });
       qc.invalidateQueries({ queryKey: ["admin-reports"] });
       qc.invalidateQueries({ queryKey: ["moderation-log"] });
     },
   });
 }
+
+/** @deprecated Use useRemoveCreation instead */
+export const useRemovePost = useRemoveCreation;
 
 export function useUpdateReport() {
   const qc = useQueryClient();
@@ -827,35 +839,23 @@ export function useUpdateReport() {
 
 // ─── ADMIN SESSION TIMEOUT ──────────────────────────────────────────────────────
 export interface UseAdminSessionOptions {
-  /** Inactivity timeout in milliseconds (default: 15 minutes) */
   timeoutMs?: number;
-  /** Warning before timeout in milliseconds (default: 2 minutes) */
   warningMs?: number;
-  /** Only enforce for admin users (default: true) */
   adminOnly?: boolean;
 }
 
 export interface UseAdminSessionResult {
-  /** Time remaining until session timeout (ms) */
   remainingMs: number;
-  /** Whether the warning modal should be shown */
   showWarning: boolean;
-  /** Whether the session has expired */
   expired: boolean;
-  /** Reset the inactivity timer (call on user activity) */
   resetTimer: () => void;
-  /** Force logout (call when user confirms or timeout expires) */
   forceLogout: () => Promise<void>;
 }
 
-/**
- * Admin session timeout hook — automatically logs out inactive admin users.
- * Shows a warning modal before timeout, allowing the user to extend their session.
- */
 export function useAdminSession(options: UseAdminSessionOptions = {}): UseAdminSessionResult {
   const {
-    timeoutMs = 15 * 60 * 1000,   // 15 minutes default
-    warningMs = 2 * 60 * 1000,     // 2 minutes warning
+    timeoutMs = 15 * 60 * 1000,
+    warningMs = 2 * 60 * 1000,
     adminOnly = true,
   } = options;
 
@@ -878,14 +878,12 @@ export function useAdminSession(options: UseAdminSessionOptions = {}): UseAdminS
     setRemainingMs(timeoutMs);
   }, [timeoutMs]);
 
-  // Only run for admin users (if adminOnly is true)
   const isAdmin = profile?.is_admin ?? false;
   const shouldEnforce = !adminOnly || isAdmin;
 
   useEffect(() => {
     if (!shouldEnforce || !user) return;
 
-    // Track user activity events
     const activityEvents = ['mousedown', 'keydown', 'scroll', 'touchstart', 'click'];
     const handleActivity = () => {
       lastActivityRef.current = Date.now();
@@ -896,20 +894,17 @@ export function useAdminSession(options: UseAdminSessionOptions = {}): UseAdminS
       window.addEventListener(event, handleActivity);
     });
 
-    // Check every second
     timerRef.current = setInterval(() => {
       const elapsed = Date.now() - lastActivityRef.current;
       const remaining = timeoutMs - elapsed;
 
       if (remaining <= 0) {
-        // Timeout expired
         setExpired(true);
         setShowWarning(false);
         setRemainingMs(0);
         if (timerRef.current) clearInterval(timerRef.current);
         forceLogout();
       } else if (remaining <= warningMs && !showWarning) {
-        // Show warning
         setShowWarning(true);
         setRemainingMs(remaining);
       } else {

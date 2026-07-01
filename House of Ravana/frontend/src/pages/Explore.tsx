@@ -155,32 +155,32 @@ function UserCard({ profile, onClick }: { profile: Profile; onClick: () => void 
 }
 
 // ─── Creation Card Component ─────────────────────────────────────────────────
-function CreationCard({ post, onAuthorClick, onPostClick }: { 
-  post: Post; 
+function CreationCard({ creation, onAuthorClick, onCreationClick }: { 
+  creation: Post; 
   onAuthorClick: (userId: string) => void; 
-  onPostClick: (postId: string) => void;
+  onCreationClick: (creationId: string) => void;
 }) {
   const [isHovered, setIsHovered] = useState(false);
-  const { liked, toggle: toggleLike } = useLike(post.id);
+  const { liked, toggle: toggleLike } = useLike(creation.id);
   
   return (
     <GlassCard 
       className="p-5 transition-all duration-300 cursor-pointer group"
       hover
-      onClick={() => onPostClick(post.id)}
+      onClick={() => onCreationClick(creation.id)}
     >
       <div className="flex items-start gap-3">
         <div 
           className="cursor-pointer relative"
-          onClick={(e) => { e.stopPropagation(); onAuthorClick(post.user_id); }}
+          onClick={(e) => { e.stopPropagation(); onAuthorClick(creation.user_id); }}
         >
           <div className="w-10 h-10 rounded-full overflow-hidden border border-cosmic-gold/30 transition-all duration-300 hover:border-cosmic-gold/60 hover:scale-105">
-            {post.profiles?.avatar_url ? (
-              <img src={post.profiles.avatar_url} className="w-full h-full object-cover" alt="" />
+            {creation.profiles?.avatar_url ? (
+              <img src={creation.profiles.avatar_url} className="w-full h-full object-cover" alt="" />
             ) : (
               <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-cosmic-terracotta/30 to-cosmic-gold/30">
                 <span className="font-orbitron text-sm font-bold text-cosmic-gold">
-                  {post.profiles?.username?.[0]?.toUpperCase()}
+                  {creation.profiles?.username?.[0]?.toUpperCase()}
                 </span>
               </div>
             )}
@@ -189,25 +189,25 @@ function CreationCard({ post, onAuthorClick, onPostClick }: {
         <div className="flex-1">
           <div className="flex items-center gap-2 mb-1 flex-wrap">
             <button 
-              onClick={(e) => { e.stopPropagation(); onAuthorClick(post.user_id); }}
+              onClick={(e) => { e.stopPropagation(); onAuthorClick(creation.user_id); }}
               className="font-orbitron text-sm font-semibold text-cosmic-text hover:text-cosmic-gold transition-colors flex items-center gap-1"
             >
-              {post.profiles?.display_name || post.profiles?.username}
-              {post.profiles?.is_verified && (
+              {creation.profiles?.display_name || creation.profiles?.username}
+              {creation.profiles?.is_verified && (
                 <Verified size={10} className="text-cosmic-gold" />
               )}
             </button>
-            <span className="text-cosmic-text/30 text-[10px]">@{(post.profiles?.username || '').slice(0, 12)}</span>
+            <span className="text-cosmic-text/30 text-[10px]">@{(creation.profiles?.username || '').slice(0, 12)}</span>
             <span className="text-cosmic-text/20">•</span>
-            <span className="text-cosmic-text/30 text-[10px] font-mono">{formatRelativeTime(post.created_at)}</span>
-            {(post.likes_count || 0) > 100 && (
+            <span className="text-cosmic-text/30 text-[10px] font-mono">{formatRelativeTime(creation.created_at)}</span>
+            {(creation.likes_count || 0) > 100 && (
               <span className="flex items-center gap-1 text-[9px] px-1.5 py-0.5 rounded-full bg-cosmic-gold/10 text-cosmic-gold">
                 <Flame size={8} /> Trending
               </span>
             )}
           </div>
           <p className={`text-cosmic-text/80 text-sm leading-relaxed transition-colors mb-3 ${isHovered ? 'text-cosmic-text' : ''}`}>
-            {post.content.slice(0, 280)}{post.content.length > 280 ? "…" : ""}
+            {creation.content.slice(0, 280)}{creation.content.length > 280 ? "…" : ""}
           </p>
           <div className="flex items-center gap-4 text-cosmic-text/40">
             <button 
@@ -215,11 +215,11 @@ function CreationCard({ post, onAuthorClick, onPostClick }: {
               onClick={(e) => { e.stopPropagation(); toggleLike(); }}
             >
               <Heart size={14} className={liked ? 'fill-current' : ''} />
-              <span>{post.likes_count || 0}</span>
+              <span>{creation.likes_count || 0}</span>
             </button>
             <button className="flex items-center gap-1.5 text-xs hover:text-cosmic-gold transition-all duration-300 hover:scale-110">
               <MessageCircle size={14} />
-              <span>{post.comments_count || 0}</span>
+              <span>{creation.comments_count || 0}</span>
             </button>
           </div>
         </div>
@@ -256,8 +256,8 @@ export default function Explore() {
 
   const categories = ["All", "Tech", "Art", "Music", "Gaming", "News", "Lifestyle"];
 
-  const { data: posts, isLoading: postsLoading } = useQuery({
-    queryKey: ["explore", "posts", sortBy],
+  const { data: creations, isLoading: creationsLoading } = useQuery({
+    queryKey: ["explore", "creations", sortBy],
     staleTime: 60_000,
     queryFn: async (): Promise<Post[]> => {
       let query = supabase
@@ -302,10 +302,10 @@ export default function Explore() {
     { tag: "Web3Social", posts: "2.9K", trend: "+28%", rank: 5 },
   ];
 
-  const filteredPosts = posts?.filter(post => 
+  const filteredCreations = creations?.filter(creation => 
     searchQuery === "" || 
-    post.content.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    post.profiles?.username?.toLowerCase().includes(searchQuery.toLowerCase())
+    creation.content.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    creation.profiles?.username?.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   return (
@@ -418,7 +418,7 @@ export default function Explore() {
             <GlassCard className="p-4 text-center">
               <Sparkles size={16} className="text-cosmic-gold mx-auto mb-2 opacity-60" />
               <p className="font-orbitron text-sm font-bold text-cosmic-text">
-                {posts?.length || 0}
+                {creations?.length || 0}
               </p>
               <p className="text-cosmic-text/30 text-[9px] font-mono">Creations available</p>
               <div className="mt-2 flex items-center justify-center gap-1">
@@ -463,11 +463,11 @@ export default function Explore() {
                   {sortBy === "trending" ? "Trending Creations" : sortBy === "latest" ? "Latest Creations" : "Top Creations"}
                 </span>
                 <span className="ml-auto text-cosmic-text/30 text-[8px] font-mono">
-                  {filteredPosts?.length || 0} results
+                  {filteredCreations?.length || 0} results
                 </span>
               </div>
 
-              {postsLoading ? (
+              {creationsLoading ? (
                 <div className="flex flex-col items-center justify-center py-16">
                   <div className="relative mb-4">
                     <div className="w-12 h-12 rounded-2xl glass-morphism flex items-center justify-center">
@@ -476,7 +476,7 @@ export default function Explore() {
                   </div>
                   <p className="text-cosmic-text/50 text-sm font-mono tracking-wider">Discovering creations...</p>
                 </div>
-              ) : filteredPosts?.length === 0 ? (
+              ) : filteredCreations?.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-16">
                   <div className="relative mb-4">
                     <div className="absolute inset-0 rounded-full bg-cosmic-gold/10 animate-pulse" />
@@ -487,19 +487,19 @@ export default function Explore() {
                 </div>
               ) : (
                 <div className="space-y-4">
-                  {filteredPosts?.map((post) => (
+                  {filteredCreations?.map((creation) => (
                     <CreationCard 
-                      key={post.id} 
-                      post={post} 
+                      key={creation.id} 
+                      creation={creation} 
                       onAuthorClick={(userId) => navigate(`/profile/${userId}`)}
-onPostClick={(postId) => navigate(`/create/${postId}`)}
+                      onCreationClick={(creationId) => navigate(`/create/${creationId}`)}
                     />
                   ))}
                 </div>
               )}
 
               {/* Load More Button */}
-              {filteredPosts && filteredPosts.length > 0 && (
+              {filteredCreations && filteredCreations.length > 0 && (
                 <div className="text-center mt-6 pt-4 border-t border-cosmic-gold/10">
                   <GlassButton variant="secondary" className="text-xs">
                     <Sparkles size={12} />

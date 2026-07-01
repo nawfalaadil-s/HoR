@@ -4,14 +4,14 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useState, useCallback } from "react";
-import { useCreatePost } from "@/hooks";
+import { useCreateCreation } from "@/hooks";
 import { Send, Globe, Shield, Lock, Accessibility, HelpCircle, AlertTriangle, FileText, Info, ScrollText, Image, LogOut } from "lucide-react";
 import type { Post } from "@/types";
 import type { ElementType } from "react";
 
 export type Section =
   | "messages" | "create" | "friends" | "groups" | "events" | "invite"
-  | "my-posts" | "drafts" | "saved" | "liked" | "bookmarks" | "albums" | "games"
+  | "my-creations" | "my-posts" | "drafts" | "saved" | "liked" | "bookmarks" | "albums" | "games"
   | "achievements" | "leaderboards" | "activity" | "recent" | "settings" | "language"
   | "privacy" | "security" | "accessibility" | "help" | "report" | "terms"
   | "privacy-policy" | "about";
@@ -46,7 +46,7 @@ const INFO_CONTENT: Record<string, { title: string; body: string }> = {
 function CreateSection() {
   const [content, setContent] = useState("");
   const [isDraft, setIsDraft]  = useState(false);
-  const { mutate, isPending }  = useCreatePost();
+  const { mutate, isPending }  = useCreateCreation();
   const navigate               = useNavigate();
 
   const submit = useCallback(() => {
@@ -186,6 +186,7 @@ export default function UserFlowPage({ section }: { section: Section }) {
 
   switch (section) {
     case "create":    return <CreateSection />;
+    case "my-creations":
     case "my-posts":  return <PostList queryKey="my-posts" userId={userId} isDraft={false} title="My Creations" emptyMsg="You haven't created anything yet." />;
     case "drafts":    return <PostList queryKey="drafts"   userId={userId} isDraft={true}  title="Drafts"   emptyMsg="No drafts saved." />;
     case "settings":  return <SettingsSection />;

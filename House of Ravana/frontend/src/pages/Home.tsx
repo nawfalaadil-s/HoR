@@ -1,6 +1,6 @@
 import { useState, useCallback, useRef, useEffect, memo } from "react";
 import { useAuth } from "@/contexts/AuthContext";
-import { useFeedPostsInfinite, useCreatePost, useLike, useBookmark, useFeedNewPostsCount, useFeedRealtime, FEED_FILTER_LABELS } from "@/hooks";
+import { useFeedCreationsInfinite, useCreateCreation, useLike, useBookmark, useFeedNewCreationsCount, useFeedRealtime, FEED_FILTER_LABELS } from "@/hooks";
 import type { FeedFilter } from "@/hooks";
 import { formatRelativeTime } from "@/lib/utils";
 import { Heart, MessageCircle, Bookmark, Image, Send, Flag, AlertTriangle, Sparkles, Star, RefreshCw, Compass } from "lucide-react";
@@ -296,7 +296,7 @@ const CreationCard = memo(function CreationCard({ post }: { post: Post }) {
       </article>
 
       {reporting && (
-        <ReportModal postId={post.id} onClose={() => setReporting(false)} />
+        <ReportModal creationId={post.id} onClose={() => setReporting(false)} />
       )}
     </>
   );
@@ -306,7 +306,7 @@ const CreationCard = memo(function CreationCard({ post }: { post: Post }) {
 const CreateCreation = memo(function CreateCreation() {
   const { profile } = useAuth();
   const [content, setContent] = useState("");
-  const { mutate, isPending } = useCreatePost();
+  const { mutate, isPending } = useCreateCreation();
 
   const submit = useCallback(() => {
     if (!content.trim()) return;
@@ -357,8 +357,8 @@ const CreateCreation = memo(function CreateCreation() {
 // ─── Page ─────────────────────────────────────────────────────────────────────
 export default function Home() {
   const [filter, setFilter] = useState<FeedFilter>("all");
-  const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage, refetch } = useFeedPostsInfinite(filter);
-  const { count: newPostsCount, reset: resetNewPosts } = useFeedNewPostsCount();
+  const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage, refetch } = useFeedCreationsInfinite(filter);
+  const { count: newCreationsCount, reset: resetNewCreations } = useFeedNewCreationsCount();
 
   // Activate realtime for creations/likes/comments
   useFeedRealtime();
@@ -367,8 +367,8 @@ export default function Home() {
 
   const handleRefresh = useCallback(() => {
     refetch();
-    resetNewPosts();
-  }, [refetch, resetNewPosts]);
+    resetNewCreations();
+  }, [refetch, resetNewCreations]);
 
   const handleFilterChange = useCallback((f: FeedFilter) => {
     setFilter(f);
@@ -416,7 +416,7 @@ export default function Home() {
             <CreateCreation />
             
             {/* New creations banner */}
-            <NewCreationsBanner count={newPostsCount} onRefresh={handleRefresh} />
+            <NewCreationsBanner count={newCreationsCount} onRefresh={handleRefresh} />
             
             {/* Loading state */}
             {isLoading && <FeedSkeleton />}

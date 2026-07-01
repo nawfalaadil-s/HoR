@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { 
   Sparkles, Plus, Heart, MessageCircle, Users,
   Lightbulb, Palette, Hammer, BookOpen, GraduationCap,
-  Swords, BookMarked, HandHeart, Users2, ChevronRight,
+  Swords, BookMarked, HandHeart, Music, Star,
   Search, Filter
 } from "lucide-react";
 import { MotionWrapper } from "@/components/MotionWrapper";
@@ -26,26 +26,26 @@ const CREATION_TYPE_CONFIG: Record<CreationType, {
     color: "text-yellow-400",
     bgColor: "from-yellow-500/10 to-yellow-400/10",
   },
-  artwork: {
+  story: {
+    icon: BookMarked,
+    label: "Story",
+    description: "Tell a tale worth sharing",
+    color: "text-purple-400",
+    bgColor: "from-purple-500/10 to-purple-400/10",
+  },
+  art: {
     icon: Palette,
-    label: "Artwork",
-    description: "Express yourself creatively",
+    label: "Art",
+    description: "Express yourself visually",
     color: "text-pink-400",
     bgColor: "from-pink-500/10 to-pink-400/10",
   },
-  project: {
-    icon: Hammer,
-    label: "Project",
-    description: "Build something tangible",
-    color: "text-cosmic-gold",
-    bgColor: "from-cosmic-gold/10 to-cosmic-terracotta/10",
-  },
-  journal: {
-    icon: BookOpen,
-    label: "Journal",
-    description: "Reflect on your journey",
-    color: "text-blue-400",
-    bgColor: "from-blue-500/10 to-blue-400/10",
+  music: {
+    icon: Music,
+    label: "Music",
+    description: "Share your melodies and rhythms",
+    color: "text-fuchsia-400",
+    bgColor: "from-fuchsia-500/10 to-fuchsia-400/10",
   },
   lesson: {
     icon: GraduationCap,
@@ -54,6 +54,13 @@ const CREATION_TYPE_CONFIG: Record<CreationType, {
     color: "text-green-400",
     bgColor: "from-green-500/10 to-green-400/10",
   },
+  project: {
+    icon: Hammer,
+    label: "Project",
+    description: "Build something tangible",
+    color: "text-cosmic-gold",
+    bgColor: "from-cosmic-gold/10 to-cosmic-terracotta/10",
+  },
   challenge: {
     icon: Swords,
     label: "Challenge",
@@ -61,22 +68,22 @@ const CREATION_TYPE_CONFIG: Record<CreationType, {
     color: "text-red-400",
     bgColor: "from-red-500/10 to-red-400/10",
   },
-  story: {
-    icon: BookMarked,
-    label: "Story",
-    description: "Tell a tale worth sharing",
-    color: "text-purple-400",
-    bgColor: "from-purple-500/10 to-purple-400/10",
+  dream: {
+    icon: Star,
+    label: "Dream",
+    description: "Share your visions and aspirations",
+    color: "text-indigo-400",
+    bgColor: "from-indigo-500/10 to-indigo-400/10",
   },
-  help_request: {
-    icon: HandHeart,
-    label: "Help Request",
-    description: "Ask for support from the community",
-    color: "text-cosmic-terracotta",
-    bgColor: "from-cosmic-terracotta/10 to-cosmic-gold/10",
+  journal: {
+    icon: BookOpen,
+    label: "Journal",
+    description: "Reflect on your journey",
+    color: "text-blue-400",
+    bgColor: "from-blue-500/10 to-blue-400/10",
   },
-  collaboration: {
-    icon: Users2,
+  collaboration_request: {
+    icon: Users,
     label: "Collaboration",
     description: "Propose working together",
     color: "text-cyan-400",
@@ -360,7 +367,7 @@ export default function Creations() {
               </button>
             </div>
             <p className="text-xs text-cosmic-text/60">
-              Every creation has purpose. Share ideas, art, projects, stories, and more.
+              Every creation has purpose. Share ideas, stories, art, music, lessons, projects, challenges, dreams, journals, and collaboration requests.
             </p>
           </div>
           
@@ -418,7 +425,7 @@ export default function Creations() {
                 No creations yet
               </h3>
               <p className="text-sm text-cosmic-text/60 mb-6">
-                Start creating something meaningful. Every idea, artwork, or project matters.
+                Start creating something meaningful. Every idea, art, story, or project matters.
               </p>
               <button 
                 onClick={() => setShowCreateModal(true)}

@@ -17,7 +17,7 @@ import {
   Users,
   Zap,
 } from "lucide-react";
-import { useProfile, useUserPosts, useFollow, useUserAchievements } from "@/hooks";
+import { useProfile, useUserCreations, useFollow, useUserAchievements } from "@/hooks";
 import { useAuth } from "@/contexts/AuthContext";
 import { formatRelativeTime } from "@/lib/utils";
 import ReportModal from "@/components/ReportModal";
@@ -51,7 +51,7 @@ export default function UserProfile() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { data: profile, isLoading } = useProfile(userId);
-  const { data: posts } = useUserPosts(userId);
+  const { data: creations } = useUserCreations(userId);
   const { data: achievements } = useUserAchievements(userId);
   const { isFollowing, toggle, busy } = useFollow(userId);
   const [reporting, setReporting] = useState(false);
@@ -63,26 +63,26 @@ export default function UserProfile() {
     const score =
       (profile.followers_count || 0) * 7 +
       (profile.posts_count || 0) * 18 +
-      (posts?.reduce((sum, post) => sum + (post.likes_count || 0) + (post.comments_count || 0) * 2, 0) || 0);
+      (creations?.reduce((sum, creation) => sum + (creation.likes_count || 0) + (creation.comments_count || 0) * 2, 0) || 0);
     return {
       score,
       tier: reputationTiers.find((tier) => score >= tier.min) || reputationTiers[3],
     };
-  }, [posts, profile]);
+  }, [creations, profile]);
 
   const timeline = useMemo(() => {
-    const postEvents =
-      posts?.slice(0, 4).map((post) => ({
-        title: post.is_removed ? "A dispatch was moderated" : "Published a new dispatch",
-        meta: formatRelativeTime(post.created_at),
-        body: post.is_removed
+    const creationEvents =
+      creations?.slice(0, 4).map((creation) => ({
+        title: creation.is_removed ? "A dispatch was moderated" : "Published a new dispatch",
+        meta: formatRelativeTime(creation.created_at),
+        body: creation.is_removed
           ? "This moment is retained for transparency while the content remains hidden."
-          : post.content.slice(0, 120),
-        icon: post.is_removed ? Shield : Radio,
+          : creation.content.slice(0, 120),
+        icon: creation.is_removed ? Shield : Radio,
       })) || [];
 
     if (profile) {
-      postEvents.push({
+      creationEvents.push({
         title: "Entered the House",
         meta: new Date(profile.created_at).toLocaleDateString("en-IN", {
           month: "short",
@@ -94,8 +94,8 @@ export default function UserProfile() {
       });
     }
 
-    return postEvents;
-  }, [posts, profile]);
+    return creationEvents;
+  }, [creations, profile]);
 
   if (isLoading) {
     return (
@@ -218,7 +218,7 @@ export default function UserProfile() {
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
           {[
-            { label: "Posts", value: profile.posts_count, icon: Radio },
+            { label: "Creations", value: profile.posts_count, icon: Radio },
             { label: "Followers", value: profile.followers_count, icon: Users },
             { label: "Following", value: profile.following_count, icon: Star },
             { label: "Engagement", value: `${engagement}%`, icon: TrendingUp },
@@ -296,32 +296,32 @@ export default function UserProfile() {
                   <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-cosmic-gold">Dispatches</p>
                   <h2 className="font-orbitron text-xl text-cosmic-text mt-1">Profile feed</h2>
                 </div>
-                <span className="text-xs font-mono text-cosmic-text/35">{posts?.length || 0} live</span>
+                <span className="text-xs font-mono text-cosmic-text/35">{creations?.length || 0} live</span>
               </div>
               <div className="space-y-3">
-                {!posts?.length && (
-                  <p className="text-cosmic-text/45 text-sm text-center py-8">No posts yet.</p>
+                {!creations?.length && (
+                  <p className="text-cosmic-text/45 text-sm text-center py-8">No creations yet.</p>
                 )}
-                {posts?.map((post: Post) => (
-                  <div key={post.id} className="rounded-2xl border border-cosmic-gold/10 bg-cosmic-space/30 p-4 text-sm transition-all duration-300 hover:border-cosmic-gold/25 hover:bg-white/[0.035]">
-                    {post.is_removed ? (
+                {creations?.map((creation: Post) => (
+                  <div key={creation.id} className="rounded-2xl border border-cosmic-gold/10 bg-cosmic-space/30 p-4 text-sm transition-all duration-300 hover:border-cosmic-gold/25 hover:bg-white/[0.035]">
+                    {creation.is_removed ? (
                       <p className="text-cosmic-text/45 italic text-xs">
-                        This post was removed for violating community guidelines.
+                        This creation was removed for violating community guidelines.
                       </p>
                     ) : (
                       <>
-                        <p className="leading-relaxed mb-3 text-cosmic-text/75">{post.content}</p>
-                        {post.image_url && (
-                          <img src={post.image_url} alt="" className="w-full rounded-2xl object-cover max-h-64 mb-3 border border-cosmic-gold/15" />
+                        <p className="leading-relaxed mb-3 text-cosmic-text/75">{creation.content}</p>
+                        {creation.image_url && (
+                          <img src={creation.image_url} alt="" className="w-full rounded-2xl object-cover max-h-64 mb-3 border border-cosmic-gold/15" />
                         )}
                         <div className="flex items-center gap-4 text-cosmic-text/40 text-xs">
                           <span className="flex items-center gap-1">
-                            <Heart size={13} aria-hidden="true" /> {post.likes_count}
+                            <Heart size={13} aria-hidden="true" /> {creation.likes_count}
                           </span>
                           <span className="flex items-center gap-1">
-                            <MessageCircle size={13} aria-hidden="true" /> {post.comments_count || 0}
+                            <MessageCircle size={13} aria-hidden="true" /> {creation.comments_count || 0}
                           </span>
-                          <span>{formatRelativeTime(post.created_at)}</span>
+                          <span>{formatRelativeTime(creation.created_at)}</span>
                         </div>
                       </>
                     )}
@@ -342,7 +342,7 @@ export default function UserProfile() {
                 </div>
               </div>
               <div className="p-5 space-y-3">
-                {["Invite to innovation roundtables", "Recommend for trusted discussions", "Boost posts with high reply quality"].map((item) => (
+                {["Invite to innovation roundtables", "Recommend for trusted discussions", "Boost creations with high reply quality"].map((item) => (
                   <div key={item} className="flex items-center justify-between gap-3 rounded-xl border border-cosmic-gold/10 bg-white/[0.025] px-3 py-2">
                     <span className="text-sm text-cosmic-text/65">{item}</span>
                     <ChevronRight size={14} className="text-cosmic-gold" />

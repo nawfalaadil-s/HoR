@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 import {
   useAdminReports, useModerationLog, useBanUser,
-  useUnbanUser, useRemovePost, useUpdateReport,
+  useUnbanUser, useRemoveCreation, useUpdateReport,
   useAdminAnalytics, useAdminSession,
 } from "@/hooks";
 import type { Profile, Post, Report, ReportStatus } from "@/types";
@@ -206,7 +206,7 @@ createPage.reset();
 
   const banUser      = useBanUser();
   const unbanUser    = useUnbanUser();
-  const removePost   = useRemovePost();
+  const removeCreation   = useRemoveCreation();
   const updateReport = useUpdateReport();
 
   // Refresh only the active tab's queries
@@ -352,7 +352,7 @@ createPage.reset();
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
             {[
               { label: "Correspondents", val: liveUsers, icon: Users, delta: "+12.8%" },
-              { label: "Dispatches", val: livePosts, icon: FileText, delta: "+8.4%" },
+              { label: "Creations", val: livePosts, icon: FileText, delta: "+8.4%" },
               { label: "Unread Notifs", val: liveNotifications, icon: ScrollText, delta: "Live" },
               { label: "Pending Reports", val: liveReports, icon: AlertTriangle, delta: liveReports > 0 ? "Review" : "Clear" },
             ].map(({ label, val, icon: Icon, delta }) => (
@@ -576,7 +576,7 @@ createPage.reset();
                         <div className="grid grid-cols-3 gap-2 text-center">
                           <div className="rounded-lg border border-cosmic-gold/10 bg-white/[0.02] p-2">
                             <p className="font-orbitron text-sm text-cosmic-text">{u.posts_count ?? 0}</p>
-                            <p className="text-[9px] font-mono text-cosmic-text/40 uppercase">Posts</p>
+                            <p className="text-[9px] font-mono text-cosmic-text/40 uppercase">Creations</p>
                           </div>
                           <div className="rounded-lg border border-cosmic-gold/10 bg-white/[0.02] p-2">
                             <p className="font-orbitron text-sm text-cosmic-text">{u.followers_count ?? 0}</p>
@@ -701,11 +701,11 @@ createPage.reset();
           {tab === "dispatches" && (
             <div className="cosmic-card p-0">
               {postsLoading ? (
-                <div className="py-8 text-center text-cosmic-text/40">Loading dispatches...</div>
+                <div className="py-8 text-center text-cosmic-text/40">Loading creations...</div>
               ) : postsError ? (
-                <div className="py-8 text-center text-cosmic-terracotta">Failed to load dispatches.</div>
+                <div className="py-8 text-center text-cosmic-terracotta">Failed to load creations.</div>
               ) : posts?.length === 0 ? (
-                <div className="py-8 text-center text-cosmic-text/40">No dispatches found.</div>
+                <div className="py-8 text-center text-cosmic-text/40">No creations found.</div>
               ) : (
                 <>
                   {/* Mobile card view */}
@@ -737,7 +737,7 @@ createPage.reset();
                               onClick={() => setConfirmAction({ type: 'remove', targetId: p.id })}
                               className="text-sm px-4 py-2 rounded-lg border border-cosmic-terracotta/50 text-cosmic-terracotta hover:bg-cosmic-terracotta/10 transition-all min-h-[44px] flex items-center justify-center"
                             >
-                              Remove Post
+                              Remove Creation
                             </button>
                           ) : (
                             <span className="text-xs text-cosmic-text/40 py-2">Removed</span>
@@ -780,7 +780,7 @@ createPage.reset();
                   </div>
                 </>
               )}
-              <PaginationControls page={postPage.page} onPrev={postPage.prev} onNext={postPage.next} label="dispatches" />
+              <PaginationControls page={postPage.page} onPrev={postPage.prev} onNext={postPage.next} label="creations" />
             </div>
           )}
 
@@ -803,7 +803,7 @@ createPage.reset();
                           <span className={`text-[10px] px-2 py-0.5 rounded border ${REPORT_STATUS_STYLE[r.status]}`}>{r.status}</span>
                         </div>
                         <div className="text-sm text-cosmic-text/60">
-                          {r.reported_post_id && <span>Post: "{(r.post?.content ?? '').slice(0,60)}…"</span>}
+                          {r.reported_post_id && <span>Creation: "{(r.post?.content ?? '').slice(0,60)}…"</span>}
                           {r.reported_user_id && <span>User: @{r.user?.username}{r.user?.is_banned && <span className="ml-2 text-cosmic-terracotta">BANNED</span>}</span>}
                           {r.reported_comment_id && <span>Comment</span>}
                         </div>
@@ -823,7 +823,7 @@ createPage.reset();
                             <button onClick={() => setConfirmAction({ type: 'ban', targetId: r.reported_user_id!, targetName: r.user?.username })} className="text-xs px-2 py-1 rounded bg-cosmic-terracotta/20 text-cosmic-terracotta border border-cosmic-terracotta/30">Ban User</button>
                           )}
                           {r.reported_post_id && r.status === "reviewing" && (
-                            <button onClick={() => setConfirmAction({ type: 'remove', targetId: r.reported_post_id! })} className="text-xs px-2 py-1 rounded bg-cosmic-terracotta/20 text-cosmic-terracotta border border-cosmic-terracotta/30">Remove Post</button>
+                            <button onClick={() => setConfirmAction({ type: 'remove', targetId: r.reported_post_id! })} className="text-xs px-2 py-1 rounded bg-cosmic-terracotta/20 text-cosmic-terracotta border border-cosmic-terracotta/30">Remove Creation</button>
                           )}
                         </div>
                       </div>
@@ -848,7 +848,7 @@ createPage.reset();
                           <tr key={r.id} className="border-b border-cosmic-gold/10 hover:bg-cosmic-gold/5 transition-colors">
                             <td className="py-3 px-4 font-mono text-xs text-cosmic-text/40 whitespace-nowrap">@{r.reporter?.username}</td>
                             <td className="py-3 px-4 text-sm text-cosmic-text/60">
-                              {r.reported_post_id && <span>Post: "{(r.post?.content ?? '').slice(0,40)}…"</span>}
+                              {r.reported_post_id && <span>Creation: "{(r.post?.content ?? '').slice(0,40)}…"</span>}
                               {r.reported_user_id && <span>User: @{r.user?.username}{r.user?.is_banned && <span className="ml-2 text-cosmic-terracotta">BANNED</span>}</span>}
                               {r.reported_comment_id && <span>Comment</span>}
                             </td>
@@ -868,7 +868,7 @@ createPage.reset();
                                   <button onClick={() => setConfirmAction({ type: 'ban', targetId: r.reported_user_id!, targetName: r.user?.username })} className="text-xs px-2 py-1 rounded bg-cosmic-terracotta/20 text-cosmic-terracotta border border-cosmic-terracotta/30">Ban User</button>
                                 )}
                                 {r.reported_post_id && r.status === "reviewing" && (
-                                  <button onClick={() => setConfirmAction({ type: 'remove', targetId: r.reported_post_id! })} className="text-xs px-2 py-1 rounded bg-cosmic-terracotta/20 text-cosmic-terracotta border border-cosmic-terracotta/30">Remove Post</button>
+                                  <button onClick={() => setConfirmAction({ type: 'remove', targetId: r.reported_post_id! })} className="text-xs px-2 py-1 rounded bg-cosmic-terracotta/20 text-cosmic-terracotta border border-cosmic-terracotta/30">Remove Creation</button>
                                 )}
                               </div>
                             </td>
@@ -982,10 +982,10 @@ createPage.reset();
                   {[
                     "Review pending reports in the Reports tab daily.",
                     "Ban users who repeatedly violate community guidelines.",
-                    "Remove posts containing spam, hate speech, or adult content.",
+                    "Remove creations containing spam, hate speech, or adult content.",
                     "All moderation actions are logged in the Mod Log for accountability.",
                     "Banned users see a suspension screen and cannot access the platform.",
-                    "Removed posts show a tombstone to other users — not deleted from DB.",
+                    "Removed creations show a tombstone to other users — not deleted from DB.",
                   ].map((item, i) => (
                     <div key={i} className="flex gap-2 text-sm border-b border-cosmic-gold/10 pb-2">
                       <span className="text-cosmic-gold">✦</span>
@@ -1014,7 +1014,7 @@ createPage.reset();
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm px-4">
           <div className="bg-cosmic-space border border-cosmic-gold/20 rounded-xl p-6 max-w-md w-full shadow-2xl">
             <h3 className="font-orbitron text-xl text-cosmic-text mb-4">
-              {confirmAction.type === 'ban' ? `Ban User ${confirmAction.targetName ? `@${confirmAction.targetName}` : ''}` : 'Remove Post'}
+              {confirmAction.type === 'ban' ? `Ban User ${confirmAction.targetName ? `@${confirmAction.targetName}` : ''}` : 'Remove Creation'}
             </h3>
             <p className="text-sm text-cosmic-text/60 mb-4">
               Please provide a reason for this action.
@@ -1042,7 +1042,7 @@ createPage.reset();
                   if (confirmAction.type === 'ban') {
                     banUser.mutate({ userId: confirmAction.targetId, reason: confirmReason || "Violation of guidelines" });
                   } else if (confirmAction.type === 'remove') {
-                    removePost.mutate({ postId: confirmAction.targetId, reason: confirmReason || "Violation of guidelines" });
+                    removeCreation.mutate({ creationId: confirmAction.targetId, reason: confirmReason || "Violation of guidelines" });
                   }
                   setConfirmAction(null);
                   setConfirmReason("");

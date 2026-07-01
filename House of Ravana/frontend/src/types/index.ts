@@ -16,7 +16,7 @@ export interface Profile {
   ban_reason:       string | null;
   followers_count:  number;
   following_count:  number;
-  posts_count:  number;
+  posts_count:      number;
   xp:               number;    // ← XP system
   level:            number;    // ← Level system
   created_at:       string;
@@ -179,14 +179,15 @@ export type RelationshipType =
 
 export type CreationType =
   | "idea"
-  | "artwork"
-  | "project"
-  | "journal"
-  | "lesson"
-  | "challenge"
   | "story"
-  | "help_request"
-  | "collaboration";
+  | "art"
+  | "music"
+  | "lesson"
+  | "project"
+  | "challenge"
+  | "dream"
+  | "journal"
+  | "collaboration_request";
 
 export type QuestStatus = "active" | "completed" | "abandoned";
 export type QuestDifficulty = "easy" | "medium" | "hard" | "epic";
@@ -301,4 +302,146 @@ export interface GuildMembership {
   role:       string;
   joined_at:  string;
   guild?: Pick<Guild, "id" | "name" | "description" | "icon" | "member_count">;
+}
+
+// ─── Living World Types ─────────────────────────────────────────────────────────
+
+export type Season = "spring" | "summer" | "autumn" | "winter";
+export type WorldTime = "dawn" | "morning" | "afternoon" | "evening" | "night" | "midnight";
+
+export interface WorldState {
+  current_season: Season;
+  current_weather: string;
+  world_time: WorldTime;
+  active_festival: Festival | null;
+  global_events: KingdomEvent[];
+  world_mood: "peaceful" | "celebratory" | "mysterious" | "adventurous" | "contemplative";
+}
+
+export interface Festival {
+  id: string;
+  name: string;
+  description: string;
+  season: Season;
+  start_date: string;
+  end_date: string;
+  activities: FestivalActivity[];
+  rewards: string[];
+  is_active: boolean;
+}
+
+export interface FestivalActivity {
+  id: string;
+  name: string;
+  description: string;
+  type: "quest" | "game" | "gathering" | "creation" | "discovery";
+  requirements: string[];
+  rewards: string[];
+  participants: number;
+  max_participants: number;
+}
+
+export interface WorldQuest {
+  id: string;
+  title: string;
+  description: string;
+  type: "world" | "guild" | "personal" | "collaborative";
+  difficulty: QuestDifficulty;
+  objectives: QuestObjective[];
+  rewards: QuestReward[];
+  participants: string[];
+  max_participants: number;
+  deadline: string;
+  status: "available" | "active" | "completed" | "expired";
+  created_at: string;
+}
+
+export interface QuestObjective {
+  id: string;
+  description: string;
+  type: "create" | "explore" | "connect" | "learn" | "help";
+  target: number;
+  current: number;
+}
+
+export interface QuestReward {
+  type: "xp" | "badge" | "title" | "item" | "reputation";
+  value: string | number;
+  description: string;
+}
+
+export interface HiddenDiscovery {
+  id: string;
+  title: string;
+  description: string;
+  location: string;
+  requirements: string[];
+  rewards: QuestReward[];
+  discovered_by: string[];
+  rarity: "common" | "rare" | "epic" | "legendary";
+  seasonal: boolean;
+}
+
+export interface CollaborativeAdventure {
+  id: string;
+  title: string;
+  description: string;
+  participants_needed: number;
+  current_participants: string[];
+  duration_hours: number;
+  phases: AdventurePhase[];
+  rewards: QuestReward[];
+  status: "recruiting" | "in_progress" | "completed";
+}
+
+export interface AdventurePhase {
+  id: string;
+  name: string;
+  description: string;
+  tasks: string[];
+  completed_by: string[];
+}
+
+export interface MemberSanctuary {
+  user_id: string;
+  personal_season: Season;
+  mood_theme: string;
+  active_quests: string[];
+  friendships: string[];
+  guild_affiliations: string[];
+  milestones: string[];
+  discoveries: string[];
+  custom_elements: SanctuaryElement[];
+  last_visited: string;
+}
+
+export interface SanctuaryElement {
+  id: string;
+  type: "plant" | "creature" | "structure" | "artifact" | "memory";
+  name: string;
+  description: string;
+  acquired_at: string;
+  position: { x: number; y: number };
+}
+
+export interface Recommendation {
+  id: string;
+  type: "person" | "project" | "guild" | "quest" | "learning" | "collaboration";
+  title: string;
+  description: string;
+  reason: string;
+  match_score: number;
+  action_route: string;
+  metadata?: Record<string, any>;
+}
+
+export interface UserPreferences {
+  user_id: string;
+  interests: string[];
+  goals: string[];
+  preferred_activities: string[];
+  social_preference: "solo" | "small_group" | "large_group";
+  learning_style: string[];
+  availability: string;
+  mood_history: { mood: string; timestamp: string }[];
 }

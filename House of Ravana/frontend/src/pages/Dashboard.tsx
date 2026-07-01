@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { useDashboardActivityStats, useFeedPosts, useFeedRealtime, useLike, useNotifications, useTrendingTopics, useUserAchievements, useAllAchievements, useLeaderboard } from "@/hooks";
+import { useDashboardActivityStats, useFeedCreations, useFeedRealtime, useLike, useNotifications, useTrendingTopics, useUserAchievements, useAllAchievements, useLeaderboard } from "@/hooks";
 import { formatRelativeTime } from "@/lib/utils";
 import type { Post } from "@/types";
 import { MotionWrapper } from "@/components/MotionWrapper";
@@ -63,7 +63,7 @@ function TrendingTopic({ topic, posts, trend }: { topic: string; posts: string; 
         <TrendingUp size={12} className={`transition-all duration-300 ${isHovered ? 'text-cosmic-gold rotate-12' : 'text-cosmic-text/30'}`} />
         <div>
           <p className="font-orbitron text-xs font-semibold text-cosmic-text">#{topic}</p>
-          <p className="text-cosmic-text/30 text-[9px]">{posts} posts</p>
+          <p className="text-cosmic-text/30 text-[9px]">{posts} creations</p>
         </div>
       </div>
       <span className={`text-[9px] font-mono transition-all duration-300 ${isHovered ? 'text-cosmic-gold' : 'text-cosmic-text/30'}`}>
@@ -118,23 +118,23 @@ function NotificationItem({ icon: Icon, message, time, isRead, onClick }: { icon
   );
 }
 
-// ─── Mini Post ─────────────────────────────────────────────────────────────────
-function MiniPost({ post, index, onAuthorClick }: {
-  post: Post;
+// ─── Mini Creation ─────────────────────────────────────────────────────────────
+function MiniCreation({ creation, index, onAuthorClick }: {
+  creation: Post;
   index: number;
   onAuthorClick: (userId: string) => void;
 }) {
   const [isHovered, setIsHovered] = useState(false);
   const navigate = useNavigate();
-  const { liked, toggle: toggleLike } = useLike(post.id);
-  const sharePost = useCallback(async () => {
-    const url = `${window.location.origin}/profile/${post.user_id}`;
+  const { liked, toggle: toggleLike } = useLike(creation.id);
+  const shareCreation = useCallback(async () => {
+    const url = `${window.location.origin}/profile/${creation.user_id}`;
     if (navigator.share) {
-      await navigator.share({ title: "House of Ravana dispatch", text: post.content.slice(0, 120), url });
+      await navigator.share({ title: "House of Ravana dispatch", text: creation.content.slice(0, 120), url });
     } else {
       await navigator.clipboard?.writeText(url);
     }
-  }, [post.content, post.user_id]);
+  }, [creation.content, creation.user_id]);
 
   return (
     <div
@@ -150,33 +150,33 @@ function MiniPost({ post, index, onAuthorClick }: {
         </div>
       )}
       <h3 className={`font-orbitron font-bold text-cosmic-text mb-2 transition-colors ${isHovered ? 'text-cosmic-gold' : ''} ${index === 0 ? 'text-lg' : 'text-base'}`}>
-        {post.content.slice(0, 80)}{post.content.length > 80 ? "…" : ""}
+        {creation.content.slice(0, 80)}{creation.content.length > 80 ? "…" : ""}
       </h3>
-      {index === 0 && post.content.length > 80 && (
+      {index === 0 && creation.content.length > 80 && (
         <p className="text-cosmic-text/50 text-xs italic mb-2">
-          {post.content.slice(80, 180)}{post.content.length > 180 ? "…" : ""}
+          {creation.content.slice(80, 180)}{creation.content.length > 180 ? "…" : ""}
         </p>
       )}
-      {post.image_url && (
-        <img src={post.image_url} alt="" loading="lazy" className="mb-3 max-h-56 w-full rounded-xl object-cover border border-cosmic-gold/10" />
+      {creation.image_url && (
+        <img src={creation.image_url} alt="" loading="lazy" className="mb-3 max-h-56 w-full rounded-xl object-cover border border-cosmic-gold/10" />
       )}
       <div className="flex items-center gap-3 text-[10px] text-cosmic-text/40">
-        {post.profiles?.avatar_url && (
-          <img src={post.profiles.avatar_url} alt="" loading="lazy" className="h-5 w-5 rounded-full object-cover" />
+        {creation.profiles?.avatar_url && (
+          <img src={creation.profiles.avatar_url} alt="" loading="lazy" className="h-5 w-5 rounded-full object-cover" />
         )}
-        <span>By <button onClick={() => onAuthorClick(post.user_id)} className="underline hover:text-cosmic-gold transition-colors">
-          {post.profiles?.display_name || post.profiles?.username}
+        <span>By <button onClick={() => onAuthorClick(creation.user_id)} className="underline hover:text-cosmic-gold transition-colors">
+          {creation.profiles?.display_name || creation.profiles?.username}
         </button></span>
         <span>·</span>
-        <span>{formatRelativeTime(post.created_at)}</span>
+        <span>{formatRelativeTime(creation.created_at)}</span>
         <span>·</span>
         <button onClick={() => toggleLike()} className={`flex items-center gap-1 hover:text-cosmic-terracotta transition-colors ${liked ? "text-cosmic-terracotta" : ""}`}>
-          <Heart size={10} className={liked ? "fill-current" : ""} /> {post.likes_count}
+          <Heart size={10} className={liked ? "fill-current" : ""} /> {creation.likes_count}
         </button>
-        <button onClick={() => navigate(`/profile/${post.user_id}`)} className="flex items-center gap-1 hover:text-cosmic-gold transition-colors">
-          <MessageSquare size={10} /> {post.comments_count}
+        <button onClick={() => navigate(`/profile/${creation.user_id}`)} className="flex items-center gap-1 hover:text-cosmic-gold transition-colors">
+          <MessageSquare size={10} /> {creation.comments_count}
         </button>
-        <button onClick={sharePost} className="hover:text-cosmic-gold transition-colors" aria-label="Share post">
+        <button onClick={shareCreation} className="hover:text-cosmic-gold transition-colors" aria-label="Share creation">
           <Share2 size={10} />
         </button>
       </div>
@@ -251,28 +251,28 @@ function QuestCard({ label, current, target, icon: Icon, unit }: { label: string
 }
 
 // ─── Dispatch Mini ─────────────────────────────────────────────────────────────
-function DispatchMini({ post, onAuthorClick }: { post: Post; onAuthorClick: (id: string) => void }) {
-  const { liked, toggle: toggleLike } = useLike(post.id);
+function DispatchMini({ creation, onAuthorClick }: { creation: Post; onAuthorClick: (id: string) => void }) {
+  const { liked, toggle: toggleLike } = useLike(creation.id);
   return (
     <div className="flex items-start gap-3 py-3 border-b border-cosmic-gold/5 last:border-0">
       <div className="w-7 h-7 rounded-full shrink-0 overflow-hidden ring-1 ring-cosmic-gold/20 bg-gradient-to-br from-cosmic-terracotta/30 to-cosmic-gold/30">
-        {post.profiles?.avatar_url
-          ? <img src={post.profiles.avatar_url} className="w-full h-full object-cover" alt="" />
+        {creation.profiles?.avatar_url
+          ? <img src={creation.profiles.avatar_url} className="w-full h-full object-cover" alt="" />
           : <div className="w-full h-full flex items-center justify-center text-cosmic-gold text-[10px] font-bold">
-              {post.profiles?.username?.[0]?.toUpperCase()}
+              {creation.profiles?.username?.[0]?.toUpperCase()}
             </div>
         }
       </div>
       <div className="flex-1 min-w-0">
-        <p className="text-xs text-cosmic-text/70 leading-relaxed line-clamp-2">{post.content}</p>
+        <p className="text-xs text-cosmic-text/70 leading-relaxed line-clamp-2">{creation.content}</p>
         <div className="flex items-center gap-3 mt-1">
-          <button onClick={() => onAuthorClick(post.user_id)} className="text-[9px] font-mono text-cosmic-text/30 hover:text-cosmic-gold transition-colors">
-            @{post.profiles?.username}
+          <button onClick={() => onAuthorClick(creation.user_id)} className="text-[9px] font-mono text-cosmic-text/30 hover:text-cosmic-gold transition-colors">
+            @{creation.profiles?.username}
           </button>
           <span className="text-[8px] text-cosmic-text/20">•</span>
-          <span className="text-[8px] text-cosmic-text/20">{formatRelativeTime(post.created_at)}</span>
+          <span className="text-[8px] text-cosmic-text/20">{formatRelativeTime(creation.created_at)}</span>
           <button onClick={() => toggleLike()} className={`flex items-center gap-1 text-[9px] transition-colors ${liked ? "text-cosmic-terracotta" : "text-cosmic-text/20 hover:text-cosmic-terracotta"}`}>
-            <Heart size={9} className={liked ? "fill-current" : ""} /> {post.likes_count}
+            <Heart size={9} className={liked ? "fill-current" : ""} /> {creation.likes_count}
           </button>
         </div>
       </div>
@@ -324,7 +324,7 @@ export default function Dashboard() {
   const location = useLocation();
   const qc = useQueryClient();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { data: posts, isLoading, isError, error, refetch, isFetching } = useFeedPosts();
+  const { data: creations, isLoading, isError, error, refetch, isFetching } = useFeedCreations();
   const { data: activityStats } = useDashboardActivityStats(profile?.user_id);
   const { data: trendingTopics = [] } = useTrendingTopics();
   const { data: notificationRows = [], unreadCount, markAllRead } = useNotifications();
@@ -404,12 +404,12 @@ export default function Dashboard() {
     const verb = notification.type === "follow"
       ? "started following you"
       : notification.type === "comment"
-        ? "commented on your post"
+        ? "commented on your creation"
         : notification.type === "mention"
           ? "mentioned you"
           : notification.type === "friend_request"
             ? "sent a friend request"
-            : "liked your post";
+            : "liked your creation";
     return {
       icon,
       message: `${actor} ${verb}`,
@@ -420,7 +420,7 @@ export default function Dashboard() {
   });
 
   const quickActions = [
-    { icon: FileText, label: "Write Post", path: "/create", color: "from-cosmic-terracotta to-cosmic-gold" },
+    { icon: FileText, label: "Create", path: "/create", color: "from-cosmic-terracotta to-cosmic-gold" },
     { icon: Camera, label: "Upload Photo", path: "/settings/profile", color: "from-cosmic-gold to-cosmic-terracotta" },
     { icon: Music, label: "Add Music", path: "/music", color: "from-cosmic-terracotta/70 to-cosmic-gold/70" },
     { icon: Users, label: "Invite Friends", path: "/invite", color: "from-cosmic-gold/70 to-cosmic-terracotta/70" },
@@ -447,16 +447,16 @@ export default function Dashboard() {
   const setupItems = [
     { label: "Add a profile photo", done: hasAvatar },
     { label: "Write your bio", done: hasBio },
-    { label: "Publish your first post", done: hasPosts },
+    { label: "Create your first creation", done: hasPosts },
     { label: "Get your first follower", done: hasFollowers },
   ];
   const setupDone = setupItems.filter((s) => s.done).length;
   const showGettingStarted = setupDone < setupItems.length;
 
   // ─── Daily featured content ──────────────────────────────────────────────────
-  const featuredPost = (posts ?? []).reduce<Post | null>((best, post) => {
-    if (!best) return post;
-    return (post.likes_count ?? 0) > (best.likes_count ?? 0) ? post : best;
+  const featuredCreation = (creations ?? []).reduce<Post | null>((best, creation) => {
+    if (!best) return creation;
+    return (creation.likes_count ?? 0) > (best.likes_count ?? 0) ? creation : best;
   }, null);
 
   const today = new Date().toLocaleDateString("en-IN", {
@@ -658,7 +658,7 @@ export default function Dashboard() {
                     </p>
                     <div className="flex gap-2 mt-4">
                       <GlassButton variant="gradient" onClick={() => goTo("/create")} className="text-xs py-1.5">
-                        <FileText size={12} /> Write Post
+                        <FileText size={12} /> Create
                       </GlassButton>
                       <GlassButton variant="secondary" onClick={() => goTo("/explore")} className="text-xs py-1.5">
                         <Compass size={12} /> Explore
@@ -697,14 +697,14 @@ export default function Dashboard() {
                 </GlassCard>
               )}
 
-              {/* Featured Post */}
-              {featuredPost && (
+              {/* Featured Creation */}
+              {featuredCreation && (
                 <GlassCard className="p-5" glow>
                   <div className="flex items-center gap-2 mb-3 pb-2 border-b border-cosmic-gold/10">
                     <Star size={12} className="text-cosmic-gold" />
                     <span className="font-orbitron text-[9px] tracking-wider text-cosmic-gold uppercase">Featured Dispatch</span>
                   </div>
-                  <MiniPost post={featuredPost} index={0} onAuthorClick={onAuthorClick} />
+                  <MiniCreation creation={featuredCreation} index={0} onAuthorClick={onAuthorClick} />
                 </GlassCard>
               )}
 
@@ -720,7 +720,7 @@ export default function Dashboard() {
                         <span className="text-[9px] font-mono text-cosmic-gold/60 animate-pulse">Refreshing…</span>
                       )}
                       <button
-                        onClick={() => { qc.invalidateQueries({ queryKey: ["posts"] }); refetch(); }}
+                        onClick={() => { qc.invalidateQueries({ queryKey: ["creations"] }); refetch(); }}
                         className="text-cosmic-text/30 hover:text-cosmic-gold transition-colors"
                         aria-label="Refresh feed"
                       >
@@ -735,17 +735,17 @@ export default function Dashboard() {
                       Try again
                     </button>
                   </div>
-                ) : !posts || posts.length === 0 ? (
+                ) : !creations || creations.length === 0 ? (
                   <div className="text-center py-8">
                     <p className="text-cosmic-text/40 text-sm mb-3">No dispatches in the realm yet.</p>
                     <GlassButton variant="gradient" onClick={() => goTo("/create")} className="text-xs">
-                      Write your first post
+                      Create your first creation
                     </GlassButton>
                   </div>
                 ) : (
                   <div className="divide-y divide-cosmic-gold/5">
-                    {posts.slice(0, 10).map((post, idx) => (
-                      <MiniPost key={post.id} post={post} index={idx} onAuthorClick={onAuthorClick} />
+                    {creations.slice(0, 10).map((creation, idx) => (
+                      <MiniCreation key={creation.id} creation={creation} index={idx} onAuthorClick={onAuthorClick} />
                     ))}
                   </div>
                 )}

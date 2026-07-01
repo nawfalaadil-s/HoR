@@ -125,7 +125,7 @@ type UserSection =
   | "groups"
   | "events"
   | "invite"
-  | "my-posts"
+  | "my-creations"
   | "drafts"
   | "saved"
   | "liked"
@@ -260,7 +260,7 @@ const App = () => {
                   <Route path="/groups" element={<UserRoute section="groups" />} />
                   <Route path="/events" element={<UserRoute section="events" />} />
                   <Route path="/invite" element={<UserRoute section="invite" />} />
-                  <Route path="/my-posts" element={<UserRoute section="my-posts" />} />
+                  <Route path="/my-creations" element={<UserRoute section="my-creations" />} />
                   <Route path="/drafts" element={<UserRoute section="drafts" />} />
                   <Route path="/saved" element={<UserRoute section="saved" />} />
                   <Route path="/liked" element={<UserRoute section="liked" />} />

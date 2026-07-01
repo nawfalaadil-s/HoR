@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
-import { useUserPosts } from "@/hooks";
+import { useUserCreations } from "@/hooks";
 import { formatRelativeTime } from "@/lib/utils";
 import { useNavigate, useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -64,8 +64,8 @@ function OnlineStatus({ userId }: { userId: string }) {
 }
 
 // ─── Creation Card Component ─────────────────────────────────────────────────
-function ProfileCreationCard({ post, onLike, isLiked }: { 
-  post: any; 
+function ProfileCreationCard({ creation, onLike, isLiked }: { 
+  creation: any; 
   onLike: () => void; 
   isLiked: boolean;
 }) {
@@ -79,7 +79,7 @@ function ProfileCreationCard({ post, onLike, isLiked }: {
       <div className="flex items-start justify-between mb-2">
         <div className="flex items-center gap-2">
           <span className="text-cosmic-text/30 text-[10px] font-mono">
-            {formatRelativeTime(post.created_at)}
+            {formatRelativeTime(creation.created_at)}
           </span>
         </div>
         <button className="opacity-0 group-hover:opacity-100 transition-opacity">
@@ -88,7 +88,7 @@ function ProfileCreationCard({ post, onLike, isLiked }: {
       </div>
       
       <p className={`text-cosmic-text/80 text-sm leading-relaxed mb-3 transition-all duration-300 ${isHovered ? 'text-cosmic-text' : ''}`}>
-        {post.content}
+        {creation.content}
       </p>
       
       <div className="flex items-center gap-4 text-cosmic-text/40">
@@ -97,11 +97,11 @@ function ProfileCreationCard({ post, onLike, isLiked }: {
           className={`flex items-center gap-1.5 text-xs transition-all duration-300 hover:scale-110 ${isLiked ? 'text-cosmic-terracotta' : 'hover:text-cosmic-terracotta'}`}
         >
           <Heart size={14} className={isLiked ? 'fill-current' : ''} />
-          <span>{(post.likes_count || 0) + (isLiked ? 1 : 0)}</span>
+          <span>{(creation.likes_count || 0) + (isLiked ? 1 : 0)}</span>
         </button>
         <button className="flex items-center gap-1.5 text-xs hover:text-cosmic-gold transition-all duration-300 hover:scale-110">
           <MessageCircle size={14} />
-          <span>{post.comments_count || 0}</span>
+          <span>{creation.comments_count || 0}</span>
         </button>
         <button className="flex items-center gap-1.5 text-xs hover:text-cosmic-gold transition-all duration-300 hover:scale-110">
           <Share2 size={14} />
@@ -149,7 +149,7 @@ export default function Profile() {
   const [isLoadingFollow, setIsLoadingFollow] = useState(false);
   const [profileUser, setProfileUser] = useState<ProfileType | null>(null);
   const [isOwnProfile, setIsOwnProfile] = useState(false);
-  const [likedPosts, setLikedPosts] = useState<Set<string>>(new Set());
+  const [likedCreations, setLikedCreations] = useState<Set<string>>(new Set());
 
   const targetUserId = userId || currentProfile?.user_id;
 
@@ -193,7 +193,7 @@ export default function Profile() {
     checkFollowStatus();
   }, [currentProfile?.user_id, targetUserId, isOwnProfile]);
 
-  const { data: posts, isLoading: postsLoading, refetch } = useUserPosts(targetUserId);
+  const { data: creations, isLoading: creationsLoading, refetch } = useUserCreations(targetUserId);
   
   const handleFollow = async () => {
     if (!currentProfile?.user_id || !targetUserId) return;
@@ -223,12 +223,12 @@ export default function Profile() {
     refetch();
   };
 
-  const handleLike = async (postId: string) => {
-    if (likedPosts.has(postId)) return;
+  const handleLike = async (creationId: string) => {
+    if (likedCreations.has(creationId)) return;
     
-    setLikedPosts(prev => new Set(prev).add(postId));
+    setLikedCreations(prev => new Set(prev).add(creationId));
     try {
-      await supabase.rpc('increment_likes', { post_id: postId });
+      await supabase.rpc('increment_likes', { post_id: creationId });
       refetch();
     } catch (error) {
       console.error('Error liking creation:', error);
@@ -236,7 +236,7 @@ export default function Profile() {
   };
 
   // Show loading state
-  if (!profileUser && !postsLoading) {
+  if (!profileUser && !creationsLoading) {
     return (
       <div className="min-h-screen cosmic-bg flex items-center justify-center">
         <div className="relative">
@@ -470,16 +470,16 @@ export default function Profile() {
               </span>
             </div>
             <span className="text-cosmic-text/30 text-[8px] font-mono">
-              {posts?.length || 0} creations
+              {creations?.length || 0} creations
             </span>
           </div>
 
-          {postsLoading ? (
+          {creationsLoading ? (
             <div className="text-center py-12">
               <div className="w-8 h-8 border-2 border-cosmic-gold border-t-transparent rounded-full animate-spin mx-auto mb-3" />
               <p className="text-cosmic-text/40 text-xs italic">Loading creations...</p>
             </div>
-          ) : !posts || posts.length === 0 ? (
+          ) : !creations || creations.length === 0 ? (
             <div className="text-center py-12">
               <Sparkles size={32} className="text-cosmic-gold/30 mx-auto mb-3" />
               <p className="font-orbitron text-sm italic text-cosmic-text/40">
@@ -493,12 +493,12 @@ export default function Profile() {
             </div>
           ) : (
             <div className="space-y-4">
-              {posts.map((post) => (
+              {creations.map((creation) => (
                 <ProfileCreationCard 
-                  key={post.id} 
-                  post={post} 
-                  onLike={() => handleLike(post.id)}
-                  isLiked={likedPosts.has(post.id)}
+                  key={creation.id} 
+                  creation={creation} 
+                  onLike={() => handleLike(creation.id)}
+                  isLiked={likedCreations.has(creation.id)}
                 />
               ))}
             </div>
