@@ -23,6 +23,17 @@ from .models import (
     Anniversary,
     Milestone,
     MeaningfulConversation,
+    UsageSession,
+    DailyReflection,
+    CouncilMember,
+    CommunityEvent,
+    MentorshipRelationship,
+    Contribution,
+    ContributionType,
+    Skill,
+    UserSkill,
+    AccessibilityPreference,
+    LanguagePreference,
 )
 
 logger = logging.getLogger("cassie")

@@ -1,4 +1,4 @@
-py"""
+"""
 Memory, Legacy, and Impact models for House of Ravana.
 These models track the meaningful moments and impact in a member's journey.
 """
@@ -425,7 +425,7 @@ class CommunityEvent(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        ordering = ["-started_at"]
+        ordering = ["-start_date"]
 
     def __str__(self):
         return f"{self.title} - {self.start_date.strftime('%Y-%m-%d')}"
@@ -979,7 +979,7 @@ class GhostModeSession(models.Model):
     highlight_quests = models.BooleanField(default=True)  # Focus on quests
     highlight_friends = models.BooleanField(default=True)  # Show only close friends
     highlight_cassie = models.BooleanField(default=True)  # Cassie guidance visible
-    highlight_journey = models.BooleanField=True  # Personal journey progress
+    highlight_journey = models.BooleanField(default=True)  # Personal journey progress
     
     # What was accomplished
     quests_completed = models.IntegerField(default=0)
@@ -1280,11 +1280,8 @@ class Relationship(models.Model):
     last_interaction = models.DateTimeField(null=True, blank=True)
     total_interactions = models.IntegerField(default=0)
     
-    # Shared experiences
-    shared_quests = models.JSONField(default=list, blank=True)
-    shared_creations = models.JSONField(default=list, blank=True)
-    memories = models.JSONField(default=list, blank=True)  # Meaningful moments
-    milestones = models.JSONField(default=list, blank=True)
+    # Shared experiences (tracked via related models)
+    # shared_quests, shared_creations, memories, and milestones are accessed through related models
     
     # Impact
     times_helped_each_other = models.IntegerField(default=0)
@@ -1322,14 +1319,14 @@ class RelationshipMilestone(models.Model):
     )
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    relationship = models.ForeignKey(Relationship, on_delete=models.CASCADE, related_name="milestones")
+    relationship = models.ForeignKey(Relationship, on_delete=models.CASCADE, related_name="relationship_milestones")
     milestone_type = models.CharField(max_length=50, choices=MILESTONE_TYPES)
     title = models.CharField(max_length=200)
     description = models.TextField()
     
     # Context
     related_quest = models.ForeignKey('UserQuest', on_delete=models.SET_NULL, null=True, blank=True)
-    related_creation = models.ForeignKey('Post', on_delete=models.SET_NULL, null=True, blank=True)
+    related_creation_id = models.CharField(max_length=100, null=True, blank=True)  # Store creation reference
     context_data = models.JSONField(default=dict, blank=True)
     
     # Impact
@@ -1432,7 +1429,7 @@ class SharedQuest(models.Model):
     Tracks quests completed together by members.
     """
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    relationship = models.ForeignKey(Relationship, on_delete=models.CASCADE, related_name="shared_quests")
+    relationship = models.ForeignKey(Relationship, on_delete=models.CASCADE, related_name="quests_shared")
     quest = models.ForeignKey('UserQuest', on_delete=models.CASCADE, related_name="shared_completions")
     
     # Participants
@@ -1471,7 +1468,7 @@ class Memory(models.Model):
     )
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    relationship = models.ForeignKey(Relationship, on_delete=models.CASCADE, related_name="memories")
+    relationship = models.ForeignKey(Relationship, on_delete=models.CASCADE, related_name="shared_memories")
     memory_type = models.CharField(max_length=50, choices=MEMORY_TYPES)
     title = models.CharField(max_length=200)
     description = models.TextField()
@@ -1506,3 +1503,1692 @@ class Memory(models.Model):
 
     def __str__(self):
         return f"{self.relationship} - {self.title}"
+
+
+# ─── Living Kingdom System ──────────────────────────────────────────────────────
+
+class Kingdom(models.Model):
+    """
+    The living world of House of Ravana.
+    The kingdom evolves through seasons, events, and member actions.
+    """
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    name = models.CharField(max_length=200, default="House of Ravana")
+    description = models.TextField()
+    
+    # Kingdom state
+    current_season = models.CharField(max_length=50, default="spring")
+    season_progress = models.IntegerField(default=0)  # 0-100
+    day_count = models.IntegerField(default=1)  # Days since kingdom founding
+    year_count = models.IntegerField(default=1)  # Years since founding
+    
+    # World state
+    world_events_active = models.JSONField(default=list, blank=True)  # Active world events
+    discoveries_made = models.JSONField(default=list, blank=True)  # Hidden discoveries found
+    guild_achievements = models.JSONField(default=list, blank=True)  # Community achievements
+    
+    # Kingdom stats
+    total_members = models.IntegerField(default=0)
+    total_quests_completed = models.IntegerField(default=0)
+    total_creations = models.IntegerField(default=0)
+    total_friendships = models.IntegerField(default=0)
+    total_impact_score = models.IntegerField(default=0)
+    
+    # World mood
+    world_mood = models.CharField(max_length=50, default="peaceful")  # peaceful, celebratory, mysterious, challenging
+    world_energy = models.IntegerField(default=50)  # 0-100
+    
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name_plural = "Kingdoms"
+
+    def __str__(self):
+        return f"{self.name} - Year {self.year_count}, {self.current_season.title()}"
+
+
+class Season(models.Model):
+    """
+    Seasons in the House of Ravana kingdom.
+    Each season brings unique events, quests, and discoveries.
+    """
+    SEASON_TYPES = (
+        ("spring", "Spring - Renewal & Growth"),
+        ("summer", "Summer - Celebration & Abundance"),
+        ("autumn", "Autumn - Reflection & Harvest"),
+        ("winter", "Winter - Rest & Wisdom"),
+    )
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    kingdom = models.ForeignKey(Kingdom, on_delete=models.CASCADE, related_name="seasons")
+    season_type = models.CharField(max_length=50, choices=SEASON_TYPES)
+    year = models.IntegerField()
+    
+    # Season details
+    title = models.CharField(max_length=200)
+    description = models.TextField()
+    theme = models.CharField(max_length=200)  # e.g., "Seeds of Connection"
+    
+    # Season events
+    special_quests = models.JSONField(default=list, blank=True)
+    hidden_discoveries = models.JSONField(default=list, blank=True)
+    seasonal_achievements = models.JSONField(default=list, blank=True)
+    
+    # Dates
+    started_at = models.DateTimeField()
+    ended_at = models.DateTimeField(null=True, blank=True)
+    duration_days = models.IntegerField(default=90)
+    
+    # Kingdom changes
+    world_changes = models.JSONField(default=list, blank=True)  # How the world changed
+    member_milestones = models.JSONField(default=list, blank=True)  # Community achievements
+    
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-started_at"]
+        unique_together = ["kingdom", "year", "season_type"]
+
+    def __str__(self):
+        return f"{self.get_season_type_display()} - Year {self.year}"
+
+
+class WorldEvent(models.Model):
+    """
+    Kingdom-wide events that affect all members.
+    Can be seasonal, special occasions, or community-driven.
+    """
+    EVENT_TYPES = (
+        ("seasonal", "Seasonal Event"),
+        ("festival", "Festival"),
+        ("crisis", "World Crisis"),
+        ("celebration", "Celebration"),
+        ("discovery", "Major Discovery"),
+        ("transformation", "World Transformation"),
+        ("community", "Community Initiative"),
+        ("mystery", "Mystery Event"),
+    )
+
+    EVENT_STATUS = (
+        ("upcoming", "Upcoming"),
+        ("active", "Active"),
+        ("ongoing", "Ongoing"),
+        ("completed", "Completed"),
+        ("legendary", "Legendary - Completed"),
+    )
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    kingdom = models.ForeignKey(Kingdom, on_delete=models.CASCADE, related_name="events")
+    event_type = models.CharField(max_length=50, choices=EVENT_TYPES)
+    status = models.CharField(max_length=50, choices=EVENT_STATUS, default="upcoming")
+    
+    # Event details
+    title = models.CharField(max_length=200)
+    description = models.TextField()
+    lore = models.TextField(null=True, blank=True)  # Story context
+    
+    # Event mechanics
+    objectives = models.JSONField(default=list, blank=True)  # Community objectives
+    rewards = models.JSONField(default=list, blank=True)  # Rewards for participation
+    requirements = models.JSONField(default=list, blank=True)  # Requirements to participate
+    
+    # Progress
+    participants = models.ManyToManyField(User, related_name="participated_events", blank=True)
+    completion_percentage = models.IntegerField(default=0)  # 0-100
+    community_progress = models.JSONField(default=dict, blank=True)  # Track objective progress
+    
+    # Impact
+    world_changes = models.JSONField(default=list, blank=True)  # Permanent changes to kingdom
+    member_impact = models.JSONField(default=dict, blank=True)  # Impact on individual members
+    
+    # Dates
+    started_at = models.DateTimeField(null=True, blank=True)
+    ended_at = models.DateTimeField(null=True, blank=True)
+    deadline = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.title} ({self.get_event_type_display()})"
+
+
+class Guild(models.Model):
+    """
+    Guilds in the House of Ravana.
+    Member-created communities with shared purposes.
+    """
+    GUILD_TYPES = (
+        ("interest", "Interest Guild"),
+        ("project", "Project Guild"),
+        ("learning", "Learning Guild"),
+        ("support", "Support Guild"),
+        ("creative", "Creative Guild"),
+        ("service", "Service Guild"),
+        ("exploration", "Exploration Guild"),
+        ("tradition", "Tradition Guild"),
+    )
+
+    GUILD_STATUS = (
+        ("forming", "Forming"),
+        ("active", "Active"),
+        ("growing", "Growing"),
+        ("established", "Established"),
+        ("legendary", "Legendary"),
+    )
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    name = models.CharField(max_length=200, unique=True)
+    slug = models.SlugField(max_length=200, unique=True)
+    guild_type = models.CharField(max_length=50, choices=GUILD_TYPES)
+    status = models.CharField(max_length=50, choices=GUILD_STATUS, default="forming")
+    
+    # Guild details
+    description = models.TextField()
+    purpose = models.TextField()  # Why this guild exists
+    values = models.JSONField(default=list, blank=True)  # Core values
+    
+    # Leadership
+    founder = models.ForeignKey(User, on_delete=models.CASCADE, related_name="founded_guilds")
+    leaders = models.ManyToManyField(User, related_name="guild_leader", blank=True)
+    
+    # Members
+    members = models.ManyToManyField(User, related_name="guilds", blank=True)
+    member_count = models.IntegerField(default=1)
+    max_members = models.IntegerField(default=50)
+    
+    # Guild progress
+    level = models.IntegerField(default=1)
+    experience_points = models.IntegerField(default=0)
+    guild_quests_completed = models.IntegerField(default=0)
+    guild_projects = models.IntegerField(default=0)
+    
+    # Guild achievements
+    achievements = models.JSONField(default=list, blank=True)
+    milestones = models.JSONField(default=list, blank=True)
+    
+    # Guild space
+    guild_crests = models.JSONField(default=list, blank=True)  # Visual identity
+    meeting_place = models.CharField(max_length=200, null=True, blank=True)
+    
+    # Activity
+    last_active = models.DateTimeField(auto_now=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-member_count", "-guild_quests_completed"]
+
+    def __str__(self):
+        return f"{self.name} ({self.get_guild_type_display()})"
+
+
+class GuildMembership(models.Model):
+    """
+    Tracks a user's membership in a guild.
+    """
+    MEMBER_ROLES = (
+        ("member", "Member"),
+        ("veteran", "Veteran"),
+        ("elder", "Elder"),
+        ("leader", "Leader"),
+        ("founder", "Founder"),
+    )
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="guild_memberships")
+    guild = models.ForeignKey(Guild, on_delete=models.CASCADE, related_name="memberships")
+    role = models.CharField(max_length=50, choices=MEMBER_ROLES, default="member")
+    
+    # Membership details
+    joined_at = models.DateTimeField(auto_now_add=True)
+    contributions = models.IntegerField(default=0)
+    quests_completed = models.IntegerField(default=0)
+    
+    # Status
+    is_active = models.BooleanField(default=True)
+    left_at = models.DateTimeField(null=True, blank=True)
+    
+    # Experience
+    guild_xp_earned = models.IntegerField(default=0)
+    personal_achievements = models.JSONField(default=list, blank=True)
+    
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-contributions"]
+        unique_together = ["user", "guild"]
+
+    def __str__(self):
+        return f"{self.user.username} in {self.guild.name}"
+
+
+class HiddenDiscovery(models.Model):
+    """
+    Hidden discoveries throughout the kingdom.
+    Members find these through exploration and curiosity.
+    """
+    DISCOVERY_TYPES = (
+        ("location", "Hidden Location"),
+        ("story", "Hidden Story"),
+        ("creature", "Mysterious Creature"),
+        ("artifact", "Ancient Artifact"),
+        ("knowledge", "Forgotten Knowledge"),
+        ("path", "Secret Path"),
+        ("tradition", "Lost Tradition"),
+        ("wisdom", "Ancient Wisdom"),
+    )
+
+    RARITY_LEVELS = (
+        ("common", "Common"),
+        ("uncommon", "Uncommon"),
+        ("rare", "Rare"),
+        ("epic", "Epic"),
+        ("legendary", "Legendary"),
+    )
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    name = models.CharField(max_length=200, unique=True)
+    discovery_type = models.CharField(max_length=50, choices=DISCOVERY_TYPES)
+    rarity = models.CharField(max_length=50, choices=RARITY_LEVELS, default="common")
+    
+    # Discovery details
+    description = models.TextField()
+    lore = models.TextField()  # The story behind it
+    location = models.CharField(max_length=200, null=True, blank=True)
+    
+    # Requirements
+    required_level = models.IntegerField(default=1)
+    required_path = models.CharField(max_length=50, null=True, blank=True)  # Specific path needed
+    required_strengths = models.JSONField(default=list, blank=True)  # Strengths needed
+    
+    # Rewards
+    xp_reward = models.IntegerField(default=50)
+    special_rewards = models.JSONField(default=list, blank=True)
+    unlocks = models.JSONField(default=list, blank=True)  # What this discovery unlocks
+    
+    # Discovery tracking
+    times_discovered = models.IntegerField(default=0)
+    discovered_by = models.ManyToManyField(User, related_name="discoveries", blank=True)
+    
+    # Kingdom impact
+    kingdom_impact = models.JSONField(default=dict, blank=True)  # How it affects the world
+    
+    is_hidden = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-rarity", "-times_discovered"]
+
+    def __str__(self):
+        return f"{self.name} ({self.get_rarity_display()})"
+
+
+class UserDiscovery(models.Model):
+    """
+    Tracks when a user discovers something in the kingdom.
+    """
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="user_discoveries")
+    discovery = models.ForeignKey(HiddenDiscovery, on_delete=models.CASCADE, related_name="user_discoveries")
+    
+    # Discovery moment
+    discovered_at = models.DateTimeField(auto_now_add=True)
+    context = models.JSONField(default=dict, blank=True)  # How they found it
+    
+    # Impact
+    was_first = models.BooleanField(default=False)  # First person to discover?
+    xp_earned = models.IntegerField(default=0)
+    
+    # Memory
+    created_memory = models.BooleanField(default=False)
+    memory_created = models.ForeignKey(
+        'LivingMemory',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="discovery_memory"
+    )
+
+    class Meta:
+        ordering = ["-discovered_at"]
+        unique_together = ["user", "discovery"]
+
+    def __str__(self):
+        return f"{self.user.username} discovered {self.discovery.name}"
+
+
+class KingdomAchievement(models.Model):
+    """
+    Kingdom-wide achievements that require community effort.
+    """
+    ACHIEVEMENT_TYPES = (
+        ("community", "Community Achievement"),
+        ("guild", "Guild Achievement"),
+        ("world", "World Achievement"),
+        ("cooperative", "Cooperative Quest"),
+        ("legacy", "Legacy Achievement"),
+    )
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    kingdom = models.ForeignKey(Kingdom, on_delete=models.CASCADE, related_name="achievements")
+    achievement_type = models.CharField(max_length=50, choices=ACHIEVEMENT_TYPES)
+    
+    # Achievement details
+    title = models.CharField(max_length=200)
+    description = models.TextField()
+    requirements = models.JSONField(default=list, blank=True)  # What needs to be done
+    
+    # Progress
+    target_value = models.IntegerField()  # Target to achieve
+    current_progress = models.IntegerField(default=0)
+    participants = models.ManyToManyField(User, related_name="kingdom_achievements", blank=True)
+    
+    # Rewards
+    xp_reward = models.IntegerField(default=100)
+    special_rewards = models.JSONField(default=list, blank=True)
+    kingdom_rewards = models.JSONField(default=list, blank=True)  # Rewards for the whole kingdom
+    
+    # Status
+    is_completed = models.BooleanField(default=False)
+    completed_at = models.DateTimeField(null=True, blank=True)
+    
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.title} ({self.get_achievement_type_display()})"
+
+
+class WorldState(models.Model):
+    """
+    Tracks the evolving state of the kingdom world.
+    Records how member actions change the world.
+    """
+    STATE_TYPES = (
+        ("location", "Location Change"),
+        ("npc", "NPC Update"),
+        ("quest", "Quest Availability"),
+        ("discovery", "Discovery Revealed"),
+        ("weather", "Weather/Atmosphere"),
+        ("celebration", "Celebration"),
+        ("challenge", "World Challenge"),
+    )
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    kingdom = models.ForeignKey(Kingdom, on_delete=models.CASCADE, related_name="world_states")
+    state_type = models.CharField(max_length=50, choices=STATE_TYPES)
+    
+    # State details
+    title = models.CharField(max_length=200)
+    description = models.TextField()
+    location = models.CharField(max_length=200, null=True, blank=True)
+    
+    # State data
+    state_data = models.JSONField(default=dict, blank=True)
+    affected_members = models.ManyToManyField(User, related_name="affected_by_world_states", blank=True)
+    
+    # Timing
+    started_at = models.DateTimeField()
+    ended_at = models.DateTimeField(null=True, blank=True)
+    is_permanent = models.BooleanField(default=False)
+    
+    # Impact
+    triggered_by = models.JSONField(default=list, blank=True)  # What caused this state
+    impact_score = models.IntegerField(default=0)
+    
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-started_at"]
+
+    def __str__(self):
+        return f"{self.title} ({self.get_state_type_display()})"
+
+
+# ─── Emotional Safety & Happiness Engine ──────────────────────────────────────
+
+class MoodCheck(models.Model):
+    """
+    Tracks member mood check-ins to monitor emotional wellbeing.
+    Gentle, optional check-ins that help Cassie understand how members are feeling.
+    """
+    MOOD_LEVELS = (
+        ("great", "Great - Feeling wonderful"),
+        ("good", "Good - Content and happy"),
+        ("okay", "Okay - Neutral, stable"),
+        ("low", "Low - Feeling down"),
+        ("struggling", "Struggling - Need support"),
+    )
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="mood_checks")
+    
+    # Mood data
+    mood_level = models.CharField(max_length=50, choices=MOOD_LEVELS)
+    mood_score = models.IntegerField()  # 1-5 scale
+    energy_level = models.IntegerField(null=True, blank=True)  # 1-10 scale
+    stress_level = models.IntegerField(null=True, blank=True)  # 1-10 scale
+    
+    # Context
+    context = models.JSONField(default=dict, blank=True)  # What was happening
+    triggers = models.JSONField(default=list, blank=True)  # What affected mood
+    needs = models.JSONField(default=list, blank=True)  # What member needs
+    
+    # Support provided
+    cassie_response = models.TextField(null=True, blank=True)
+    support_offered = models.JSONField(default=list, blank=True)
+    resources_shared = models.JSONField(default=list, blank=True)
+    
+    # Follow-up
+    follow_up_needed = models.BooleanField(default=False)
+    follow_up_completed = models.BooleanField(default=False)
+    
+    checked_at = models.DateTimeField(auto_now_add=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-checked_at"]
+        indexes = [
+            models.Index(fields=["user", "-checked_at"]),
+        ]
+
+    def __str__(self):
+        return f"{self.user.username}'s mood: {self.get_mood_level_display()}"
+
+
+class BurnoutIndicator(models.Model):
+    """
+    Detects signs of burnout and unhealthy usage patterns.
+    Monitors for over-engagement, not to encourage more, but to encourage balance.
+    """
+    BURNOUT_SIGNS = (
+        ("over_engagement", "Over-Engagement"),
+        ("perfectionism", "Perfectionism"),
+        ("social_pressure", "Social Pressure"),
+        ("comparison", "Comparison"),
+        ("fomo", "Fear of Missing Out"),
+        ("obligation", "Feeling Obligated"),
+        ("exhaustion", "Emotional Exhaustion"),
+        ("detachment", "Detachment"),
+    )
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="burnout_indicators")
+    
+    # Detection
+    sign_type = models.CharField(max_length=50, choices=BURNOUT_SIGNS)
+    severity = models.CharField(
+        max_length=50,
+        choices=(
+            ("mild", "Mild - Monitor"),
+            ("moderate", "Moderate - Gentle Intervention"),
+            ("severe", "Severe - Active Support Needed"),
+        ),
+        default="mild",
+    )
+    
+    # Evidence
+    evidence = models.JSONField(default=list, blank=True)  # What triggered this detection
+    patterns = models.JSONField(default=dict, blank=True)  # Usage patterns observed
+    
+    # Response
+    cassie_guidance = models.TextField(null=True, blank=True)
+    suggestions = models.JSONField(default=list, blank=True)
+    resources_shared = models.JSONField(default=list, blank=True)
+    
+    # Resolution
+    is_resolved = models.BooleanField(default=False)
+    resolution_notes = models.TextField(null=True, blank=True)
+    
+    detected_at = models.DateTimeField(auto_now_add=True)
+    resolved_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-detected_at"]
+        indexes = [
+            models.Index(fields=["user", "is_resolved", "-detected_at"]),
+        ]
+
+    def __str__(self):
+        return f"{self.user.username} - {self.get_sign_type_display()} ({self.severity})"
+
+
+class LonelinessSignal(models.Model):
+    """
+    Detects signs of loneliness and social disconnection.
+    Helps identify members who might benefit from community connection.
+    """
+    LONELINESS_INDICATORS = (
+        ("isolation", "Social Isolation"),
+        ("no_close_connections", "No Close Connections"),
+        ("infrequent_interaction", "Infrequent Interaction"),
+        ("passive_consumption", "Passive Consumption Only"),
+        ("lack_of_belonging", "Lack of Belonging"),
+        ("withdrawal", "Withdrawal"),
+        ("seeking_but_not_finding", "Seeking but Not Finding Connection"),
+    )
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="loneliness_signals")
+    
+    # Detection
+    indicator_type = models.CharField(max_length=50, choices=LONELINESS_INDICATORS)
+    confidence = models.IntegerField(default=0)  # 0-100 how confident we are
+    
+    # Evidence
+    evidence = models.JSONField(default=list, blank=True)
+    social_metrics = models.JSONField(default=dict, blank=True)  # Friends, interactions, etc.
+    
+    # Support
+    cassie_response = models.TextField(null=True, blank=True)
+    connection_suggestions = models.JSONField(default=list, blank=True)
+    community_suggestions = models.JSONField(default=list, blank=True)
+    
+    # Outcome
+    support_accepted = models.BooleanField(null=True, blank=True)
+    connections_made = models.JSONField(default=list, blank=True)
+    
+    is_resolved = models.BooleanField(default=False)
+    detected_at = models.DateTimeField(auto_now_add=True)
+    resolved_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-detected_at"]
+        indexes = [
+            models.Index(fields=["user", "is_resolved", "-detected_at"]),
+        ]
+
+    def __str__(self):
+        return f"{self.user.username} - {self.get_indicator_type_display()}"
+
+
+class SupportInteraction(models.Model):
+    """
+    Tracks Cassie's support interactions with members.
+    Ensures support is gentle, helpful, and never pressuring.
+    """
+    SUPPORT_TYPES = (
+        ("mood_support", "Mood Support"),
+        ("burnout_prevention", "Burnout Prevention"),
+        ("loneliness_support", "Loneliness Support"),
+        ("overwhelm_support", "Overwhelm Support"),
+        ("guidance", "Guidance"),
+        ("encouragement", "Encouragement"),
+        ("celebration", "Celebration"),
+        ("resource", "Resource Sharing"),
+        ("listening", "Active Listening"),
+    )
+
+    INTERACTION_QUALITY = (
+        ("helpful", "Helpful"),
+        ("neutral", "Neutral"),
+        ("not_helpful", "Not Helpful"),
+    )
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="support_interactions")
+    support_type = models.CharField(max_length=50, choices=SUPPORT_TYPES)
+    
+    # Interaction details
+    message = models.TextField()  # What Cassie said
+    tone = models.CharField(
+        max_length=50,
+        choices=(
+            ("gentle", "Gentle"),
+            ("encouraging", "Encouraging"),
+            ("supportive", "Supportive"),
+            ("celebratory", "Celebratory"),
+            ("calming", "Calming"),
+        ),
+        default="gentle",
+    )
+    
+    # Context
+    triggered_by = models.CharField(max_length=100)  # What triggered this interaction
+    context_data = models.JSONField(default=dict, blank=True)
+    
+    # Member response
+    member_response = models.TextField(null=True, blank=True)
+    member_reaction = models.CharField(
+        max_length=50,
+        choices=(
+            ("positive", "Positive"),
+            ("neutral", "Neutral"),
+            ("negative", "Negative"),
+        ),
+        null=True,
+        blank=True,
+    )
+    interaction_quality = models.CharField(
+        max_length=50,
+        choices=INTERACTION_QUALITY,
+        null=True,
+        blank=True,
+    )
+    
+    # Follow-up
+    follow_up_scheduled = models.BooleanField(default=False)
+    follow_up_completed = models.BooleanField(default=False)
+    
+    # Pressure check - NEVER pressuring
+    was_pressuring = models.BooleanField(default=False)  # Did this feel pressuring?
+    member_felt_pressure = models.BooleanField(null=True, blank=True)
+    
+    interacted_at = models.DateTimeField(auto_now_add=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-interacted_at"]
+        indexes = [
+            models.Index(fields=["user", "support_type", "-interacted_at"]),
+        ]
+
+    def __str__(self):
+        return f"{self.user.username} - {self.get_support_type_display()}"
+
+
+class HappinessMetric(models.Model):
+    """
+    Tracks overall happiness and wellbeing metrics for members.
+    Measures success through belonging, creativity, kindness, growth, collaboration.
+    """
+    HAPPINESS_INDICATORS = (
+        ("belonging", "Sense of Belonging"),
+        ("friendships", "Meaningful Friendships"),
+        ("creativity", "Creative Expression"),
+        ("kindness", "Kindness Given/Received"),
+        ("growth", "Personal Growth"),
+        ("collaboration", "Collaboration"),
+        ("wellbeing", "Overall Wellbeing"),
+        ("purpose", "Sense of Purpose"),
+        ("autonomy", "Autonomy"),
+        ("safety", "Feeling Safe"),
+    )
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="happiness_metrics")
+    
+    # Metric data
+    indicator = models.CharField(max_length=50, choices=HAPPINESS_INDICATORS)
+    score = models.IntegerField()  # 1-10 scale
+    notes = models.TextField(null=True, blank=True)
+    
+    # Context
+    measured_via = models.CharField(
+        max_length=50,
+        choices=(
+            ("self_report", "Self-Report"),
+            ("observation", "Observation"),
+            ("interaction", "Interaction Analysis"),
+            ("survey", "Survey"),
+        ),
+    )
+    context_data = models.JSONField(default=dict, blank=True)
+    
+    # Trends
+    previous_score = models.IntegerField(null=True, blank=True)
+    trend = models.CharField(
+        max_length=20,
+        choices=(
+            ("improving", "Improving"),
+            ("stable", "Stable"),
+            ("declining", "Declining"),
+        ),
+        null=True,
+        blank=True,
+    )
+    
+    measured_at = models.DateTimeField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-measured_at"]
+        indexes = [
+            models.Index(fields=["user", "indicator", "-measured_at"]),
+        ]
+
+    def __str__(self):
+        return f"{self.user.username} - {self.get_indicator_display()}: {self.score}/10"
+
+
+class WellbeingCheck(models.Model):
+    """
+    Periodic wellbeing check-ins to ensure members are thriving.
+    Not intrusive, but supportive and caring.
+    """
+    CHECK_TYPES = (
+        ("weekly", "Weekly Check-in"),
+        ("monthly", "Monthly Review"),
+        ("quarterly", "Quarterly Deep Dive"),
+        ("milestone", "Milestone Check"),
+        ("triggered", "Triggered Check"),
+    )
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="wellbeing_checks")
+    check_type = models.CharField(max_length=50, choices=CHECK_TYPES)
+    
+    # Check data
+    overall_wellbeing = models.IntegerField()  # 1-10 scale
+    belonging_score = models.IntegerField()  # 1-10
+    happiness_score = models.IntegerField()  # 1-10
+    stress_score = models.IntegerField()  # 1-10 (lower is better)
+    
+    # Detailed feedback
+    what_going_well = models.TextField(null=True, blank=True)
+    what_could_improve = models.TextField(null=True, blank=True)
+    support_needed = models.TextField(null=True, blank=True)
+    gratitude = models.TextField(null=True, blank=True)
+    
+    # Analysis
+    cassie_insights = models.TextField(null=True, blank=True)
+    action_items = models.JSONField(default=list, blank=True)
+    resources_suggested = models.JSONField(default=list, blank=True)
+    
+    # Follow-up
+    follow_up_date = models.DateTimeField(null=True, blank=True)
+    follow_up_completed = models.BooleanField(default=False)
+    
+    checked_at = models.DateTimeField(auto_now_add=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-checked_at"]
+        indexes = [
+            models.Index(fields=["user", "check_type", "-checked_at"]),
+        ]
+
+    def __str__(self):
+        return f"{self.user.username}'s {self.get_check_type_display()}"
+
+
+class OverwhelmSignal(models.Model):
+    """
+    Detects when members are feeling overwhelmed.
+    Provides gentle support and reduces pressure.
+    """
+    OVERWHELM_TRIGGERS = (
+        ("too_many_quests", "Too Many Quests"),
+        ("social_obligations", "Social Obligations"),
+        ("perfectionism", "Perfectionism"),
+        ("comparison", "Comparison to Others"),
+        ("time_pressure", "Time Pressure"),
+        ("notification_overload", "Notification Overload"),
+        ("decision_fatigue", "Decision Fatigue"),
+        ("information_overload", "Information Overload"),
+    )
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="overwhelm_signals")
+    
+    # Detection
+    trigger_type = models.CharField(max_length=50, choices=OVERWHELM_TRIGGERS)
+    severity = models.CharField(
+        max_length=50,
+        choices=(
+            ("mild", "Mild - Simplify"),
+            ("moderate", "Moderate - Reduce Load"),
+            ("severe", "Severe - Pause & Support"),
+        ),
+        default="mild",
+    )
+    
+    # Evidence
+    evidence = models.JSONField(default=list, blank=True)
+    current_load = models.JSONField(default=dict, blank=True)  # Active quests, obligations, etc.
+    
+    # Support provided
+    cassie_guidance = models.TextField(null=True, blank=True)
+    simplifications = models.JSONField(default=list, blank=True)  # What was simplified
+    load_reduced = models.JSONField(default=list, blank=True)  # What was reduced
+    
+    # Outcome
+    member_felt_supported = models.BooleanField(null=True, blank=True)
+    load_adjusted = models.BooleanField(default=False)
+    
+    is_resolved = models.BooleanField(default=False)
+    detected_at = models.DateTimeField(auto_now_add=True)
+    resolved_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-detected_at"]
+        indexes = [
+            models.Index(fields=["user", "is_resolved", "-detected_at"]),
+        ]
+
+    def __str__(self):
+        return f"{self.user.username} - Overwhelm: {self.get_trigger_type_display()}"
+
+
+class SupportResource(models.Model):
+    """
+    Resources Cassie can share to support members.
+    Never pushy, always available when needed.
+    """
+    RESOURCE_TYPES = (
+        ("article", "Article"),
+        ("guide", "Guide"),
+        ("exercise", "Exercise"),
+        ("meditation", "Meditation"),
+        ("breathing", "Breathing Exercise"),
+        ("reflection", "Reflection Prompt"),
+        ("community_tip", "Community Tip"),
+        ("professional_help", "Professional Help Info"),
+        ("crisis", "Crisis Support"),
+    )
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    title = models.CharField(max_length=200)
+    description = models.TextField()
+    resource_type = models.CharField(max_length=50, choices=RESOURCE_TYPES)
+    
+    # Content
+    content = models.TextField()
+    steps = models.JSONField(default=list, blank=True)  # If it's an exercise
+    estimated_time = models.IntegerField(null=True, blank=True)  # Minutes
+    
+    # Targeting
+    for_mood = models.JSONField(default=list, blank=True)  # Which moods this helps
+    for_situations = models.JSONField(default=list, blank=True)  # Which situations
+    for_needs = models.JSONField(default=list, blank=True)  # Which needs
+    
+    # Effectiveness
+    times_used = models.IntegerField(default=0)
+    helpful_ratings = models.IntegerField(default=0)
+    not_helpful_ratings = models.IntegerField(default=0)
+    
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-times_used"]
+        verbose_name_plural = "Support Resources"
+
+    def __str__(self):
+        return f"{self.title} ({self.get_resource_type_display()})"
+
+
+class HappinessJourney(models.Model):
+    """
+    Tracks a member's overall happiness journey over time.
+    Measures success through wellbeing, not engagement.
+    """
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="happiness_journey")
+    
+    # Overall metrics
+    current_happiness_score = models.IntegerField(default=5)  # 1-10
+    current_belonging_score = models.IntegerField(default=5)  # 1-10
+    current_wellbeing_score = models.IntegerField(default=5)  # 1-10
+    
+    # Trends
+    happiness_trend = models.CharField(
+        max_length=20,
+        choices=(
+            ("improving", "Improving"),
+            ("stable", "Stable"),
+            ("declining", "Declining"),
+        ),
+        default="stable",
+    )
+    
+    # Success metrics (NOT screen time or engagement)
+    friendships_formed = models.IntegerField(default=0)
+    meaningful_interactions = models.IntegerField(default=0)
+    creations_shared = models.IntegerField(default=0)
+    kindness_given = models.IntegerField(default=0)
+    kindness_received = models.IntegerField(default=0)
+    growth_moments = models.IntegerField(default=0)
+    collaborations = models.IntegerField(default=0)
+    
+    # Support history
+    support_sessions = models.IntegerField(default=0)
+    burnout_episodes = models.IntegerField(default=0)
+    loneliness_episodes = models.IntegerField(default=0)
+    overwhelm_episodes = models.IntegerField(default=0)
+    
+    # Journey
+    joined_at = models.DateTimeField(auto_now_add=True)
+    last_check_in = models.DateTimeField(null=True, blank=True)
+    total_days_active = models.IntegerField(default=0)
+    
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-current_happiness_score"]
+
+    def __str__(self):
+        return f"{self.user.username}'s Happiness Journey: {self.current_happiness_score}/10"
+
+
+# ─── Legacy & Community Ritual System ─────────────────────────────────────────
+
+class LegacyProject(models.Model):
+    """
+    Tracks lasting contributions members leave behind.
+    These are the creations, teachings, and impacts that outlast their creators.
+    """
+    PROJECT_TYPES = (
+        ("creation", "Creation - Art, Code, Writing"),
+        ("teaching", "Teaching - Course, Guide, Tutorial"),
+        ("community", "Community - Guild, Initiative, Movement"),
+        ("wisdom", "Wisdom - Philosophy, Method, Framework"),
+        ("service", "Service - Tool, Resource, Platform"),
+        ("tradition", "Tradition - Ritual, Ceremony, Practice"),
+    )
+
+    LEGACY_STATUS = (
+        ("growing", "Growing"),
+        ("established", "Established"),
+        ("enduring", "Enduring"),
+        ("legendary", "Legendary"),
+    )
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    creator = models.ForeignKey(User, on_delete=models.CASCADE, related_name="legacy_projects")
+    
+    # Project details
+    title = models.CharField(max_length=200)
+    description = models.TextField()
+    project_type = models.CharField(max_length=50, choices=PROJECT_TYPES)
+    status = models.CharField(max_length=50, choices=LEGACY_STATUS, default="growing")
+    
+    # Content
+    content = models.JSONField(default=dict, blank=True)  # The actual creation
+    artifacts = models.JSONField(default=list, blank=True)  # Files, links, media
+    documentation = models.TextField(null=True, blank=True)
+    
+    # Impact
+    beneficiaries = models.JSONField(default=list, blank=True)  # Who has benefited
+    lives_touched = models.IntegerField(default=0)
+    contributions_inspired = models.IntegerField(default=0)
+    total_impact_score = models.IntegerField(default=0)
+    
+    # Legacy metrics
+    times_used = models.IntegerField(default=0)
+    times_accessed = models.IntegerField(default=0)
+    ratings = models.JSONField(default=list, blank=True)
+    testimonials = models.JSONField(default=list, blank=True)
+    
+    # Stewardship
+    stewards = models.ManyToManyField(User, related_name="stewarded_legacies", blank=True)  # People maintaining it
+    successor = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name="inherited_legacies")
+    
+    # Timeline
+    started_at = models.DateTimeField(auto_now_add=True)
+    established_at = models.DateTimeField(null=True, blank=True)
+    last_updated = models.DateTimeField(auto_now=True)
+    
+    # Legacy
+    is_active = models.BooleanField(default=True)
+    is_public = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-total_impact_score", "-created_at"]
+
+    def __str__(self):
+        return f"{self.creator.username}'s Legacy: {self.title}"
+
+
+class WisdomTeaching(models.Model):
+    """
+    Captures wisdom, insights, and teachings shared by members.
+    Builds a collective wisdom library for the kingdom.
+    """
+    TEACHING_TYPES = (
+        ("philosophy", "Philosophy"),
+        ("method", "Method or Process"),
+        ("framework", "Framework or System"),
+        ("lesson", "Life Lesson"),
+        ("skill", "Skill or Technique"),
+        ("story", "Story or Parable"),
+        ("principle", "Principle or Value"),
+        ("insight", "Insight or Observation"),
+    )
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    teacher = models.ForeignKey(User, on_delete=models.CASCADE, related_name="wisdom_teachings")
+    
+    # Teaching details
+    title = models.CharField(max_length=200)
+    description = models.TextField()
+    teaching_type = models.CharField(max_length=50, choices=TEACHING_TYPES)
+    
+    # Content
+    content = models.TextField()
+    examples = models.JSONField(default=list, blank=True)
+    applications = models.JSONField(default=list, blank=True)
+    related_teachings = models.ManyToManyField("self", symmetrical=True, blank=True, related_name="related_to")
+    
+    # Context
+    context = models.JSONField(default=dict, blank=True)  # When/why this was shared
+    source_experience = models.TextField(null=True, blank=True)  # What experience led to this
+    
+    # Impact
+    students = models.JSONField(default=list, blank=True)  # Who learned from this
+    times_accessed = models.IntegerField(default=0)
+    transformations = models.JSONField(default=list, blank=True)  # How it changed people
+    
+    # Legacy
+    is_featured = models.BooleanField(default=False)
+    is_timeless = models.BooleanField(default=False)  # Universal wisdom
+    
+    taught_at = models.DateTimeField(auto_now_add=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-is_featured", "-times_accessed", "-taught_at"]
+
+    def __str__(self):
+        return f"{self.teacher.username}'s Wisdom: {self.title}"
+
+
+class CommunityRitual(models.Model):
+    """
+    Defines traditions, ceremonies, and rituals that define House of Ravana's culture.
+    These create belonging through shared experiences.
+    """
+    RITUAL_TYPES = (
+        ("welcoming", "Welcoming Ceremony"),
+        ("seasonal", "Seasonal Festival"),
+        ("graduation", "Graduation or Milestone"),
+        ("remembrance", "Remembrance or Memorial"),
+        ("celebration", "Kingdom Celebration"),
+        ("mission", "Collaborative Mission"),
+        ("tradition", "Cultural Tradition"),
+        ("initiation", "Initiation or Induction"),
+        ("farewell", "Farewell or Transition"),
+        ("spontaneous", "Spontaneous Community Moment"),
+    )
+
+    RITUAL_FREQUENCY = (
+        ("once", "One-Time Event"),
+        ("annual", "Annual"),
+        ("seasonal", "Seasonal"),
+        ("monthly", "Monthly"),
+        ("weekly", "Weekly"),
+        ("ongoing", "Ongoing"),
+    )
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    title = models.CharField(max_length=200)
+    description = models.TextField()
+    ritual_type = models.CharField(max_length=50, choices=RITUAL_TYPES)
+    frequency = models.CharField(max_length=50, choices=RITUAL_FREQUENCY, default="once")
+    
+    # Ritual details
+    purpose = models.TextField()  # Why this ritual exists
+    meaning = models.TextField()  # What it means to the community
+    symbolism = models.JSONField(default=list, blank=True)  # Symbols and their meanings
+    
+    # Structure
+    activities = models.JSONField(default=list)  # What happens during the ritual
+    participants_roles = models.JSONField(default=dict, blank=True)  # Roles people can play
+    requirements = models.JSONField(default=list, blank=True)  # What's needed
+    duration_minutes = models.IntegerField(null=True, blank=True)
+    
+    # Organization
+    organizer = models.ForeignKey(User, on_delete=models.CASCADE, related_name="organized_rituals")
+    co_organizers = models.ManyToManyField(User, related_name="co_organized_rituals", blank=True)
+    participants = models.ManyToManyField(User, related_name="ritual_participations", blank=True)
+    
+    # Timing
+    scheduled_at = models.DateTimeField(null=True, blank=True)
+    started_at = models.DateTimeField(null=True, blank=True)
+    ended_at = models.DateTimeField(null=True, blank=True)
+    
+    # Impact
+    attendance_count = models.IntegerField(default=0)
+    memories_created = models.IntegerField(default=0)
+    community_bond_score = models.IntegerField(default=0)  # How much it strengthened community
+    
+    # Legacy
+    is_tradition = models.BooleanField(default=False)  # Will it repeat?
+    times_held = models.IntegerField(default=1)
+    legacy_impact = models.JSONField(default=dict, blank=True)  # Long-term effects
+    
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-scheduled_at", "-created_at"]
+
+    def __str__(self):
+        return f"{self.title} ({self.get_ritual_type_display()})"
+
+
+class RitualParticipation(models.Model):
+    """
+    Tracks member participation in rituals.
+    """
+    PARTICIPATION_ROLES = (
+        ("organizer", "Organizer"),
+        ("participant", "Participant"),
+        ("volunteer", "Volunteer"),
+        ("witness", "Witness"),
+        ("honoree", "Honoree"),
+        ("facilitator", "Facilitator"),
+    )
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    ritual = models.ForeignKey(CommunityRitual, on_delete=models.CASCADE, related_name="participations")
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="ritual_participations_detail")
+    role = models.CharField(max_length=50, choices=PARTICIPATION_ROLES, default="participant")
+    
+    # Participation details
+    attended = models.BooleanField(default=False)
+    contribution = models.TextField(null=True, blank=True)  # What they contributed
+    reflection = models.TextField(null=True, blank=True)  # Their reflection on the ritual
+    
+    # Impact
+    personal_meaning_score = models.IntegerField(null=True, blank=True)  # 1-10
+    connection_feeling = models.IntegerField(null=True, blank=True)  # 1-10
+    memory_created = models.BooleanField(default=False)
+    
+    # Legacy
+    would_recommend = models.BooleanField(null=True, blank=True)
+    feedback = models.TextField(null=True, blank=True)
+    
+    participated_at = models.DateTimeField(auto_now_add=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-participated_at"]
+        unique_together = ["ritual", "user"]
+
+    def __str__(self):
+        return f"{self.user.username} in {self.ritual.title}"
+
+
+class KingdomTradition(models.Model):
+    """
+    Establishes traditions that define House of Ravana's unique culture.
+    These are the customs and practices that make the kingdom feel like home.
+    """
+    TRADITION_TYPES = (
+        ("greeting", "Greeting Custom"),
+        ("farewell", "Farewell Custom"),
+        ("celebration", "Celebration Custom"),
+        ("respect", "Respect Custom"),
+        ("storytelling", "Storytelling Tradition"),
+        ("gift", "Giving Tradition"),
+        ("gathering", "Gathering Tradition"),
+        ("honor", "Honoring Tradition"),
+        ("remembrance", "Remembrance Tradition"),
+        ("daily", "Daily Practice"),
+    )
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    name = models.CharField(max_length=200, unique=True)
+    description = models.TextField()
+    tradition_type = models.CharField(max_length=50, choices=TRADITION_TYPES)
+    
+    # Tradition details
+    origin_story = models.TextField(null=True, blank=True)  # How this tradition began
+    meaning = models.TextField()  # What it means
+    significance = models.TextField()  # Why it matters
+    
+    # Practice
+    how_to_practice = models.TextField()  # Instructions
+    when_to_practice = models.CharField(max_length=200)  # When it's done
+    where_to_practice = models.CharField(max_length=200, null=True, blank=True)  # Where
+    
+    # Participation
+    participants_count = models.IntegerField(default=0)
+    practitioners = models.ManyToManyField(User, related_name="practiced_traditions", blank=True)
+    
+    # Legacy
+    is_active = models.BooleanField(default=True)
+    is_core = models.BooleanField(default=False)  # Essential to kingdom identity
+    generations_practiced = models.IntegerField(default=1)  # How long it's been around
+    
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-is_core", "-participants_count"]
+
+    def __str__(self):
+        return f"{self.name} ({self.get_tradition_type_display()})"
+
+
+class MentorshipGraduation(models.Model):
+    """
+    Celebrates when a mentee graduates from mentorship.
+    Marks the transition from learner to teacher.
+    """
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    mentor = models.ForeignKey(User, on_delete=models.CASCADE, related_name="graduations_mentored")
+    mentee = models.ForeignKey(User, on_delete=models.CASCADE, related_name="graduations_completed")
+    
+    # Mentorship details
+    mentorship_relationship = models.ForeignKey(
+        'MentorshipRelationship',
+        on_delete=models.CASCADE,
+        related_name="graduations"
+    )
+    duration_days = models.IntegerField()  # How long the mentorship lasted
+    
+    # Growth achieved
+    skills_learned = models.JSONField(default=list, blank=True)
+    goals_achieved = models.JSONField(default=list, blank=True)
+    transformations = models.JSONField(default=list, blank=True)  # How they changed
+    
+    # Celebration
+    ceremony_held = models.BooleanField(default=False)
+    ceremony_details = models.JSONField(default=dict, blank=True)
+    witnesses = models.ManyToManyField(User, related_name="witnessed_graduations", blank=True)
+    
+    # Legacy
+    mentee_became_mentor = models.BooleanField(default=False)  # Paying it forward
+    legacy_impact = models.TextField(null=True, blank=True)
+    
+    graduated_at = models.DateTimeField(auto_now_add=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-graduated_at"]
+
+    def __str__(self):
+        return f"{self.mentee.username} graduated from {self.mentor.username}'s mentorship"
+
+
+class WelcomeCeremony(models.Model):
+    """
+    Welcomes new members to the kingdom with a special ceremony.
+    Creates immediate belonging and connection.
+    """
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    new_member = models.ForeignKey(User, on_delete=models.CASCADE, related_name="welcome_ceremonies")
+    
+    # Ceremony details
+    ceremony_name = models.CharField(max_length=200)
+    description = models.TextField()
+    activities = models.JSONField(default=list)  # What happens during ceremony
+    
+    # Participants
+    hosts = models.ManyToManyField(User, related_name="hosted_welcomes")
+    witnesses = models.ManyToManyField(User, related_name="witnessed_welcomes", blank=True)
+    companions_matched = models.ManyToManyField(User, related_name="companioned_welcomes", blank=True)
+    
+    # Gifts and blessings
+    gifts_given = models.JSONField(default=list, blank=True)  # Virtual gifts
+    blessings = models.JSONField(default=list, blank=True)  # Community blessings
+    wisdom_shared = models.ManyToManyField(WisdomTeaching, related_name="shared_in_welcomes", blank=True)
+    
+    # Outcomes
+    belonging_score = models.IntegerField(null=True, blank=True)  # 1-10
+    connections_made = models.IntegerField(default=0)
+    first_friend = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name="was_first_friend")
+    
+    # Legacy
+    memory_created = models.BooleanField(default=False)
+    kingdom_welcomes = models.IntegerField(default=0)  # Total welcomes this member witnessed
+    
+    celebrated_at = models.DateTimeField(auto_now_add=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-celebrated_at"]
+
+    def __str__(self):
+        return f"Welcome Ceremony for {self.new_member.username}"
+
+
+class SeasonalFestival(models.Model):
+    """
+    Seasonal festivals that celebrate the kingdom's journey through the year.
+    Each season has its own unique festival.
+    """
+    FESTIVAL_TYPES = (
+        ("spring_festival", "Spring Awakening Festival"),
+        ("summer_solstice", "Summer Solstice Celebration"),
+        ("autumn_harvest", "Autumn Harvest Festival"),
+        ("winter_solstice", "Winter Solstice Reflection"),
+        ("equinox", "Equinox Balance"),
+        ("new_year", "Kingdom New Year"),
+        ("midyear", "Midyear Festival"),
+        ("special", "Special Festival"),
+    )
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    title = models.CharField(max_length=200)
+    festival_type = models.CharField(max_length=50, choices=FESTIVAL_TYPES)
+    
+    # Festival details
+    description = models.TextField()
+    theme = models.CharField(max_length=200)
+    lore = models.TextField(null=True, blank=True)  # Story behind the festival
+    
+    # Activities
+    activities = models.JSONField(default=list)  # Festival activities
+    quests = models.JSONField(default=list, blank=True)  # Special festival quests
+    rewards = models.JSONField(default=list, blank=True)  # Festival rewards
+    
+    # Organization
+    organizers = models.ManyToManyField(User, related_name="organized_festivals")
+    participants = models.ManyToManyField(User, related_name="festival_participations", blank=True)
+    
+    # Timing
+    season = models.CharField(max_length=50)  # spring, summer, autumn, winter
+    year = models.IntegerField()
+    started_at = models.DateTimeField()
+    ended_at = models.DateTimeField(null=True, blank=True)
+    
+    # Impact
+    attendance_count = models.IntegerField(default=0)
+    community_bond_score = models.IntegerField(default=0)
+    memories_created = models.IntegerField(default=0)
+    traditions_established = models.IntegerField(default=0)
+    
+    # Legacy
+    is_annual = models.BooleanField(default=True)
+    times_celebrated = models.IntegerField(default=1)
+    
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-year", "-started_at"]
+        unique_together = ["festival_type", "year"]
+
+    def __str__(self):
+        return f"{self.title} - Year {self.year}"
+
+
+class RemembranceEvent(models.Model):
+    """
+    Events to remember and honor important moments, people, and contributions.
+    """
+    REMEMBRANCE_TYPES = (
+        ("member_milestone", "Member Milestone"),
+        ("anniversary", "Anniversary"),
+        ("memorial", "Memorial"),
+        ("tribute", "Tribute"),
+        ("legacy_honor", "Legacy Honor"),
+        ("community_loss", "Community Loss"),
+        ("historical", "Historical Event"),
+    )
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    title = models.CharField(max_length=200)
+    remembrance_type = models.CharField(max_length=50, choices=REMEMBRANCE_TYPES)
+    
+    # Event details
+    description = models.TextField()
+    honoree = models.ForeignKey(User, on_delete=models.CASCADE, related_name="remembrance_events", null=True, blank=True)
+    significance = models.TextField()  # Why we remember this
+    
+    # Activities
+    activities = models.JSONField(default=list)
+    stories_shared = models.JSONField(default=list, blank=True)
+    memories_shared = models.JSONField(default=list, blank=True)
+    
+    # Participation
+    organizer = models.ForeignKey(User, on_delete=models.CASCADE, related_name="organized_remembrances")
+    participants = models.ManyToManyField(User, related_name="remembrance_participations", blank=True)
+    
+    # Timing
+    occurred_at = models.DateTimeField()  # When the original event happened
+    remembered_at = models.DateTimeField(auto_now_add=True)  # When we remembered it
+    
+    # Impact
+    participants_count = models.IntegerField(default=0)
+    emotional_impact = models.IntegerField(null=True, blank=True)  # 1-10
+    
+    # Legacy
+    is_annual = models.BooleanField(default=False)
+    times_remembered = models.IntegerField(default=1)
+    
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-occurred_at"]
+
+    def __str__(self):
+        return f"Remembrance: {self.title}"
+
+
+class CollaborativeMission(models.Model):
+    """
+    Kingdom-wide missions that require community collaboration.
+    These create shared purpose and collective achievement.
+    """
+    MISSION_TYPES = (
+        ("building", "Building Project"),
+        ("exploration", "Exploration Mission"),
+        ("service", "Community Service"),
+        ("celebration", "Celebration Preparation"),
+        ("support", "Support Initiative"),
+        ("creation", "Collaborative Creation"),
+        ("transformation", "Kingdom Transformation"),
+        ("discovery", "Discovery Expedition"),
+    )
+
+    MISSION_STATUS = (
+        ("planning", "Planning"),
+        ("active", "Active"),
+        ("in_progress", "In Progress"),
+        ("completed", "Completed"),
+        ("legendary", "Legendary - Completed"),
+    )
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    title = models.CharField(max_length=200)
+    description = models.TextField()
+    mission_type = models.CharField(max_length=50, choices=MISSION_TYPES)
+    status = models.CharField(max_length=50, choices=MISSION_STATUS, default="planning")
+    
+    # Mission details
+    objectives = models.JSONField(default=list)  # What needs to be accomplished
+    requirements = models.JSONField(default=list, blank=True)  # Skills, resources needed
+    rewards = models.JSONField(default=list, blank=True)  # What participants earn
+    
+    # Organization
+    mission_leader = models.ForeignKey(User, on_delete=models.CASCADE, related_name="led_missions")
+    participants = models.ManyToManyField(User, related_name="mission_participations", blank=True)
+    teams = models.JSONField(default=dict, blank=True)  # Organized teams
+    
+    # Progress
+    progress_percentage = models.IntegerField(default=0)
+    milestones_completed = models.JSONField(default=list, blank=True)
+    contributions = models.JSONField(default=list, blank=True)  # Track individual contributions
+    
+    # Impact
+    participants_count = models.IntegerField(default=0)
+    total_contributions = models.IntegerField(default=0)
+    community_impact_score = models.IntegerField(default=0)
+    
+    # Timing
+    started_at = models.DateTimeField(null=True, blank=True)
+    completed_at = models.DateTimeField(null=True, blank=True)
+    deadline = models.DateTimeField(null=True, blank=True)
+    
+    # Legacy
+    is_legendary = models.BooleanField(default=False)
+    legacy_impact = models.JSONField(default=dict, blank=True)
+    
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"Mission: {self.title} ({self.get_status_display()})"
+
+
+class KingdomCulture(models.Model):
+    """
+    Defines and tracks the evolving culture of House of Ravana.
+    The shared values, customs, and identity of the community.
+    """
+    CULTURE_ASPECTS = (
+        ("value", "Core Value"),
+        ("custom", "Custom or Practice"),
+        ("tradition", "Tradition"),
+        ("belief", "Shared Belief"),
+        ("norm", "Social Norm"),
+        ("symbol", "Symbol or Icon"),
+        ("language", "Language or Phrase"),
+        ("story", "Origin Story"),
+    )
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    name = models.CharField(max_length=200, unique=True)
+    aspect_type = models.CharField(max_length=50, choices=CULTURE_ASPECTS)
+    
+    # Culture details
+    description = models.TextField()
+    meaning = models.TextField()  # What it means to the community
+    origin = models.TextField(null=True, blank=True)  # How it began
+    
+    # Practice
+    how_to_embrace = models.TextField()  # How members practice this
+    examples = models.JSONField(default=list, blank=True)
+    
+    # Community adoption
+    practitioners = models.ManyToManyField(User, related_name="practiced_culture", blank=True)
+    adoption_count = models.IntegerField(default=0)
+    
+    # Evolution
+    is_core = models.BooleanField(default=False)  # Essential to identity
+    is_evolving = models.BooleanField(default=True)  # Can change over time
+    evolution_history = models.JSONField(default=list, blank=True)
+    
+    # Legacy
+    established_at = models.DateTimeField(auto_now_add=True)
+    last_evolved = models.DateTimeField(auto_now=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-is_core", "-adoption_count"]
+        verbose_name_plural = "Kingdom Cultures"
+
+    def __str__(self):
+        return f"{self.name} ({self.get_aspect_type_display()})"
+
+
+class LegacyPassing(models.Model):
+    """
+    Tracks when members pass their legacy to successors.
+    Ensures creations and wisdom continue beyond their creator.
+    """
+    PASSING_TYPES = (
+        ("project", "Project Stewardship"),
+        ("teaching", "Teaching Responsibility"),
+        ("wisdom", "Wisdom Preservation"),
+        ("guild", "Guild Leadership"),
+        ("tradition", "Tradition Keeper"),
+        ("mentorship", "Mentorship Legacy"),
+    )
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    from_member = models.ForeignKey(User, on_delete=models.CASCADE, related_name="legacies_passed")
+    to_member = models.ForeignKey(User, on_delete=models.CASCADE, related_name="legacies_received")
+    passing_type = models.CharField(max_length=50, choices=PASSING_TYPES)
+    
+    # What was passed
+    legacy_project = models.ForeignKey(LegacyProject, on_delete=models.SET_NULL, null=True, blank=True, related_name="passings")
+    wisdom_teachings = models.ManyToManyField(WisdomTeaching, related_name="passings", blank=True)
+    traditions = models.ManyToManyField(KingdomTradition, related_name="passings", blank=True)
+    
+    # Details
+    description = models.TextField()
+    responsibilities = models.JSONField(default=list, blank=True)
+    guidance = models.TextField(null=True, blank=True)  # Advice from predecessor
+    
+    # Ceremony
+    ceremony_held = models.BooleanField(default=False)
+    witnesses = models.ManyToManyField(User, related_name="witnessed_legacy_passings", blank=True)
+    
+    # Outcomes
+    successful_transition = models.BooleanField(null=True, blank=True)
+    legacy_continues = models.BooleanField(default=True)
+    
+    passed_at = models.DateTimeField(auto_now_add=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-passed_at"]
+
+    def __str__(self):
+        return f"{self.from_member.username} passed legacy to {self.to_member.username}"
+
+
+class MemberLegacy(models.Model):
+    """
+    Comprehensive legacy profile for each member.
+    Summarizes their lasting impact on the kingdom.
+    """
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="member_legacy")
+    
+    # Legacy contributions
+    creations_count = models.IntegerField(default=0)
+    teachings_count = models.IntegerField(default=0)
+    mentorship_count = models.IntegerField(default=0)
+    friendships_formed = models.IntegerField(default=0)
+    lives_touched = models.IntegerField(default=0)
+    
+    # Legacy projects
+    active_legacy_projects = models.IntegerField(default=0)
+    completed_legacy_projects = models.IntegerField(default=0)
+    legacy_projects_inherited = models.IntegerField(default=0)
+    
+    # Wisdom shared
+    wisdom_teachings_count = models.IntegerField(default=0)
+    wisdom_impact_score = models.IntegerField(default=0)
+    
+    # Traditions established
+    traditions_established = models.IntegerField(default=0)
+    traditions_practiced = models.IntegerField(default=0)
+    
+    # Community impact
+    total_impact_score = models.IntegerField(default=0)
+    kingdom_contributions = models.JSONField(default=list, blank=True)
+    
+    # Legacy level
+    legacy_level = models.CharField(
+        max_length=50,
+        choices=(
+            ("newcomer", "Newcomer"),
+            ("member", "Member"),
+            ("contributor", "Contributor"),
+            ("elder", "Elder"),
+            ("legend", "Legend"),
+            ("immortal", "Immortal - Eternal Legacy"),
+        ),
+        default="newcomer",
+    )
+    
+    # Legacy story
+    legacy_story = models.TextField(null=True, blank=True)  # Their story in the kingdom
+    epitaph = models.TextField(null=True, blank=True)  # What they'll be remembered for
+    
+    # Journey
+    joined_at = models.DateTimeField()
+    legacy_established_at = models.DateTimeField(null=True, blank=True)
+    last_legacy_activity = models.DateTimeField(null=True, blank=True)
+    
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-total_impact_score", "-legacy_established_at"]
+
+    def __str__(self):
+        return f"{self.user.username}'s Legacy: {self.get_legacy_level_display()}"

@@ -9,6 +9,7 @@ import { GlassCard } from "@/components/GlassCard";
 import { GlassButton } from "@/components/GlassButton";
 import { BackgroundStars, FloatingOrbs } from "@/components/BackgroundElements";
 import { MotionWrapper } from "@/components/MotionWrapper";
+import { getOnboardingJourney, updateOnboardingJourney, completeOnboarding } from "@/services/onboardingApi";
 
 interface OnboardingStage {
   id: string;
