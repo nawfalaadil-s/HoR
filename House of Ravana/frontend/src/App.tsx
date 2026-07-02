@@ -24,25 +24,29 @@ const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Admin = lazy(() => import("./pages/Admin"));
 const Profile = lazy(() => import("./pages/Profile"));
 const Index = lazy(() => import("./pages/Index"));
-const Home = lazy(() => import("./pages/SanctuaryHome"));
-const Explore = lazy(() => import("./pages/Explore"));
+const Home = lazy(() => import("./pages/SanctuaryExperience"));
+const Explore = lazy(() => import("./pages/Pathfinding"));
 const ThemeSelector = lazy(() => import("./pages/ThemeSelector"));
 const UserProfile = lazy(() => import("./pages/UserProfile"));
 const UserFlowPage = lazy(() => import("./pages/UserFlowPage"));
 const FriendRequests = lazy(() => import("./pages/FriendRequests"));
-const Notifications = lazy(() => import("./pages/Notifications"));
+const Notifications = lazy(() => import("./pages/CouncilMessages"));
 const SearchResults = lazy(() => import("./pages/SearchResults"));
 const GamesPage = lazy(() => import("./pages/GamesPage"));
 const FollowersPage = lazy(() => import("./pages/FollowersPage"));
 const MessagesPage = lazy(() => import("./pages/MessagesPage"));
 const CassiePage = lazy(() => import("./pages/CassiePage"));
-const Journey = lazy(() => import("./pages/Journey"));
+const Journey = lazy(() => import("./pages/JourneyPage"));
 const LivingJourney = lazy(() => import("./pages/LivingJourney"));
 const Relationships = lazy(() => import("./pages/Relationships"));
 const Creations = lazy(() => import("./pages/Creations"));
 const CassieGuide = lazy(() => import("./pages/CassieGuide"));
 const Kingdom = lazy(() => import("./pages/Kingdom"));
 const Impact = lazy(() => import("./pages/Impact"));
+const TimeWellSpent = lazy(() => import("./pages/TimeWellSpent"));
+const CommunityCouncil = lazy(() => import("./pages/CommunityCouncil"));
+const ContributionEconomy = lazy(() => import("./pages/ContributionEconomy"));
+const AccessibilitySettings = lazy(() => import("./pages/AccessibilitySettings"));
 const GuildsPage = lazy(() => import("./pages/guilds/GuildsPage"));
 const GuildDetailPage = lazy(() => import("./pages/guilds/GuildDetailPage"));
 const SanctuaryGate = lazy(() => import("./pages/locations/SanctuaryGate"));
@@ -250,6 +254,10 @@ const App = () => {
                   <Route path="/kingdom/quest-grounds" element={<ProtectedLayoutPage><QuestGrounds /></ProtectedLayoutPage>} />
                   <Route path="/kingdom/celebration-square" element={<ProtectedLayoutPage><CelebrationSquare /></ProtectedLayoutPage>} />
                   <Route path="/impact" element={<ProtectedLayoutPage><Impact /></ProtectedLayoutPage>} />
+                  <Route path="/time-well-spent" element={<ProtectedLayoutPage><TimeWellSpent /></ProtectedLayoutPage>} />
+                  <Route path="/community-council" element={<ProtectedLayoutPage><CommunityCouncil /></ProtectedLayoutPage>} />
+                  <Route path="/contribution-economy" element={<ProtectedLayoutPage><ContributionEconomy /></ProtectedLayoutPage>} />
+                  <Route path="/accessibility" element={<ProtectedLayoutPage><AccessibilitySettings /></ProtectedLayoutPage>} />
                   <Route path="/music" element={<ProtectedLayoutPage><MusicPage /></ProtectedLayoutPage>} />
 
                   <Route path="/create" element={<UserRoute section="create" />} />

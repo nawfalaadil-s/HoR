@@ -445,3 +445,354 @@ export interface UserPreferences {
   availability: string;
   mood_history: { mood: string; timestamp: string }[];
 }
+
+// ─── Living Memory System Types ───────────────────────────────────────────────
+
+export type MemoryType =
+  | "first_friend"
+  | "first_guild"
+  | "first_quest"
+  | "first_project"
+  | "first_ignition"
+  | "first_response"
+  | "anniversary"
+  | "meaningful_conversation"
+  | "milestone"
+  | "achievement";
+
+export interface LivingMemory {
+  id: string;
+  user_id: string;
+  memory_type: MemoryType;
+  title: string;
+  description: string;
+  context_data: Record<string, any>;
+  occurred_at: string;
+  created_at: string;
+  celebrated: boolean;
+}
+
+// ─── Legacy System Types ──────────────────────────────────────────────────────
+
+export type BookType = "monthly" | "annual" | "milestone" | "special";
+
+export interface LegacyBook {
+  id: string;
+  user_id: string;
+  book_type: BookType;
+  title: string;
+  period_start: string;
+  period_end: string;
+  content: Record<string, any>;
+  summary: string;
+  highlights: LegacyHighlight[];
+  impact_metrics: Record<string, any>;
+  generated_at: string;
+  viewed: boolean;
+}
+
+export interface LegacyHighlight {
+  type: "memory" | "impact" | "milestone";
+  title: string;
+  description?: string;
+  category?: string;
+  date: string;
+}
+
+// ─── Real World Impact System Types ──────────────────────────────────────────
+
+export type ImpactCategory =
+  | "friendship_formed"
+  | "community_built"
+  | "people_helped"
+  | "project_completed"
+  | "volunteer_work"
+  | "learning_shared"
+  | "collaboration"
+  | "life_improved"
+  | "mentorship"
+  | "creative_contribution";
+
+export interface RealWorldImpact {
+  id: string;
+  user_id: string;
+  category: ImpactCategory;
+  title: string;
+  description: string;
+  impact_score: number;
+  related_users: string[];
+  related_guilds: string[];
+  related_projects: string[];
+  evidence: Record<string, any>;
+  verified: boolean;
+  occurred_at: string;
+  created_at: string;
+}
+
+export interface ImpactMetrics {
+  friendships_formed: number;
+  communities_built: number;
+  people_helped: number;
+  projects_completed: number;
+  volunteer_work: number;
+  learning_shared: number;
+  collaborations: number;
+  lives_improved: number;
+  mentorship_given: number;
+  creative_contributions: number;
+  total_impact_score: number;
+  impact_level: "seed" | "sprout" | "tree" | "forest" | "sanctuary";
+  last_calculated: string;
+}
+
+// ─── Anniversary Types ────────────────────────────────────────────────────────
+
+export type AnniversaryType =
+  | "house_anniversary"
+  | "guild_anniversary"
+  | "friendship_anniversary"
+  | "project_anniversary"
+  | "streak_anniversary";
+
+export interface Anniversary {
+  id: string;
+  user_id: string;
+  anniversary_type: AnniversaryType;
+  title: string;
+  description: string;
+  original_date: string;
+  is_annual: boolean;
+  context_data: Record<string, any>;
+  created_at: string;
+}
+
+// ─── Milestone Types ──────────────────────────────────────────────────────────
+
+export type MilestoneType =
+  | "first_creation"
+  | "first_guild_join"
+  | "first_friend"
+  | "first_quest_complete"
+  | "first_project"
+  | "level_reached"
+  | "impact_milestone"
+  | "community_milestone"
+  | "personal_milestone";
+
+export interface Milestone {
+  id: string;
+  user_id: string;
+  milestone_type: MilestoneType;
+  title: string;
+  description: string;
+  achieved_at: string;
+  context_data: Record<string, any>;
+  created_at: string;
+}
+
+// ─── Meaningful Conversation Types ───────────────────────────────────────────
+
+export interface MeaningfulConversation {
+  id: string;
+  user_id: string;
+  participant_ids: string[];
+  summary: string;
+  key_insights: string[];
+  emotional_impact:
+    | "inspiring"
+    | "comforting"
+    | "thought_provoking"
+    | "joyful"
+    | "supportive"
+    | "transformative";
+  occurred_at: string;
+  created_at: string;
+}
+
+// ─── Memory Dashboard Types ───────────────────────────────────────────────────
+
+export interface MemoryDashboard {
+  recent_memories: LivingMemory[];
+  upcoming_anniversaries: Anniversary[];
+  recent_milestones: Milestone[];
+  impact_metrics: ImpactMetrics;
+  recent_impacts: RealWorldImpact[];
+  legacy_books: LegacyBook[];
+}
+
+// ─── Time Well Spent System Types ──────────────────────────────────────────────
+
+export interface UsageSession {
+  id: string;
+  started_at: string;
+  ended_at: string | null;
+  duration_minutes: number;
+  break_taken: boolean;
+  break_duration_minutes: number;
+  activities: string[];
+  mood_before: string | null;
+  mood_after: string | null;
+  reflection: string | null;
+  created_at: string;
+}
+
+export interface DailyReflection {
+  id: string;
+  date: string;
+  highlights: string[];
+  challenges: string[];
+  gratitude: string | null;
+  lessons_learned: string | null;
+  tomorrow_intention: string | null;
+  mood_rating: number | null;
+  created_at: string;
+}
+
+// ─── Community Council System Types ───────────────────────────────────────────
+
+export type CouncilRole = "elder" | "mentor" | "mediator" | "event_coordinator" | "guild_steward" | "wisdom_keeper";
+
+export interface CouncilMember {
+  id: string;
+  user_id: number;
+  username: string;
+  display_name: string | null;
+  avatar_url: string | null;
+  role: CouncilRole;
+  role_display: string;
+  appointed_at: string;
+  expires_at: string | null;
+  is_active: boolean;
+  responsibilities: string[];
+  reputation_score: number;
+}
+
+export type EventType = "workshop" | "gathering" | "celebration" | "learning" | "service" | "creative";
+
+export interface CommunityEvent {
+  id: string;
+  title: string;
+  description: string;
+  event_type: EventType;
+  event_type_display: string;
+  organizer_id: number;
+  organizer_name: string;
+  start_date: string;
+  end_date: string;
+  location: string | null;
+  max_participants: number | null;
+  participants_count: number;
+  requirements: string[];
+  rewards: string[];
+  is_public: boolean;
+  created_at: string;
+}
+
+export type MentorshipStatus = "active" | "paused" | "completed";
+
+export interface MentorshipRelationship {
+  id: string;
+  mentor_id: number;
+  mentor_name: string;
+  mentee_id: number;
+  mentee_name: string;
+  status: MentorshipStatus;
+  goals: string[];
+  started_at: string;
+  ended_at: string | null;
+  sessions_completed: number;
+  notes: string | null;
+}
+
+// ─── Contribution Economy System Types ────────────────────────────────────────
+
+export type ContributionCategory = "helping" | "creating" | "teaching" | "organizing" | "supporting" | "innovating";
+
+export interface ContributionType {
+  id: string;
+  name: string;
+  category: ContributionCategory;
+  category_display: string;
+  description: string;
+  base_points: number;
+  icon: string | null;
+}
+
+export interface Contribution {
+  id: string;
+  contribution_type: string;
+  category: ContributionCategory;
+  title: string;
+  description: string;
+  points_earned: number;
+  related_users: string[];
+  related_content: Record<string, any>;
+  evidence: Record<string, any>;
+  verified: boolean;
+  occurred_at: string;
+  created_at: string;
+}
+
+export interface ContributionMetrics {
+  helping_count: number;
+  creating_count: number;
+  teaching_count: number;
+  organizing_count: number;
+  supporting_count: number;
+  innovating_count: number;
+  total_contributions: number;
+  total_points: number;
+  reputation_level: "helper" | "creator" | "teacher" | "leader" | "visionary" | "legend";
+}
+
+export type SkillDifficulty = "beginner" | "intermediate" | "advanced" | "expert";
+
+export interface Skill {
+  id: string;
+  name: string;
+  description: string;
+  category: string;
+  difficulty: SkillDifficulty;
+  difficulty_display: string;
+}
+
+export type ProficiencyLevel = "learning" | "practicing" | "proficient" | "teaching";
+
+export interface UserSkill {
+  id: string;
+  skill_id: string;
+  skill_name: string;
+  category: string;
+  difficulty: SkillDifficulty;
+  proficiency: ProficiencyLevel;
+  proficiency_display: string;
+  learned_at: string;
+  last_practiced: string;
+  teaching_sessions: number;
+}
+
+// ─── Accessibility & Inclusion System Types ───────────────────────────────────
+
+export interface AccessibilityPreferences {
+  high_contrast: boolean;
+  large_text: boolean;
+  reduced_motion: boolean;
+  screen_reader_optimized: boolean;
+  keyboard_navigation: boolean;
+  voice_control: boolean;
+  simplified_interface: boolean;
+  language: string;
+  text_size: "small" | "medium" | "large" | "extra_large";
+  reading_guide: boolean;
+  focus_indicators: boolean;
+  content_warnings: boolean;
+}
+
+export interface LanguagePreference {
+  id: string;
+  language_code: string;
+  language_name: string;
+  is_primary: boolean;
+  proficiency: "basic" | "conversational" | "fluent" | "native";
+  proficiency_display: string;
+}
