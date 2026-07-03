@@ -510,6 +510,3 @@ export async function createRelationshipMilestone(
   );
   return data.milestone;
 }
-
-</parameter>
-</write_to_file>
