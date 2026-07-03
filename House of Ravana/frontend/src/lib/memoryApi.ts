@@ -34,6 +34,7 @@ import type {
   AccessibilityPreferences,
   LanguagePreference,
 } from "@/types";
+import { buildApiRequestInit } from "@/lib/apiAuth";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "/api/cassie";
 
@@ -41,13 +42,7 @@ async function request<T>(
   path: string,
   options: RequestInit = {}
 ): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`, {
-    ...options,
-    headers: {
-      "Content-Type": "application/json",
-      ...options.headers,
-    },
-  });
+  const res = await fetch(`${API_BASE}${path}`, buildApiRequestInit(options));
 
   if (!res.ok) {
     const error = await res.json().catch(() => ({ error: res.statusText }));

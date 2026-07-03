@@ -329,18 +329,14 @@ export interface LegacyPassing {
   created_at: string;
 }
 
+import { buildApiRequestInit } from '@/lib/apiAuth';
+
 // ── Helper Functions ──────────────────────────────────────────────────────────
 
 async function fetchApi<T>(endpoint: string, options?: RequestInit): Promise<T> {
   const url = `${API_BASE}/api/cassie/${endpoint}`;
 
-  const response = await fetch(url, {
-    ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      ...options?.headers,
-    },
-  });
+  const response = await fetch(url, buildApiRequestInit(options));
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({ error: 'Unknown error' }));

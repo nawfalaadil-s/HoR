@@ -7,8 +7,13 @@ import logging
 from django.http import JsonResponse
 from django.db import connection
 from django.conf import settings
-import redis
 import json
+
+try:
+    import redis
+    REDIS_AVAILABLE = True
+except ImportError:
+    REDIS_AVAILABLE = False
 
 logger = logging.getLogger("cassie.health")
 
@@ -43,26 +48,32 @@ def health_check(request):
         health_status["status"] = "degraded"
     
     # Check Redis (if configured)
-    try:
-        if hasattr(settings, 'REDIS_URL') and settings.REDIS_URL:
-            r = redis.from_url(settings.REDIS_URL)
-            r.ping()
+    if REDIS_AVAILABLE:
+        try:
+            if hasattr(settings, 'REDIS_URL') and settings.REDIS_URL:
+                r = redis.from_url(settings.REDIS_URL)
+                r.ping()
+                health_status["components"]["redis"] = {
+                    "status": "healthy",
+                    "message": "Redis connection successful"
+                }
+            else:
+                health_status["components"]["redis"] = {
+                    "status": "not_configured",
+                    "message": "Redis URL not configured"
+                }
+        except Exception as e:
+            logger.error(f"Redis health check failed: {e}")
             health_status["components"]["redis"] = {
-                "status": "healthy",
-                "message": "Redis connection successful"
+                "status": "unhealthy",
+                "message": str(e)
             }
-        else:
-            health_status["components"]["redis"] = {
-                "status": "not_configured",
-                "message": "Redis URL not configured"
-            }
-    except Exception as e:
-        logger.error(f"Redis health check failed: {e}")
+            health_status["status"] = "degraded"
+    else:
         health_status["components"]["redis"] = {
-            "status": "unhealthy",
-            "message": str(e)
+            "status": "not_installed",
+            "message": "Redis package not installed"
         }
-        health_status["status"] = "degraded"
     
     # Check OpenAI API (if configured)
     try:
@@ -150,18 +161,3 @@ def liveness_check(request):
     Checks if the application is running
     """
     return JsonResponse({"status": "alive"}, status=200)
-
-</parameter>
-<task_progress>
-- [x] Examine project structure
-- [x] Check existing tests
-- [x] Check Docker/CI/CD setup
-- [x] Document verification status
-- [x] Create comprehensive report
-- [x] Create Docker configuration
-- [x] Create CI/CD pipeline
-- [x] Create health checks
-- [ ] Create monitoring setup
-- [ ] Final QA
-</task_progress>
-</write_to_file>

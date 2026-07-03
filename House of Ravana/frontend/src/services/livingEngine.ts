@@ -3,6 +3,7 @@
  * API client for quests, dashboard, and kingdom evolution
  */
 
+import { buildApiRequestInit } from '@/lib/apiAuth';
 import type {
   UserQuest,
   LivingDashboard,
@@ -43,12 +44,7 @@ const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:8000';
  * Generate a personalized quest for a user
  */
 export async function generateQuest(userId: string): Promise<GenerateQuestResponse> {
-  const response = await fetch(`${API_BASE}/api/quests/generate/${userId}`, {
-    method: 'GET',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-  });
+  const response = await fetch(`${API_BASE}/api/quests/generate/${userId}`, buildApiRequestInit({ method: 'GET' }));
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({ error: 'Failed to generate quest' }));
@@ -70,12 +66,7 @@ export async function getUserQuests(
     url.searchParams.set('status', status);
   }
 
-  const response = await fetch(url.toString(), {
-    method: 'GET',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-  });
+  const response = await fetch(url.toString(), buildApiRequestInit({ method: 'GET' }));
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({ error: 'Failed to fetch quests' }));
@@ -95,13 +86,7 @@ export async function updateQuestProgress(
     objectives_progress?: Record<string, any>;
   }
 ): Promise<{ quest: UserQuest }> {
-  const response = await fetch(`${API_BASE}/api/quests/${questId}/progress`, {
-    method: 'PATCH',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(data),
-  });
+  const response = await fetch(`${API_BASE}/api/quests/${questId}/progress`, buildApiRequestInit({ method: 'PATCH', body: JSON.stringify(progressData) }));
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({ error: 'Failed to update quest' }));
@@ -121,13 +106,7 @@ export async function completeQuest(
     rating?: number;
   }
 ): Promise<CompleteQuestResponse> {
-  const response = await fetch(`${API_BASE}/api/quests/${questId}/complete`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(data || {}),
-  });
+  const response = await fetch(`${API_BASE}/api/quests/${questId}/complete`, buildApiRequestInit({ method: 'POST', body: JSON.stringify(data) }));
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({ error: 'Failed to complete quest' }));
@@ -144,12 +123,7 @@ export async function completeQuest(
  * Returns daily purpose, memories, relationships, kingdom changes, and recommendations
  */
 export async function getLivingDashboard(userId: string): Promise<LivingDashboardResponse> {
-  const response = await fetch(`${API_BASE}/api/living-dashboard/${userId}`, {
-    method: 'GET',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-  });
+  const response = await fetch(`${API_BASE}/api/living-dashboard/${userId}`, buildApiRequestInit({ method: 'GET' }));
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({ error: 'Failed to fetch dashboard' }));

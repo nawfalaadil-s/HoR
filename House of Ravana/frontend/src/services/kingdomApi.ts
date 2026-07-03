@@ -3,6 +3,8 @@
  * Handles all API calls for kingdom, seasons, world events, guilds, and discoveries
  */
 
+import { buildApiRequestInit } from '@/lib/apiAuth';
+
 const API_BASE = (import.meta as any).env?.VITE_API_URL || 'http://localhost:8000';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -211,13 +213,7 @@ async function fetchApi<T>(
 ): Promise<T> {
   const url = `${API_BASE}/api/cassie/${endpoint}`;
   
-  const response = await fetch(url, {
-    ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      ...options?.headers,
-    },
-  });
+  const response = await fetch(url, buildApiRequestInit(options));
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({ error: 'Unknown error' }));
