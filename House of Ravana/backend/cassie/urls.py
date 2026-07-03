@@ -1,5 +1,6 @@
 from django.urls import path
 from .views import chat
+from ..config.health_check import health_check, readiness_check, liveness_check
 from .memory_views import (
     memories,
     memory_detail,
@@ -96,7 +97,59 @@ from .legacy_views import (
     legacy_leaderboard,
 )
 
+from .living_engine_views import (
+    # Living Quest Engine
+    generate_quest,
+    user_quests,
+    update_quest_progress,
+    complete_quest,
+    # Living Experience Dashboard
+    living_dashboard,
+    # Offline Evolution
+    evolve_kingdom,
+    evolution_status,
+)
+
+from .kingdom_engine_views import (
+    # Emergent Stories
+    kingdom_stories,
+    # Dynamic NPCs
+    kingdom_npcs,
+    # Living Places
+    living_places,
+    # Kingdom History
+    kingdom_history,
+    # Cassie Connections
+    cassie_connections,
+    # Serendipity
+    serendipity_moments,
+    # Proactive Surprises
+    kingdom_surprises,
+    # Personal Legends
+    personal_legend,
+    # Contribution Economy
+    contribution_leaderboard,
+    # Legacy Passing
+    pass_legacy,
+    # Kingdom Status
+    kingdom_status,
+)
+
+from .unified_living_experience_views import (
+    # Unified Living Experience - The Single Source of Truth
+    kingdom_home_unified,
+    cassie_moment_unified,
+    kingdom_culture_unified,
+    legacy_report_unified,
+    record_real_world_impact_unified,
+)
+
 urlpatterns = [
+    # Health Checks
+    path("health", health_check, name="health-check"),
+    path("health/ready", readiness_check, name="health-ready"),
+    path("health/alive", liveness_check, name="health-alive"),
+    # Cassie Chat
     path("chat", chat, name="cassie-chat"),
     # Living Memory System
     path("memories", memories, name="memories"),
@@ -190,4 +243,33 @@ urlpatterns = [
     path("kingdom-cultures", kingdom_cultures, name="kingdom-cultures"),
     path("member-legacy/<str:user_id>", member_legacy, name="member-legacy"),
     path("legacy-leaderboard", legacy_leaderboard, name="legacy-leaderboard"),
+    # Living Quest Engine
+    path("quests/generate/<str:user_id>", generate_quest, name="generate-quest"),
+    path("quests/user/<str:user_id>", user_quests, name="user-quests"),
+    path("quests/<uuid:quest_id>/progress", update_quest_progress, name="update-quest-progress"),
+    path("quests/<uuid:quest_id>/complete", complete_quest, name="complete-quest"),
+    # Living Experience Dashboard
+    path("living-dashboard/<str:user_id>", living_dashboard, name="living-dashboard"),
+    # Offline Evolution
+    path("evolve-kingdom", evolve_kingdom, name="evolve-kingdom"),
+    path("evolution-status", evolution_status, name="evolution-status"),
+    # Living Kingdom Engine
+    path("kingdom-stories/<str:user_id>", kingdom_stories, name="kingdom-stories"),
+    path("kingdom-npcs/<str:user_id>", kingdom_npcs, name="kingdom-npcs"),
+    path("living-places/<str:user_id>", living_places, name="living-places"),
+    path("kingdom-history/<str:user_id>", kingdom_history, name="kingdom-history"),
+    path("cassie-connections/<str:user_id>", cassie_connections, name="cassie-connections"),
+    path("serendipity-moments/<str:user_id>", serendipity_moments, name="serendipity-moments"),
+    path("kingdom-surprises/<str:user_id>", kingdom_surprises, name="kingdom-surprises"),
+    path("personal-legend/<str:user_id>", personal_legend, name="personal-legend"),
+    path("contributions/leaderboard/<str:user_id>", contribution_leaderboard, name="contribution-leaderboard"),
+    path("legacy/pass", pass_legacy, name="pass-legacy"),
+    path("kingdom-status/<str:user_id>", kingdom_status, name="kingdom-status"),
+    # Unified Living Experience - The Single Source of Truth
+    path("experience/<str:user_id>", unified_living_experience, name="unified-living-experience"),
+    path("home/<str:user_id>", kingdom_home_unified, name="kingdom-home-unified"),
+    path("cassie-moment/<str:user_id>/<str:moment_type>", cassie_moment_unified, name="cassie-moment-unified"),
+    path("culture/<str:user_id>", kingdom_culture_unified, name="kingdom-culture-unified"),
+    path("legacy-report/<str:user_id>", legacy_report_unified, name="legacy-report-unified"),
+    path("real-world-impact", record_real_world_impact_unified, name="record-real-world-impact-unified"),
 ]

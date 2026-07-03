@@ -1,9 +1,10 @@
 import { useState, useCallback, useRef, useEffect, memo } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useFeedCreationsInfinite, useCreateCreation, useLike, useBookmark, useFeedNewCreationsCount, useFeedRealtime, FEED_FILTER_LABELS } from "@/hooks";
+import { useLivingDashboard, useDailyPurpose, useRecommendations } from "@/hooks/useLivingEngine";
 import type { FeedFilter } from "@/hooks";
 import { formatRelativeTime } from "@/lib/utils";
-import { Heart, MessageCircle, Bookmark, Image, Send, Flag, AlertTriangle, Sparkles, Star, RefreshCw, Compass } from "lucide-react";
+import { Heart, MessageCircle, Bookmark, Image, Send, Flag, AlertTriangle, Sparkles, Star, RefreshCw, Compass, Target, Lightbulb } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import ReportModal from "@/components/ReportModal";
 import { MotionWrapper } from "@/components/MotionWrapper";
@@ -354,6 +355,61 @@ const CreateCreation = memo(function CreateCreation() {
   );
 });
 
+// ─── Daily Purpose Banner ──────────────────────────────────────────────────────
+function DailyPurposeBanner() {
+  const { user } = useAuth();
+  const { data: dashboard } = useLivingDashboard();
+  const dailyPurpose = useDailyPurpose(dashboard);
+
+  if (!dailyPurpose || !user) return null;
+
+  return (
+    <div className="cosmic-card p-5 mb-4 bg-gradient-to-br from-cosmic-terracotta/10 to-cosmic-gold/10 border-cosmic-gold/20">
+      <div className="flex items-start gap-3">
+        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-cosmic-terracotta to-cosmic-gold flex items-center justify-center shrink-0">
+          <Target size={18} className="text-cosmic-space" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <h3 className="text-sm font-orbitron font-bold text-cosmic-gold mb-1">YOUR DAILY PURPOSE</h3>
+          <p className="text-sm text-cosmic-text/80 leading-relaxed mb-2">
+            {dailyPurpose.message}
+          </p>
+          <p className="text-xs text-cosmic-text/60 italic">
+            {dailyPurpose.suggested_action}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Recommendations Bar ───────────────────────────────────────────────────────
+function RecommendationsBar() {
+  const { user } = useAuth();
+  const { data: dashboard } = useLivingDashboard();
+  const recommendations = useRecommendations(dashboard);
+
+  if (!recommendations || recommendations.length === 0 || !user) return null;
+
+  const highPriority = recommendations.filter(r => r.priority === "high").slice(0, 2);
+
+  if (highPriority.length === 0) return null;
+
+  return (
+    <div className="flex flex-wrap gap-2 mb-4">
+      {highPriority.map((rec, idx) => (
+        <button
+          key={idx}
+          className="flex items-center gap-2 px-4 py-2 rounded-full bg-cosmic-gold/10 border border-cosmic-gold/20 text-xs text-cosmic-gold hover:bg-cosmic-gold/20 transition-all duration-300"
+        >
+          <Lightbulb size={14} />
+          <span className="font-medium">{rec.title}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
 // ─── Page ─────────────────────────────────────────────────────────────────────
 export default function Home() {
   const [filter, setFilter] = useState<FeedFilter>("all");
@@ -362,6 +418,9 @@ export default function Home() {
 
   // Activate realtime for creations/likes/comments
   useFeedRealtime();
+
+  // Living Experience Dashboard
+  const { data: dashboard } = useLivingDashboard();
 
   const allPosts = data?.pages.flatMap((page) => page) ?? [];
 
@@ -412,6 +471,10 @@ export default function Home() {
           <div className="flex flex-col gap-4">
             {/* Filter bar */}
             <FeedFilterBar active={filter} onChange={handleFilterChange} />
+
+            {/* Living Experience Elements */}
+            <DailyPurposeBanner />
+            <RecommendationsBar />
 
             <CreateCreation />
             
