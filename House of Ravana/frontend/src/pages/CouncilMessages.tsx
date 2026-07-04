@@ -1,7 +1,7 @@
 import { useNotifications } from "@/hooks";
 import { formatRelativeTime } from "@/lib/utils";
 import {
-  ScrollText, CheckCheck, Sparkles, Gift, MessageCircle,
+  ScrollText, CheckCheck, CheckCircle, Sparkles, Gift, MessageCircle,
   Bell, Star, ChevronRight, Sparkle
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";

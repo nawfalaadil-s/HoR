@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, type FormEvent } from "react";
 import { useNavigate, useLocation, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { Eye, EyeOff, Sparkles, Mail, Lock, User, ArrowRight, Shield, Globe, Star, MessageCircle, Users } from "lucide-react";
+import { Eye, EyeOff, Sparkles, Mail, Lock, User, ArrowRight, Shield, Globe, Star, MessageCircle, type LucideIcon } from "lucide-react";
 import { GlassCard } from "@/components/GlassCard";
 import { GlassButton } from "@/components/GlassButton";
 import { BackgroundStars, FloatingOrbs } from "@/components/BackgroundElements";
@@ -79,7 +79,7 @@ function TabButton({ active, onClick, children }: { active: boolean; onClick: ()
 }
 
 // Benefit Card Component
-function BenefitCard({ icon: Icon, head, body }: { icon: any; head: string; body: string }) {
+function BenefitCard({ icon: Icon, head, body }: { icon: LucideIcon; head: string; body: string }) {
   const [isHovered, setIsHovered] = useState(false);
   
   return (
@@ -309,7 +309,7 @@ export default function Login() {
     } finally {
       setBusy(false);
     }
-  }, [mode, email, password, username, navigate, from]);
+  }, [mode, email, password, username, navigate, from, validateUsername]);
 
   if (loading) {
     return (

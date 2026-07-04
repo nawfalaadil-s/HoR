@@ -1,5 +1,5 @@
-import { useNavigate, useLocation } from "react-router-dom";
-import { ArrowLeft, Sparkles, Shield, FileText, HelpCircle, AlertTriangle, Globe, Lock, Users, Heart } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { ArrowLeft, Sparkles, Shield, FileText, HelpCircle, AlertTriangle, Globe, Lock, Users, Heart, type LucideIcon } from "lucide-react";
 import { GlassCard } from "@/components/GlassCard";
 import { GlassButton } from "@/components/GlassButton";
 import { BackgroundStars, FloatingOrbs } from "@/components/BackgroundElements";
@@ -8,7 +8,7 @@ import { useState, useEffect } from "react";
 const CONTENT: Record<string, { 
   title: string; 
   body: string; 
-  icon: any;
+  icon: LucideIcon;
   color: string;
   sections?: { title: string; content: string }[];
 }> = {
@@ -85,7 +85,7 @@ function InfoSection({ title, content }: { title: string; content: string }) {
   );
 }
 
-function StatCard({ icon: Icon, label, value }: { icon: any; label: string; value: string }) {
+function StatCard({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: string }) {
   const [isHovered, setIsHovered] = useState(false);
   
   return (
@@ -104,7 +104,6 @@ function StatCard({ icon: Icon, label, value }: { icon: any; label: string; valu
 
 export default function PublicInfoPage({ section }: { section: keyof typeof CONTENT }) {
   const navigate = useNavigate();
-  const location = useLocation();
   const page = CONTENT[section] ?? { 
     title: "Not Found", 
     body: "Page not found.", 

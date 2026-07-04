@@ -44,7 +44,6 @@ export default function TriviaGame({ onScoreUpdate }: TriviaGameProps) {
   useEffect(() => {
     setShuffled([...QUESTIONS].sort(() => Math.random() - 0.5).slice(0, 5));
     loadHighScore();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const loadHighScore = async () => {
@@ -79,7 +78,6 @@ export default function TriviaGame({ onScoreUpdate }: TriviaGameProps) {
       setGameOver(true);
       saveScore();
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentQ, shuffled.length]);
 
   const saveScore = async () => {

@@ -86,7 +86,7 @@ export async function updateQuestProgress(
     objectives_progress?: Record<string, any>;
   }
 ): Promise<{ quest: UserQuest }> {
-  const response = await fetch(`${API_BASE}/api/quests/${questId}/progress`, buildApiRequestInit({ method: 'PATCH', body: JSON.stringify(progressData) }));
+  const response = await fetch(`${API_BASE}/api/quests/${questId}/progress`, buildApiRequestInit({ method: 'PATCH', body: JSON.stringify(data) }));
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({ error: 'Failed to update quest' }));

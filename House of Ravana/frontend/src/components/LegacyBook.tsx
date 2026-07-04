@@ -4,7 +4,7 @@
  */
 
 import React from "react";
-import type { LegacyBook, LegacyHighlight } from "@/types";
+import type { LegacyBook as LegacyBookType, LegacyHighlight } from "@/types";
 import { getLegacyBook, generateLegacyBook } from "@/lib/memoryApi";
 import "./LegacyBook.css";
 
@@ -12,11 +12,11 @@ interface LegacyBookProps {
   userId: string;
   bookId?: string;
   bookType?: "monthly" | "annual" | "milestone" | "special";
-  onGenerate?: (book: LegacyBook) => void;
+  onGenerate?: (book: LegacyBookType) => void;
 }
 
 export function LegacyBook({ userId, bookId, bookType = "monthly", onGenerate }: LegacyBookProps) {
-  const [book, setBook] = React.useState<LegacyBook | null>(null);
+  const [book, setBook] = React.useState<LegacyBookType | null>(null);
   const [loading, setLoading] = React.useState(true);
   const [generating, setGenerating] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
@@ -34,7 +34,7 @@ export function LegacyBook({ userId, bookId, bookType = "monthly", onGenerate }:
       setLoading(true);
       setError(null);
       const result = await getLegacyBook(id);
-      setBook(result.legacy_book);
+      setBook(result.legacy_book as LegacyBookType);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load legacy book");
     } finally {
@@ -50,8 +50,8 @@ export function LegacyBook({ userId, bookId, bookType = "monthly", onGenerate }:
         user_id: userId,
         book_type: bookType,
       });
-      setBook(result.legacy_book);
-      onGenerate?.(result.legacy_book);
+      setBook(result.legacy_book as LegacyBookType);
+      onGenerate?.(result.legacy_book as LegacyBookType);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to generate legacy book");
     } finally {
@@ -68,7 +68,7 @@ export function LegacyBook({ userId, bookId, bookType = "monthly", onGenerate }:
     });
   }
 
-  function getHighlightIcon(type: LegacyHighlight["type"]): string {
+  function getHighlightIcon(type: LegacyBookType["highlights"][number]["type"]): string {
     switch (type) {
       case "memory":
         return "💭";

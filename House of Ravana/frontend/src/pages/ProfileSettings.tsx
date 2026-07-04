@@ -29,7 +29,7 @@ export default function ProfileSettings() {
       bio:          profile.bio          ?? "",
       website:      profile.website      ?? "",
     });
-  }, [profile?.user_id]);
+  }, [profile]);
 
   // Cleanup object URL to prevent memory leaks
   useEffect(() => {
@@ -183,8 +183,9 @@ export default function ProfileSettings() {
       setCropModalOpen(false);
       setAvatarPreview(null);
       setAvatarFile(null);
-    } catch (error: any) {
-      toast.error(error.message || 'Failed to upload avatar');
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : 'Failed to upload avatar';
+      toast.error(message);
       // Keep modal open on error so user can retry
     } finally {
       setBusy(false);
@@ -212,8 +213,9 @@ export default function ProfileSettings() {
 
       await refreshProfile();
       toast.success('Avatar removed.');
-    } catch (error: any) {
-      toast.error(error.message || 'Failed to remove avatar');
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : 'Failed to remove avatar';
+      toast.error(message);
     } finally {
       setBusy(false);
     }

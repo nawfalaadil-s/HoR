@@ -50,7 +50,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       // non-fatal
     }
     setProfile(null);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const refreshProfile = useCallback(async (): Promise<void> => {
@@ -274,7 +273,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         supabase.removeChannel(presenceChannel);
       }
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fetchProfile, setupPresence]);
 
   const isBanned = profile?.is_banned ?? false;

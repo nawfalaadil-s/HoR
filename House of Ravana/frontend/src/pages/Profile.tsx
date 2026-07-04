@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, type ComponentType } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useUserCreations } from "@/hooks";
 import { formatRelativeTime } from "@/lib/utils";
@@ -7,9 +7,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { 
   Edit3, Heart, MessageCircle, Share2, 
   Calendar, Users, UserPlus, UserCheck, MoreHorizontal,
-  Sparkles, Mail, Link2, CheckCircle, Clock, 
-  Shield, Star, Zap, Globe, ChevronRight, Settings, Trophy,
-  Verified, Hammer
+  Sparkles, Mail, ChevronRight, Settings, Trophy,
+  Verified, Hammer, Shield, Star, Zap, Globe
 } from "lucide-react";
 import { GlassCard } from "@/components/GlassCard";
 import { GlassButton } from "@/components/GlassButton";
@@ -65,7 +64,7 @@ function OnlineStatus({ userId }: { userId: string }) {
 
 // ─── Creation Card Component ─────────────────────────────────────────────────
 function ProfileCreationCard({ creation, onLike, isLiked }: { 
-  creation: any; 
+  creation: { created_at: string; content: string; likes_count?: number; comments_count?: number }; 
   onLike: () => void; 
   isLiked: boolean;
 }) {
@@ -112,7 +111,7 @@ function ProfileCreationCard({ creation, onLike, isLiked }: {
 }
 
 // ─── Stat Card Component ─────────────────────────────────────────────────────
-function StatCard({ label, value, onClick, icon: Icon }: { label: string; value: number; onClick?: () => void; icon?: any }) {
+function StatCard({ label, value, onClick, icon: Icon }: { label: string; value: number; onClick?: () => void; icon?: React.ComponentType<{ size?: number; className?: string }> }) {
   const [isHovered, setIsHovered] = useState(false);
   
   return (
@@ -131,7 +130,7 @@ function StatCard({ label, value, onClick, icon: Icon }: { label: string; value:
 }
 
 // ─── Badge Component ─────────────────────────────────────────────────────────
-function Badge({ icon: Icon, label, color, glow }: { icon: any; label: string; color: string; glow?: boolean }) {
+function Badge({ icon: Icon, label, color, glow }: { icon: React.ComponentType<{ size?: number; className?: string }>; label: string; color: string; glow?: boolean }) {
   return (
     <div className={`flex items-center gap-1.5 px-2 py-1 rounded-full ${color} ${glow ? 'animate-pulse-glow' : ''}`}>
       <Icon size={10} />

@@ -1,4 +1,4 @@
-import { useState, useCallback, useDeferredValue, useEffect, useMemo } from "react";
+import { useState, useCallback, useDeferredValue, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -27,7 +27,7 @@ import {
   useUnbanUser, useRemoveCreation, useUpdateReport,
   useAdminAnalytics, useAdminSession,
 } from "@/hooks";
-import type { Profile, Post, Report, ReportStatus } from "@/types";
+import type { Profile, Post, ReportStatus } from "@/types";
 import { MotionWrapper } from "@/components/MotionWrapper";
 import { GlassCard } from "@/components/GlassCard";
 import { BackgroundStars, FloatingOrbs } from "@/components/BackgroundElements";
@@ -155,9 +155,9 @@ const createPage = usePagination();
   const handleTabChange = useCallback((t: TabKey) => {
     setTab(t);
     userPage.reset();
-createPage.reset();
+    createPage.reset();
     resetTimer();
-  }, [resetTimer, userPage, postPage]);
+  }, [resetTimer, userPage, createPage]);
 
   // Queries
   const { data: stats } = useQuery({
@@ -190,11 +190,11 @@ createPage.reset();
   });
 
   const { data: posts, isLoading: postsLoading, isError: postsError } = useQuery({
-    queryKey: ["admin-posts", postPage.page],
+    queryKey: ["admin-posts", createPage.page],
     staleTime: 60_000,
     queryFn: async (): Promise<Post[]> => {
       const { data, error } = await supabase.from("posts")
-        .select("*, profiles(username)").order("created_at",{ascending:false}).range(postPage.page * 50, (postPage.page + 1) * 50 - 1);
+        .select("*, profiles(username)").order("created_at",{ascending:false}).range(createPage.page * 50, (createPage.page + 1) * 50 - 1);
       if (error) throw error;
       return (data??[]) as Post[];
     },
@@ -214,14 +214,6 @@ createPage.reset();
     qc.invalidateQueries({ queryKey: ["admin-users"] });
     qc.invalidateQueries({ queryKey: ["admin-stats"] });
   }, [qc]);
-  const handlePostRefresh = useCallback(() => {
-    qc.invalidateQueries({ queryKey: ["admin-posts"] });
-    qc.invalidateQueries({ queryKey: ["admin-stats"] });
-  }, [qc]);
-  const handleReportRefresh = useCallback(() => {
-    qc.invalidateQueries({ queryKey: ["admin-reports"] });
-    qc.invalidateQueries({ queryKey: ["admin-stats"] });
-  }, [qc]);
 
   const liveUsers = useCountUp(stats?.users ?? 0);
   const livePosts = useCountUp(stats?.posts ?? 0);
@@ -234,7 +226,6 @@ createPage.reset();
 
   // Tab-aware realtime subscriptions — only invalidate relevant queries
   useEffect(() => {
-    const currentTab = tab;
     const channel = supabase
       .channel("admin-command-center")
       .on("postgres_changes", { event: "*", schema: "public", table: "profiles" }, () => {
@@ -260,7 +251,7 @@ createPage.reset();
   }, [qc, tab]);
 
   // Pagination controls component
-  const PaginationControls = ({ page, onPrev, onNext, label }: { page: number; onPrev: () => void; onNext: () => void; label: string }) => (
+  const PaginationControls = ({ page, onPrev, onNext }: { page: number; onPrev: () => void; onNext: () => void; label: string }) => (
     <div className="flex items-center justify-between px-4 py-3 border-t border-cosmic-gold/10">
       <span className="text-[10px] font-mono text-cosmic-text/40">Page {page + 1}</span>
       <div className="flex gap-2">
@@ -780,7 +771,7 @@ createPage.reset();
                   </div>
                 </>
               )}
-              <PaginationControls page={postPage.page} onPrev={postPage.prev} onNext={postPage.next} label="creations" />
+              <PaginationControls page={createPage.page} onPrev={createPage.prev} onNext={createPage.next} label="creations" />
             </div>
           )}
 

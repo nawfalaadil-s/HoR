@@ -1,12 +1,9 @@
-simport { createContext, useContext, useState, useCallback, useMemo } from "react";
+import { createContext, useContext, useState, useCallback, useMemo } from "react";
 import type { ReactNode } from "react";
 import type {
   Guild,
   GuildMember,
-  GuildRole,
-  GuildMemberStatus,
   GuildHall,
-  GuildAnnouncement,
   GuildProject,
   GuildEvent,
   GuildLibraryItem,
@@ -14,10 +11,6 @@ import type {
   GuildGalleryItem,
   GuildWeeklyMission,
   GuildActivity,
-  ProjectStatus,
-  EventStatus,
-  MissionStatus,
-  VoiceRoomStatus,
 } from "@/types/guilds";
 import { useAuth } from "@/contexts/AuthContext";
 
@@ -373,7 +366,7 @@ interface GuildContextType {
 const GuildContext = createContext<GuildContextType | null>(null);
 
 export function GuildProvider({ children }: { children: ReactNode }) {
-  const { user } = useAuth();
+  useAuth();
   const [userGuilds, setUserGuilds] = useState<string[]>(["guild-1", "guild-2"]);
   const [isLoading] = useState(false);
 
@@ -437,3 +430,13 @@ export function GuildProvider({ children }: { children: ReactNode }) {
     leaveGuild,
     userGuilds,
     isLoading,
+  }), [getGuild, getMembers, getHall, getProjects, getEvents, getLibrary, getVoiceRooms, getGallery, getMissions, getActivities, getLeader, getCouncil, joinGuild, leaveGuild, userGuilds, isLoading]);
+
+  return <GuildContext.Provider value={value}>{children}</GuildContext.Provider>;
+}
+
+export function useGuild() {
+  const ctx = useContext(GuildContext);
+  if (!ctx) throw new Error("useGuild must be used within GuildProvider");
+  return ctx;
+}

@@ -1,5 +1,4 @@
-import { useState, useEffect } from "react";
-import { useAuth } from "@/contexts/AuthContext";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { 
   Sparkles, Plus, Heart, MessageCircle, Users,
@@ -9,7 +8,8 @@ import {
 } from "lucide-react";
 import { MotionWrapper } from "@/components/MotionWrapper";
 import { GlassCard } from "@/components/GlassCard";
-import type { Creation, Profile, CreationType } from "@/types";
+import { useCreateCreation, useFeedCreations } from "@/hooks";
+import type { Creation, CreationType } from "@/types";
 
 // ─── Creation Type Configuration ─────────────────────────────────────────────
 const CREATION_TYPE_CONFIG: Record<CreationType, {
@@ -313,20 +313,30 @@ function CreateCreationModal({
 
 // ─── Main Creations Page ──────────────────────────────────────────────────────
 export default function Creations() {
-  const { profile } = useAuth();
-  const navigate = useNavigate();
-  
-  const [creations, setCreations] = useState<Creation[]>([]);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [activeFilter, setActiveFilter] = useState<CreationType | "all">("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const { data: feedCreations = [], isLoading, error } = useFeedCreations();
+  const { mutate: createCreation, isPending } = useCreateCreation();
 
-  // TODO: Connect to real data hooks
-  useEffect(() => {
-    // Placeholder: Load mock data
-  }, []);
+  const creations: Creation[] = (feedCreations ?? []).map((post) => ({
+    id: post.id,
+    user_id: post.user_id,
+    type: "idea" as CreationType,
+    title: null,
+    content: post.content,
+    image_url: post.image_url,
+    status: post.is_draft ? "draft" : "published",
+    is_public: !post.is_draft,
+    likes_count: post.likes_count,
+    comments_count: post.comments_count,
+    collaborations_count: 0,
+    created_at: post.created_at,
+    updated_at: post.updated_at,
+    profiles: post.profiles,
+  }));
 
-  const filteredCreations = creations.filter(creation => {
+  const filteredCreations = creations.filter((creation) => {
     const matchesType = activeFilter === "all" || creation.type === activeFilter;
     const matchesSearch = !searchQuery || 
       creation.content.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -335,8 +345,11 @@ export default function Creations() {
   });
 
   const handleCreateCreation = (data: { type: CreationType; title: string; content: string }) => {
-    // TODO: Create creation in database
-    console.log("Creating creation:", data);
+    const content = [data.title, data.content].filter(Boolean).join("\n\n").trim();
+    if (!content) return;
+
+    createCreation({ content });
+    setShowCreateModal(false);
   };
 
   return (
@@ -417,8 +430,20 @@ export default function Creations() {
             </div>
           </div>
           
+          {isLoading && (
+            <GlassCard className="p-8 text-center">
+              <p className="text-sm text-cosmic-text/70">Loading creations…</p>
+            </GlassCard>
+          )}
+
+          {error && (
+            <GlassCard className="p-4 mb-4 border-cosmic-terracotta/30">
+              <p className="text-sm text-cosmic-text/70">Unable to load creations right now.</p>
+            </GlassCard>
+          )}
+
           {/* Creations Grid */}
-          {filteredCreations.length === 0 ? (
+          {!isLoading && filteredCreations.length === 0 ? (
             <GlassCard className="p-12 text-center">
               <Sparkles size={48} className="text-cosmic-text/20 mx-auto mb-4" />
               <h3 className="text-lg font-orbitron font-bold text-cosmic-text mb-2">
@@ -427,9 +452,10 @@ export default function Creations() {
               <p className="text-sm text-cosmic-text/60 mb-6">
                 Start creating something meaningful. Every idea, art, story, or project matters.
               </p>
-              <button 
+              <button
                 onClick={() => setShowCreateModal(true)}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-cosmic-terracotta to-cosmic-gold text-cosmic-space text-sm font-orbitron tracking-wider hover:shadow-lg hover:shadow-cosmic-gold/20 transition-all duration-300"
+                disabled={isPending}
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-cosmic-terracotta to-cosmic-gold text-cosmic-space text-sm font-orbitron tracking-wider hover:shadow-lg hover:shadow-cosmic-gold/20 transition-all duration-300 disabled:opacity-50"
               >
                 <Plus size={16} />
                 Create Your First

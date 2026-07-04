@@ -54,7 +54,6 @@ export default function MemoryMatch({ onScoreUpdate }: MemoryMatchProps) {
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -106,7 +105,6 @@ export default function MemoryMatch({ onScoreUpdate }: MemoryMatchProps) {
             setGameOver(true);
             saveScore(moves + 1, elapsed);
           }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
         }, 300);
       } else {
         setTimeout(() => {

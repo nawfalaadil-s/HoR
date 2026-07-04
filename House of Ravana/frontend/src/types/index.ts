@@ -235,7 +235,7 @@ export interface Quest {
 
 export interface Journey {
   user_id:           string;
-  milestones:         Milestone[];
+  milestones:         JourneyMilestone[];
   friendships_count:  number;
   collaborations_count: number;
   communities_joined: number;
@@ -247,7 +247,7 @@ export interface Journey {
   level:              number;
 }
 
-export interface Milestone {
+export interface JourneyMilestone {
   id:          string;
   type:        string;
   title:       string;

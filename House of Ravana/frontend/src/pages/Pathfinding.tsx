@@ -3,7 +3,6 @@
  * Shows user's chosen path and available discoveries
  */
 
-import { useAuth } from "@/contexts/AuthContext";
 import { useLivingDashboard, useUserSummary, useRecommendations } from "@/hooks/useLivingEngine";
 import { 
   Compass, 
@@ -98,7 +97,7 @@ function PathSection({ pathType, strengths }: { pathType: string | null; strengt
   );
 }
 
-function ExplorationSection({ recommendations }: { recommendations: any[] }) {
+function ExplorationSection({ recommendations }: { recommendations: Array<{ type: string; title: string; description: string }> }) {
   const explorationRecs = recommendations?.filter(r => r.type === "exploration") || [];
 
   if (explorationRecs.length === 0) return null;
@@ -132,7 +131,7 @@ function ExplorationSection({ recommendations }: { recommendations: any[] }) {
   );
 }
 
-function QuestOpportunities({ recommendations }: { recommendations: any[] }) {
+function QuestOpportunities({ recommendations }: { recommendations: Array<{ type: string; title: string; description: string }> }) {
   const questRecs = recommendations?.filter(r => r.type === "quest") || [];
 
   if (questRecs.length === 0) return null;
@@ -169,7 +168,6 @@ function QuestOpportunities({ recommendations }: { recommendations: any[] }) {
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default function Pathfinding() {
-  const { user } = useAuth();
   const { data: dashboard } = useLivingDashboard();
   const summary = useUserSummary(dashboard);
   const recommendations = useRecommendations(dashboard);

@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import {
   Heart, Users, Star, Shield, Gift, ChevronRight,
   CheckCircle2, Circle, Sparkles, Trophy, Flame,
-  BookOpen, MessageCircle, ArrowRight
+  BookOpen, MessageCircle, ArrowRight, X
 } from "lucide-react";
 import { GlassCard } from "@/components/GlassCard";
 import { GlassButton } from "@/components/GlassButton";

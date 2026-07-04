@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import {
   Sparkles, Heart, Compass, Users, Target, Gift,
   ChevronRight, CheckCircle2, Circle, Star, Zap,
-  Shield, BookOpen, Globe, ArrowRight, Home
+  Shield, BookOpen, Globe, ArrowRight, Home, MessageCircle
 } from "lucide-react";
 import { GlassCard } from "@/components/GlassCard";
 import { GlassButton } from "@/components/GlassButton";
@@ -30,6 +30,32 @@ interface PathChoice {
   path_type: string;
   reasoning: string;
 }
+
+// ─── Shared Data ─────────────────────────────────────────────────────────────
+
+const strengthCategories = [
+  { id: "kindness", name: "Kindness & Empathy", icon: Heart, description: "You naturally care for others" },
+  { id: "creativity", name: "Creativity & Innovation", icon: Sparkles, description: "You see possibilities everywhere" },
+  { id: "leadership", name: "Leadership & Guidance", icon: Shield, description: "You inspire others to grow" },
+  { id: "collaboration", name: "Collaboration & Teamwork", icon: Users, description: "You bring people together" },
+  { id: "learning", name: "Learning & Curiosity", icon: BookOpen, description: "You seek knowledge eagerly" },
+  { id: "teaching", name: "Teaching & Mentoring", icon: Star, description: "You love sharing wisdom" },
+  { id: "problem_solving", name: "Problem Solving", icon: Target, description: "You find solutions where others see obstacles" },
+  { id: "communication", name: "Communication", icon: MessageCircle, description: "You express ideas clearly" },
+  { id: "resilience", name: "Resilience & Perseverance", icon: Zap, description: "You bounce back stronger" },
+  { id: "vision", name: "Vision & Big Picture Thinking", icon: Globe, description: "You see the grand design" },
+];
+
+const pathTypes = [
+  { id: "helper", name: "Helper", description: "Guide and support others on their journey", icon: Heart },
+  { id: "creator", name: "Creator", description: "Build and innovate with your unique vision", icon: Sparkles },
+  { id: "explorer", name: "Explorer", description: "Discover new paths and hidden knowledge", icon: Compass },
+  { id: "connector", name: "Connector", description: "Build community and meaningful relationships", icon: Users },
+  { id: "teacher", name: "Teacher", description: "Share knowledge and mentor others", icon: Star },
+  { id: "healer", name: "Healer", description: "Support and nurture those in need", icon: Shield },
+  { id: "builder", name: "Builder", description: "Create lasting impact and infrastructure", icon: Target },
+  { id: "storyteller", name: "Storyteller", description: "Preserve and share the wisdom of the House", icon: BookOpen },
+];
 
 export default function OnboardingJourney() {
   const navigate = useNavigate();
@@ -91,30 +117,6 @@ export default function OnboardingJourney() {
   ];
 
   const [journeyStages, setJourneyStages] = useState<OnboardingStage[]>(stages);
-
-  const strengthCategories = [
-    { id: "kindness", name: "Kindness & Empathy", icon: Heart, description: "You naturally care for others" },
-    { id: "creativity", name: "Creativity & Innovation", icon: Sparkles, description: "You see possibilities everywhere" },
-    { id: "leadership", name: "Leadership & Guidance", icon: Shield, description: "You inspire others to grow" },
-    { id: "collaboration", name: "Collaboration & Teamwork", icon: Users, description: "You bring people together" },
-    { id: "learning", name: "Learning & Curiosity", icon: BookOpen, description: "You seek knowledge eagerly" },
-    { id: "teaching", name: "Teaching & Mentoring", icon: Star, description: "You love sharing wisdom" },
-    { id: "problem_solving", name: "Problem Solving", icon: Target, description: "You find solutions where others see obstacles" },
-    { id: "communication", name: "Communication", icon: MessageCircle, description: "You express ideas clearly" },
-    { id: "resilience", name: "Resilience & Perseverance", icon: Zap, description: "You bounce back stronger" },
-    { id: "vision", name: "Vision & Big Picture Thinking", icon: Globe, description: "You see the grand design" },
-  ];
-
-  const pathTypes = [
-    { id: "helper", name: "Helper", description: "Guide and support others on their journey", icon: Heart },
-    { id: "creator", name: "Creator", description: "Build and innovate with your unique vision", icon: Sparkles },
-    { id: "explorer", name: "Explorer", description: "Discover new paths and hidden knowledge", icon: Compass },
-    { id: "connector", name: "Connector", description: "Build community and meaningful relationships", icon: Users },
-    { id: "teacher", name: "Teacher", description: "Share knowledge and mentor others", icon: Star },
-    { id: "healer", name: "Healer", description: "Support and nurture those in need", icon: Shield },
-    { id: "builder", name: "Builder", description: "Create lasting impact and infrastructure", icon: Target },
-    { id: "storyteller", name: "Storyteller", description: "Preserve and share the wisdom of the House", icon: BookOpen },
-  ];
 
   const mockCompanionMatches = [
     {

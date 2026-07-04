@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Send, MessageCircle, Users, Search, MoreVertical, Phone, Video, Smile, Paperclip, ArrowLeft } from "lucide-react";
 import { formatRelativeTime } from "@/lib/utils";
-import type { Message, Conversation, Profile } from "@/types";
+import type { Message, Profile } from "@/types";
 import { GlassCard } from "@/components/GlassCard";
 import { GlassButton } from "@/components/GlassButton";
 import { BackgroundStars, FloatingOrbs } from "@/components/BackgroundElements";
@@ -39,7 +39,7 @@ function ConversationItem({
   onClick, 
   otherParticipant 
 }: { 
-  conversation: any; 
+  conversation: { conversation_id: string; conversations?: { id?: string; updated_at?: string; created_at?: string } | null }; 
   isActive: boolean; 
   onClick: () => void; 
   otherParticipant: Profile | null;
@@ -106,12 +106,12 @@ function MessageBubble({ message, isOwn }: { message: Message; isOwn: boolean })
     >
       {!isOwn && (
         <div className="w-8 h-8 rounded-full overflow-hidden shrink-0 mt-1 border border-cosmic-gold/20">
-          {(message as any).profiles?.avatar_url ? (
-            <img src={(message as any).profiles.avatar_url} className="w-full h-full object-cover" alt="" />
+          {message.profiles?.avatar_url ? (
+            <img src={message.profiles.avatar_url} className="w-full h-full object-cover" alt="" />
           ) : (
             <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-cosmic-terracotta/20 to-cosmic-gold/20">
               <span className="text-xs font-bold text-cosmic-gold">
-                {(message as any).profiles?.username?.[0]?.toUpperCase() || '?'}
+                {message.profiles?.username?.[0]?.toUpperCase() || '?'}
               </span>
             </div>
           )}

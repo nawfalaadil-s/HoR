@@ -2571,7 +2571,7 @@ class WisdomTeaching(models.Model):
     content = models.TextField()
     examples = models.JSONField(default=list, blank=True)
     applications = models.JSONField(default=list, blank=True)
-    related_teachings = models.ManyToManyField("self", symmetrical=True, blank=True, related_name="related_to")
+    related_teachings = models.ManyToManyField("self", symmetrical=True, blank=True)
     
     # Context
     context = models.JSONField(default=dict, blank=True)  # When/why this was shared

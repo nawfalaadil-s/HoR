@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { lazy, Suspense, useEffect, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -36,7 +36,6 @@ const GamesPage = lazy(() => import("./pages/GamesPage"));
 const FollowersPage = lazy(() => import("./pages/FollowersPage"));
 const MessagesPage = lazy(() => import("./pages/MessagesPage"));
 const CassiePage = lazy(() => import("./pages/CassiePage"));
-const Journey = lazy(() => import("./pages/JourneyPage"));
 const LivingJourney = lazy(() => import("./pages/LivingJourney"));
 const Relationships = lazy(() => import("./pages/Relationships"));
 const Creations = lazy(() => import("./pages/Creations"));

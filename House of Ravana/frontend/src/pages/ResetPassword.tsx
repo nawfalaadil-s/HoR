@@ -99,8 +99,8 @@ export function ResetPassword() {
         await supabase.auth.signOut();
         navigate('/login');
       }, 2000);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Unable to update password.');
     } finally {
       setIsLoading(false);
     }

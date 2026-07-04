@@ -1,24 +1,22 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useHappiness } from "@/contexts/HappinessContext";
 import {
   Heart, Users, Compass, Sparkles, Trophy, Calendar,
-  MessageCircle, BookOpen, Target, HandHeart, UserPlus,
-  ChevronRight, Star, Zap, Globe, Gift, ArrowRight,
-  Smile, RefreshCw, Shield, Clock, CheckCircle2
+  MessageCircle, Target, HandHeart, UserPlus,
+  ChevronRight, ArrowRight, Smile, RefreshCw, Globe, Gift
 } from "lucide-react";
 import { GlassCard } from "@/components/GlassCard";
-import { GlassButton } from "@/components/GlassButton";
 import { BackgroundStars, FloatingOrbs } from "@/components/BackgroundElements";
 import { MotionWrapper } from "@/components/MotionWrapper";
 import HappinessEngine from "@/components/HappinessEngine";
 import AdaptiveContent from "@/components/AdaptiveContent";
+import type { Profile, Creation, Quest, Relationship } from "@/types";
 
 // ─── Welcome Card ─────────────────────────────────────────────────────────────
-function WelcomeCard({ profile }: { profile: any }) {
+function WelcomeCard({ profile }: { profile: Profile | null }) {
   const hour = new Date().getHours();
-  const timeOfDay = hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening";
   const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
   
   const encouragements = [
@@ -57,7 +55,7 @@ function WelcomeCard({ profile }: { profile: any }) {
 }
 
 // ─── Daily Purpose Card ───────────────────────────────────────────────────────
-function DailyPurposeCard({ quests, onQuestClick }: { quests: any[]; onQuestClick: (id: string) => void }) {
+function DailyPurposeCard({ quests, onQuestClick }: { quests: Quest[]; onQuestClick: (id: string) => void }) {
   const navigate = useNavigate();
   
   const dailyPurposes = quests?.slice(0, 3) || [
@@ -132,7 +130,7 @@ function DailyPurposeCard({ quests, onQuestClick }: { quests: any[]; onQuestClic
 }
 
 // ─── Help Needed Card ─────────────────────────────────────────────────────────
-function HelpNeededCard({ helpRequests, friends }: { helpRequests: any[]; friends: any[] }) {
+function HelpNeededCard({ helpRequests, friends }: { helpRequests: Creation[]; friends: Relationship[] }) {
   const navigate = useNavigate();
 
   if (helpRequests.length === 0 && friends.length === 0) {
@@ -202,7 +200,7 @@ function HelpNeededCard({ helpRequests, friends }: { helpRequests: any[]; friend
 }
 
 // ─── Active Quest Card ────────────────────────────────────────────────────────
-function ActiveQuestCard({ quest }: { quest: any }) {
+function ActiveQuestCard({ quest }: { quest: Quest | null }) {
   const difficultyColors = {
     easy: "from-green-500/20 to-green-400/20 border-green-400/30",
     medium: "from-blue-500/20 to-blue-400/20 border-blue-400/30",
