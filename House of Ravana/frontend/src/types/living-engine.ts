@@ -47,7 +47,7 @@ export interface UserQuest {
   title: string;
   description: string;
   objectives: QuestObjective[];
-  objectives_progress: Record<string, any>;
+  objectives_progress: Record<string, unknown>;
   status: QuestStatus;
   xp_reward: number;
   contribution_points: number;
@@ -78,7 +78,7 @@ export interface QuestPersonalization {
     friend_count: number;
   };
   suitability_score: number;
-  suitability_reasons: Record<string, any>;
+  suitability_reasons: Record<string, unknown>;
   generated_at: string;
 }
 
@@ -88,7 +88,7 @@ export interface QuestCompletion {
   quest: UserQuest;
   quest_template: QuestTemplate;
   completion_time_minutes: number | null;
-  objectives_completed: Record<string, any>;
+  objectives_completed: Record<string, unknown>;
   user_reflection: string | null;
   user_rating: number | null;
   helped_users: string[];
@@ -287,7 +287,7 @@ export interface EvolutionStatus {
 export interface GenerateQuestResponse {
   quest: UserQuest;
   suitability_score: number;
-  suitability_reasons: Record<string, any>;
+  suitability_reasons: Record<string, unknown>;
 }
 
 export interface UserQuestsResponse {

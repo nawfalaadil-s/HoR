@@ -16,12 +16,12 @@ export interface MoodCheck {
   mood_score: number;
   energy_level: number | null;
   stress_level: number | null;
-  context: Record<string, any>;
+  context: Record<string, unknown>;
   triggers: string[];
   needs: string[];
   cassie_response: string | null;
-  support_offered: any[];
-  resources_shared: any[];
+  support_offered: unknown[];
+  resources_shared: unknown[];
   follow_up_needed: boolean;
   follow_up_completed: boolean;
   checked_at: string;
@@ -34,11 +34,11 @@ export interface BurnoutIndicator {
   sign_type_display: string;
   severity: string;
   severity_display: string;
-  evidence: any[];
-  patterns: Record<string, any>;
+  evidence: unknown[];
+  patterns: Record<string, unknown>;
   cassie_guidance: string | null;
-  suggestions: any[];
-  resources_shared: any[];
+  suggestions: unknown[];
+  resources_shared: unknown[];
   is_resolved: boolean;
   resolution_notes: string | null;
   detected_at: string;
@@ -51,13 +51,13 @@ export interface LonelinessSignal {
   indicator_type: string;
   indicator_type_display: string;
   confidence: number;
-  evidence: any[];
-  social_metrics: Record<string, any>;
+  evidence: unknown[];
+  social_metrics: Record<string, unknown>;
   cassie_response: string | null;
-  connection_suggestions: any[];
-  community_suggestions: any[];
+  connection_suggestions: unknown[];
+  community_suggestions: unknown[];
   support_accepted: boolean | null;
-  connections_made: any[];
+  connections_made: unknown[];
   is_resolved: boolean;
   detected_at: string;
   resolved_at: string | null;
@@ -72,7 +72,7 @@ export interface SupportInteraction {
   tone: string;
   tone_display: string;
   triggered_by: string;
-  context_data: Record<string, any>;
+  context_data: Record<string, unknown>;
   member_response: string | null;
   member_reaction: string | null;
   interaction_quality: string | null;
@@ -91,7 +91,7 @@ export interface HappinessMetric {
   score: number;
   notes: string | null;
   measured_via: string;
-  context_data: Record<string, any>;
+  context_data: Record<string, unknown>;
   previous_score: number | null;
   trend: string | null;
   measured_at: string;
@@ -111,8 +111,8 @@ export interface WellbeingCheck {
   support_needed: string | null;
   gratitude: string | null;
   cassie_insights: string | null;
-  action_items: any[];
-  resources_suggested: any[];
+  action_items: unknown[];
+  resources_suggested: unknown[];
   follow_up_date: string | null;
   follow_up_completed: boolean;
   checked_at: string;
@@ -125,11 +125,11 @@ export interface OverwhelmSignal {
   trigger_type_display: string;
   severity: string;
   severity_display: string;
-  evidence: any[];
-  current_load: Record<string, any>;
+  evidence: unknown[];
+  current_load: Record<string, unknown>;
   cassie_guidance: string | null;
-  simplifications: any[];
-  load_reduced: any[];
+  simplifications: unknown[];
+  load_reduced: unknown[];
   member_felt_supported: boolean | null;
   load_adjusted: boolean;
   is_resolved: boolean;
@@ -145,11 +145,11 @@ export interface SupportResource {
   resource_type: string;
   resource_type_display: string;
   content: string;
-  steps: any[];
+  steps: unknown[];
   estimated_time: number | null;
-  for_mood: any[];
-  for_situations: any[];
-  for_needs: any[];
+  for_mood: unknown[];
+  for_situations: unknown[];
+  for_needs: unknown[];
   times_used: number;
   is_active: boolean;
   created_at: string;
@@ -222,7 +222,7 @@ export async function createMoodCheck(mood: {
   mood_score: number;
   energy_level?: number;
   stress_level?: number;
-  context?: Record<string, any>;
+  context?: Record<string, unknown>;
   triggers?: string[];
   needs?: string[];
 }): Promise<MoodCheck> {
@@ -246,8 +246,8 @@ export async function createBurnoutIndicator(indicator: {
   user_id: number;
   sign_type: string;
   severity?: string;
-  evidence?: any[];
-  patterns?: Record<string, any>;
+  evidence?: unknown[];
+  patterns?: Record<string, unknown>;
 }): Promise<BurnoutIndicator> {
   const data = await fetchApi<{ burnout_indicator: BurnoutIndicator }>('burnout-indicators', {
     method: 'POST',
@@ -261,8 +261,8 @@ export async function updateBurnoutIndicator(
   updates: {
     severity?: string;
     cassie_guidance?: string;
-    suggestions?: any[];
-    resources_shared?: any[];
+    suggestions?: unknown[];
+    resources_shared?: unknown[];
     is_resolved?: boolean;
     resolution_notes?: string;
   }
@@ -290,8 +290,8 @@ export async function createLonelinessSignal(signal: {
   user_id: number;
   indicator_type: string;
   confidence?: number;
-  evidence?: any[];
-  social_metrics?: Record<string, any>;
+  evidence?: unknown[];
+  social_metrics?: Record<string, unknown>;
 }): Promise<LonelinessSignal> {
   const data = await fetchApi<{ loneliness_signal: LonelinessSignal }>('loneliness-signals', {
     method: 'POST',
@@ -304,10 +304,10 @@ export async function updateLonelinessSignal(
   signalId: string,
   updates: {
     cassie_response?: string;
-    connection_suggestions?: any[];
-    community_suggestions?: any[];
+    connection_suggestions?: unknown[];
+    community_suggestions?: unknown[];
     support_accepted?: boolean;
-    connections_made?: any[];
+    connections_made?: unknown[];
     is_resolved?: boolean;
   }
 ): Promise<LonelinessSignal> {
@@ -350,7 +350,7 @@ export async function createSupportInteraction(interaction: {
   message: string;
   tone?: string;
   triggered_by: string;
-  context_data?: Record<string, any>;
+  context_data?: Record<string, unknown>;
 }): Promise<SupportInteraction> {
   const data = await fetchApi<{ support_interaction: SupportInteraction }>('support-interactions', {
     method: 'POST',
@@ -388,7 +388,7 @@ export async function createHappinessMetric(metric: {
   score: number;
   notes?: string;
   measured_via: string;
-  context_data?: Record<string, any>;
+  context_data?: Record<string, unknown>;
 }): Promise<HappinessMetric> {
   const data = await fetchApi<{ happiness_metric: HappinessMetric }>('happiness-metrics', {
     method: 'POST',
@@ -452,8 +452,8 @@ export async function createOverwhelmSignal(signal: {
   user_id: number;
   trigger_type: string;
   severity?: string;
-  evidence?: any[];
-  current_load?: Record<string, any>;
+  evidence?: unknown[];
+  current_load?: Record<string, unknown>;
 }): Promise<OverwhelmSignal> {
   const data = await fetchApi<{ overwhelm_signal: OverwhelmSignal }>('overwhelm-signals', {
     method: 'POST',
@@ -467,8 +467,8 @@ export async function updateOverwhelmSignal(
   updates: {
     severity?: string;
     cassie_guidance?: string;
-    simplifications?: any[];
-    load_reduced?: any[];
+    simplifications?: unknown[];
+    load_reduced?: unknown[];
     member_felt_supported?: boolean;
     load_adjusted?: boolean;
     is_resolved?: boolean;
