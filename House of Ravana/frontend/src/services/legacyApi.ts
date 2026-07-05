@@ -3,7 +3,9 @@
  * Handles legacy projects, wisdom teachings, rituals, traditions, and community culture
  */
 
-const API_BASE = (import.meta as any).env?.VITE_API_URL || 'http://localhost:8000';
+import { buildApiRequestInit } from '@/lib/apiAuth';
+
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -328,8 +330,6 @@ export interface LegacyPassing {
   passed_at: string;
   created_at: string;
 }
-
-import { buildApiRequestInit } from '@/lib/apiAuth';
 
 // ── Helper Functions ──────────────────────────────────────────────────────────
 

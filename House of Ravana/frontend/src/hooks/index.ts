@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { useQuery, useMutation, useQueryClient, useInfiniteQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import type { Achievement, Post, Profile, Notification, SearchResult } from "@/types";
+import type { Achievement, Post, Profile, Notification, SearchResult, LeaderboardEntry } from "@/types";
 
 // ─── FEED FILTER TYPES ───────────────────────────────────────────────────────
 export type FeedFilter = "all" | "trending" | "latest" | "following";
@@ -23,6 +23,9 @@ const STALE = {
 } as const;
 
 const PAGE_SIZE = 10;
+type RealtimePostInsert = Partial<Pick<Post, "user_id" | "is_draft">>;
+type UserAchievementRow = { achievement: Achievement | null };
+type LeaderboardRow = Pick<LeaderboardEntry, "user_id" | "points" | "profiles">;
 
 // ─── PROFILE ─────────────────────────────────────────────────────────────────
 export function useProfile(userId?: string) {
@@ -88,7 +91,6 @@ export const useFeedPosts = useFeedCreations;
 /** Infinite-scroll feed hook with filter support. */
 export function useFeedCreationsInfinite(filter: FeedFilter = "all") {
   const { user } = useAuth();
-  const qc = useQueryClient();
 
   const buildQuery = useCallback(
     (cursor?: string) => {
@@ -109,7 +111,6 @@ export function useFeedCreationsInfinite(filter: FeedFilter = "all") {
         }
       } else if (filter === "following" && user?.id) {
         q = q.not("user_id", "eq", user.id);
-        void user.id;
       } else {
         q = q.order("created_at", { ascending: false });
         if (cursor) {
@@ -189,7 +190,8 @@ export function useFeedNewCreationsCount() {
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "posts" },
         (payload) => {
-          if (payload.new && (payload.new as any).user_id !== user.id && !(payload.new as any).is_draft) {
+          const newPost = payload.new as RealtimePostInsert | null;
+          if (newPost && newPost.user_id !== user.id && !newPost.is_draft) {
             setCount((c) => c + 1);
           }
         },
@@ -631,7 +633,9 @@ export function useUserAchievements(userId?: string) {
         .order("earned_at", { ascending: false })
         .limit(8);
       if (error) throw error;
-      return (data ?? []).map((row: any) => row.achievement).filter(Boolean) as Achievement[];
+      return ((data ?? []) as UserAchievementRow[])
+        .map((row) => row.achievement)
+        .filter((achievement): achievement is Achievement => Boolean(achievement));
     },
     enabled: !!userId,
   });
@@ -664,7 +668,7 @@ export function useLeaderboard(userId?: string) {
         .limit(50);
       if (error) throw error;
 
-      const rows = (entries ?? []) as any[];
+      const rows = (entries ?? []) as LeaderboardRow[];
       const ranked = rows.map((row, idx) => ({ ...row, rank: idx + 1 }));
       const myEntry = userId ? ranked.find((r) => r.user_id === userId) : null;
 
@@ -725,7 +729,6 @@ export function useAdminAnalytics() {
 import type { Report, ModerationLog } from "@/types";
 
 export function useReport() {
-  const qc = useQueryClient();
   return useMutation({
     mutationFn: async ({
       creationId, userId, commentId, reason, description,

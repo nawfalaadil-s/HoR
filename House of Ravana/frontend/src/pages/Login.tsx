@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, type FormEvent } from "react";
 import { useNavigate, useLocation, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { Eye, EyeOff, Sparkles, Mail, Lock, User, ArrowRight, Shield, Globe, Star, MessageCircle, type LucideIcon } from "lucide-react";
+import { Eye, EyeOff, Lock, Sparkles, Mail, User, ArrowRight, Shield, Globe, Star, MessageCircle, type LucideIcon } from "lucide-react";
 import { GlassCard } from "@/components/GlassCard";
 import { GlassButton } from "@/components/GlassButton";
 import { BackgroundStars, FloatingOrbs } from "@/components/BackgroundElements";

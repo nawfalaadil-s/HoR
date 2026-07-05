@@ -1,9 +1,8 @@
 import { useState, useEffect, useCallback } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { useDashboardActivityStats, useFeedCreations, useFeedRealtime, useLike, useNotifications, useTrendingTopics, useUserAchievements, useAllAchievements, useLeaderboard } from "@/hooks";
+import { useDashboardActivityStats, useFeedCreations, useFeedRealtime, useLike, useNotifications, useTrendingTopics } from "@/hooks";
 import { formatRelativeTime } from "@/lib/utils";
 import type { Post } from "@/types";
 import { MotionWrapper } from "@/components/MotionWrapper";
@@ -11,44 +10,17 @@ import { GlassCard } from "@/components/GlassCard";
 import { GlassButton } from "@/components/GlassButton";
 import { BackgroundStars, FloatingOrbs } from "@/components/BackgroundElements";
 import {
-  ArrowRight, Award, Bell, Bookmark, Calendar, Camera, CheckCircle2,
-  ChevronRight, ChevronUp, Clock, Compass, Crown, FileText, Flame,
-  Gamepad2, Heart, Home, LogOut, Mail, Medal, MessageCircle,
+  Bell, Bookmark, Camera, CheckCircle2,
+  ChevronRight, ChevronUp, Compass, Crown, FileText,
+  Gamepad2, Heart, Home, LogOut, Mail, MessageCircle,
   MessageSquare, Menu, Music, PlusCircle, RefreshCw, ScrollText,
-  Settings, Share2, Shield, Sparkles, Star, Target, Trophy,
+  Settings, Share2, Sparkles, Star, Target,
   TrendingUp, UserPlus, Users, X, Zap,
+  type LucideIcon,
 } from "lucide-react";
 
 // ─── Animated counter ─────────────────────────────────────────────────────────
-function useCountUp(target: number, duration = 1000): number {
-  const [val, setVal] = useState(0);
-  useEffect(() => {
-    if (!target) { setVal(0); return; }
-    let current = 0;
-    const step = Math.ceil(target / (duration / 16));
-    const id = setInterval(() => {
-      current = Math.min(current + step, target);
-      setVal(current);
-      if (current >= target) clearInterval(id);
-    }, 16);
-    return () => clearInterval(id);
-  }, [target, duration]);
-  return val;
-}
-
 // ─── Stat Pill ─────────────────────────────────────────────────────────────────
-function StatPill({ icon: Icon, value, label, color }: { icon: any; value: string; label: string; color?: string }) {
-  return (
-    <div className="flex items-center gap-2 rounded-xl border border-cosmic-gold/10 bg-white/[0.025] px-3 py-2">
-      <Icon size={14} className={color || "text-cosmic-gold"} />
-      <div>
-        <p className="font-orbitron text-sm font-bold text-cosmic-text">{value}</p>
-        <p className="text-[8px] font-mono uppercase tracking-wider text-cosmic-text/40">{label}</p>
-      </div>
-    </div>
-  );
-}
-
 // ─── Trending Topic ────────────────────────────────────────────────────────────
 function TrendingTopic({ topic, posts, trend }: { topic: string; posts: string; trend: string }) {
   const [isHovered, setIsHovered] = useState(false);
@@ -74,7 +46,7 @@ function TrendingTopic({ topic, posts, trend }: { topic: string; posts: string; 
 }
 
 // ─── Activity Card ─────────────────────────────────────────────────────────────
-function ActivityCard({ icon: Icon, label, value, change, color }: { icon: any; label: string; value: string; change: string; color: string }) {
+function ActivityCard({ icon: Icon, label, value, change, color }: { icon: LucideIcon; label: string; value: string; change: string; color: string }) {
   const [isHovered, setIsHovered] = useState(false);
   return (
     <div
@@ -96,7 +68,7 @@ function ActivityCard({ icon: Icon, label, value, change, color }: { icon: any; 
 }
 
 // ─── Notification Item ─────────────────────────────────────────────────────────
-function NotificationItem({ icon: Icon, message, time, isRead, onClick }: { icon: any; message: string; time: string; isRead: boolean; onClick?: () => void }) {
+function NotificationItem({ icon: Icon, message, time, isRead, onClick }: { icon: LucideIcon; message: string; time: string; isRead: boolean; onClick?: () => void }) {
   const [isHovered, setIsHovered] = useState(false);
   return (
     <div
@@ -185,7 +157,7 @@ function MiniCreation({ creation, index, onAuthorClick }: {
 }
 
 // ─── Navigation Item ───────────────────────────────────────────────────────────
-function NavItem({ icon: Icon, label, active, onClick, badge }: { icon: any; label: string; active?: boolean; onClick: () => void; badge?: number }) {
+function NavItem({ icon: Icon, label, active, onClick, badge }: { icon: LucideIcon; label: string; active?: boolean; onClick: () => void; badge?: number }) {
   const [isHovered, setIsHovered] = useState(false);
   return (
     <button
@@ -227,7 +199,7 @@ function BadgeIcon({ rarity, icon }: { rarity: string; icon: string | null }) {
 }
 
 // ─── Quest Card ────────────────────────────────────────────────────────────────
-function QuestCard({ label, current, target, icon: Icon, unit }: { label: string; current: number; target: number; icon: any; unit: string }) {
+function QuestCard({ label, current, target, icon: Icon, unit }: { label: string; current: number; target: number; icon: LucideIcon; unit: string }) {
   const pct = Math.min(100, Math.round((current / target) * 100));
   const done = current >= target;
   return (
@@ -281,7 +253,7 @@ function DispatchMini({ creation, onAuthorClick }: { creation: Post; onAuthorCli
 }
 
 // ─── Missive Item ──────────────────────────────────────────────────────────────
-function MissiveItem({ icon: Icon, message, time, isRead, onClick }: { icon: any; message: string; time: string; isRead: boolean; onClick?: () => void }) {
+function MissiveItem({ icon: Icon, message, time, isRead, onClick }: { icon: LucideIcon; message: string; time: string; isRead: boolean; onClick?: () => void }) {
   return (
     <div
       className={`flex items-start gap-2 py-2 px-2 rounded-lg cursor-pointer transition-all ${!isRead ? "bg-cosmic-gold/5" : "hover:bg-white/[0.02]"}`}
@@ -300,7 +272,7 @@ function MissiveItem({ icon: Icon, message, time, isRead, onClick }: { icon: any
 }
 
 // ─── Navigation Item (compact) ─────────────────────────────────────────────────
-function NavLink({ icon: Icon, label, active, onClick, badge }: { icon: any; label: string; active?: boolean; onClick: () => void; badge?: number }) {
+function NavLink({ icon: Icon, label, active, onClick, badge }: { icon: LucideIcon; label: string; active?: boolean; onClick: () => void; badge?: number }) {
   return (
     <button
       onClick={onClick}
@@ -324,32 +296,15 @@ export default function Dashboard() {
   const location = useLocation();
   const qc = useQueryClient();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { data: creations, isLoading, isError, error, refetch, isFetching } = useFeedCreations();
+  const { data: creations, isLoading, isError, refetch, isFetching } = useFeedCreations();
   const { data: activityStats } = useDashboardActivityStats(profile?.user_id);
   const { data: trendingTopics = [] } = useTrendingTopics();
   const { data: notificationRows = [], unreadCount, markAllRead } = useNotifications();
   const [greeting, setGreeting] = useState("");
   const [showBackToTop, setShowBackToTop] = useState(false);
-  const { data: userAchievements = [] } = useUserAchievements(profile?.user_id);
-  const { data: allAchievements = [] } = useAllAchievements();
-  const { data: leaderboard } = useLeaderboard(profile?.user_id);
   useFeedRealtime();
 
-  const [loginStreak, setLoginStreak] = useState(0);
 
-  // ─── Daily Login Streak (via Supabase RPC) ───────────────────────────────────
-  useEffect(() => {
-    if (!profile?.user_id) return;
-    const updateStreak = async () => {
-      try {
-        const { data, error } = await supabase.rpc("update_login_streak", { p_user_id: profile.user_id });
-        if (!error && data !== null) setLoginStreak(data as number);
-      } catch {
-        // Silently fail — streak not critical
-      }
-    };
-    updateStreak();
-  }, [profile?.user_id]);
 
   // Back-to-top scroll listener
   useEffect(() => {
@@ -364,11 +319,6 @@ export default function Dashboard() {
     else if (hour < 17) setGreeting("Good Afternoon");
     else setGreeting("Good Evening");
   }, []);
-
-  const postsCount = useCountUp(profile?.posts_count ?? 0);
-  const followersCount = useCountUp(profile?.followers_count ?? 0);
-  const followingCount = useCountUp(profile?.following_count ?? 0);
-
 
   const goTo = useCallback((path: string) => navigate(path), [navigate]);
   const onAuthorClick = useCallback((userId: string) => navigate(`/profile/${userId}`), [navigate]);
@@ -426,16 +376,6 @@ export default function Dashboard() {
     { icon: Music, label: "Add Music", path: "/music", color: "from-cosmic-terracotta/70 to-cosmic-gold/70" },
     { icon: Users, label: "Invite Friends", path: "/invite", color: "from-cosmic-gold/70 to-cosmic-terracotta/70" },
   ];
-
-  // ─── Gamification derived values ────────────────────────────────────────────
-  const myXp = leaderboard?.myEntry?.points ?? 0;
-  const myLevel = myXp > 0 ? Math.floor(myXp / 500) + 1 : 0;
-  const xpToNext = myXp > 0 ? 500 - (myXp % 500) : 0;
-  const xpPct = myXp > 0 ? Math.round(((myXp % 500) / 500) * 100) : 0;
-  const achievementCount = userAchievements.length;
-  const totalAchievements = allAchievements.length;
-  const achievementPct = totalAchievements > 0 ? Math.round((achievementCount / totalAchievements) * 100) : 0;
-  const myRank = leaderboard?.myEntry?.rank ?? null;
 
   // ─── Welcome back detection ──────────────────────────────────────────────────
   const isReturning = unreadCount > 0 || (notificationRows.length > 0 && notificationRows.some((n) => !n.read));
