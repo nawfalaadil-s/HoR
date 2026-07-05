@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -369,6 +369,7 @@ export default function Dashboard() {
   const followersCount = useCountUp(profile?.followers_count ?? 0);
   const followingCount = useCountUp(profile?.following_count ?? 0);
 
+
   const goTo = useCallback((path: string) => navigate(path), [navigate]);
   const onAuthorClick = useCallback((userId: string) => navigate(`/profile/${userId}`), [navigate]);
   const handleSignOut = useCallback(async () => {
@@ -720,7 +721,7 @@ export default function Dashboard() {
                         <span className="text-[9px] font-mono text-cosmic-gold/60 animate-pulse">Refreshing…</span>
                       )}
                       <button
-                        onClick={() => { qc.invalidateQueries({ queryKey: ["creations"] }); refetch(); }}
+                        onClick={() => { qc.invalidateQueries({ queryKey: ["creations", "feed"] }); refetch(); }}
                         className="text-cosmic-text/30 hover:text-cosmic-gold transition-colors"
                         aria-label="Refresh feed"
                       >

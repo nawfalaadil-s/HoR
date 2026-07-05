@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, useEffect, useCallback } from "react";
 import type { ReactNode } from "react";
-import { getGuilds, getGuild, joinGuild as apiJoinGuild } from "@/services/kingdomApi";
+import { getGuilds, joinGuild as apiJoinGuild } from "@/services/kingdomApi";
 import type { Guild, GuildMembership } from "@/services/kingdomApi";
 
 interface GuildContextType {

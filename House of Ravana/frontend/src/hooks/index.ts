@@ -222,10 +222,12 @@ export function useFeedRealtime() {
         qc.invalidateQueries({ queryKey: ["creations", "feed"] });
       })
       .on("postgres_changes", { event: "*", schema: "public", table: "likes" }, () => {
-        qc.invalidateQueries({ queryKey: ["creations"] });
+        // Keep invalidation consistent with the feed query key to avoid extra/unnecessary refetches
+        qc.invalidateQueries({ queryKey: ["creations", "feed"] });
       })
       .on("postgres_changes", { event: "*", schema: "public", table: "comments" }, () => {
-        qc.invalidateQueries({ queryKey: ["creations"] });
+        // Keep invalidation consistent with the feed query key to avoid extra/unnecessary refetches
+        qc.invalidateQueries({ queryKey: ["creations", "feed"] });
       })
       .subscribe();
 
@@ -455,7 +457,12 @@ export function useLike(creationId: string) {
     },
   });
 
-  return { liked: !!liked, toggle: toggle.mutate };
+  const safeToggle = () => {
+    if (toggle.isPending) return; // prevent concurrent duplicate requests
+    toggle.mutate();
+  };
+
+  return { liked: !!liked, toggle: safeToggle };
 }
 
 // ─── FOLLOW ──────────────────────────────────────────────────────────────────
@@ -495,7 +502,12 @@ export function useFollow(targetUserId?: string) {
     },
   });
 
-  return { isFollowing: !!isFollowing, toggle: toggle.mutate, busy: toggle.isPending };
+  const safeToggle = () => {
+    if (toggle.isPending) return; // prevent concurrent duplicate requests
+    toggle.mutate();
+  };
+
+  return { isFollowing: !!isFollowing, toggle: safeToggle, busy: toggle.isPending };
 }
 
 // ─── NOTIFICATIONS ───────────────────────────────────────────────────────────
@@ -527,7 +539,8 @@ export function useNotifications() {
       .update({ read: true })
       .eq("user_id", user.id)
       .eq("read", false);
-    qc.invalidateQueries({ queryKey: ["notifications"] });
+    // Invalidate using the same queryKey shape as the notifications query to avoid incorrect/extra refetches.
+    qc.invalidateQueries({ queryKey: ["notifications", user?.id] });
   }, [user?.id, qc]);
 
   useEffect(() => {
@@ -539,7 +552,7 @@ export function useNotifications() {
         schema: "public",
         table: "notifications",
         filter: `user_id=eq.${user.id}`,
-      }, () => qc.invalidateQueries({ queryKey: ["notifications"] }))
+      }, () => qc.invalidateQueries({ queryKey: ["notifications", user?.id] }))
       .subscribe();
     return () => { supabase.removeChannel(channel); };
   }, [user?.id, qc]);
@@ -597,7 +610,12 @@ export function useBookmark(creationId: string) {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["bookmark", creationId] }),
   });
 
-  return { bookmarked: !!bookmarked, toggle: toggle.mutate };
+  const safeToggle = () => {
+    if (toggle.isPending) return; // prevent concurrent duplicate requests
+    toggle.mutate();
+  };
+
+  return { bookmarked: !!bookmarked, toggle: safeToggle };
 }
 
 export function useUserAchievements(userId?: string) {

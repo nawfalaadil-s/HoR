@@ -1,4 +1,5 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
+
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { motion, AnimatePresence } from "framer-motion";
@@ -243,8 +244,9 @@ export default function CassieDigitalGuide() {
   const { user, profile } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  
+
   const [activeGuidance, setActiveGuidance] = useState<GuidanceMessage[]>([]);
+
   const [isOpen, setIsOpen] = useState(false);
   const [dismissedIds, setDismissedIds] = useState<Set<string>>(new Set());
   const [activityCount, setActivityCount] = useState(0);
@@ -280,7 +282,7 @@ export default function CassieDigitalGuide() {
     const guidance = generateGuidance(user, activityCount, connectionCount)
       .filter(g => !dismissedIds.has(g.id) && new Date(g.expiresAt) > new Date())
       .slice(0, 3);
-    
+
     setActiveGuidance(guidance);
   }, [activityCount, connectionCount, dismissedIds, hidden, user]);
 
@@ -301,6 +303,7 @@ export default function CassieDigitalGuide() {
 
     return () => clearInterval(interval);
   }, [activeGuidance, dismissedIds, hidden, user]);
+
 
   if (!user || hidden) return null;
 

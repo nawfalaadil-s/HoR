@@ -24,11 +24,14 @@ export function CassieMemoryCelebration({ userId, userName }: CassieMemoryCelebr
     loadCelebrationData();
   }, [userId]);
 
-  async function loadCelebrationData() {
+
+
+async function loadCelebrationData() {
     try {
       setLoading(true);
       
       const [memoriesResult, anniversariesResult, milestonesResult] = await Promise.all([
+
         getMemories(userId, { limit: 5 }),
         getAnniversaries(userId, true),
         getMilestones(userId, { limit: 5 }),
@@ -37,6 +40,7 @@ export function CassieMemoryCelebration({ userId, userName }: CassieMemoryCelebr
       setRecentMemories(memoriesResult.memories);
       setUpcomingAnniversaries(anniversariesResult.anniversaries);
       setRecentMilestones(milestonesResult.milestones);
+
 
       // Generate a natural celebration message
       const celebrationMsg = generateCelebration(
@@ -82,14 +86,17 @@ function generateCelebration(
   milestones: Milestone[],
   userName: string
 ): string {
+  // NOTE: expects Anniversary.original_date and Memory memory_type shape.
+
   const messages: string[] = [];
 
   // Check for upcoming anniversaries (within 7 days)
   const today = new Date();
   const weekFromNow = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);
-  
+
   const upcomingAnniversaries = anniversaries.filter(a => {
     const annivDate = new Date(a.original_date);
+
     const thisYear = new Date(today.getFullYear(), annivDate.getMonth(), annivDate.getDate());
     return thisYear >= today && thisYear <= weekFromNow;
   });
@@ -165,19 +172,12 @@ export function useMemoryCelebration(userId: string, userName: string) {
   const [celebration, setCelebration] = React.useState<string | null>(null);
 
   React.useEffect(() => {
-    // This hook can be used to trigger celebrations at specific moments
-    // For example, when a user completes their first quest
     const checkForNewCelebrations = async () => {
       const memories = await getMemories(userId, { limit: 10 });
       const uncelebrated = memories.memories.filter(m => !m.celebrated);
-      
+
       if (uncelebrated.length > 0) {
-        const newCelebration = generateCelebration(
-          uncelebrated,
-          [],
-          [],
-          userName
-        );
+        const newCelebration = generateCelebration(uncelebrated, [], [], userName);
         setCelebration(newCelebration);
       }
     };
