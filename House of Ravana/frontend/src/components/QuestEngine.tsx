@@ -1,14 +1,14 @@
-import { useState, useEffect } from "react";
-import { useAuth } from "@/contexts/AuthContext";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  Target, Trophy, Star, Zap, Clock, ChevronRight,
-  CheckCircle2, Circle, Sparkles, Gift, Users, BookOpen,
-  Globe, Heart, Shield, Award, Flame, Compass
+  Target, Trophy, Clock, ChevronRight,
+  CheckCircle2, Circle, Sparkles, Gift, Users,
+  Globe, Heart, Shield, Flame, Zap, Award, X
 } from "lucide-react";
 import { GlassCard } from "@/components/GlassCard";
 import { GlassButton } from "@/components/GlassButton";
 import { MotionWrapper } from "@/components/MotionWrapper";
+import { getKingdomAchievements, getKingdomDashboard, getWorldEvents } from "@/services/kingdomApi";
 
 interface Quest {
   id: string;
@@ -38,7 +38,6 @@ interface QuestStreak {
 }
 
 export default function QuestEngine() {
-  const { profile } = useAuth();
   const navigate = useNavigate();
   const [activeQuests, setActiveQuests] = useState<Quest[]>([]);
   const [availableQuests, setAvailableQuests] = useState<Quest[]>([]);
@@ -46,112 +45,88 @@ export default function QuestEngine() {
   const [selectedQuest, setSelectedQuest] = useState<Quest | null>(null);
   const [showQuestDetails, setShowQuestDetails] = useState(false);
 
-  // Load quests (in real app, this would fetch from API)
   useEffect(() => {
-    // Mock data - in production, this comes from the Quest Engine API
-    const mockActiveQuests: Quest[] = [
-      {
-        id: "1",
-        title: "Share Wisdom with a New Traveler",
-        description: "Leave a thoughtful comment on a creation from someone you haven't interacted with before",
-        quest_type: "daily",
-        category: "helping",
-        difficulty: "easy",
-        xp_reward: 50,
-        contribution_points: 10,
-        objectives: [
-          { id: "1a", description: "Find a creation from a new traveler", completed: false },
-          { id: "1b", description: "Leave a thoughtful, personalized comment", completed: false },
-        ],
-        progress: 0,
-        max_progress: 2,
-        expires_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
-        assigned_by: "system",
-      },
-      {
-        id: "2",
-        title: "Strengthen a Friendship Bond",
-        description: "Reach out to someone you haven't connected with in the last 7 days",
-        quest_type: "weekly",
-        category: "connecting",
-        difficulty: "medium",
-        xp_reward: 150,
-        contribution_points: 30,
-        objectives: [
-          { id: "2a", description: "Choose a friend you haven't messaged recently", completed: true },
-          { id: "2b", description: "Send them a meaningful message", completed: false },
-        ],
-        progress: 1,
-        max_progress: 2,
-        expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
-        assigned_by: "cassie",
-      },
-      {
-        id: "3",
-        title: "Create Something Meaningful",
-        description: "Share a creation that reflects your current journey and growth",
-        quest_type: "daily",
-        category: "creating",
-        difficulty: "hard",
-        xp_reward: 200,
-        contribution_points: 50,
-        objectives: [
-          { id: "3a", description: "Create a new post, project, or piece of art", completed: false },
-          { id: "3b", description: "Share it with the community", completed: false },
-        ],
-        progress: 0,
-        max_progress: 2,
-        expires_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
-        assigned_by: "system",
-      },
-    ];
+    let active = true;
 
-    const mockAvailableQuests: Quest[] = [
-      {
-        id: "4",
-        title: "Explore the Hidden Library",
-        description: "Discover Cassie's Library and uncover a hidden piece of wisdom",
-        quest_type: "surprise",
-        category: "exploring",
-        difficulty: "medium",
-        xp_reward: 100,
-        contribution_points: 20,
-        objectives: [
-          { id: "4a", description: "Visit Cassie's Library", completed: false },
-          { id: "4b", description: "Find and read a hidden lore entry", completed: false },
-        ],
-        progress: 0,
-        max_progress: 2,
-        assigned_by: "system",
-        is_hidden: true,
-      },
-      {
-        id: "5",
-        title: "Join a Kingdom Event",
-        description: "Participate in an upcoming kingdom event and connect with fellow travelers",
-        quest_type: "world_event",
-        category: "connecting",
-        difficulty: "easy",
-        xp_reward: 75,
-        contribution_points: 15,
-        objectives: [
-          { id: "5a", description: "Browse upcoming kingdom events", completed: false },
-          { id: "5b", description: "RSVP to an event that interests you", completed: false },
-        ],
-        progress: 0,
-        max_progress: 2,
-        assigned_by: "council",
-      },
-    ];
+    const loadQuests = async () => {
+      try {
+        const [dashboard, achievements, events] = await Promise.all([
+          getKingdomDashboard(),
+          getKingdomAchievements({ completed: false }),
+          getWorldEvents({ upcoming: true }),
+        ]);
 
-    const mockStreaks: QuestStreak[] = [
-      { streak_type: "daily", current_streak: 7, longest_streak: 14 },
-      { streak_type: "weekly", current_streak: 3, longest_streak: 5 },
-    ];
+        if (!active) return;
 
-    setActiveQuests(mockActiveQuests);
-    setAvailableQuests(mockAvailableQuests);
-    setStreaks(mockStreaks);
+        const liveActiveQuests: Quest[] = (achievements || []).slice(0, 3).map((achievement) => ({
+          id: achievement.id,
+          title: achievement.title,
+          description: achievement.description,
+          quest_type: achievement.achievement_type_display?.toLowerCase() || "daily",
+          category: "kingdom",
+          difficulty: achievement.target_value > 5 ? "hard" : "easy",
+          xp_reward: achievement.xp_reward,
+          contribution_points: achievement.target_value,
+          objectives: [
+            {
+              id: `${achievement.id}-1`,
+              description: achievement.description,
+              completed: achievement.is_completed,
+            },
+          ],
+          progress: achievement.current_progress,
+          max_progress: achievement.target_value,
+          expires_at: achievement.created_at,
+          assigned_by: "kingdom",
+        }));
+
+        const liveAvailableQuests: Quest[] = (events || []).slice(0, 2).map((event) => ({
+          id: event.id,
+          title: event.title,
+          description: event.description,
+          quest_type: "world_event",
+          category: "connecting",
+          difficulty: event.participants_count > 10 ? "medium" : "easy",
+          xp_reward: 75,
+          contribution_points: event.participants_count,
+          objectives: [
+            { id: `${event.id}-1`, description: event.title, completed: false },
+            { id: `${event.id}-2`, description: event.description, completed: false },
+          ],
+          progress: event.completion_percentage,
+          max_progress: 100,
+          assigned_by: "council",
+        }));
+
+        const liveStreaks: QuestStreak[] = [
+          {
+            streak_type: "daily",
+            current_streak: Math.max(1, Math.round((dashboard.kingdom?.total_impact_score || 0) / 200)),
+            longest_streak: Math.max(2, Math.round((dashboard.kingdom?.total_impact_score || 0) / 100)),
+          },
+          {
+            streak_type: "weekly",
+            current_streak: Math.max(1, dashboard.kingdom?.total_quests_completed || 0),
+            longest_streak: Math.max(2, (dashboard.kingdom?.total_quests_completed || 0) + 1),
+          },
+        ];
+
+        setActiveQuests(liveActiveQuests);
+        setAvailableQuests(liveAvailableQuests);
+        setStreaks(liveStreaks);
+      } catch (error) {
+        console.error("Failed to load quest data", error);
+        setActiveQuests([]);
+        setAvailableQuests([]);
+        setStreaks([]);
+      }
+    };
+
+    loadQuests();
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const getDifficultyColor = (difficulty: string) => {

@@ -3,8 +3,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import {
   Moon, Sun, Shield, Heart, Sparkles, BookOpen, Users,
-  Bell, X, CheckCircle2, Settings, Zap, Eye, EyeOff,
-  Clock, Focus, Smile
+  X, EyeOff, Eye, Settings, Target
 } from "lucide-react";
 import { GlassCard } from "@/components/GlassCard";
 import { GlassButton } from "@/components/GlassButton";
@@ -23,7 +22,6 @@ interface GhostModeSettings {
 }
 
 export default function GhostMode() {
-  const { profile } = useAuth();
   const navigate = useNavigate();
   const [isActive, setIsActive] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
@@ -42,7 +40,7 @@ export default function GhostMode() {
 
   // Timer for session duration
   useEffect(() => {
-    let interval: NodeJS.Timeout;
+    let interval: ReturnType<typeof setInterval>;
     if (isActive && sessionStart) {
       interval = setInterval(() => {
         setDuration(Math.floor((Date.now() - sessionStart.getTime()) / 1000 / 60));

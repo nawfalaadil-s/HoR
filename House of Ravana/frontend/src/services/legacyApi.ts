@@ -3,7 +3,9 @@
  * Handles legacy projects, wisdom teachings, rituals, traditions, and community culture
  */
 
-const API_BASE = (import.meta as any).env?.VITE_API_URL || 'http://localhost:8000';
+import { buildApiRequestInit } from '@/lib/apiAuth';
+
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -334,13 +336,7 @@ export interface LegacyPassing {
 async function fetchApi<T>(endpoint: string, options?: RequestInit): Promise<T> {
   const url = `${API_BASE}/api/cassie/${endpoint}`;
 
-  const response = await fetch(url, {
-    ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      ...options?.headers,
-    },
-  });
+  const response = await fetch(url, buildApiRequestInit(options));
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({ error: 'Unknown error' }));

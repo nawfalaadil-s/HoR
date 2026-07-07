@@ -3,6 +3,8 @@
  * Handles all API calls for kingdom, seasons, world events, guilds, and discoveries
  */
 
+import { buildApiRequestInit } from '@/lib/apiAuth';
+
 const API_BASE = (import.meta as any).env?.VITE_API_URL || 'http://localhost:8000';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -211,13 +213,7 @@ async function fetchApi<T>(
 ): Promise<T> {
   const url = `${API_BASE}/api/cassie/${endpoint}`;
   
-  const response = await fetch(url, {
-    ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      ...options?.headers,
-    },
-  });
+  const response = await fetch(url, buildApiRequestInit(options));
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({ error: 'Unknown error' }));
@@ -499,18 +495,3 @@ export async function createWorldState(state: {
   });
   return data.world_state;
 }
-
-</parameter>
-<task_progress>
-- [x] Analyze existing memory system implementation
-- [x] Review kingdom/world systems
-- [x] Design Living Kingdom architecture
-- [x] Implement Kingdom models (seasons, events, guilds, discoveries)
-- [x] Implement Kingdom API endpoints
-- [x] Create frontend API service for kingdom
-- [ ] Build Living Kingdom UI components
-- [ ] Enhance Memory system frontend
-- [ ] Test the complete system
-- [ ] Verify all features work correctly
-</task_progress>
-</write_to_file>

@@ -31,7 +31,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(isSupabaseConfigured);
   const [isOnline, setIsOnline] = useState(false);
-  const [presenceChannel, setPresenceChannel] = useState<ReturnType<typeof supabase.channel> | null>(null);
+  const presenceChannelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
   const isInitialLoad = useRef(true);
   const queryClient = useQueryClient();
 
@@ -50,7 +50,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       // non-fatal
     }
     setProfile(null);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const refreshProfile = useCallback(async (): Promise<void> => {
@@ -58,17 +57,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, [user, fetchProfile]);
 
   const signOut = useCallback(async (): Promise<void> => {
-    // Clear all React Query cached data
     await queryClient.clear();
     
-    // Clear presence channel (Realtime subscription)
-    setPresenceChannel(current => {
-      if (current) {
-        current.untrack();
-        supabase.removeChannel(current);
-      }
-      return null;
-    });
+    const current = presenceChannelRef.current;
+    if (current) {
+      current.untrack();
+      supabase.removeChannel(current);
+    }
+    presenceChannelRef.current = null;
     
     await supabase.auth.signOut();
     setUser(null); setSession(null); setProfile(null);
@@ -126,9 +122,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   // Setup online presence
   const setupPresence = useCallback(async (userId: string) => {
-    if (presenceChannel) {
-      await presenceChannel.untrack();
-      await supabase.removeChannel(presenceChannel);
+    const prev = presenceChannelRef.current;
+    if (prev) {
+      await prev.untrack();
+      await supabase.removeChannel(prev);
     }
 
     const channel = supabase.channel('online-users', {
@@ -141,7 +138,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     channel.on('presence', { event: 'sync' }, () => {
       const state = channel.presenceState();
-      // Check if current user is in the state
       setIsOnline(!!state[userId]);
     });
 
@@ -167,12 +163,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       }
     }, 30000);
 
-    setPresenceChannel(channel);
+    presenceChannelRef.current = channel;
     
     return () => {
       clearInterval(heartbeat);
     };
-  }, [presenceChannel, profile?.username, user]);
+  }, [profile?.username, user]);
 
   useEffect(() => {
     if (!isSupabaseConfigured) {
@@ -186,13 +182,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     // Helper to clear session state
     const clearSessionState = async () => {
-      setPresenceChannel(current => {
-        if (current) {
-          current.untrack();
-          supabase.removeChannel(current);
-        }
-        return null;
-      });
+      const current = presenceChannelRef.current;
+      if (current) {
+        current.untrack();
+        supabase.removeChannel(current);
+      }
+      presenceChannelRef.current = null;
       setUser(null);
       setSession(null);
       setProfile(null);
@@ -256,10 +251,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         await setupPresence(session.user.id);
       } else {
         setProfile(null);
-        if (presenceChannel) {
-          await presenceChannel.untrack();
-          await supabase.removeChannel(presenceChannel);
-          setPresenceChannel(null);
+        const current = presenceChannelRef.current;
+        if (current) {
+          await current.untrack();
+          await supabase.removeChannel(current);
+          presenceChannelRef.current = null;
         }
         setIsOnline(false);
       }
@@ -269,12 +265,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return () => {
       subscription.unsubscribe();
       if (sessionCheckInterval) clearInterval(sessionCheckInterval);
-      if (presenceChannel) {
-        presenceChannel.untrack();
-        supabase.removeChannel(presenceChannel);
+      const current = presenceChannelRef.current;
+      if (current) {
+        current.untrack();
+        supabase.removeChannel(current);
       }
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fetchProfile, setupPresence]);
 
   const isBanned = profile?.is_banned ?? false;

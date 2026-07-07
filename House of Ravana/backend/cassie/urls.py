@@ -1,6 +1,13 @@
 from django.urls import path
-from .views import chat
-from ..config.health_check import health_check, readiness_check, liveness_check
+from .views import (
+    auth_csrf,
+    auth_login,
+    auth_logout,
+    auth_me,
+    auth_refresh,
+    chat,
+)
+from config.health_check import health_check, readiness_check, liveness_check
 from .memory_views import (
     memories,
     memory_detail,
@@ -149,6 +156,12 @@ urlpatterns = [
     path("health", health_check, name="health-check"),
     path("health/ready", readiness_check, name="health-ready"),
     path("health/alive", liveness_check, name="health-alive"),
+    # Authentication
+    path("auth/login", auth_login, name="auth-login"),
+    path("auth/refresh", auth_refresh, name="auth-refresh"),
+    path("auth/logout", auth_logout, name="auth-logout"),
+    path("auth/me", auth_me, name="auth-me"),
+    path("auth/csrf", auth_csrf, name="auth-csrf"),
     # Cassie Chat
     path("chat", chat, name="cassie-chat"),
     # Living Memory System
@@ -266,7 +279,6 @@ urlpatterns = [
     path("legacy/pass", pass_legacy, name="pass-legacy"),
     path("kingdom-status/<str:user_id>", kingdom_status, name="kingdom-status"),
     # Unified Living Experience - The Single Source of Truth
-    path("experience/<str:user_id>", unified_living_experience, name="unified-living-experience"),
     path("home/<str:user_id>", kingdom_home_unified, name="kingdom-home-unified"),
     path("cassie-moment/<str:user_id>/<str:moment_type>", cassie_moment_unified, name="cassie-moment-unified"),
     path("culture/<str:user_id>", kingdom_culture_unified, name="kingdom-culture-unified"),

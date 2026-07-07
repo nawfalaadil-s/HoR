@@ -1,4 +1,5 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
+
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { motion, AnimatePresence } from "framer-motion";
@@ -243,8 +244,9 @@ export default function CassieDigitalGuide() {
   const { user, profile } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  
+
   const [activeGuidance, setActiveGuidance] = useState<GuidanceMessage[]>([]);
+
   const [isOpen, setIsOpen] = useState(false);
   const [dismissedIds, setDismissedIds] = useState<Set<string>>(new Set());
   const [activityCount, setActivityCount] = useState(0);
@@ -252,10 +254,11 @@ export default function CassieDigitalGuide() {
 
   // Don't show on certain pages
   const hidden = ["/login", "/", "/about", "/terms", "/privacy-policy", "/help", "/landing"].includes(location.pathname);
-  if (!user || hidden) return null;
 
   // Track page visits as activity
   useEffect(() => {
+    if (!user || hidden) return;
+
     const stored = parseInt(localStorage.getItem("cassie-activity") || "0");
     const newCount = stored + 1;
     localStorage.setItem("cassie-activity", newCount.toString());
@@ -267,19 +270,26 @@ export default function CassieDigitalGuide() {
 
     // Mark welcomed
     localStorage.setItem("cassie-welcomed", "true");
-  }, []);
+  }, [hidden, user]);
 
   // Generate proactive guidance
   useEffect(() => {
+    if (!user || hidden) {
+      setActiveGuidance([]);
+      return;
+    }
+
     const guidance = generateGuidance(user, activityCount, connectionCount)
       .filter(g => !dismissedIds.has(g.id) && new Date(g.expiresAt) > new Date())
       .slice(0, 3);
-    
+
     setActiveGuidance(guidance);
-  }, [activityCount, connectionCount, dismissedIds]);
+  }, [activityCount, connectionCount, dismissedIds, hidden, user]);
 
   // Show guidance with intervals
   useEffect(() => {
+    if (!user || hidden) return;
+
     const interval = setInterval(() => {
       if (activeGuidance.length === 0) {
         const stored = parseInt(localStorage.getItem("cassie-activity") || "0");
@@ -292,7 +302,10 @@ export default function CassieDigitalGuide() {
     }, 60000); // Refresh every minute
 
     return () => clearInterval(interval);
-  }, [activeGuidance, dismissedIds]);
+  }, [activeGuidance, dismissedIds, hidden, user]);
+
+
+  if (!user || hidden) return null;
 
   const handleDismiss = (id: string) => {
     setDismissedIds(prev => new Set(prev).add(id));

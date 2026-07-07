@@ -13,6 +13,11 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 from pathlib import Path
 from os import environ
 
+
+def _get_bool(name: str, default: bool = False) -> bool:
+    return environ.get(name, str(default)).strip().lower() in {"1", "true", "yes", "on"}
+
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -22,15 +27,16 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 # SECURITY WARNING: keep the secret key used in production secret!
 # In production, DJANGO_SECRET_KEY must be set as an environment variable.
-# The application will not start without it in production (DEBUG=False).
-SECRET_KEY = environ.get('DJANGO_SECRET_KEY')
-if not SECRET_KEY and not DEBUG:
+DEBUG = _get_bool('DJANGO_DEBUG', False)
+USE_HTTPS = _get_bool('DJANGO_USE_HTTPS', False)
+SECRET_KEY = environ.get('DJANGO_SECRET_KEY', 'dev-secret-key-change-me')
+if not DEBUG and not environ.get('DJANGO_SECRET_KEY'):
     raise ValueError("DJANGO_SECRET_KEY environment variable is required in production")
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = environ.get('DJANGO_DEBUG', 'False').lower() == 'true'
-
-ALLOWED_HOSTS = environ.get('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1,.anking.app').split(',')
+configured_hosts = [host.strip() for host in environ.get('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1,.anking.app').split(',') if host.strip()]
+configured_hosts.extend(['testserver', 'localhost', '127.0.0.1'])
+ALLOWED_HOSTS = list(dict.fromkeys(configured_hosts))
+APPEND_SLASH = False
 
 
 # Application definition
@@ -53,6 +59,11 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'cassie.middleware.SecurityMiddleware',
+    'cassie.middleware.CSRFProtectionMiddleware',
+    'cassie.middleware.RateLimitMiddleware',
+    'cassie.middleware.InputValidationMiddleware',
+    'cassie.middleware.AuthenticationMiddleware',
 ]
 
 ROOT_URLCONF = 'config.urls'
@@ -127,7 +138,98 @@ STATIC_URL = 'static/'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# ── Logging ───────────────────────────────────────────────────────────────────
+# ── Security Settings ───────────────────────────────────────────────────────────
+
+# HTTPS Settings (enable in production)
+if USE_HTTPS:
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+else:
+    SECURE_SSL_REDIRECT = False
+    SESSION_COOKIE_SECURE = False
+    CSRF_COOKIE_SECURE = False
+    SECURE_HSTS_SECONDS = 31536000
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True
+    SECURE_BROWSER_XSS_FILTER = True
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    X_FRAME_OPTIONS = 'DENY'
+
+# Session Security
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = 'Lax'
+SESSION_COOKIE_NAME = 'hor_sessionid'
+SESSION_COOKIE_AGE = 3600
+SESSION_SAVE_EVERY_REQUEST = True
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True
+
+# CSRF Settings
+CSRF_COOKIE_HTTPONLY = False
+CSRF_COOKIE_SAMESITE = 'Lax'
+CSRF_COOKIE_NAME = 'hor_csrftoken'
+CSRF_TRUSTED_ORIGINS = environ.get('CSRF_TRUSTED_ORIGINS', 'https://*.anking.app,https://*.houseofravana.app,http://localhost:3000,http://localhost:5173').split(',')
+
+# CORS Settings
+CORS_ALLOWED_ORIGINS = [
+    "http://localhost:3000",
+    "http://localhost:5173",
+    "http://localhost:8080",
+    "https://anking.app",
+    "https://www.anking.app",
+    "https://houseofravana.app",
+    "https://www.houseofravana.app",
+]
+CORS_ALLOW_CREDENTIALS = True
+CORS_MAX_AGE = 86400
+CORS_ALLOW_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS']
+
+CORS_ALLOW_HEADERS = [
+    'accept',
+    'accept-encoding',
+    'authorization',
+    'content-type',
+    'dnt',
+    'origin',
+    'user-agent',
+    'x-csrftoken',
+    'x-requested-with',
+]
+
+# Rate Limiting
+RATE_LIMIT_REQUESTS = int(environ.get('RATE_LIMIT_REQUESTS', '100'))
+RATE_LIMIT_WINDOW = 60
+
+# Authentication
+AUTHENTICATION_BACKENDS = [
+    'django.contrib.auth.backends.ModelBackend',
+]
+
+# JWT Settings
+JWT_SECRET_KEY = environ.get('JWT_SECRET_KEY', SECRET_KEY)
+JWT_ALGORITHM = 'HS256'
+JWT_ACCESS_TOKEN_EXPIRY = 3600
+JWT_REFRESH_TOKEN_EXPIRY = 86400
+
+# API Security
+API_REQUIRE_AUTH = True
+API_KEY_HEADER = 'X-API-Key'
+
+# Input Validation
+MAX_REQUEST_SIZE = 10 * 1024 * 1024
+ALLOWED_FILE_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.gif', '.webp']
+MAX_FILENAME_LENGTH = 255
+
+# Security Headers
+SECURITY_HEADERS = {
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'X-XSS-Protection': '1; mode=block',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Permissions-Policy': 'geolocation=(), microphone=(), camera=()',
+}
+
+# Logging
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
@@ -136,11 +238,19 @@ LOGGING = {
             'format': '[{asctime}] {levelname} {name}: {message}',
             'style': '{',
         },
+        'security': {
+            'format': '[{asctime}] SECURITY {levelname} {name}: {message}',
+            'style': '{',
+        },
     },
     'handlers': {
         'console': {
             'class': 'logging.StreamHandler',
             'formatter': 'timestamped',
+        },
+        'security_console': {
+            'class': 'logging.StreamHandler',
+            'formatter': 'security',
         },
     },
     'loggers': {
@@ -149,5 +259,29 @@ LOGGING = {
             'level': 'DEBUG',
             'propagate': False,
         },
+        'cassie.security': {
+            'handlers': ['security_console'],
+            'level': 'INFO',
+            'propagate': False,
+        },
     },
 }
+
+# ── Supabase Configuration ──────────────────────────────────────────────────────
+SUPABASE_URL = environ.get('SUPABASE_URL', '')
+SUPABASE_SERVICE_ROLE_KEY = environ.get('SUPABASE_SERVICE_ROLE_KEY', '')
+SUPABASE_ANON_KEY = environ.get('SUPABASE_ANON_KEY', '')
+
+# ── OpenAI Configuration ────────────────────────────────────────────────────────
+OPENAI_API_KEY = environ.get('OPENAI_API_KEY', '')
+
+# ── Redis Configuration ─────────────────────────────────────────────────────────
+REDIS_URL = environ.get('REDIS_URL', '')
+
+# ── Celery Configuration ────────────────────────────────────────────────────────
+CELERY_BROKER_URL = environ.get('CELERY_BROKER_URL', 'redis://localhost:6379/0')
+CELERY_RESULT_BACKEND = environ.get('CELERY_RESULT_BACKEND', 'redis://localhost:6379/0')
+CELERY_ACCEPT_CONTENT = ['json']
+CELERY_TASK_SERIALIZER = 'json'
+CELERY_RESULT_SERIALIZER = 'json'
+CELERY_TIMEZONE = TIME_ZONE

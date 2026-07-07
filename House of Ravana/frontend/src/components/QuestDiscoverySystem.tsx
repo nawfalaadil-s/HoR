@@ -3,7 +3,7 @@
 
 import { useState, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
-import { useWorldState, worldEngine } from "@/lib/worldEngine";
+import { useUnifiedExperience } from "@/hooks/useLivingEngine";
 import { useNavigate } from "react-router-dom";
 import {
   Target, Compass, MapPin, Gift, Users, Calendar,
@@ -323,40 +323,20 @@ function FestivalEventCard({ event, onParticipate }: { event: KingdomEvent; onPa
 
 export default function QuestDiscoverySystem() {
   const { profile } = useAuth();
-  const worldState = useWorldState();
   const navigate = useNavigate();
+  const { data: unifiedData } = useUnifiedExperience();
 
-  // Placeholder data - will be connected to real hooks
   const [worldQuests, setWorldQuests] = useState<WorldQuest[]>([]);
   const [discoveries, setDiscoveries] = useState<HiddenDiscovery[]>([]);
   const [adventures, setAdventures] = useState<CollaborativeAdventure[]>([]);
   const [festivals, setFestivals] = useState<KingdomEvent[]>([]);
 
-  // TODO: Connect to real data hooks
   useEffect(() => {
-    // Generate mock data from world engine
-    if (worldState.active_festival) {
-      setFestivals([worldState.active_festival as KingdomEvent]);
+    // Rely on real API data where available, otherwise gracefully empty.
+    if (unifiedData?.kingdom_status?.active_world_events > 0) {
+      // Logic to parse world events if provided directly
     }
-
-    // Generate world quests
-    const worldQuest = worldEngine.generateWorldQuest();
-    if (worldQuest) {
-      setWorldQuests([worldQuest]);
-    }
-
-    // Generate discoveries
-    const discovery = worldEngine.generateHiddenDiscovery();
-    if (discovery) {
-      setDiscoveries([discovery]);
-    }
-
-    // Generate collaborative adventures
-    const adventure = worldEngine.generateCollaborativeAdventure();
-    if (adventure) {
-      setAdventures([adventure]);
-    }
-  }, [worldState]);
+  }, [unifiedData]);
 
   const handleJoinQuest = () => {
     navigate("/quests");

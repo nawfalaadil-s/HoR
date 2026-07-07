@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { useQuery, useMutation, useQueryClient, useInfiniteQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import type { Achievement, Post, Profile, Notification, SearchResult } from "@/types";
+import type { Achievement, Post, Profile, Notification, SearchResult, LeaderboardEntry } from "@/types";
 
 // ─── FEED FILTER TYPES ───────────────────────────────────────────────────────
 export type FeedFilter = "all" | "trending" | "latest" | "following";
@@ -23,6 +23,9 @@ const STALE = {
 } as const;
 
 const PAGE_SIZE = 10;
+type RealtimePostInsert = Partial<Pick<Post, "user_id" | "is_draft">>;
+type UserAchievementRow = { achievement: Achievement | null };
+type LeaderboardRow = Pick<LeaderboardEntry, "user_id" | "points" | "profiles">;
 
 // ─── PROFILE ─────────────────────────────────────────────────────────────────
 export function useProfile(userId?: string) {
@@ -88,7 +91,6 @@ export const useFeedPosts = useFeedCreations;
 /** Infinite-scroll feed hook with filter support. */
 export function useFeedCreationsInfinite(filter: FeedFilter = "all") {
   const { user } = useAuth();
-  const qc = useQueryClient();
 
   const buildQuery = useCallback(
     (cursor?: string) => {
@@ -109,7 +111,6 @@ export function useFeedCreationsInfinite(filter: FeedFilter = "all") {
         }
       } else if (filter === "following" && user?.id) {
         q = q.not("user_id", "eq", user.id);
-        void user.id;
       } else {
         q = q.order("created_at", { ascending: false });
         if (cursor) {
@@ -189,7 +190,8 @@ export function useFeedNewCreationsCount() {
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "posts" },
         (payload) => {
-          if (payload.new && (payload.new as any).user_id !== user.id && !(payload.new as any).is_draft) {
+          const newPost = payload.new as RealtimePostInsert | null;
+          if (newPost && newPost.user_id !== user.id && !newPost.is_draft) {
             setCount((c) => c + 1);
           }
         },
@@ -222,10 +224,12 @@ export function useFeedRealtime() {
         qc.invalidateQueries({ queryKey: ["creations", "feed"] });
       })
       .on("postgres_changes", { event: "*", schema: "public", table: "likes" }, () => {
-        qc.invalidateQueries({ queryKey: ["creations"] });
+        // Keep invalidation consistent with the feed query key to avoid extra/unnecessary refetches
+        qc.invalidateQueries({ queryKey: ["creations", "feed"] });
       })
       .on("postgres_changes", { event: "*", schema: "public", table: "comments" }, () => {
-        qc.invalidateQueries({ queryKey: ["creations"] });
+        // Keep invalidation consistent with the feed query key to avoid extra/unnecessary refetches
+        qc.invalidateQueries({ queryKey: ["creations", "feed"] });
       })
       .subscribe();
 
@@ -455,7 +459,12 @@ export function useLike(creationId: string) {
     },
   });
 
-  return { liked: !!liked, toggle: toggle.mutate };
+  const safeToggle = () => {
+    if (toggle.isPending) return; // prevent concurrent duplicate requests
+    toggle.mutate();
+  };
+
+  return { liked: !!liked, toggle: safeToggle };
 }
 
 // ─── FOLLOW ──────────────────────────────────────────────────────────────────
@@ -495,7 +504,12 @@ export function useFollow(targetUserId?: string) {
     },
   });
 
-  return { isFollowing: !!isFollowing, toggle: toggle.mutate, busy: toggle.isPending };
+  const safeToggle = () => {
+    if (toggle.isPending) return; // prevent concurrent duplicate requests
+    toggle.mutate();
+  };
+
+  return { isFollowing: !!isFollowing, toggle: safeToggle, busy: toggle.isPending };
 }
 
 // ─── NOTIFICATIONS ───────────────────────────────────────────────────────────
@@ -527,7 +541,8 @@ export function useNotifications() {
       .update({ read: true })
       .eq("user_id", user.id)
       .eq("read", false);
-    qc.invalidateQueries({ queryKey: ["notifications"] });
+    // Invalidate using the same queryKey shape as the notifications query to avoid incorrect/extra refetches.
+    qc.invalidateQueries({ queryKey: ["notifications", user?.id] });
   }, [user?.id, qc]);
 
   useEffect(() => {
@@ -539,7 +554,7 @@ export function useNotifications() {
         schema: "public",
         table: "notifications",
         filter: `user_id=eq.${user.id}`,
-      }, () => qc.invalidateQueries({ queryKey: ["notifications"] }))
+      }, () => qc.invalidateQueries({ queryKey: ["notifications", user?.id] }))
       .subscribe();
     return () => { supabase.removeChannel(channel); };
   }, [user?.id, qc]);
@@ -597,7 +612,12 @@ export function useBookmark(creationId: string) {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["bookmark", creationId] }),
   });
 
-  return { bookmarked: !!bookmarked, toggle: toggle.mutate };
+  const safeToggle = () => {
+    if (toggle.isPending) return; // prevent concurrent duplicate requests
+    toggle.mutate();
+  };
+
+  return { bookmarked: !!bookmarked, toggle: safeToggle };
 }
 
 export function useUserAchievements(userId?: string) {
@@ -613,7 +633,9 @@ export function useUserAchievements(userId?: string) {
         .order("earned_at", { ascending: false })
         .limit(8);
       if (error) throw error;
-      return (data ?? []).map((row: any) => row.achievement).filter(Boolean) as Achievement[];
+      return ((data ?? []) as UserAchievementRow[])
+        .map((row) => row.achievement)
+        .filter((achievement): achievement is Achievement => Boolean(achievement));
     },
     enabled: !!userId,
   });
@@ -646,7 +668,7 @@ export function useLeaderboard(userId?: string) {
         .limit(50);
       if (error) throw error;
 
-      const rows = (entries ?? []) as any[];
+      const rows = (entries ?? []) as LeaderboardRow[];
       const ranked = rows.map((row, idx) => ({ ...row, rank: idx + 1 }));
       const myEntry = userId ? ranked.find((r) => r.user_id === userId) : null;
 
@@ -707,7 +729,6 @@ export function useAdminAnalytics() {
 import type { Report, ModerationLog } from "@/types";
 
 export function useReport() {
-  const qc = useQueryClient();
   return useMutation({
     mutationFn: async ({
       creationId, userId, commentId, reason, description,

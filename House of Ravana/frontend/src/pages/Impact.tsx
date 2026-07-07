@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { 
   Heart, Users, Trophy, Zap, BookOpen, Gift,
@@ -8,6 +7,7 @@ import {
 } from "lucide-react";
 import { MotionWrapper } from "@/components/MotionWrapper";
 import { GlassCard } from "@/components/GlassCard";
+import { getKingdomDashboard } from "@/services/kingdomApi";
 import type { Journey, Milestone, Quest, Creation, Relationship } from "@/types";
 
 // ─── Impact Metric Card ───────────────────────────────────────────────────────
@@ -303,19 +303,78 @@ function BelongingScore({ journey, relationships }: { journey: Journey | null; r
 
 // ─── Main Impact Page ─────────────────────────────────────────────────────────
 export default function Impact() {
-  const { profile } = useAuth();
   const navigate = useNavigate();
-  
+
   const [journey, setJourney] = useState<Journey | null>(null);
   const [milestones, setMilestones] = useState<Milestone[]>([]);
   const [relationships, setRelationships] = useState<Relationship[]>([]);
   const [recentCreations, setRecentCreations] = useState<Creation[]>([]);
   const [completedQuests, setCompletedQuests] = useState<Quest[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  // TODO: Connect to real data hooks
   useEffect(() => {
-    // Placeholder: Load mock data
+    let active = true;
+
+    const loadImpactData = async () => {
+      try {
+        const dashboard = await getKingdomDashboard();
+        if (!active) return;
+
+        const derivedJourney = {
+          kindness_shown: dashboard.kingdom?.total_friendships || 0,
+          friendships_count: dashboard.kingdom?.total_friendships || 0,
+          collaborations_count: dashboard.kingdom?.total_creations || 0,
+          communities_joined: dashboard.top_guilds?.length || 0,
+          quests_completed: dashboard.kingdom?.total_quests_completed || 0,
+          skills_learned: dashboard.active_achievements?.length || 0,
+          projects_created: dashboard.kingdom?.total_creations || 0,
+          total_xp: dashboard.kingdom?.total_impact_score || 0,
+        } as Journey;
+
+        setJourney(derivedJourney);
+        setMilestones(
+          (dashboard.active_achievements || []).map((achievement: any) => ({
+            id: achievement.id,
+            title: achievement.title,
+            description: achievement.description,
+            achieved_at: achievement.created_at || new Date().toISOString(),
+          })) as Milestone[]
+        );
+        setRelationships([]);
+        setRecentCreations([]);
+        setCompletedQuests([]);
+        setError(null);
+      } catch (err) {
+        if (active) {
+          console.error("Failed to load impact data", err);
+          setError("Unable to load impact data right now.");
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadImpactData();
+
+    return () => {
+      active = false;
+    };
   }, []);
+
+  if (loading) {
+    return (
+      <MotionWrapper>
+        <div className="min-h-screen cosmic-bg flex items-center justify-center px-4">
+          <GlassCard className="p-6 text-center">
+            <p className="text-sm text-cosmic-text">Loading your impact data…</p>
+          </GlassCard>
+        </div>
+      </MotionWrapper>
+    );
+  }
 
   return (
     <MotionWrapper>
@@ -339,6 +398,12 @@ export default function Impact() {
               True success is measured by connections made, lives touched, and growth achieved.
             </p>
           </div>
+
+          {error && (
+            <GlassCard className="p-4 mb-6 border-cosmic-terracotta/30">
+              <p className="text-sm text-cosmic-text/70">{error}</p>
+            </GlassCard>
+          )}
 
           {/* Belonging Score */}
           <section className="mb-6">

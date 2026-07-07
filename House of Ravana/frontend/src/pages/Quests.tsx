@@ -12,7 +12,6 @@ import {
   Sparkles, 
   Clock, 
   CheckCircle, 
-  Circle,
   RefreshCw,
   Star
 } from "lucide-react";
@@ -20,13 +19,25 @@ import { MotionWrapper } from "@/components/MotionWrapper";
 
 type QuestFilter = "all" | "available" | "in_progress" | "completed";
 
-function QuestCard({ quest, onComplete }: { quest: any; onComplete: () => void }) {
+type QuestSummary = {
+  id: string;
+  title: string;
+  description: string;
+  status: string;
+  difficulty: string;
+  difficulty_display: string;
+  xp_reward: number;
+  contribution_points: number;
+  expires_at?: string;
+  assignment_reason?: string;
+};
+
+function QuestCard({ quest, onComplete }: { quest: QuestSummary; onComplete: () => void }) {
   const statusColor = useQuestStatusColor(quest.status);
   const difficultyColor = useDifficultyColor(quest.difficulty);
   const timeRemaining = useTimeRemaining(quest.expires_at);
 
   const isCompleted = quest.status === "completed";
-  const isInProgress = quest.status === "in_progress" || quest.status === "active";
 
   return (
     <div className="p-5 rounded-xl bg-cosmic-space/40 border border-cosmic-gold/10 hover:border-cosmic-gold/30 transition-all duration-300">
@@ -101,7 +112,7 @@ export default function Quests() {
 
   const quests = questsData?.quests || [];
 
-  const filteredQuests = quests.filter((quest: any) => {
+  const filteredQuests = quests.filter((quest: QuestSummary) => {
     if (filter === "all") return true;
     return quest.status === filter;
   });
@@ -171,19 +182,19 @@ export default function Quests() {
           <div className="grid grid-cols-3 gap-3 mb-6">
             <div className="cosmic-card p-4 text-center">
               <div className="text-2xl font-orbitron font-bold text-cosmic-text">
-                {quests.filter((q: any) => q.status === "available").length}
+                {quests.filter((q: QuestSummary) => q.status === "available").length}
               </div>
               <div className="text-xs text-cosmic-text/40">Available</div>
             </div>
             <div className="cosmic-card p-4 text-center">
               <div className="text-2xl font-orbitron font-bold text-cosmic-gold">
-                {quests.filter((q: any) => q.status === "in_progress" || q.status === "active").length}
+                {quests.filter((q: QuestSummary) => q.status === "in_progress" || q.status === "active").length}
               </div>
               <div className="text-xs text-cosmic-text/40">In Progress</div>
             </div>
             <div className="cosmic-card p-4 text-center">
               <div className="text-2xl font-orbitron font-bold text-cosmic-terracotta">
-                {quests.filter((q: any) => q.status === "completed").length}
+                {quests.filter((q: QuestSummary) => q.status === "completed").length}
               </div>
               <div className="text-xs text-cosmic-text/40">Completed</div>
             </div>
@@ -204,7 +215,7 @@ export default function Quests() {
             </div>
           ) : filteredQuests.length > 0 ? (
             <div className="space-y-4">
-              {filteredQuests.map((quest: any) => (
+              {filteredQuests.map((quest: QuestSummary) => (
                 <QuestCard 
                   key={quest.id} 
                   quest={quest} 

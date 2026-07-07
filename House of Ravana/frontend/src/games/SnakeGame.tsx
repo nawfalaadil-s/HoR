@@ -5,7 +5,7 @@ import { RefreshCw, Trophy, Zap, Pause, Play } from "lucide-react";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface Pos { x: number; y: number; }
-interface SnakeGameProps { onScoreUpdate: (points: number) => void; } // eslint-disable-line @typescript-eslint/no-unused-vars
+interface SnakeGameProps { onScoreUpdate: (points: number) => void; }
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 const COLS_DESKTOP = 30;
@@ -152,7 +152,6 @@ export default function SnakeGame({ onScoreUpdate }: SnakeGameProps) {
     timerRef.current = window.setTimeout(tick, tickMsRef.current);
   }, [draw]);
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   const endGame = useCallback((finalScore: number) => {
     setPhase("over");
     setScore(finalScore);

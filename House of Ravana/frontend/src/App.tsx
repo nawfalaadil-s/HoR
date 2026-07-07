@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { lazy, Suspense, useEffect, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -36,7 +36,6 @@ const GamesPage = lazy(() => import("./pages/GamesPage"));
 const FollowersPage = lazy(() => import("./pages/FollowersPage"));
 const MessagesPage = lazy(() => import("./pages/MessagesPage"));
 const CassiePage = lazy(() => import("./pages/CassiePage"));
-const Journey = lazy(() => import("./pages/JourneyPage"));
 const LivingJourney = lazy(() => import("./pages/LivingJourney"));
 const Relationships = lazy(() => import("./pages/Relationships"));
 const Creations = lazy(() => import("./pages/Creations"));
@@ -46,7 +45,6 @@ const Impact = lazy(() => import("./pages/Impact"));
 const TimeWellSpent = lazy(() => import("./pages/TimeWellSpent"));
 const CommunityCouncil = lazy(() => import("./pages/CommunityCouncil"));
 const ContributionEconomy = lazy(() => import("./pages/ContributionEconomy"));
-const AccessibilitySettings = lazy(() => import("./pages/AccessibilitySettings"));
 const GuildsPage = lazy(() => import("./pages/guilds/GuildsPage"));
 const GuildDetailPage = lazy(() => import("./pages/guilds/GuildDetailPage"));
 const SanctuaryGate = lazy(() => import("./pages/locations/SanctuaryGate"));
@@ -257,9 +255,7 @@ const App = () => {
                   <Route path="/time-well-spent" element={<ProtectedLayoutPage><TimeWellSpent /></ProtectedLayoutPage>} />
                   <Route path="/community-council" element={<ProtectedLayoutPage><CommunityCouncil /></ProtectedLayoutPage>} />
                   <Route path="/contribution-economy" element={<ProtectedLayoutPage><ContributionEconomy /></ProtectedLayoutPage>} />
-                  <Route path="/accessibility" element={<ProtectedLayoutPage><AccessibilitySettings /></ProtectedLayoutPage>} />
                   <Route path="/music" element={<ProtectedLayoutPage><MusicPage /></ProtectedLayoutPage>} />
-
                   <Route path="/create" element={<UserRoute section="create" />} />
                   <Route path="/profile" element={<ProtectedLayoutPage><Profile /></ProtectedLayoutPage>} />
                   <Route path="/profile/:userId" element={<ProtectedLayoutPage><UserProfile /></ProtectedLayoutPage>} />

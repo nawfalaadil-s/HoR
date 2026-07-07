@@ -3,7 +3,6 @@
  * Shows connections, trust levels, and shared experiences
  */
 
-import { useAuth } from "@/contexts/AuthContext";
 import { useLivingDashboard, useRelationshipUpdates } from "@/hooks/useLivingEngine";
 import { 
   Users, 
@@ -14,7 +13,7 @@ import {
 } from "lucide-react";
 import { MotionWrapper } from "@/components/MotionWrapper";
 
-function RelationshipCard({ relationship }: { relationship: any }) {
+function RelationshipCard({ relationship }: { relationship: { id: string; other_username: string; relationship_type: string; trust_level: string; trust_score: number; total_interactions: number; last_interaction?: string | null } }) {
   const trustLevelColors: Record<string, string> = {
     acquaintance: "text-gray-400",
     friend: "text-blue-400",
@@ -65,7 +64,7 @@ function RelationshipCard({ relationship }: { relationship: any }) {
   );
 }
 
-function MilestoneCard({ milestone }: { milestone: any }) {
+function MilestoneCard({ milestone }: { milestone: { id: string; title: string; description: string; occurred_at: string } }) {
   return (
     <div className="p-4 rounded-xl bg-cosmic-gold/5 border border-cosmic-gold/10">
       <div className="flex items-start gap-3">
@@ -85,7 +84,6 @@ function MilestoneCard({ milestone }: { milestone: any }) {
 }
 
 export default function Relationships() {
-  const { user } = useAuth();
   const { data: dashboard } = useLivingDashboard();
   const relationshipUpdates = useRelationshipUpdates(dashboard);
 

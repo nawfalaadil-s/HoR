@@ -1,25 +1,22 @@
-import { useState, useCallback, useEffect, memo } from "react";
-import { useAuth } from "@/contexts/AuthContext";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { 
-  Heart, Users, Compass, Sparkles, Trophy, Calendar,
-  MessageCircle, BookOpen, Target, HandHeart, UserPlus,
-  ChevronRight, Star, Zap, Globe, Gift, ArrowRight,
+import { useAuth } from "@/contexts/AuthContext";
+import {
+  Users, Sparkles, Trophy, Calendar,
+  MessageCircle, HandHeart, UserPlus,
+  ChevronRight, Star, Globe, Gift, ArrowRight,
   Smile, RefreshCw
 } from "lucide-react";
 import { MotionWrapper } from "@/components/MotionWrapper";
 import { useHappiness } from "@/contexts/HappinessContext";
 import HappinessEngine from "@/components/HappinessEngine";
 import AdaptiveContent from "@/components/AdaptiveContent";
-import type { 
-  Quest, DailyBriefing, KingdomEvent, Relationship, 
-  Creation, Profile, Guild 
-} from "@/types";
+import { getGuilds, getKingdomDashboard, getWorldEvents } from "@/services/kingdomApi";
+import type { Quest, DailyBriefing, KingdomEvent, Relationship, Creation, Profile } from "@/types";
 
 // ─── Welcome Card ─────────────────────────────────────────────────────────────
 function WelcomeCard({ profile }: { profile: Profile | null }) {
   const hour = new Date().getHours();
-  const timeOfDay = hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening";
   const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
   
   const encouragements = [
@@ -451,23 +448,104 @@ function DailyBriefingPreview({ briefing }: { briefing: DailyBriefing | null }) 
 // ─── Main Sanctuary Home Page ─────────────────────────────────────────────────
 export default function SanctuaryHome() {
   const { profile } = useAuth();
-  const navigate = useNavigate();
-  
-  // Placeholder data - will be connected to real hooks
+
   const [activeQuest, setActiveQuest] = useState<Quest | null>(null);
   const [dailyBriefing, setDailyBriefing] = useState<DailyBriefing | null>(null);
   const [kingdomEvent, setKingdomEvent] = useState<KingdomEvent | null>(null);
   const [helpRequests, setHelpRequests] = useState<Creation[]>([]);
   const [friends, setFriends] = useState<Relationship[]>([]);
-  const [inProgressCreations, setInProgressCreations] = useState<Creation[]>([]);
   const [personSuggestion, setPersonSuggestion] = useState<Profile | null>(null);
   const [cassieMessage, setCassieMessage] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  // TODO: Connect to real data hooks
   useEffect(() => {
-    // Placeholder: Load mock data
-    // In production, these will be real queries
+    let active = true;
+
+    const loadSanctuaryData = async () => {
+      try {
+        const [dashboard, events, guilds] = await Promise.all([
+          getKingdomDashboard(),
+          getWorldEvents({ upcoming: true }),
+          getGuilds({ status: "active" }),
+        ]);
+
+        if (!active) return;
+
+        const currentSeason = dashboard.current_season;
+        const firstEvent = events[0];
+
+        setActiveQuest({
+          id: currentSeason?.id || "season-quest",
+          title: currentSeason?.title || "Live your next quest",
+          description: currentSeason?.description || "Keep building your sanctuary and connecting with the community.",
+          difficulty: "epic",
+          xp_reward: dashboard.kingdom?.total_impact_score || 120,
+          progress: dashboard.kingdom?.total_quests_completed || 0,
+          max_progress: 8,
+        } as Quest);
+
+        setDailyBriefing({
+          friends_need_help: 0,
+          quests_completed: dashboard.kingdom?.total_quests_completed || 0,
+          invitations: guilds.length,
+          achievements: dashboard.active_achievements?.length || 0,
+          celebrations: events.length,
+        } as DailyBriefing);
+
+        setKingdomEvent(
+          firstEvent
+            ? ({
+                id: firstEvent.id,
+                title: firstEvent.title,
+                description: firstEvent.description,
+                season: currentSeason?.season_type_display || "Live",
+                participants: firstEvent.participants_count || 0,
+                max_participants: Math.max(firstEvent.participants_count || 0, 25),
+                rewards: firstEvent.rewards || [],
+              } as KingdomEvent)
+            : null
+        );
+
+        setHelpRequests([]);
+        setFriends([]);
+        setPersonSuggestion(null);
+        setCassieMessage(
+          currentSeason?.theme
+            ? `The realm is shifting toward ${currentSeason.theme}. Stay present and keep building.`
+            : null
+        );
+        setError(null);
+      } catch (err) {
+        if (active) {
+          console.error("Failed to load sanctuary data", err);
+          setError("Unable to load your sanctuary data right now.");
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadSanctuaryData();
+
+    return () => {
+      active = false;
+    };
   }, []);
+
+  if (loading) {
+    return (
+      <MotionWrapper>
+        <div className="min-h-screen cosmic-bg flex items-center justify-center px-4">
+          <div className="cosmic-card p-6 text-center">
+            <p className="text-sm text-cosmic-text">Loading your sanctuary…</p>
+          </div>
+        </div>
+      </MotionWrapper>
+    );
+  }
 
   return (
     <MotionWrapper>
@@ -499,7 +577,13 @@ export default function SanctuaryHome() {
           </div>
           
           <div className="flex flex-col gap-4">
-            {/* 1. Today's Welcome */}
+{error && (
+            <div className="cosmic-card p-4 mb-4 border-cosmic-terracotta/30">
+              <p className="text-sm text-cosmic-text/70">{error}</p>
+            </div>
+          )}
+
+          {/* 1. Today's Welcome */}
             <WelcomeCard profile={profile} />
             
             {/* 2. Daily Briefing Preview */}

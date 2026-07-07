@@ -3,17 +3,47 @@ import logging
 import os
 import time
 import uuid
+import urllib.error
+import urllib.request
 from collections import defaultdict
 from datetime import datetime, timedelta
 
+from django.conf import settings
+from django.contrib.auth import authenticate, login, logout
 from django.http import JsonResponse
-from django.views.decorators.csrf import csrf_exempt
+from django.middleware.csrf import get_token
 from django.views.decorators.http import require_http_methods
 
-import urllib.request
-import urllib.error
+from .auth import InputSanitizer, JWTManager
 
 logger = logging.getLogger("cassie")
+
+
+def _get_request_payload(request):
+    content_type = request.META.get("CONTENT_TYPE", "")
+    content_type_lower = content_type.lower()
+
+    if "application/json" in content_type_lower:
+        try:
+            payload = json.loads(request.body.decode("utf-8", errors="ignore") or "{}")
+            if isinstance(payload, dict):
+                return payload
+        except (json.JSONDecodeError, ValueError):
+            pass
+
+    if "application/x-www-form-urlencoded" in content_type_lower or "multipart/form-data" in content_type_lower:
+        return request.POST.dict()
+
+    if request.body:
+        try:
+            payload = json.loads(request.body.decode("utf-8", errors="ignore") or "{}")
+            if isinstance(payload, dict):
+                return payload
+        except (json.JSONDecodeError, ValueError):
+            pass
+
+    return {}
+
 
 # ── Config ────────────────────────────────────────────────────────────────────
 OPENAI_API_KEY   = os.environ.get("OPENAI_API_KEY", "")
@@ -126,79 +156,141 @@ def _openai_chat(messages: list) -> str:
     return data["choices"][0]["message"]["content"].strip()
 
 
+# ── Auth Views ───────────────────────────────────────────────────────────────
+
+@require_http_methods(["POST"])
+def auth_login(request):
+    body = _get_request_payload(request)
+
+    username = InputSanitizer.sanitize_username(body.get("username", ""))
+    password = InputSanitizer.sanitize_string(body.get("password", ""), max_length=256)
+    if not username or not password:
+        return JsonResponse({"error": "username and password are required"}, status=400)
+
+    user = authenticate(request, username=username, password=password)
+    if not user or not user.is_active:
+        return JsonResponse({"error": "Invalid credentials"}, status=401)
+
+    login(request, user)
+    roles = list(user.groups.values_list("name", flat=True)) or ["user"]
+    access_token = JWTManager.create_access_token(user.id, user.username, roles)
+    refresh_token = JWTManager.create_refresh_token(user.id)
+
+    response = JsonResponse({
+        "access_token": access_token,
+        "refresh_token": refresh_token,
+        "expires_in": getattr(settings, "JWT_ACCESS_TOKEN_EXPIRY", 3600),
+        "token_type": "bearer",
+        "user": {"id": user.id, "username": user.username, "roles": roles},
+    })
+    response.set_cookie(
+        "refresh_token",
+        refresh_token,
+        httponly=True,
+        secure=not settings.DEBUG,
+        samesite="Lax",
+        max_age=getattr(settings, "JWT_REFRESH_TOKEN_EXPIRY", 86400),
+    )
+    response.set_cookie("hor_csrftoken", get_token(request), httponly=False, secure=not settings.DEBUG, samesite="Lax")
+    return response
+
+
+@require_http_methods(["POST"])
+def auth_refresh(request):
+    body = _get_request_payload(request)
+
+    refresh_token = body.get("refresh_token") or request.COOKIES.get("refresh_token")
+    if not refresh_token:
+        return JsonResponse({"error": "Refresh token required"}, status=400)
+
+    result = JWTManager.refresh_access_token(refresh_token)
+    if not result:
+        return JsonResponse({"error": "Invalid or expired refresh token"}, status=401)
+
+    response = JsonResponse(result)
+    response.set_cookie(
+        "refresh_token",
+        result["refresh_token"],
+        httponly=True,
+        secure=not settings.DEBUG,
+        samesite="Lax",
+        max_age=getattr(settings, "JWT_REFRESH_TOKEN_EXPIRY", 86400),
+    )
+    return response
+
+
+@require_http_methods(["POST"])
+def auth_logout(request):
+    refresh_token = request.COOKIES.get("refresh_token")
+    if refresh_token:
+        JWTManager.revoke_refresh_token(refresh_token)
+    logout(request)
+    response = JsonResponse({"success": True})
+    response.delete_cookie("refresh_token")
+    return response
+
+
+@require_http_methods(["GET"])
+def auth_me(request):
+    if not hasattr(request, "user") or not getattr(request.user, "is_authenticated", False):
+        return JsonResponse({"error": "Authentication required"}, status=401)
+
+    roles = list(request.user.groups.values_list("name", flat=True)) or ["user"]
+    return JsonResponse({"user": {"id": request.user.id, "username": request.user.username, "roles": roles}})
+
+
+@require_http_methods(["GET"])
+def auth_csrf(request):
+    return JsonResponse({"csrfToken": get_token(request)})
+
+
 # ── View ──────────────────────────────────────────────────────────────────────
 
-@csrf_exempt
 @require_http_methods(["GET", "POST"])
 def chat(request):
-    # GET: return session history for refresh persistence
     if request.method == "GET":
-        user_id    = request.GET.get("user_id", "")
+        user_id = request.GET.get("user_id", "")
         session_id = request.GET.get("session_id", "")
         if not user_id or not session_id:
             return JsonResponse({"history": []})
         history = _load_history(user_id, session_id)
         return JsonResponse({"history": history})
 
-    try:
-        body = json.loads(request.body)
-    except (json.JSONDecodeError, ValueError):
-        return JsonResponse({"error": "Invalid JSON"}, status=400)
+    body = _get_request_payload(request)
 
-    user_id    = body.get("user_id")
-    session_id = body.get("session_id") or str(uuid.uuid4())
-    user_msg   = (body.get("message") or "").strip()
+    user_id = InputSanitizer.sanitize_string(body.get("user_id", ""))
+    session_id = InputSanitizer.sanitize_string(body.get("session_id") or str(uuid.uuid4()))
+    user_msg = InputSanitizer.sanitize_string(body.get("message", ""), max_length=MAX_MESSAGE_LENGTH)
 
-    # Security: Require authentication - no anonymous access
-    if not user_id or user_id == "anonymous":
-        return JsonResponse(
-            {"error": "Authentication required. Please log in to use Cassie."},
-            status=401,
-        )
+    if not getattr(request, "user", None) or not getattr(request.user, "is_authenticated", False):
+        return JsonResponse({"error": "Authentication required. Please log in to use Cassie."}, status=401)
 
+    if user_id and user_id != str(request.user.id):
+        return JsonResponse({"error": "User mismatch"}, status=403)
+
+    user_id = str(request.user.id)
     if not user_msg:
         return JsonResponse({"error": "message is required"}, status=400)
 
-    # Security: Limit message length to prevent abuse
     if len(user_msg) > MAX_MESSAGE_LENGTH:
-        return JsonResponse(
-            {"error": f"Message too long. Maximum length is {MAX_MESSAGE_LENGTH} characters."},
-            status=400,
-        )
+        return JsonResponse({"error": f"Message too long. Maximum length is {MAX_MESSAGE_LENGTH} characters."}, status=400)
 
-    # Rate limit
     if _is_rate_limited(user_id):
-        return JsonResponse(
-            {"error": "Rate limit exceeded. Please wait a moment before sending another message."},
-            status=429,
-        )
+        return JsonResponse({"error": "Rate limit exceeded. Please wait a moment before sending another message."}, status=429)
 
-    # Load history from Supabase (falls back to empty list if Supabase not configured)
     history = _load_history(user_id, session_id)
-
-    # Append new user message
     history.append({"role": "user", "content": user_msg})
-
-    # Keep only last CONTEXT_PAIRS * 2 messages for context window
     context = history[-(CONTEXT_PAIRS * 2):]
 
-    # Call OpenAI
     if not OPENAI_API_KEY:
-        return JsonResponse(
-            {"error": "OpenAI API key not configured.", "reply": "Cassie is thinking. Ask again?"},
-            status=503,
-        )
+        return JsonResponse({"error": "OpenAI API key not configured.", "reply": "Cassie is thinking. Ask again?"}, status=503)
 
     try:
         reply = _openai_chat(context)
     except Exception as exc:
         logger.error("[cassie] OpenAI call failed: %s", exc, exc_info=True)
-        return JsonResponse(
-            {"reply": "Cassie is thinking. Ask again?", "session_id": session_id},
-            status=200,
-        )
+        return JsonResponse({"reply": "Cassie is thinking. Ask again?", "session_id": session_id}, status=200)
 
-    # Persist both turns to Supabase
     _save_message(user_id, session_id, "user", user_msg)
     _save_message(user_id, session_id, "assistant", reply)
 

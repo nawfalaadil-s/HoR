@@ -3,6 +3,7 @@
  * API client for quests, dashboard, and kingdom evolution
  */
 
+import { buildApiRequestInit } from '@/lib/apiAuth';
 import type {
   UserQuest,
   LivingDashboard,
@@ -36,6 +37,12 @@ import type {
 } from '../types/living-engine';
 
 const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:8000';
+const CASSIE_API_BASE = (() => {
+  const base = API_BASE.replace(/\/$/, '');
+  if (base.endsWith('/api/cassie')) return base;
+  if (base.endsWith('/api')) return `${base}/cassie`;
+  return `${base}/api/cassie`;
+})();
 
 // ── Quest API ─────────────────────────────────────────────────────────────────
 
@@ -43,12 +50,7 @@ const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:8000';
  * Generate a personalized quest for a user
  */
 export async function generateQuest(userId: string): Promise<GenerateQuestResponse> {
-  const response = await fetch(`${API_BASE}/api/quests/generate/${userId}`, {
-    method: 'GET',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-  });
+  const response = await fetch(`${CASSIE_API_BASE}/quests/generate/${userId}`, buildApiRequestInit({ method: 'GET' }));
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({ error: 'Failed to generate quest' }));
@@ -65,17 +67,16 @@ export async function getUserQuests(
   userId: string,
   status?: string
 ): Promise<UserQuestsResponse> {
-  const url = new URL(`${API_BASE}/api/quests/user/${userId}`);
+  const params = new URLSearchParams();
   if (status) {
-    url.searchParams.set('status', status);
+    params.set('status', status);
   }
 
-  const response = await fetch(url.toString(), {
-    method: 'GET',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-  });
+  const queryString = params.toString();
+  const response = await fetch(
+    `${CASSIE_API_BASE}/quests/user/${userId}${queryString ? `?${queryString}` : ''}`,
+    buildApiRequestInit({ method: 'GET' })
+  );
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({ error: 'Failed to fetch quests' }));
@@ -95,13 +96,7 @@ export async function updateQuestProgress(
     objectives_progress?: Record<string, any>;
   }
 ): Promise<{ quest: UserQuest }> {
-  const response = await fetch(`${API_BASE}/api/quests/${questId}/progress`, {
-    method: 'PATCH',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(data),
-  });
+  const response = await fetch(`${CASSIE_API_BASE}/quests/${questId}/progress`, buildApiRequestInit({ method: 'PATCH', body: JSON.stringify(data) }));
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({ error: 'Failed to update quest' }));
@@ -121,13 +116,7 @@ export async function completeQuest(
     rating?: number;
   }
 ): Promise<CompleteQuestResponse> {
-  const response = await fetch(`${API_BASE}/api/quests/${questId}/complete`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(data || {}),
-  });
+  const response = await fetch(`${CASSIE_API_BASE}/quests/${questId}/complete`, buildApiRequestInit({ method: 'POST', body: JSON.stringify(data) }));
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({ error: 'Failed to complete quest' }));
@@ -144,12 +133,7 @@ export async function completeQuest(
  * Returns daily purpose, memories, relationships, kingdom changes, and recommendations
  */
 export async function getLivingDashboard(userId: string): Promise<LivingDashboardResponse> {
-  const response = await fetch(`${API_BASE}/api/living-dashboard/${userId}`, {
-    method: 'GET',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-  });
+  const response = await fetch(`${CASSIE_API_BASE}/living-dashboard/${userId}`, buildApiRequestInit({ method: 'GET' }));
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({ error: 'Failed to fetch dashboard' }));
@@ -166,7 +150,7 @@ export async function getLivingDashboard(userId: string): Promise<LivingDashboar
  * In production, this would be called by scheduled jobs
  */
 export async function evolveKingdom(): Promise<EvolveKingdomResponse> {
-  const response = await fetch(`${API_BASE}/api/evolve-kingdom`, {
+  const response = await fetch(`${CASSIE_API_BASE}/evolve-kingdom`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -191,7 +175,7 @@ export async function getEvolutionStatus(): Promise<{
   evolution_frequency: string;
   features: Record<string, boolean>;
 }> {
-  const response = await fetch(`${API_BASE}/api/evolution-status`, {
+  const response = await fetch(`${CASSIE_API_BASE}/evolution-status`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
@@ -300,7 +284,7 @@ export function getTimeRemaining(expiresAt: string | null): string {
  * Get emergent stories from real member actions
  */
 export async function getKingdomStories(userId: string): Promise<KingdomStoriesResponse> {
-  const response = await fetch(`${API_BASE}/api/kingdom-stories/${userId}`, {
+  const response = await fetch(`${CASSIE_API_BASE}/kingdom-stories/${userId}`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
@@ -319,7 +303,7 @@ export async function getKingdomStories(userId: string): Promise<KingdomStoriesR
  * Get dynamic NPCs in the kingdom
  */
 export async function getKingdomNPCs(userId: string): Promise<KingdomNPCsResponse> {
-  const response = await fetch(`${API_BASE}/api/kingdom-npcs/${userId}`, {
+  const response = await fetch(`${CASSIE_API_BASE}/kingdom-npcs/${userId}`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
@@ -338,7 +322,7 @@ export async function getKingdomNPCs(userId: string): Promise<KingdomNPCsRespons
  * Get living places in the kingdom
  */
 export async function getLivingPlaces(userId: string): Promise<LivingPlacesResponse> {
-  const response = await fetch(`${API_BASE}/api/living-places/${userId}`, {
+  const response = await fetch(`${CASSIE_API_BASE}/living-places/${userId}`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
@@ -357,7 +341,7 @@ export async function getLivingPlaces(userId: string): Promise<LivingPlacesRespo
  * Get shared kingdom history
  */
 export async function getKingdomHistory(userId: string): Promise<KingdomHistoryResponse> {
-  const response = await fetch(`${API_BASE}/api/kingdom-history/${userId}`, {
+  const response = await fetch(`${CASSIE_API_BASE}/kingdom-history/${userId}`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
@@ -376,7 +360,7 @@ export async function getKingdomHistory(userId: string): Promise<KingdomHistoryR
  * Get Cassie's invisible connections
  */
 export async function getCassieConnections(userId: string): Promise<CassieConnectionsResponse> {
-  const response = await fetch(`${API_BASE}/api/cassie-connections/${userId}`, {
+  const response = await fetch(`${CASSIE_API_BASE}/cassie-connections/${userId}`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
@@ -395,7 +379,7 @@ export async function getCassieConnections(userId: string): Promise<CassieConnec
  * Get serendipity moments
  */
 export async function getSerendipityMoments(userId: string): Promise<SerendipityMomentsResponse> {
-  const response = await fetch(`${API_BASE}/api/serendipity-moments/${userId}`, {
+  const response = await fetch(`${CASSIE_API_BASE}/serendipity-moments/${userId}`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
@@ -414,7 +398,7 @@ export async function getSerendipityMoments(userId: string): Promise<Serendipity
  * Get proactive surprises
  */
 export async function getKingdomSurprises(userId: string): Promise<KingdomSurprisesResponse> {
-  const response = await fetch(`${API_BASE}/api/kingdom-surprises/${userId}`, {
+  const response = await fetch(`${CASSIE_API_BASE}/kingdom-surprises/${userId}`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
@@ -433,7 +417,7 @@ export async function getKingdomSurprises(userId: string): Promise<KingdomSurpri
  * Get personal legend
  */
 export async function getPersonalLegend(userId: string): Promise<PersonalLegendResponse> {
-  const response = await fetch(`${API_BASE}/api/personal-legend/${userId}`, {
+  const response = await fetch(`${CASSIE_API_BASE}/personal-legend/${userId}`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
@@ -452,7 +436,7 @@ export async function getPersonalLegend(userId: string): Promise<PersonalLegendR
  * Get contribution leaderboard
  */
 export async function getContributionLeaderboard(userId: string): Promise<ContributionLeaderboardResponse> {
-  const response = await fetch(`${API_BASE}/api/contributions/leaderboard/${userId}`, {
+  const response = await fetch(`${CASSIE_API_BASE}/contributions/leaderboard/${userId}`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
@@ -471,7 +455,7 @@ export async function getContributionLeaderboard(userId: string): Promise<Contri
  * Pass legacy to a successor
  */
 export async function passLegacy(userId: string, data: LegacyPassRequest): Promise<LegacyPassResponse> {
-  const response = await fetch(`${API_BASE}/api/legacy/pass`, {
+  const response = await fetch(`${CASSIE_API_BASE}/legacy/pass`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -491,7 +475,7 @@ export async function passLegacy(userId: string, data: LegacyPassRequest): Promi
  * Get kingdom status
  */
 export async function getKingdomStatus(userId: string): Promise<KingdomStatusResponse> {
-  const response = await fetch(`${API_BASE}/api/kingdom-status/${userId}`, {
+  const response = await fetch(`${CASSIE_API_BASE}/kingdom-status/${userId}`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
@@ -514,7 +498,7 @@ export async function getKingdomStatus(userId: string): Promise<KingdomStatusRes
  * Integrates ALL systems: Cassie, Kingdom, Quests, Relationships, Journey, Legacy, Memories, Wellbeing, Guilds, Rituals, Discoveries, Community, Governance
  */
 export async function getKingdomHome(userId: string): Promise<any> {
-  const response = await fetch(`${API_BASE}/api/home/${userId}`, {
+  const response = await fetch(`${CASSIE_API_BASE}/home/${userId}`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
@@ -535,7 +519,7 @@ export async function getKingdomHome(userId: string): Promise<any> {
  * Integrates ALL systems into one seamless experience
  */
 export async function getUnifiedExperience(userId: string): Promise<any> {
-  const response = await fetch(`${API_BASE}/api/experience/${userId}`, {
+  const response = await fetch(`${CASSIE_API_BASE}/home/${userId}`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
@@ -554,7 +538,7 @@ export async function getUnifiedExperience(userId: string): Promise<any> {
  * Get kingdom culture and identity
  */
 export async function getKingdomCulture(userId: string): Promise<any> {
-  const response = await fetch(`${API_BASE}/api/culture/${userId}`, {
+  const response = await fetch(`${CASSIE_API_BASE}/culture/${userId}`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
@@ -573,7 +557,7 @@ export async function getKingdomCulture(userId: string): Promise<any> {
  * Get legacy report
  */
 export async function getLegacyReport(userId: string): Promise<any> {
-  const response = await fetch(`${API_BASE}/api/legacy-report/${userId}`, {
+  const response = await fetch(`${CASSIE_API_BASE}/legacy-report/${userId}`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
@@ -600,7 +584,7 @@ export async function recordRealWorldImpact(data: {
   related_users?: number[];
   evidence?: Record<string, any>;
 }): Promise<any> {
-  const response = await fetch(`${API_BASE}/api/real-world-impact`, {
+  const response = await fetch(`${CASSIE_API_BASE}/real-world-impact`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -620,7 +604,7 @@ export async function recordRealWorldImpact(data: {
  * Trigger a Cassie moment
  */
 export async function getCassieMoment(userId: string, momentType: string): Promise<any> {
-  const response = await fetch(`${API_BASE}/api/cassie-moment/${userId}/${momentType}`, {
+  const response = await fetch(`${CASSIE_API_BASE}/cassie-moment/${userId}/${momentType}`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
