@@ -5,7 +5,7 @@ These endpoints allow the frontend to track, retrieve, and celebrate meaningful 
 
 import json
 import logging
-import uuid
+
 from datetime import datetime, timedelta
 from dateutil.relativedelta import relativedelta
 
@@ -13,7 +13,8 @@ from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 from django.contrib.auth.models import User
-from django.db.models import Sum, Count, Q
+from django.db.models import Sum, Q
+
 
 from .models import (
     LivingMemory,

@@ -310,9 +310,12 @@ def strength_discoveries(request):
     }
 
     # StrengthDiscovery.onboarding_journey is required (non-null FK in models).
-    # Only set it when it is provided; otherwise allow update_or_create to use existing FK value.
+    # If onboarding_journey_id is absent, do not pass onboarding_journey=None.
     if onboarding_journey is not None:
         defaults["onboarding_journey"] = onboarding_journey
+    else:
+        return JsonResponse({"error": "onboarding_journey_id is required"}, status=400)
+
 
     strength, created = StrengthDiscovery.objects.update_or_create(
         user=user,
