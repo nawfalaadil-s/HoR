@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, type ChangeEvent } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Save, Upload, Loader2, Trash2 } from "lucide-react";
@@ -6,13 +6,16 @@ import { toast } from "sonner";
 
 interface ProfileForm {
   display_name: string;
-  bio:          string;
+  bio: string;
+  website: string;
 }
 
 export default function ProfileSettings() {
   const { profile, refreshProfile } = useAuth();
   const [form, setForm] = useState<ProfileForm>({
-    display_name: "", bio: "",
+    display_name: "",
+    bio: "",
+    website: "",
   });
   const [busy, setBusy] = useState(false);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
@@ -25,7 +28,8 @@ export default function ProfileSettings() {
     if (!profile) return;
     setForm({
       display_name: profile.display_name ?? "",
-      bio:          profile.bio          ?? "",
+      bio: profile.bio ?? "",
+      website: profile.website ?? "",
     });
   }, [profile]);
 
@@ -42,14 +46,35 @@ export default function ProfileSettings() {
 
   const save = useCallback(async (): Promise<void> => {
     if (!profile) return;
+
+    // Minimal validation (avoid runtime/DB errors if website is malformed)
+    const website = form.website.trim();
+    if (website) {
+      try {
+        // Accept only absolute URLs
+        // eslint-disable-next-line no-new
+        new URL(website);
+      } catch {
+        toast.error("Website must be a valid URL (e.g. https://example.com).");
+        return;
+      }
+    }
+
     setBusy(true);
     try {
       const { error } = await supabase
         .from("profiles")
-        .update(form)
+        .update({
+          ...form,
+          website: website || null,
+        })
         .eq("user_id", profile.user_id);
+
       if (error) toast.error(error.message);
-      else { await refreshProfile(); toast.success("Profile updated!"); }
+      else {
+        await refreshProfile();
+        toast.success("Profile updated!");
+      }
     } catch {
       toast.error("Failed to save. Please try again.");
     } finally {
@@ -99,7 +124,7 @@ export default function ProfileSettings() {
   }, []);
 
   // Handle file selection from input
-  const handleFileSelect = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileSelect = useCallback(async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file || !profile) return;
 
@@ -295,6 +320,19 @@ export default function ProfileSettings() {
             onChange={e => setField("bio", e.target.value)}
             placeholder="Tell people about yourself…" rows={3}
             className="w-full px-4 py-2.5 rounded-xl bg-muted border border-border/50 text-sm resize-none focus:outline-none focus:border-primary/50 transition-colors" />
+        </div>
+
+        {/* Website */}
+        <div className="space-y-1.5">
+          <label className="text-sm font-medium" htmlFor="website">Website</label>
+          <input
+            id="website"
+            type="url"
+            value={form.website}
+            onChange={e => setField("website", e.target.value)}
+            placeholder="https://example.com"
+            className="w-full px-4 py-2.5 rounded-xl bg-muted border border-border/50 text-sm focus:outline-none focus:border-primary/50 transition-colors"
+          />
         </div>
 
         <button onClick={save} disabled={busy}

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, type FormEvent } from "react";
+import { useState, useEffect, useCallback, useRef, type FormEvent } from "react";
 import { useNavigate, useLocation, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -118,10 +118,11 @@ export default function Login() {
   const [resendCooldown, setResendCooldown] = useState(0);
   const [linkExpired, setLinkExpired] = useState(false);
   const [usernameError, setUsernameError] = useState("");
+  const justLoggedIn = useRef(false);
 
   useEffect(() => {
     setIsLoaded(true);
-    if (!loading && user) {
+    if (!loading && user && !justLoggedIn.current) {
       if (profile?.is_admin) {
         navigate('/admin', { replace: true });
       } else {
@@ -265,6 +266,7 @@ export default function Login() {
           return;
         }
         setError('');
+        justLoggedIn.current = true;
         navigate(from, { replace: true });
         setBusy(false);
         return;
@@ -537,7 +539,7 @@ export default function Login() {
                       <input
                         type="email"
                         value={email}
-                        onChange={(e) => setEmail(e.target.value.trim())}
+                        onChange={(e) => setEmail(e.target.value)}
                         className="w-full pl-10 pr-4 py-3 rounded-xl glass-input"
                         placeholder="reader@example.com"
                         required

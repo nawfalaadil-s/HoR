@@ -6,14 +6,14 @@ import {
   Compass, Star, Zap, Heart, Trophy, Music
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import SanctuaryGate from "@/pages/kingdom/SanctuaryGate";
-import GreatHall from "@/pages/kingdom/GreatHall";
-import GuildDistrict from "@/pages/kingdom/GuildDistrict";
-import CreationForge from "@/pages/kingdom/CreationForge";
-import JourneyGarden from "@/pages/kingdom/JourneyGarden";
-import CassiesLibrary from "@/pages/kingdom/CassiesLibrary";
-import QuestGrounds from "@/pages/kingdom/QuestGrounds";
-import CelebrationSquare from "@/pages/kingdom/CelebrationSquare";
+import SanctuaryGate from "@/pages/locations/SanctuaryGate";
+import GreatHall from "@/pages/locations/GreatHall";
+import GuildDistrict from "@/pages/locations/GuildDistrict";
+import CreationForge from "@/pages/locations/CreationForge";
+import JourneyGarden from "@/pages/locations/JourneyGarden";
+import CassiesLibrary from "@/pages/locations/CassiesLibrary";
+import QuestGrounds from "@/pages/locations/QuestGrounds";
+import CelebrationSquare from "@/pages/locations/CelebrationSquare";
 
 // ─── Location Definitions ─────────────────────────────────────────────────────
 const LOCATIONS = [
