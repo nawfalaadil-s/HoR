@@ -228,7 +228,7 @@ const App = () => {
                   <Route path="/admin/login" element={<AdminLogin />} />
                   <Route path="/admin" element={<AdminRoute><Admin /></AdminRoute>} />
 
-                  <Route path="/dashboard" element={<ProtectedLayoutPage><Dashboard /></ProtectedLayoutPage>} />
+                  <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
                   <Route path="/home" element={<ProtectedLayoutPage><Home /></ProtectedLayoutPage>} />
                   <Route path="/explore" element={<ProtectedLayoutPage><Explore /></ProtectedLayoutPage>} />
                   <Route path="/notifications" element={<ProtectedLayoutPage><Notifications /></ProtectedLayoutPage>} />

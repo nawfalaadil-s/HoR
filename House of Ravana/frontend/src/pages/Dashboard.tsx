@@ -481,7 +481,7 @@ export default function Dashboard() {
         </header>
 
         {/* Main Content */}
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-8 pb-28 lg:pb-8">
+        <div className="relative z-10 max-w-6xl mx-auto px-3 sm:px-4 py-6 pb-28 lg:pb-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
             {/* MOBILE DRAWER */}

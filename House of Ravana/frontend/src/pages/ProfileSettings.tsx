@@ -7,13 +7,12 @@ import { toast } from "sonner";
 interface ProfileForm {
   display_name: string;
   bio:          string;
-  website:      string;
 }
 
 export default function ProfileSettings() {
   const { profile, refreshProfile } = useAuth();
   const [form, setForm] = useState<ProfileForm>({
-    display_name: "", bio: "", website: "",
+    display_name: "", bio: "",
   });
   const [busy, setBusy] = useState(false);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
@@ -27,7 +26,6 @@ export default function ProfileSettings() {
     setForm({
       display_name: profile.display_name ?? "",
       bio:          profile.bio          ?? "",
-      website:      profile.website      ?? "",
     });
   }, [profile]);
 
@@ -297,15 +295,6 @@ export default function ProfileSettings() {
             onChange={e => setField("bio", e.target.value)}
             placeholder="Tell people about yourself…" rows={3}
             className="w-full px-4 py-2.5 rounded-xl bg-muted border border-border/50 text-sm resize-none focus:outline-none focus:border-primary/50 transition-colors" />
-        </div>
-
-        {/* Website */}
-        <div className="space-y-1.5">
-          <label className="text-sm font-medium" htmlFor="website">Website</label>
-          <input id="website" type="url" value={form.website}
-            onChange={e => setField("website", e.target.value)}
-            placeholder="https://yoursite.com"
-            className="w-full px-4 py-2.5 rounded-xl bg-muted border border-border/50 text-sm focus:outline-none focus:border-primary/50 transition-colors" />
         </div>
 
         <button onClick={save} disabled={busy}
