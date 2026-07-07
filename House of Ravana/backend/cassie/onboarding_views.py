@@ -21,6 +21,10 @@ from .models import (
     PathChoice,
     CompanionMatch,
     Relationship,
+    TrustLevel,
+    SharedQuest,
+    RelationshipMilestone,
+    Memory,
 )
 
 logger = logging.getLogger("cassie")
@@ -297,18 +301,23 @@ def strength_discoveries(request):
         except OnboardingJourney.DoesNotExist:
             return JsonResponse({"error": "Onboarding journey not found"}, status=404)
 
-    # Create or update strength discovery
+    defaults: dict = {
+        "strength_score": strength_score,
+        "evidence": evidence,
+        "cassie_insight": cassie_insight,
+        "assessment_type": assessment_type,
+        "assessment_data": assessment_data,
+    }
+
+    # StrengthDiscovery.onboarding_journey is required (non-null FK in models).
+    # Only set it when it is provided; otherwise allow update_or_create to use existing FK value.
+    if onboarding_journey is not None:
+        defaults["onboarding_journey"] = onboarding_journey
+
     strength, created = StrengthDiscovery.objects.update_or_create(
         user=user,
         strength_category=strength_category,
-        defaults={
-            "onboarding_journey": onboarding_journey,
-            "strength_score": strength_score,
-            "evidence": evidence,
-            "cassie_insight": cassie_insight,
-            "assessment_type": assessment_type,
-            "assessment_data": assessment_data,
-        }
+        defaults=defaults,
     )
 
     logger.info(f"[strengths] {'Created' if created else 'Updated'} strength {strength_category} for {user.username}")

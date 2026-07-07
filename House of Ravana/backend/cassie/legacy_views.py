@@ -858,7 +858,7 @@ def mentorship_graduations(request):
     mentor_legacy.save()
 
     mentee_legacy, _ = MemberLegacy.objects.get_or_create(user=mentee)
-    mentee_legacy.growth_moments += 1
+    mentee_legacy.mentorship_count += 1
     mentee_legacy.save()
 
     logger.info(f"[mentorship_graduations] {mentee.username} graduated from {mentor.username}'s mentorship")

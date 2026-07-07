@@ -210,9 +210,10 @@ def kingdom_npcs(request, user_id: str):
                 "recent_work": [
                     {
                         "title": c.title,
-                        "category": c.get_contribution_type_display(),
+                        "category": c.contribution_type.get_category_display(),
                         "description": c.description[:100],
                     }
+
                     for c in recent_contributions
                 ],
                 "memory": f"Has contributed {metric.total_contributions} times to the kingdom",
