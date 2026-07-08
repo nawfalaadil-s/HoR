@@ -821,7 +821,18 @@ export default function Index() {
             <p className="text-[10px] font-mono uppercase tracking-[0.16em] text-cosmic-text/22">© {year} House of Ravana. Legacy over vanity.</p>
             <div className="flex gap-4">
               {["Privacy", "Terms", "Cookies"].map((l) => (
-                <a key={l} href="#" className="text-[10px] font-mono uppercase tracking-[0.14em] text-cosmic-text/22 hover:text-cosmic-gold transition-colors">{l}</a>
+                <button
+                  key={l}
+                  type="button"
+                  onClick={() => {
+                    if (l === "Privacy") window.location.href = "/privacy-policy";
+                    else if (l === "Terms") window.location.href = "/terms";
+                    else window.location.href = "/privacy-policy";
+                  }}
+                  className="text-[10px] font-mono uppercase tracking-[0.14em] text-cosmic-text/22 hover:text-cosmic-gold transition-colors"
+                >
+                  {l}
+                </button>
               ))}
             </div>
           </div>

@@ -7,7 +7,7 @@ import {
 
 export default function CassiesLibrary() {
   const [wisdomLevel, setWisdomLevel] = useState(87);
-  const [magicBooks, setMagicBooks] = useState(234);
+  const [magicBooks] = useState(234);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -211,8 +211,9 @@ export default function CassiesLibrary() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5 + i * 0.1 }}
               whileHover={{ scale: 1.03, y: -5 }}
+              onClick={() => console.log(`Section: ${section.title}`)}
               className={`relative rounded-2xl bg-gradient-to-br ${section.color} 
-                border ${section.borderColor} p-6 cursor-pointer group overflow-hidden`}
+                border ${section.borderColor} p-6 group overflow-hidden cursor-pointer`}
             >
               {/* Shimmer effect */}
               <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">

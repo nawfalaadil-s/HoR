@@ -1,13 +1,13 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { 
-  DoorOpen, Sun, Heart, Sparkles, ChevronRight,
-  Calendar, Gift, Star, Zap
+  Sun, Heart, Sparkles, ChevronRight,
+  Calendar, Zap
 } from "lucide-react";
 
 export default function SanctuaryGate() {
   const [timeOfDay, setTimeOfDay] = useState<"dawn" | "day" | "dusk" | "night">("day");
-  const [blessings, setBlessings] = useState<string[]>([
+  const [blessings] = useState<string[]>([
     "May your day be filled with creativity",
     "New connections await you",
     "Your journey continues to inspire",
@@ -230,8 +230,9 @@ export default function SanctuaryGate() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5 + i * 0.1 }}
               whileHover={{ scale: 1.03, y: -5 }}
+              onClick={() => console.log(`Ritual: ${ritual.action}`)}
               className={`relative rounded-2xl bg-gradient-to-br ${ritual.color} 
-                border ${ritual.borderColor} p-6 cursor-pointer group overflow-hidden`}
+                border ${ritual.borderColor} p-6 group overflow-hidden cursor-pointer`}
             >
               {/* Shimmer effect */}
               <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">

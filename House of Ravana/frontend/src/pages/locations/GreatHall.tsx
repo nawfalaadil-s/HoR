@@ -6,8 +6,8 @@ import {
 } from "lucide-react";
 
 export default function GreatHall() {
-  const [activeStories, setActiveStories] = useState(3);
-  const [wisdomQuotes, setWisdomQuotes] = useState([
+  const [activeStories] = useState(3);
+  const [wisdomQuotes] = useState([
     "The kingdom grows stronger when we share our stories",
     "Every voice adds a new thread to our tapestry",
     "In the Great Hall, all are welcome",
@@ -206,8 +206,9 @@ export default function GreatHall() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5 + i * 0.1 }}
               whileHover={{ scale: 1.03, y: -5 }}
+              onClick={() => console.log(`Feature: ${feature.title}`)}
               className={`relative rounded-2xl bg-gradient-to-br ${feature.color} 
-                border ${feature.borderColor} p-6 cursor-pointer group overflow-hidden`}
+                border ${feature.borderColor} p-6 group overflow-hidden cursor-pointer`}
             >
               {/* Shimmer effect */}
               <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">

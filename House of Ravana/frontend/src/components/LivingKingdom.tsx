@@ -235,7 +235,6 @@ export default function LivingKingdom() {
   const navigate = useNavigate();
   const location = useLocation();
   const [selectedLocation, setSelectedLocation] = useState<string | null>(null);
-  const [isExploring, setIsExploring] = useState(false);
 
   // Check if we're on a kingdom sub-route
   const currentPath = location.pathname;
@@ -354,6 +353,19 @@ export default function LivingKingdom() {
               exit={{ opacity: 0, scale: 0.95 }}
               className="max-w-4xl mx-auto"
             >
+              {/* Back Button */}
+              <motion.button
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                onClick={handleBackToKingdom}
+                className="mb-6 flex items-center gap-2 px-4 py-2 rounded-xl bg-cosmic-space/30 
+                  border border-cosmic-gold/20 text-cosmic-text/70 hover:text-cosmic-gold 
+                  hover:border-cosmic-gold/40 transition-all duration-300"
+              >
+                <ChevronRight size={16} className="rotate-180" />
+                <span className="text-sm font-orbitron">Back to Kingdom</span>
+              </motion.button>
+              
               {/* Render the appropriate location page */}
               {selectedLocation === "sanctuary-gate" && <SanctuaryGate />}
               {selectedLocation === "great-hall" && <GreatHall />}
@@ -381,133 +393,6 @@ export default function LivingKingdom() {
           </motion.div>
         )}
       </div>
-    </div>
-  );
-}
-
-// ─── Location Detail View ─────────────────────────────────────────────────────
-function LocationDetail({ 
-  location, 
-  onBack 
-}: { 
-  location: typeof LOCATIONS[0];
-  onBack: () => void;
-}) {
-  const Icon = location.icon;
-
-  return (
-    <div className="relative">
-      {/* Back Button */}
-      <motion.button
-        initial={{ opacity: 0, x: -20 }}
-        animate={{ opacity: 1, x: 0 }}
-        onClick={onBack}
-        className="mb-6 flex items-center gap-2 px-4 py-2 rounded-xl bg-cosmic-space/30 
-          border border-cosmic-gold/20 text-cosmic-text/70 hover:text-cosmic-gold 
-          hover:border-cosmic-gold/40 transition-all duration-300"
-      >
-        <ChevronRight size={16} className="rotate-180" />
-        <span className="text-sm font-orbitron">Back to Kingdom</span>
-      </motion.button>
-
-      {/* Location Header */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className={`relative rounded-3xl bg-gradient-to-br ${location.color} 
-          border ${location.borderColor} p-8 md:p-12 mb-8 overflow-hidden`}
-      >
-        <AtmosphereParticles atmosphere={location.atmosphere} />
-        
-        <div className="relative z-10">
-          <div className="flex items-start gap-6 mb-6">
-            <motion.div
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ type: "spring", duration: 0.5 }}
-              className={`w-20 h-20 rounded-2xl bg-gradient-to-br ${location.color} 
-                border ${location.borderColor} flex items-center justify-center
-                shadow-2xl ${location.glowColor}`}
-            >
-              <Icon size={40} className="text-cosmic-gold" />
-            </motion.div>
-            
-            <div className="flex-1">
-              <h2 className="text-3xl md:text-4xl font-orbitron font-bold text-cosmic-text mb-3">
-                {location.name}
-              </h2>
-              <p className="text-cosmic-text/70 text-lg leading-relaxed">
-                {location.description}
-              </p>
-            </div>
-          </div>
-
-          {/* Features Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {location.features.map((feature, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2 + i * 0.1 }}
-                className="p-4 rounded-xl bg-cosmic-space/20 border border-cosmic-gold/10 
-                  hover:border-cosmic-gold/30 transition-all duration-300"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-2 h-2 rounded-full bg-cosmic-gold" />
-                  <span className="text-sm text-cosmic-text/80">{feature}</span>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </motion.div>
-
-      {/* Interactive Elements */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.3 }}
-        className="grid grid-cols-1 md:grid-cols-2 gap-6"
-      >
-        {/* Coming Soon Card */}
-        <div className="p-6 rounded-2xl bg-cosmic-space/20 border border-cosmic-gold/10 
-          hover:border-cosmic-gold/30 transition-all duration-300">
-          <div className="flex items-center gap-3 mb-4">
-            <Zap size={20} className="text-cosmic-gold" />
-            <h3 className="text-lg font-orbitron font-bold text-cosmic-text">
-              Interactive Features
-            </h3>
-          </div>
-          <p className="text-sm text-cosmic-text/60 mb-4">
-            This location is being prepared with unique animations, mini-games, and 
-            interactive experiences tailored to its theme.
-          </p>
-          <div className="flex items-center gap-2 text-xs text-cosmic-gold/70">
-            <Sparkles size={12} />
-            <span>Coming Soon</span>
-          </div>
-        </div>
-
-        {/* Quick Actions */}
-        <div className="p-6 rounded-2xl bg-cosmic-space/20 border border-cosmic-gold/10 
-          hover:border-cosmic-gold/30 transition-all duration-300">
-          <div className="flex items-center gap-3 mb-4">
-            <Heart size={20} className="text-cosmic-terracotta" />
-            <h3 className="text-lg font-orbitron font-bold text-cosmic-text">
-              Location Secrets
-            </h3>
-          </div>
-          <p className="text-sm text-cosmic-text/60 mb-4">
-            Every location holds hidden secrets, special items, and unique interactions 
-            waiting to be discovered by curious explorers.
-          </p>
-          <div className="flex items-center gap-2 text-xs text-cosmic-terracotta/70">
-            <Star size={12} />
-            <span>Explore to unlock</span>
-          </div>
-        </div>
-      </motion.div>
     </div>
   );
 }

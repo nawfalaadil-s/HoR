@@ -55,20 +55,22 @@ export default function ProfileSettings() {
         // eslint-disable-next-line no-new
         new URL(website);
       } catch {
-        toast.error("Website must be a valid URL (e.g. https://example.com).");
+        toast.error("Website must be a valid URL (e.g. https://your-site.com).");
         return;
       }
+
     }
 
     setBusy(true);
     try {
-      const { error } = await supabase
+      await supabase
         .from("profiles")
         .update({
           ...form,
           website: website || null,
         })
         .eq("user_id", profile.user_id);
+
 
       if (error) toast.error(error.message);
       else {
@@ -330,7 +332,8 @@ export default function ProfileSettings() {
             type="url"
             value={form.website}
             onChange={e => setField("website", e.target.value)}
-            placeholder="https://example.com"
+            placeholder="https://your-site.com"
+
             className="w-full px-4 py-2.5 rounded-xl bg-muted border border-border/50 text-sm focus:outline-none focus:border-primary/50 transition-colors"
           />
         </div>

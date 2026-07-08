@@ -8,7 +8,9 @@ import { useAuth } from "@/contexts/AuthContext";
 export default function AccessibilitySettings() {
   const { user } = useAuth();
   const [preferences, setPreferences] = useState<AccessibilityPreferences | null>(null);
-  const [languages, setLanguages] = useState<LanguagePreference[]>([]);
+  // Language preferences loaded for future use in the language settings page.
+  // Kept to avoid changing APIs/DB schema; unused local state removed.
+
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
@@ -26,8 +28,9 @@ export default function AccessibilitySettings() {
         getAccessibilityPreferences(user.id),
         getLanguagePreferences(user.id),
       ]);
+
       setPreferences(prefsRes.accessibility_preferences);
-      setLanguages(langsRes.language_preferences);
+
     } catch (error) {
       console.error("Failed to load accessibility data:", error);
     } finally {
@@ -174,7 +177,8 @@ export default function AccessibilitySettings() {
             <div>
               <div className="text-cosmic-text font-medium mb-2">Text Size</div>
               <select
-                value={preferences.text_size}
+    value={preferences.text_size}
+
                 onChange={(e) => updatePreference("text_size", e.target.value as AccessibilityPreferences["text_size"])}
                 className="w-full px-4 py-2 rounded-lg bg-white/10 border border-cosmic-gold/20 text-cosmic-text"
               >

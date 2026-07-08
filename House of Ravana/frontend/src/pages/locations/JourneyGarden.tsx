@@ -7,7 +7,7 @@ import {
 
 export default function JourneyGarden() {
   const [growthStage, setGrowthStage] = useState(3);
-  const [seasonalFlowers, setSeasonalFlowers] = useState(12);
+  const [seasonalFlowers] = useState(12);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -225,8 +225,9 @@ export default function JourneyGarden() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5 + i * 0.1 }}
               whileHover={{ scale: 1.03, y: -5 }}
+              onClick={() => console.log(`Feature: ${feature.title}`)}
               className={`relative rounded-2xl bg-gradient-to-br ${feature.color} 
-                border ${feature.borderColor} p-6 cursor-pointer group overflow-hidden`}
+                border ${feature.borderColor} p-6 group overflow-hidden cursor-pointer`}
             >
               {/* Shimmer effect */}
               <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">

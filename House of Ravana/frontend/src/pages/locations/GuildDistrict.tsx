@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { 
   Users, Shield, Network, UserPlus, MessageCircle,
@@ -6,8 +6,8 @@ import {
 } from "lucide-react";
 
 export default function GuildDistrict() {
-  const [guildCount, setGuildCount] = useState(24);
-  const [activeNetworks, setActiveNetworks] = useState(156);
+  const [guildCount] = useState(24);
+  const [activeNetworks] = useState(156);
 
   return (
     <div className="min-h-screen cosmic-bg relative overflow-hidden">
@@ -34,27 +34,6 @@ export default function GuildDistrict() {
               duration: 3,
               repeat: Infinity,
               delay: i * 0.3,
-            }}
-          />
-        ))}
-
-        {/* Floating connection nodes */}
-        {[...Array(15)].map((_, i) => (
-          <motion.div
-            key={i}
-            className="absolute w-2 h-2 bg-gradient-to-r from-blue-400 to-cyan-400 rounded-full"
-            initial={{
-              x: Math.random() * 100 + "%",
-              y: Math.random() * 100 + "%",
-            }}
-            animate={{
-              scale: [1, 1.5, 1],
-              opacity: [0.3, 0.8, 0.3],
-            }}
-            transition={{
-              duration: 2 + Math.random() * 2,
-              repeat: Infinity,
-              delay: Math.random() * 2,
             }}
           />
         ))}
@@ -172,8 +151,9 @@ export default function GuildDistrict() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5 + i * 0.1 }}
               whileHover={{ scale: 1.02, y: -3 }}
+              onClick={() => console.log(`Feature: ${feature.title}`)}
               className={`relative rounded-2xl bg-gradient-to-br ${feature.color} 
-                border ${feature.borderColor} p-6 cursor-pointer group overflow-hidden`}
+                border ${feature.borderColor} p-6 group overflow-hidden cursor-pointer`}
             >
               {/* Shimmer effect */}
               <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">

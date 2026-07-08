@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 
 export default function CreationForge() {
-  const [activeProjects, setActiveProjects] = useState(47);
+  const [activeProjects] = useState(47);
   const [forgeTemperature, setForgeTemperature] = useState(2400);
 
   useEffect(() => {
@@ -107,7 +107,7 @@ export default function CreationForge() {
           <div className="relative rounded-3xl bg-gradient-to-br from-red-500/10 to-orange-500/10 
             border-2 border-red-500/30 p-6 overflow-hidden">
             
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-4">
                 <motion.div
                   animate={{ 
@@ -204,8 +204,9 @@ export default function CreationForge() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5 + i * 0.1 }}
               whileHover={{ scale: 1.03, y: -5 }}
+              onClick={() => console.log(`Studio: ${studio.title}`)}
               className={`relative rounded-2xl bg-gradient-to-br ${studio.color} 
-                border ${studio.borderColor} p-6 cursor-pointer group overflow-hidden`}
+                border ${studio.borderColor} p-6 group overflow-hidden cursor-pointer`}
             >
               {/* Shimmer effect */}
               <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">

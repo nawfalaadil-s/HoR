@@ -1,9 +1,9 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useHappiness } from "@/contexts/HappinessContext";
 import {
-  Heart, Users, Compass, Sparkles, Trophy, Calendar,
+  Users, Sparkles, Trophy, Calendar,
   MessageCircle, Target, HandHeart, UserPlus,
   ChevronRight, ArrowRight, Smile, RefreshCw, Globe, Gift
 } from "lucide-react";
@@ -12,7 +12,8 @@ import { BackgroundStars, FloatingOrbs } from "@/components/BackgroundElements";
 import { MotionWrapper } from "@/components/MotionWrapper";
 import HappinessEngine from "@/components/HappinessEngine";
 import AdaptiveContent from "@/components/AdaptiveContent";
-import type { Profile, Creation, Quest, Relationship } from "@/types";
+import type { Profile, Creation, Quest, Relationship, KingdomEvent } from "@/types";
+import { getKingdomDashboard, getWorldEvents, getGuilds } from "@/services/kingdomApi";
 
 // ─── Welcome Card ─────────────────────────────────────────────────────────────
 function WelcomeCard({ profile }: { profile: Profile | null }) {
@@ -119,7 +120,7 @@ function DailyPurposeCard({ quests, onQuestClick }: { quests: Quest[]; onQuestCl
       </div>
 
       <button 
-        onClick={() => navigate("/quest-grounds")}
+        onClick={() => navigate("/kingdom/quest-grounds")}
         className="w-full mt-3 flex items-center justify-center gap-2 py-2.5 rounded-xl text-cosmic-text/50 text-xs hover:text-cosmic-gold hover:bg-cosmic-gold/5 transition-all"
       >
         View All Available Quests
@@ -201,6 +202,7 @@ function HelpNeededCard({ helpRequests, friends }: { helpRequests: Creation[]; f
 
 // ─── Active Quest Card ────────────────────────────────────────────────────────
 function ActiveQuestCard({ quest }: { quest: Quest | null }) {
+  const navigate = useNavigate();
   const difficultyColors = {
     easy: "from-green-500/20 to-green-400/20 border-green-400/30",
     medium: "from-blue-500/20 to-blue-400/20 border-blue-400/30",
@@ -259,7 +261,7 @@ function ActiveQuestCard({ quest }: { quest: Quest | null }) {
         </span>
       </div>
       
-      <button className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-cosmic-gold/10 border border-cosmic-gold/20 text-cosmic-gold text-xs font-orbitron tracking-wider hover:bg-cosmic-gold/20 transition-all duration-300">
+      <button onClick={() => navigate("/kingdom/quest-grounds")} className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-cosmic-gold/10 border border-cosmic-gold/20 text-cosmic-gold text-xs font-orbitron tracking-wider hover:bg-cosmic-gold/20 transition-all duration-300">
         View Quest Details
         <ChevronRight size={14} />
       </button>
@@ -269,6 +271,7 @@ function ActiveQuestCard({ quest }: { quest: Quest | null }) {
 
 // ─── Kingdom Event Card ───────────────────────────────────────────────────────
 function KingdomEventCard({ event }: { event: any }) {
+  const navigate = useNavigate();
   if (!event) {
     return (
       <GlassCard className="p-5">
@@ -326,7 +329,7 @@ function KingdomEventCard({ event }: { event: any }) {
             {event.rewards?.length || 0} rewards
           </span>
         </div>
-        <button className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-cosmic-gold/10 border border-cosmic-gold/20 text-cosmic-gold text-xs font-orbitron tracking-wider hover:bg-cosmic-gold/20 transition-all duration-300">
+        <button onClick={() => navigate("/kingdom/great-hall")} className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-cosmic-gold/10 border border-cosmic-gold/20 text-cosmic-gold text-xs font-orbitron tracking-wider hover:bg-cosmic-gold/20 transition-all duration-300">
           Join Event
           <ArrowRight size={12} />
         </button>
@@ -451,16 +454,108 @@ export default function SanctuaryExperience() {
   const navigate = useNavigate();
   const { hasActiveMood, clearMood } = useHappiness();
   
-  const [activeQuest, setActiveQuest] = useState(null);
-  const [kingdomEvent, setKingdomEvent] = useState(null);
-  const [helpRequests, setHelpRequests] = useState([]);
-  const [friends, setFriends] = useState([]);
-  const [personSuggestion, setPersonSuggestion] = useState(null);
-  const [cassieMessage, setCassieMessage] = useState(null);
+  const [activeQuest, setActiveQuest] = useState<Quest | null>(null);
+  const [kingdomEvent, setKingdomEvent] = useState<KingdomEvent | null>(null);
+  const [helpRequests, setHelpRequests] = useState<Creation[]>([]);
+  const [friends, setFriends] = useState<Relationship[]>([]);
+  const [personSuggestion, setPersonSuggestion] = useState<Profile | null>(null);
+  const [cassieMessage, setCassieMessage] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const handleQuestClick = useCallback((questId: string) => {
-    navigate(`/quest-grounds/${questId}`);
+    navigate(`/kingdom/quest-grounds`);
   }, [navigate]);
+
+  useEffect(() => {
+    let active = true;
+
+    const loadSanctuaryData = async () => {
+      try {
+        const [dashboard, events, guilds] = await Promise.all([
+          getKingdomDashboard(),
+          getWorldEvents({ upcoming: true }),
+          getGuilds({ status: "active" }),
+        ]);
+
+        if (!active) return;
+
+        const currentSeason = dashboard.current_season;
+        const firstEvent = events[0];
+
+        setActiveQuest({
+          id: currentSeason?.id || "season-quest",
+          title: currentSeason?.title || "Live your next quest",
+          description: currentSeason?.description || "Keep building your sanctuary and connecting with the community.",
+          difficulty: "epic",
+          xp_reward: dashboard.kingdom?.total_impact_score || 120,
+          progress: dashboard.kingdom?.total_quests_completed || 0,
+          max_progress: 8,
+          requirements: [],
+          status: "active",
+          created_at: new Date().toISOString(),
+          completed_at: null,
+        } as Quest);
+
+        setKingdomEvent(
+          firstEvent
+            ? ({
+                id: firstEvent.id,
+                title: firstEvent.title,
+                description: firstEvent.description,
+                season: currentSeason?.season_type_display || "Live",
+                participants: firstEvent.participants_count || 0,
+                max_participants: Math.max(firstEvent.participants_count || 0, 25),
+                rewards: (firstEvent.rewards || []).map((r: any) => typeof r === 'string' ? r : r?.name || 'Reward'),
+                status: firstEvent.status || "active",
+                start_date: firstEvent.started_at || new Date().toISOString(),
+                end_date: firstEvent.deadline || new Date().toISOString(),
+                created_at: firstEvent.created_at || new Date().toISOString(),
+              } as KingdomEvent)
+            : null
+        );
+
+        setHelpRequests([]);
+        setFriends([]);
+        setPersonSuggestion(null);
+        setCassieMessage(
+          currentSeason?.theme
+            ? `The realm is shifting toward ${currentSeason.theme}. Stay present and keep building.`
+            : null
+        );
+        setError(null);
+      } catch (err) {
+        if (active) {
+          console.error("Failed to load sanctuary data", err);
+          setError("Unable to load your sanctuary data right now.");
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadSanctuaryData();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  if (loading) {
+    return (
+      <MotionWrapper>
+        <div className="min-h-screen cosmic-bg flex items-center justify-center px-4">
+          <BackgroundStars />
+          <FloatingOrbs />
+          <div className="cosmic-card p-6 text-center relative z-10">
+            <p className="text-sm text-cosmic-text">Loading your sanctuary…</p>
+          </div>
+        </div>
+      </MotionWrapper>
+    );
+  }
 
   return (
     <MotionWrapper>
@@ -489,6 +584,12 @@ export default function SanctuaryExperience() {
           </div>
           
           <div className="flex flex-col gap-4">
+            {error && (
+              <div className="cosmic-card p-4 border-cosmic-terracotta/30">
+                <p className="text-sm text-cosmic-text/70">{error}</p>
+              </div>
+            )}
+
             {/* 1. Today's Welcome */}
             <WelcomeCard profile={profile} />
             
