@@ -1,7 +1,7 @@
 import { useEffect, useRef, useCallback, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { RefreshCw, Trophy, Zap, Pause, Play } from "lucide-react";
+import { RefreshCw, Trophy, Zap, Pause, Play, Loader2 } from "lucide-react";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface Pos { x: number; y: number; }
@@ -55,9 +55,14 @@ export default function SnakeGame({ onScoreUpdate }: SnakeGameProps) {
   // React state only for re-rendering UI overlays
   const [phase, setPhase]     = useState<"idle" | "playing" | "paused" | "over">("idle");
   const [score, setScore]     = useState(0);
+  const [saving, setSaving]   = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [highScore, setHighScore] = useState(() => {
     try { return parseInt(localStorage.getItem(LS_KEY) ?? "0", 10) || 0; } catch (_e) { return 0; }
   });
+
+  // Refs for callbacks used inside tick (avoids stale closures)
+  const endGameRef = useRef<(finalScore: number) => void>((_f: number) => {});
 
   // ── Canvas draw ─────────────────────────────────────────────────────────────
   const draw = useCallback(() => {
@@ -113,6 +118,41 @@ export default function SnakeGame({ onScoreUpdate }: SnakeGameProps) {
     ctx.shadowBlur = 0;
   }, []);
 
+  // ── End game ────────────────────────────────────────────────────────────────
+  const endGame = useCallback((finalScore: number) => {
+    setPhase("over");
+    setScore(finalScore);
+    draw();
+
+    // High score
+    setHighScore(prev => {
+      const hs = Math.max(prev, finalScore);
+      try { localStorage.setItem(LS_KEY, String(hs)); } catch (_e) { /* non-fatal */ }
+      return hs;
+    });
+
+    // Supabase — award XP via RPC
+    if (user?.id && finalScore > 0) {
+      setSaving(true);
+      setSaveError(null);
+      supabase.rpc("award_game_xp", {
+        p_user_id:   user.id,
+        p_game_name: "snake",
+        p_score:     finalScore,
+      }).then(() => {
+        onScoreUpdate(finalScore);
+        setSaving(false);
+      }).catch((err: unknown) => {
+        console.error("Failed to save score:", err);
+        setSaveError("Score could not be saved.");
+        setSaving(false);
+      });
+    }
+  }, [draw, user?.id, onScoreUpdate]);
+
+  // Keep endGameRef in sync so tick always calls latest endGame
+  endGameRef.current = endGame;
+
   // ── Game tick ────────────────────────────────────────────────────────────────
   const tick = useCallback(() => {
     const s = stateRef.current;
@@ -124,13 +164,13 @@ export default function SnakeGame({ onScoreUpdate }: SnakeGameProps) {
     // Wall collision
     if (head.x < 0 || head.x >= s.gridCols || head.y < 0 || head.y >= s.gridCols) {
       s.over = true; s.running = false;
-      endGame(s.score);
+      endGameRef.current(s.score);
       return;
     }
     // Self collision
     if (s.snake.some(seg => seg.x === head.x && seg.y === head.y)) {
       s.over = true; s.running = false;
-      endGame(s.score);
+      endGameRef.current(s.score);
       return;
     }
 
@@ -152,28 +192,6 @@ export default function SnakeGame({ onScoreUpdate }: SnakeGameProps) {
     timerRef.current = window.setTimeout(tick, tickMsRef.current);
   }, [draw]);
 
-  const endGame = useCallback((finalScore: number) => {
-    setPhase("over");
-    setScore(finalScore);
-    draw();
-
-    // High score
-    setHighScore(prev => {
-      const hs = Math.max(prev, finalScore);
-      try { localStorage.setItem(LS_KEY, String(hs)); } catch (_e) { /* non-fatal */ }
-      return hs;
-    });
-
-    // Supabase — award XP via RPC (atomic, prevents duplicates)
-    if (user?.id && finalScore > 0) {
-      supabase.rpc("award_game_xp", {
-        p_user_id:   user.id,
-        p_game_name: "snake",
-        p_score:     finalScore,
-      }).then(() => onScoreUpdate(finalScore));
-    }
-  }, [draw, user?.id, onScoreUpdate]);
-
   // ── Start / restart ──────────────────────────────────────────────────────────
   const startGame = useCallback(() => {
     if (timerRef.current) clearTimeout(timerRef.current);
@@ -193,6 +211,7 @@ export default function SnakeGame({ onScoreUpdate }: SnakeGameProps) {
     });
     setScore(0);
     setPhase("playing");
+    setSaveError(null);
 
     // Size canvas container to grid
     const canvas = canvasRef.current;
@@ -241,7 +260,7 @@ export default function SnakeGame({ onScoreUpdate }: SnakeGameProps) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [togglePause]);
+  }, [togglePause, startGame]);
 
   // ── Touch / swipe ────────────────────────────────────────────────────────────
   useEffect(() => {
@@ -365,6 +384,8 @@ export default function SnakeGame({ onScoreUpdate }: SnakeGameProps) {
             <p className="text-sm text-muted-foreground">
               {score >= highScore && score > 0 ? "🎉 New high score!" : `Best: ${highScore}`}
             </p>
+            {saving && <p className="text-xs text-muted-foreground flex items-center gap-1"><Loader2 size={12} className="animate-spin" /> Saving score...</p>}
+            {saveError && <p className="text-xs text-red-400">{saveError}</p>}
             <button
               onClick={startGame}
               className="px-8 py-3 rounded-xl bg-primary text-black font-bold hover:bg-primary/90 transition-colors flex items-center gap-2"
@@ -379,19 +400,19 @@ export default function SnakeGame({ onScoreUpdate }: SnakeGameProps) {
       {(phase === "playing" || phase === "paused") && (
         <div className="mt-4 grid grid-cols-3 gap-2 max-w-[180px] mx-auto md:hidden">
           <span />
-          <button aria-label="Move up" onPointerDown={() => { if (!opposite(UP, stateRef.current.dir)) stateRef.current.nextDir = UP; }}
+          <button aria-label="Move up" onPointerDown={() => { const s = stateRef.current; if (!opposite(UP, s.dir)) s.nextDir = UP; }}
             className="p-3 rounded-xl bg-muted active:bg-primary/30 flex items-center justify-center min-h-[44px] min-w-[44px]">▲</button>
           <span />
-          <button aria-label="Move left" onPointerDown={() => { if (!opposite(LEFT, stateRef.current.dir)) stateRef.current.nextDir = LEFT; }}
+          <button aria-label="Move left" onPointerDown={() => { const s = stateRef.current; if (!opposite(LEFT, s.dir)) s.nextDir = LEFT; }}
             className="p-3 rounded-xl bg-muted active:bg-primary/30 flex items-center justify-center min-h-[44px] min-w-[44px]">◀</button>
           <button aria-label={phase === "paused" ? "Resume game" : "Pause game"} onPointerDown={togglePause}
             className="p-3 rounded-xl bg-muted active:bg-primary/30 flex items-center justify-center text-xs min-h-[44px] min-w-[44px]">
             {phase === "paused" ? "▶" : "⏸"}
           </button>
-          <button aria-label="Move right" onPointerDown={() => { if (!opposite(RIGHT, stateRef.current.dir)) stateRef.current.nextDir = RIGHT; }}
+          <button aria-label="Move right" onPointerDown={() => { const s = stateRef.current; if (!opposite(RIGHT, s.dir)) s.nextDir = RIGHT; }}
             className="p-3 rounded-xl bg-muted active:bg-primary/30 flex items-center justify-center min-h-[44px] min-w-[44px]">▶</button>
           <span />
-          <button aria-label="Move down" onPointerDown={() => { if (!opposite(DOWN, stateRef.current.dir)) stateRef.current.nextDir = DOWN; }}
+          <button aria-label="Move down" onPointerDown={() => { const s = stateRef.current; if (!opposite(DOWN, s.dir)) s.nextDir = DOWN; }}
             className="p-3 rounded-xl bg-muted active:bg-primary/30 flex items-center justify-center min-h-[44px] min-w-[44px]">▼</button>
           <span />
         </div>

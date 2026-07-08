@@ -1,7 +1,7 @@
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { RefreshCw, Trophy, Brain } from "lucide-react";
+import { RefreshCw, Trophy, Brain, Loader2 } from "lucide-react";
 
 interface Question {
   question: string;
@@ -37,13 +37,20 @@ export default function TriviaGame({ onScoreUpdate }: TriviaGameProps) {
   const [gameOver, setGameOver] = useState(false);
   const [highScore, setHighScore] = useState(0);
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [answerStart, setAnswerStart] = useState(0);
 
   // Shuffle questions on mount
   const [shuffled, setShuffled] = useState<Question[]>([]);
 
+  // Refs to avoid stale closures
+  const scoreRef = useRef(0);
+  const saveScoreRef = useRef<() => void>(() => {});
+
   useEffect(() => {
     setShuffled([...QUESTIONS].sort(() => Math.random() - 0.5).slice(0, 5));
     loadHighScore();
+    setAnswerStart(Date.now());
   }, []);
 
   const loadHighScore = async () => {
@@ -56,6 +63,28 @@ export default function TriviaGame({ onScoreUpdate }: TriviaGameProps) {
     if (data) setHighScore(data.points);
   };
 
+  const saveScore = useCallback(async () => {
+    const finalScore = scoreRef.current;
+    if (!user?.id || finalScore <= 0) return;
+    setSaving(true);
+    setSaveError(null);
+    try {
+      await supabase.rpc("award_game_xp", {
+        p_user_id:   user.id,
+        p_game_name: "trivia",
+        p_score:     finalScore,
+      });
+      onScoreUpdate(finalScore);
+    } catch (err: unknown) {
+      console.error("Failed to save score:", err);
+      setSaveError("Score could not be saved.");
+    } finally {
+      setSaving(false);
+    }
+  }, [user?.id, onScoreUpdate]);
+
+  saveScoreRef.current = saveScore;
+
   const handleAnswer = useCallback((index: number) => {
     if (selected !== null || showResult) return;
     setSelected(index);
@@ -64,46 +93,39 @@ export default function TriviaGame({ onScoreUpdate }: TriviaGameProps) {
     setShowResult(true);
 
     if (correct) {
-      const points = 10 + (index === 0 ? 5 : 0); // bonus for speed
-      setScore(prev => prev + points);
+      // Time-based bonus: faster = more points (max +5 for <3s, down to +0 for >12s)
+      const answerTime = (Date.now() - answerStart) / 1000;
+      const speedBonus = Math.max(0, Math.floor(5 - answerTime / 3));
+      const points = 10 + Math.min(5, speedBonus);
+      const newScore = scoreRef.current + points;
+      scoreRef.current = newScore;
+      setScore(newScore);
     }
-  }, [selected, showResult, shuffled, currentQ]);
+  }, [selected, showResult, shuffled, currentQ, answerStart]);
 
   const nextQuestion = useCallback(() => {
     if (currentQ < shuffled.length - 1) {
       setCurrentQ(prev => prev + 1);
       setSelected(null);
       setShowResult(false);
+      setAnswerStart(Date.now());
     } else {
       setGameOver(true);
-      saveScore();
+      // Use setTimeout to let React state settle, then save from ref
+      setTimeout(() => saveScoreRef.current(), 0);
     }
   }, [currentQ, shuffled.length]);
-
-  const saveScore = async () => {
-    if (!user?.id || score === 0) return;
-    setSaving(true);
-    try {
-      await supabase.rpc("award_game_xp", {
-        p_user_id:   user.id,
-        p_game_name: "trivia",
-        p_score:     score,
-      });
-      onScoreUpdate(score);
-    } catch (err) {
-      console.error("Failed to save score:", err);
-    } finally {
-      setSaving(false);
-    }
-  };
 
   const restart = useCallback(() => {
     setCurrentQ(0);
     setScore(0);
+    scoreRef.current = 0;
     setShowResult(false);
     setSelected(null);
     setGameOver(false);
+    setSaveError(null);
     setShuffled([...QUESTIONS].sort(() => Math.random() - 0.5).slice(0, 5));
+    setAnswerStart(Date.now());
   }, []);
 
   if (gameOver) {
@@ -118,7 +140,8 @@ export default function TriviaGame({ onScoreUpdate }: TriviaGameProps) {
             <RefreshCw size={14} /> Play Again
           </button>
         </div>
-        {saving && <p className="text-xs text-muted-foreground mt-2">Saving score...</p>}
+        {saving && <p className="text-xs text-muted-foreground mt-3 flex items-center justify-center gap-1"><Loader2 size={12} className="animate-spin" /> Saving score...</p>}
+        {saveError && <p className="text-xs text-red-400 mt-1">{saveError}</p>}
         {highScore > 0 && (
           <p className="text-xs text-muted-foreground mt-2">Personal best: {highScore} pts</p>
         )}

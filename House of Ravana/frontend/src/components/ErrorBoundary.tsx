@@ -35,17 +35,17 @@ export class ErrorBoundary extends Component<Props, State> {
       if (this.props.fallback) return this.props.fallback;
 
       return (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-cosmic-terracotta/30 bg-cosmic-terracotta/5 p-8 text-center">
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-red-500/30 bg-red-500/5 p-8 text-center">
           <div className="mb-3 text-3xl">⚠️</div>
-          <p className="mb-1 font-orbitron text-sm font-bold text-cosmic-text">
+          <p className="mb-1 text-sm font-bold text-foreground">
             Something went wrong
           </p>
-          <p className="mb-4 text-xs text-cosmic-text/50 max-w-xs">
+          <p className="mb-4 text-xs text-muted-foreground max-w-xs">
             {this.state.error?.message || "The game encountered an unexpected error."}
           </p>
           <button
             onClick={this.handleRetry}
-            className="rounded-xl border border-cosmic-gold/20 bg-cosmic-gold/10 px-4 py-2 text-[10px] font-mono tracking-wider text-cosmic-gold transition-colors hover:bg-cosmic-gold/20"
+            className="rounded-xl border border-primary/20 bg-primary/10 px-4 py-2 text-xs font-medium text-primary transition-colors hover:bg-primary/20"
           >
             Try Again
           </button>

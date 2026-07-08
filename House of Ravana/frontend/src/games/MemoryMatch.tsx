@@ -1,7 +1,7 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { RefreshCw, Trophy, Sparkles } from "lucide-react";
+import { RefreshCw, Trophy, Sparkles, Loader2 } from "lucide-react";
 
 interface Card {
   id: number;
@@ -24,11 +24,18 @@ export default function MemoryMatch({ onScoreUpdate }: MemoryMatchProps) {
   const [moves, setMoves] = useState(0);
   const [gameOver, setGameOver] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [highScore, setHighScore] = useState(0);
   const [isChecking, setIsChecking] = useState(false);
   const [startTime, setStartTime] = useState<number>(0);
   const [elapsed, setElapsed] = useState(0);
   const timerRef = useRef<ReturnType<typeof setInterval>>(null);
+
+  // Refs to avoid stale closures inside callbacks
+  const movesRef = useRef(0);
+  const elapsedRef = useRef(0);
+  const matchedPairsRef = useRef(0);
+  const saveScoreRef = useRef<(movesFinal: number, elapsedFinal: number) => void>(() => {});
 
   const initCards = useCallback(() => {
     const pairs = [...EMOJIS, ...EMOJIS]
@@ -46,6 +53,10 @@ export default function MemoryMatch({ onScoreUpdate }: MemoryMatchProps) {
     setGameOver(false);
     setStartTime(Date.now());
     setElapsed(0);
+    setSaveError(null);
+    movesRef.current = 0;
+    elapsedRef.current = 0;
+    matchedPairsRef.current = 0;
   }, []);
 
   useEffect(() => {
@@ -54,12 +65,14 @@ export default function MemoryMatch({ onScoreUpdate }: MemoryMatchProps) {
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     if (startTime && !gameOver) {
       timerRef.current = setInterval(() => {
-        setElapsed(Math.floor((Date.now() - startTime) / 1000));
+        elapsedRef.current = Math.floor((Date.now() - startTime) / 1000);
+        setElapsed(elapsedRef.current);
       }, 1000);
       return () => {
         if (timerRef.current) clearInterval(timerRef.current);
@@ -77,6 +90,29 @@ export default function MemoryMatch({ onScoreUpdate }: MemoryMatchProps) {
     if (data) setHighScore(data.points);
   };
 
+  const saveScore = useCallback(async (finalMoves: number, time: number) => {
+    if (!user?.id) return;
+    setSaving(true);
+    setSaveError(null);
+    const points = Math.max(10, 100 - finalMoves * 2 - time);
+    try {
+      await supabase.rpc("award_game_xp", {
+        p_user_id:   user.id,
+        p_game_name: "memory",
+        p_score:     points,
+      });
+      onScoreUpdate(points);
+    } catch (err: unknown) {
+      console.error("Failed to save score:", err);
+      setSaveError("Score could not be saved.");
+    } finally {
+      setSaving(false);
+    }
+  }, [user?.id, onScoreUpdate]);
+
+  // Keep ref in sync
+  saveScoreRef.current = saveScore;
+
   const flipCard = useCallback((id: number) => {
     if (isChecking || gameOver) return;
     const card = cards.find(c => c.id === id);
@@ -89,7 +125,9 @@ export default function MemoryMatch({ onScoreUpdate }: MemoryMatchProps) {
 
     if (newFlipped.length === 2) {
       setIsChecking(true);
-      setMoves(prev => prev + 1);
+      const newMoves = moves + 1;
+      movesRef.current = newMoves;
+      setMoves(newMoves);
       const [first, second] = newFlipped.map(fid => newCards.find(c => c.id === fid)!);
       
       if (first.emoji === second.emoji) {
@@ -99,11 +137,12 @@ export default function MemoryMatch({ onScoreUpdate }: MemoryMatchProps) {
           ));
           setFlippedIds([]);
           setIsChecking(false);
-          const newMatchedPairs = matchedPairs + 1;
-          setMatchedPairs(newMatchedPairs);
-      if (newMatchedPairs === 8) {
+          const newMatched = matchedPairs + 1;
+          matchedPairsRef.current = newMatched;
+          setMatchedPairs(newMatched);
+          if (newMatched === 8) {
             setGameOver(true);
-            saveScore(moves + 1, elapsed);
+            saveScoreRef.current(movesRef.current, elapsedRef.current);
           }
         }, 300);
       } else {
@@ -116,25 +155,7 @@ export default function MemoryMatch({ onScoreUpdate }: MemoryMatchProps) {
         }, 800);
       }
     }
-  }, [cards, flippedIds, isChecking, gameOver, matchedPairs, moves, elapsed]);
-
-  const saveScore = async (finalMoves: number, time: number) => {
-    if (!user?.id) return;
-    setSaving(true);
-    const points = Math.max(10, 100 - finalMoves * 2 - time);
-    try {
-      await supabase.rpc("award_game_xp", {
-        p_user_id:   user.id,
-        p_game_name: "memory",
-        p_score:     points,
-      });
-      onScoreUpdate(points);
-    } catch (err) {
-      console.error("Failed to save score:", err);
-    } finally {
-      setSaving(false);
-    }
-  };
+  }, [cards, flippedIds, isChecking, gameOver, matchedPairs, moves]);
 
   const formatTime = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
@@ -151,7 +172,8 @@ export default function MemoryMatch({ onScoreUpdate }: MemoryMatchProps) {
             <RefreshCw size={14} /> Play Again
           </button>
         </div>
-        {saving && <p className="text-xs text-muted-foreground mt-2">Saving score...</p>}
+        {saving && <p className="text-xs text-muted-foreground mt-3 flex items-center justify-center gap-1"><Loader2 size={12} className="animate-spin" /> Saving score...</p>}
+        {saveError && <p className="text-xs text-red-400 mt-1">{saveError}</p>}
         {highScore > 0 && (
           <p className="text-xs text-muted-foreground mt-2">Best: {highScore} pts</p>
         )}

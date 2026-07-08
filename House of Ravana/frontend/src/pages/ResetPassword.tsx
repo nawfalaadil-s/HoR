@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Lock, Shield, Sparkles, Eye, EyeOff } from 'lucide-react';
@@ -16,6 +16,7 @@ export function ResetPassword() {
   const [isLoading, setIsLoading] = useState(false);
   const [isRecoveryMode, setIsRecoveryMode] = useState(false);
   const [checkingToken, setCheckingToken] = useState(true);
+  const redirectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -70,6 +71,11 @@ export function ResetPassword() {
     };
 
     checkRecoverySession();
+
+    return () => {
+      cancelled = true;
+      if (redirectTimerRef.current) clearTimeout(redirectTimerRef.current);
+    };
   }, []);
 
   const handleResetPassword = async (e: React.FormEvent) => {
@@ -95,7 +101,7 @@ export function ResetPassword() {
       if (error) throw error;
       setMessage('Password updated successfully! Redirecting to sign in...');
       // Sign out after successful password update so user can log in with new password
-      setTimeout(async () => {
+      redirectTimerRef.current = setTimeout(async () => {
         await supabase.auth.signOut();
         navigate('/login');
       }, 2000);
