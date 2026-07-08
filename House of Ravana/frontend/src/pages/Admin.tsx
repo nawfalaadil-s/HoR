@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { toast } from "sonner";
 import {
   Activity,
   BarChart3,
@@ -209,6 +210,56 @@ const createPage = usePagination();
   const removeCreation   = useRemoveCreation();
   const updateReport = useUpdateReport();
 
+  // Mutation error handling
+  useEffect(() => {
+    if (banUser.error) {
+      toast.error(`Failed to ban user: ${banUser.error.message}`);
+    }
+  }, [banUser.error]);
+
+  useEffect(() => {
+    if (unbanUser.error) {
+      toast.error(`Failed to unban user: ${unbanUser.error.message}`);
+    }
+  }, [unbanUser.error]);
+
+  useEffect(() => {
+    if (removeCreation.error) {
+      toast.error(`Failed to remove creation: ${removeCreation.error.message}`);
+    }
+  }, [removeCreation.error]);
+
+  useEffect(() => {
+    if (updateReport.error) {
+      toast.error(`Failed to update report: ${updateReport.error.message}`);
+    }
+  }, [updateReport.error]);
+
+  // Mutation success toasts
+  useEffect(() => {
+    if (banUser.isSuccess) {
+      toast.success("User banned successfully");
+    }
+  }, [banUser.isSuccess]);
+
+  useEffect(() => {
+    if (unbanUser.isSuccess) {
+      toast.success("User unbanned successfully");
+    }
+  }, [unbanUser.isSuccess]);
+
+  useEffect(() => {
+    if (removeCreation.isSuccess) {
+      toast.success("Creation removed successfully");
+    }
+  }, [removeCreation.isSuccess]);
+
+  useEffect(() => {
+    if (updateReport.isSuccess) {
+      toast.success("Report updated successfully");
+    }
+  }, [updateReport.isSuccess]);
+
   // Refresh only the active tab's queries
   const handleUserRefresh = useCallback(() => {
     qc.invalidateQueries({ queryKey: ["admin-users"] });
@@ -251,7 +302,7 @@ const createPage = usePagination();
   }, [qc, tab]);
 
   // Pagination controls component
-  const PaginationControls = ({ page, onPrev, onNext }: { page: number; onPrev: () => void; onNext: () => void; label: string }) => (
+  const PaginationControls = ({ page, onPrev, onNext }: { page: number; onPrev: () => void; onNext: () => void }) => (
     <div className="flex items-center justify-between px-4 py-3 border-t border-cosmic-gold/10">
       <span className="text-[10px] font-mono text-cosmic-text/40">Page {page + 1}</span>
       <div className="flex gap-2">
@@ -263,7 +314,7 @@ const createPage = usePagination();
           ← Prev
         </button>
         <button
-          onClick={() => { onNext(); }}
+          onClick={onNext}
           className="px-3 py-1 text-[10px] font-mono rounded border border-cosmic-gold/20 text-cosmic-text/60 hover:text-cosmic-gold transition-colors"
         >
           Next →
@@ -684,7 +735,7 @@ const createPage = usePagination();
                   </div>
                 </>
               )}
-              <PaginationControls page={userPage.page} onPrev={userPage.prev} onNext={userPage.next} label="correspondents" />
+              <PaginationControls page={userPage.page} onPrev={userPage.prev} onNext={userPage.next} />
             </div>
           )}
 
@@ -771,7 +822,7 @@ const createPage = usePagination();
                   </div>
                 </>
               )}
-              <PaginationControls page={createPage.page} onPrev={createPage.prev} onNext={createPage.next} label="creations" />
+              <PaginationControls page={createPage.page} onPrev={createPage.prev} onNext={createPage.next} />
             </div>
           )}
 

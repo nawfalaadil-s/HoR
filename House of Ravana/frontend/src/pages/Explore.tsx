@@ -13,6 +13,7 @@ import { GlassButton } from "@/components/GlassButton";
 import { BackgroundStars, FloatingOrbs } from "@/components/BackgroundElements";
 import { useLike, useFollow } from "@/hooks";
 import { useState, useEffect } from "react";
+import { toast } from "sonner";
 
 // ─── Custom Hook for Online Status ───────────────────────────────────────────
 function useOnlineStatus(userId: string) {
@@ -67,6 +68,7 @@ function TrendingHashtag({ tag, posts, trend, rank }: { tag: string; posts: stri
       style={{ background: isHovered ? 'rgba(232, 220, 196, 0.05)' : 'transparent' }}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
+      onClick={() => toast.info(`#${tag} - Coming soon!`)}
     >
       <div className="flex items-center gap-3">
         <div className={`w-6 text-center font-orbitron text-sm font-bold ${rankColor}`}>
@@ -141,10 +143,7 @@ function UserCard({ profile, onClick }: { profile: Profile; onClick: () => void 
       <GlassButton 
         variant="secondary" 
         className="text-[10px] py-1.5 px-3"
-        onClick={(e) => {
-          e.stopPropagation();
-          toggleFollow();
-        }}
+        onClick={() => toggleFollow()}
         disabled={followBusy}
       >
         <Users size={10} />
@@ -232,16 +231,17 @@ function CreationCard({ creation, onAuthorClick, onCreationClick }: {
 }
 
 // ─── Category Pill Component ─────────────────────────────────────────────────
-function CategoryPill({ label, active }: { label: string; active: boolean }) {
+function CategoryPill({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
   return (
     <span
       className={`
-        px-4 py-1.5 rounded-full text-xs font-mono tracking-wider transition-all duration-300
+        px-4 py-1.5 rounded-full text-xs font-mono tracking-wider transition-all duration-300 cursor-pointer
         ${active 
           ? 'bg-gradient-to-r from-cosmic-terracotta/30 to-cosmic-gold/30 text-cosmic-gold border border-cosmic-gold/30' 
-          : 'text-cosmic-text/40'
+          : 'text-cosmic-text/40 hover:text-cosmic-text/70'
         }
       `}
+      onClick={onClick}
     >
       {label}
     </span>
@@ -367,6 +367,7 @@ export default function Explore() {
                     key={cat} 
                     label={cat} 
                     active={selectedCategory === cat.toLowerCase()}
+                    onClick={() => toast.info(`${cat} category - Coming soon!`)}
                   />
                 ))}
               </div>
@@ -439,7 +440,10 @@ export default function Explore() {
                     <Users size={12} className="text-cosmic-gold" />
                     <span className="font-orbitron text-[9px] tracking-wider text-cosmic-gold uppercase">Popular Creators</span>
                   </div>
-                  <button className="text-cosmic-text/30 text-[8px] font-mono hover:text-cosmic-gold transition-colors">
+                  <button 
+                    className="text-cosmic-text/30 text-[8px] font-mono hover:text-cosmic-gold transition-colors"
+                    onClick={() => toast.info("View all creators - Coming soon!")}
+                  >
                     View all
                   </button>
                 </div>
@@ -501,7 +505,11 @@ export default function Explore() {
               {/* Load More Button */}
               {filteredCreations && filteredCreations.length > 0 && (
                 <div className="text-center mt-6 pt-4 border-t border-cosmic-gold/10">
-                  <GlassButton variant="secondary" className="text-xs">
+                  <GlassButton 
+                    variant="secondary" 
+                    className="text-xs"
+                    onClick={() => toast.info("Load more - Coming soon!")}
+                  >
                     <Sparkles size={12} />
                     Load More
                   </GlassButton>
