@@ -4,6 +4,7 @@ import {
   Users, Shield, Network, UserPlus, MessageCircle,
   ChevronRight, Star, Heart
 } from "lucide-react";
+import { toast } from "sonner";
 
 export default function GuildDistrict() {
   const [guildCount] = useState(24);
@@ -151,7 +152,7 @@ export default function GuildDistrict() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5 + i * 0.1 }}
               whileHover={{ scale: 1.02, y: -3 }}
-              onClick={() => console.log(`Feature: ${feature.title}`)}
+              onClick={() => toast.info(`${feature.title} - Coming soon!`)}
               className={`relative rounded-2xl bg-gradient-to-br ${feature.color} 
                 border ${feature.borderColor} p-6 group overflow-hidden cursor-pointer`}
             >

@@ -4,6 +4,7 @@ import {
   Sun, Heart, Sparkles, ChevronRight,
   Calendar, Zap
 } from "lucide-react";
+import { toast } from "sonner";
 
 export default function SanctuaryGate() {
   const [timeOfDay, setTimeOfDay] = useState<"dawn" | "day" | "dusk" | "night">("day");
@@ -230,7 +231,7 @@ export default function SanctuaryGate() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5 + i * 0.1 }}
               whileHover={{ scale: 1.03, y: -5 }}
-              onClick={() => console.log(`Ritual: ${ritual.action}`)}
+              onClick={() => toast.success(`${ritual.action} - Coming soon!`)}
               className={`relative rounded-2xl bg-gradient-to-br ${ritual.color} 
                 border ${ritual.borderColor} p-6 group overflow-hidden cursor-pointer`}
             >

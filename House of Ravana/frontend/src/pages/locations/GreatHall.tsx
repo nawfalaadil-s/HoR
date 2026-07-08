@@ -4,6 +4,7 @@ import {
   Castle, Users, MessageCircle, Trophy, Crown,
   Sparkles, ChevronRight, BookOpen, Mic
 } from "lucide-react";
+import { toast } from "sonner";
 
 export default function GreatHall() {
   const [activeStories] = useState(3);
@@ -20,7 +21,7 @@ export default function GreatHall() {
       setCurrentQuote((prev) => (prev + 1) % wisdomQuotes.length);
     }, 8000);
     return () => clearInterval(interval);
-  }, [wisdomQuotes.length]);
+  }, []);
 
   return (
     <div className="min-h-screen cosmic-bg relative overflow-hidden">
@@ -28,7 +29,7 @@ export default function GreatHall() {
       <div className="absolute inset-0">
         <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 via-indigo-500/10 to-purple-500/10" />
         
-        {/* Floating wisdom orbs */}
+        {/* Floating light orbs */}
         {[...Array(12)].map((_, i) => (
           <motion.div
             key={i}
@@ -206,7 +207,7 @@ export default function GreatHall() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5 + i * 0.1 }}
               whileHover={{ scale: 1.03, y: -5 }}
-              onClick={() => console.log(`Feature: ${feature.title}`)}
+              onClick={() => toast.info(`${feature.title} - Coming soon!`)}
               className={`relative rounded-2xl bg-gradient-to-br ${feature.color} 
                 border ${feature.borderColor} p-6 group overflow-hidden cursor-pointer`}
             >
@@ -257,8 +258,9 @@ export default function GreatHall() {
             <motion.div
               animate={{ scale: [1, 1.2, 1] }}
               transition={{ duration: 2, repeat: Infinity }}
-              className="w-2 h-2 rounded-full bg-green-500"
-            />
+            >
+              <Sparkles size={16} className="text-cosmic-gold" />
+            </motion.div>
             <p className="text-sm text-cosmic-text/70">
               <span className="text-cosmic-gold font-semibold">{activeStories + 88}</span> members in the Great Hall now
             </p>

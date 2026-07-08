@@ -4,6 +4,7 @@ import {
   PartyPopper, Music, Trophy, Star, Heart, Gift,
   ChevronRight, Sparkles, Zap
 } from "lucide-react";
+import { toast } from "sonner";
 
 export default function CelebrationSquare() {
   const [celebrationCount, setCelebrationCount] = useState(847);
@@ -219,7 +220,7 @@ export default function CelebrationSquare() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5 + i * 0.1 }}
               whileHover={{ scale: 1.03, y: -5 }}
-              onClick={() => console.log(`Area: ${area.title}`)}
+              onClick={() => toast.info(`${area.title} - Coming soon!`)}
               className={`relative rounded-2xl bg-gradient-to-br ${area.color} 
                 border ${area.borderColor} p-6 group overflow-hidden cursor-pointer`}
             >

@@ -4,6 +4,7 @@ import {
   BookOpen, Sparkles, Wand2, ScrollText, Lightbulb,
   ChevronRight, Star, Zap, Heart
 } from "lucide-react";
+import { toast } from "sonner";
 
 export default function CassiesLibrary() {
   const [wisdomLevel, setWisdomLevel] = useState(87);
@@ -211,7 +212,7 @@ export default function CassiesLibrary() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5 + i * 0.1 }}
               whileHover={{ scale: 1.03, y: -5 }}
-              onClick={() => console.log(`Section: ${section.title}`)}
+              onClick={() => toast.info(`${section.title} - Coming soon!`)}
               className={`relative rounded-2xl bg-gradient-to-br ${section.color} 
                 border ${section.borderColor} p-6 group overflow-hidden cursor-pointer`}
             >

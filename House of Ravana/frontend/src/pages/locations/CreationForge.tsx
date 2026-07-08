@@ -4,6 +4,7 @@ import {
   Hammer, Palette, Code, Image, Music,
   ChevronRight, Sparkles, Zap, Layers
 } from "lucide-react";
+import { toast } from "sonner";
 
 export default function CreationForge() {
   const [activeProjects] = useState(47);
@@ -105,7 +106,7 @@ export default function CreationForge() {
           className="mb-8"
         >
           <div className="relative rounded-3xl bg-gradient-to-br from-red-500/10 to-orange-500/10 
-            border-2 border-red-500/30 p-6 overflow-hidden">
+            border-2 border-red-500/30 p-8 overflow-hidden">
             
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-4">
@@ -204,7 +205,7 @@ export default function CreationForge() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5 + i * 0.1 }}
               whileHover={{ scale: 1.03, y: -5 }}
-              onClick={() => console.log(`Studio: ${studio.title}`)}
+              onClick={() => toast.info(`${studio.title} - Coming soon!`)}
               className={`relative rounded-2xl bg-gradient-to-br ${studio.color} 
                 border ${studio.borderColor} p-6 group overflow-hidden cursor-pointer`}
             >

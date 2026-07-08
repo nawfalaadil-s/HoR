@@ -4,6 +4,7 @@ import {
   Sword, Shield, Trophy, Target, Zap, Flame,
   ChevronRight, Star, Heart
 } from "lucide-react";
+import { toast } from "sonner";
 
 export default function QuestGrounds() {
   const [activeQuests] = useState(23);
@@ -216,7 +217,7 @@ export default function QuestGrounds() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5 + i * 0.1 }}
               whileHover={{ scale: 1.03, y: -5 }}
-              onClick={() => console.log(`Quest: ${questType.title}`)}
+              onClick={() => toast.info(`${questType.title} - Coming soon!`)}
               className={`relative rounded-2xl bg-gradient-to-br ${questType.color} 
                 border ${questType.borderColor} p-6 group overflow-hidden cursor-pointer`}
             >
