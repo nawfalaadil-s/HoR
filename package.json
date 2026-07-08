@@ -1,8 +1,11 @@
 {
-  "devDependencies": {
-    "@vitejs/plugin-react-swc": "^4.3.1",
-    "jsdom": "^29.1.1",
-    "vite": "^8.1.3",
-    "vitest": "^4.1.10"
+  "name": "house-of-ravana",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "install:all": "cd \"House of Ravana/frontend\" && npm install",
+    "build": "cd \"House of Ravana/frontend\" && npm run build",
+    "dev": "cd \"House of Ravana/frontend\" && npm run dev",
+    "lint": "cd \"House of Ravana/frontend\" && npm run lint"
   }
 }
