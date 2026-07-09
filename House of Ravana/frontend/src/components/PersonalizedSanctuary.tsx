@@ -80,7 +80,7 @@ function SanctuaryGreeting({ profile, unifiedData }: { profile: any; unifiedData
     <motion.div
       initial={{ opacity: 0, y: -10 }}
       animate={{ opacity: 1, y: 0 }}
-      className={`cosmic-card p-6 bg-gradient-to-br ${theme.gradient} border-cosmic-gold/20 relative overflow-hidden`}
+      className={`cosmic-card p-4 bg-gradient-to-br ${theme.gradient} border-cosmic-gold/20 relative overflow-hidden`}
     >
       {/* Animated background elements */}
       <div className="absolute inset-0 opacity-20">
@@ -131,7 +131,7 @@ function FriendshipSpotlight({ connections }: { connections: any[] }) {
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      className="cosmic-card p-5"
+      className="cosmic-card p-4"
     >
       <div className="flex items-center gap-2 mb-4">
         <Heart size={18} className="text-cosmic-terracotta" />
@@ -209,7 +209,7 @@ function RecommendationsPreview({ recommendations }: { recommendations: any[] })
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      className="cosmic-card p-5"
+      className="cosmic-card p-4"
     >
       <div className="flex items-center gap-2 mb-4">
         <Sparkles size={18} className="text-cosmic-gold" />
@@ -253,7 +253,7 @@ function MilestoneDisplay({ milestones }: { milestones: any[] }) {
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      className="cosmic-card p-5"
+      className="cosmic-card p-4"
     >
       <div className="flex items-center gap-2 mb-4">
         <Trophy size={18} className="text-cosmic-gold" />
@@ -310,7 +310,7 @@ export default function PersonalizedSanctuary() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 overflow-x-hidden">
       {/* Personalized Greeting */}
       <SanctuaryGreeting profile={profile} unifiedData={unifiedData} />
 

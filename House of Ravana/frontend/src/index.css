@@ -4,6 +4,62 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ── CSS Variables for Tailwind shadcn-style colors (dark mode only) ── */
+@layer base {
+  :root {
+    --background: 240 5% 4%;      /* #0B0C10 */
+    --foreground: 40 20% 95%;     /* #F7F4EF */
+    --card: 240 5% 4%;
+    --card-foreground: 40 20% 95%;
+    --popover: 240 5% 4%;
+    --popover-foreground: 40 20% 95%;
+    --primary: 40 20% 85%;        /* #E8DCC4 */
+    --primary-foreground: 240 5% 4%;
+    --secondary: 15 30% 60%;      /* #C97A63 */
+    --secondary-foreground: 40 20% 95%;
+    --muted: 240 3% 12%;          /* #1a1b1e */
+    --muted-foreground: 40 10% 60%;
+    --accent: 40 15% 20%;
+    --accent-foreground: 40 20% 95%;
+    --destructive: 0 60% 40%;
+    --destructive-foreground: 40 20% 95%;
+    --border: 40 20% 20%;         /* rgba(232,220,196,0.2) */
+    --input: 40 20% 15%;
+    --ring: 40 20% 85%;           /* #E8DCC4 */
+    --radius: 0.75rem;
+  }
+}
+
+/* ── Fix invisible form text ── */
+input, textarea, select {
+  color: #F7F4EF !important;
+  caret-color: #E8DCC4 !important;
+}
+input::placeholder, textarea::placeholder, select::placeholder {
+  color: rgba(247, 244, 239, 0.3) !important;
+}
+input:disabled, textarea:disabled, select:disabled {
+  color: rgba(247, 244, 239, 0.3) !important;
+  -webkit-text-fill-color: rgba(247, 244, 239, 0.3) !important;
+  opacity: 0.6;
+}
+
+/* ── Prevent autofill override (Chrome dark mode fix) ── */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+textarea:-webkit-autofill:hover,
+textarea:-webkit-autofill:focus,
+select:-webkit-autofill,
+select:-webkit-autofill:hover,
+select:-webkit-autofill:focus {
+  -webkit-text-fill-color: #F7F4EF !important;
+  -webkit-box-shadow: 0 0 0px 1000px #1a1b1e inset !important;
+  caret-color: #E8DCC4 !important;
+  color: #F7F4EF !important;
+}
+
 /* Cosmic Theme - Base Resets */
 *, *::before, *::after { 
   box-sizing: border-box; 

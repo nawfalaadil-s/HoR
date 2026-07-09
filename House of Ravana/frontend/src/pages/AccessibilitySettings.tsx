@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
 import { GlassCard } from "@/components/GlassCard";
 import { GlassButton } from "@/components/GlassButton";
-import { getAccessibilityPreferences, updateAccessibilityPreferences, getLanguagePreferences } from "@/lib/memoryApi";
-import type { AccessibilityPreferences, LanguagePreference } from "@/types";
+import { getAccessibilityPreferences, updateAccessibilityPreferences } from "@/lib/memoryApi";
+import type { AccessibilityPreferences } from "@/types";
 import { useAuth } from "@/contexts/AuthContext";
+import { toast } from "sonner";
 
 export default function AccessibilitySettings() {
   const { user } = useAuth();
@@ -13,7 +14,6 @@ export default function AccessibilitySettings() {
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   useEffect(() => {
     if (user?.id) {
@@ -24,13 +24,8 @@ export default function AccessibilitySettings() {
   const loadData = async () => {
     if (!user?.id) return;
     try {
-      const [prefsRes, langsRes] = await Promise.all([
-        getAccessibilityPreferences(user.id),
-        getLanguagePreferences(user.id),
-      ]);
-
+      const prefsRes = await getAccessibilityPreferences(user.id);
       setPreferences(prefsRes.accessibility_preferences);
-
     } catch (error) {
       console.error("Failed to load accessibility data:", error);
     } finally {
@@ -42,17 +37,15 @@ export default function AccessibilitySettings() {
     if (!user?.id || !preferences) return;
 
     setSaving(true);
-    setMessage(null);
     try {
       await updateAccessibilityPreferences({
         user_id: user.id,
         ...preferences,
       });
-      setMessage({ type: "success", text: "Accessibility preferences saved successfully!" });
-      setTimeout(() => setMessage(null), 3000);
+      toast.success("Accessibility preferences saved successfully!");
     } catch (error) {
       console.error("Failed to save preferences:", error);
-      setMessage({ type: "error", text: "Failed to save preferences. Please try again." });
+      toast.error("Failed to save preferences. Please try again.");
     } finally {
       setSaving(false);
     }
@@ -93,18 +86,6 @@ export default function AccessibilitySettings() {
             Customize your experience for optimal comfort and accessibility
           </p>
         </div>
-
-        {message && (
-          <div
-            className={`mb-6 p-4 rounded-lg ${
-              message.type === "success"
-                ? "bg-green-500/20 text-green-300 border border-green-500/40"
-                : "bg-red-500/20 text-red-300 border border-red-500/40"
-            }`}
-          >
-            {message.text}
-          </div>
-        )}
 
         {/* Visual Settings */}
         <GlassCard className="mb-6">

@@ -20,17 +20,20 @@ function WelcomeCard({ profile }: { profile: Profile | null }) {
   const hour = new Date().getHours();
   const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
   
-  const encouragements = [
-    "Every journey begins with a single step.",
-    "Today is full of possibilities.",
-    "Your presence matters here.",
-    "Small acts create big changes.",
-    "You belong in this community.",
-  ];
-  const randomEncouragement = encouragements[Math.floor(Math.random() * encouragements.length)];
+  // Pick a stable quote once per mount
+  const [randomEncouragement] = useState(() => {
+    const encouragements = [
+      "Every journey begins with a single step.",
+      "Today is full of possibilities.",
+      "Your presence matters here.",
+      "Small acts create big changes.",
+      "You belong in this community.",
+    ];
+    return encouragements[Math.floor(Math.random() * encouragements.length)];
+  });
 
   return (
-    <GlassCard className="p-6 bg-gradient-to-br from-cosmic-terracotta/10 to-cosmic-gold/10 border-cosmic-gold/20" glow>
+    <GlassCard className="p-4 bg-gradient-to-br from-cosmic-terracotta/10 to-cosmic-gold/10 border-cosmic-gold/20" glow>
       <div className="flex items-start gap-4">
         <div className="w-12 h-12 rounded-full bg-gradient-to-br from-cosmic-terracotta to-cosmic-gold flex items-center justify-center shrink-0">
           <Sparkles size={24} className="text-cosmic-space" />
@@ -39,7 +42,7 @@ function WelcomeCard({ profile }: { profile: Profile | null }) {
           <h2 className="text-lg font-orbitron font-bold text-cosmic-text mb-1">
             {greeting}, {profile?.display_name || profile?.username || "Traveler"}
           </h2>
-          <p className="text-sm text-cosmic-text/60 font-light italic mb-3">
+          <p className="text-base text-cosmic-text/85 font-light italic mb-3 leading-relaxed">
             "{randomEncouragement}"
           </p>
           <p className="text-xs text-cosmic-text/40 font-mono">
@@ -57,6 +60,8 @@ function WelcomeCard({ profile }: { profile: Profile | null }) {
 
 // ─── Daily Purpose Card ───────────────────────────────────────────────────────
 function DailyPurposeCard({ quests, onQuestClick }: { quests: Quest[]; onQuestClick: (id: string) => void }) {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [_navigate] = useState(0); // dummy to keep import
   const navigate = useNavigate();
   
   const dailyPurposes = quests?.slice(0, 3) || [
@@ -73,7 +78,7 @@ function DailyPurposeCard({ quests, onQuestClick }: { quests: Quest[]; onQuestCl
   };
 
   return (
-    <GlassCard className="p-5" glow>
+    <GlassCard className="p-4" glow>
       <div className="flex items-center gap-2 mb-4 pb-3 border-b border-cosmic-gold/10">
         <Target size={18} className="text-cosmic-gold" />
         <span className="font-orbitron text-sm font-bold text-cosmic-text tracking-wider">
@@ -132,11 +137,13 @@ function DailyPurposeCard({ quests, onQuestClick }: { quests: Quest[]; onQuestCl
 
 // ─── Help Needed Card ─────────────────────────────────────────────────────────
 function HelpNeededCard({ helpRequests, friends }: { helpRequests: Creation[]; friends: Relationship[] }) {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [_navigate] = useState(0);
   const navigate = useNavigate();
 
   if (helpRequests.length === 0 && friends.length === 0) {
     return (
-      <GlassCard className="p-5">
+    <GlassCard className="p-4">
         <div className="flex items-center gap-2 mb-3">
           <HandHeart size={18} className="text-cosmic-terracotta" />
           <h3 className="text-sm font-orbitron font-bold text-cosmic-text tracking-wider">
@@ -151,7 +158,7 @@ function HelpNeededCard({ helpRequests, friends }: { helpRequests: Creation[]; f
   }
 
   return (
-    <GlassCard className="p-5" glow>
+    <GlassCard className="p-4" glow>
       <div className="flex items-center gap-2 mb-4">
         <HandHeart size={18} className="text-cosmic-terracotta" />
         <h3 className="text-sm font-orbitron font-bold text-cosmic-text tracking-wider">
@@ -202,6 +209,8 @@ function HelpNeededCard({ helpRequests, friends }: { helpRequests: Creation[]; f
 
 // ─── Active Quest Card ────────────────────────────────────────────────────────
 function ActiveQuestCard({ quest }: { quest: Quest | null }) {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [_navigate] = useState(0);
   const navigate = useNavigate();
   const difficultyColors = {
     easy: "from-green-500/20 to-green-400/20 border-green-400/30",
@@ -212,7 +221,7 @@ function ActiveQuestCard({ quest }: { quest: Quest | null }) {
 
   if (!quest) {
     return (
-      <GlassCard className="p-5">
+    <GlassCard className="p-4">
         <div className="flex items-center gap-2 mb-3">
           <Trophy size={18} className="text-cosmic-gold" />
           <h3 className="text-sm font-orbitron font-bold text-cosmic-text tracking-wider">
@@ -227,7 +236,7 @@ function ActiveQuestCard({ quest }: { quest: Quest | null }) {
   }
 
   return (
-    <GlassCard className={`p-5 bg-gradient-to-br ${difficultyColors[quest.difficulty]}`}>
+    <GlassCard className={`p-4 bg-gradient-to-br ${difficultyColors[quest.difficulty]}`}>
       <div className="flex items-start justify-between mb-3">
         <div className="flex-1">
           <div className="flex items-center gap-2 mb-2">
@@ -271,10 +280,12 @@ function ActiveQuestCard({ quest }: { quest: Quest | null }) {
 
 // ─── Kingdom Event Card ───────────────────────────────────────────────────────
 function KingdomEventCard({ event }: { event: any }) {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [_navigate] = useState(0);
   const navigate = useNavigate();
   if (!event) {
     return (
-      <GlassCard className="p-5">
+    <GlassCard className="p-4">
         <div className="flex items-center gap-2 mb-3">
           <Globe size={18} className="text-cosmic-gold" />
           <h3 className="text-sm font-orbitron font-bold text-cosmic-text tracking-wider">
@@ -291,7 +302,7 @@ function KingdomEventCard({ event }: { event: any }) {
   const progress = (event.participants / event.max_participants) * 100;
 
   return (
-    <GlassCard className="p-5 bg-gradient-to-br from-cosmic-gold/5 to-cosmic-terracotta/5 border-cosmic-gold/20">
+    <GlassCard className="p-4 bg-gradient-to-br from-cosmic-gold/5 to-cosmic-terracotta/5 border-cosmic-gold/20">
       <div className="flex items-start justify-between mb-3">
         <div className="flex-1">
           <div className="flex items-center gap-2 mb-2">
@@ -340,6 +351,8 @@ function KingdomEventCard({ event }: { event: any }) {
 
 // ─── Cassie's Guidance Card ───────────────────────────────────────────────────
 function CassieGuidanceCard({ message }: { message: string | null }) {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [_navigate] = useState(0);
   const navigate = useNavigate();
 
   const defaultMessages = [
@@ -349,10 +362,10 @@ function CassieGuidanceCard({ message }: { message: string | null }) {
     "I see you have unused skills. Would you like to start a new project to apply them?",
   ];
 
-  const displayMessage = message || defaultMessages[Math.floor(Math.random() * defaultMessages.length)];
+  const [displayMessage] = useState(() => message || defaultMessages[Math.floor(Math.random() * defaultMessages.length)]);
 
   return (
-    <GlassCard className="p-5 bg-gradient-to-br from-cosmic-gold/5 to-cosmic-terracotta/5 border-cosmic-gold/20">
+    <GlassCard className="p-4 bg-gradient-to-br from-cosmic-gold/5 to-cosmic-terracotta/5 border-cosmic-gold/20">
       <div className="flex items-start gap-4">
         <div className="w-10 h-10 rounded-full bg-gradient-to-br from-cosmic-gold to-cosmic-terracotta flex items-center justify-center shrink-0">
           <Sparkles size={20} className="text-cosmic-space" />
@@ -379,11 +392,13 @@ function CassieGuidanceCard({ message }: { message: string | null }) {
 
 // ─── Discover One New Person Card ─────────────────────────────────────────────
 function DiscoverPersonCard({ suggestion }: { suggestion: any }) {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [_navigate] = useState(0);
   const navigate = useNavigate();
 
   if (!suggestion) {
     return (
-      <GlassCard className="p-5">
+    <GlassCard className="p-4">
         <div className="flex items-center gap-2 mb-3">
           <UserPlus size={18} className="text-cosmic-gold" />
           <h3 className="text-sm font-orbitron font-bold text-cosmic-text tracking-wider">
@@ -398,7 +413,7 @@ function DiscoverPersonCard({ suggestion }: { suggestion: any }) {
   }
 
   return (
-    <GlassCard className="p-5">
+    <GlassCard className="p-4">
       <div className="flex items-center gap-2 mb-4">
         <UserPlus size={18} className="text-cosmic-gold" />
         <h3 className="text-sm font-orbitron font-bold text-cosmic-text tracking-wider">
@@ -559,11 +574,11 @@ export default function SanctuaryExperience() {
 
   return (
     <MotionWrapper>
-      <div className="min-h-screen cosmic-bg">
+      <div className="min-h-screen cosmic-bg overflow-x-hidden">
         <BackgroundStars />
         <FloatingOrbs />
         
-        <main className="max-w-2xl mx-auto px-4 py-8 relative z-10">
+        <main className="max-w-lg mx-auto px-3 py-8 relative z-10">
           {/* Header */}
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-3">

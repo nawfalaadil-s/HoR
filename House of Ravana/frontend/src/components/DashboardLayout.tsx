@@ -45,7 +45,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-background flex">
+    <div className="min-h-screen bg-background flex overflow-x-hidden">
       {/* ── Desktop Sidebar ── */}
       <aside className="hidden md:flex flex-col w-16 lg:w-60 min-h-screen border-r border-border/50 px-2 py-4 gap-1 sticky top-0 h-screen overflow-y-auto shrink-0">
         {/* Logo */}
@@ -74,7 +74,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         </button>
 
         {/* User mini-profile */}
-        <div className="flex items-center gap-2 px-2 py-2 rounded-xl hover:bg-muted cursor-pointer" onClick={() => navigate("/profile")}>
+        <div className="flex items-center gap-2 px-2 py-2 rounded-xl hover:bg-muted cursor-pointer" onClick={() => navigate("/settings/profile")}>
           <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center overflow-hidden shrink-0">
             {profile?.avatar_url
               ? <img src={profile.avatar_url} className="w-full h-full object-cover" alt="" />
@@ -96,7 +96,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       </aside>
 
       {/* ── Main content ── */}
-      <main className="flex-1 min-w-0 pb-20 md:pb-0">
+      <main className="flex-1 min-w-0 pb-20 md:pb-0 px-4 md:px-6 lg:px-8">
         {children}
       </main>
 

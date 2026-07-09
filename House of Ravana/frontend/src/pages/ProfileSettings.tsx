@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, type ChangeEvent } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
-import { Save, Upload, Loader2, Trash2 } from "lucide-react";
+import { Save, Upload, Loader2, Trash2, Palette } from "lucide-react";
 import { toast } from "sonner";
 
 interface ProfileForm {
@@ -20,7 +20,6 @@ export default function ProfileSettings() {
   const [busy, setBusy] = useState(false);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
-  const [uploadProgress, setUploadProgress] = useState(0);
   const [cropModalOpen, setCropModalOpen] = useState(false);
 
   // Sync form once profile loads from Supabase
@@ -56,7 +55,6 @@ export default function ProfileSettings() {
         toast.error("Website must be a valid URL (e.g. https://your-site.com).");
         return;
       }
-
     }
 
     setBusy(true);
@@ -157,7 +155,6 @@ export default function ProfileSettings() {
     if (!avatarFile || !profile) return;
 
     setBusy(true);
-    setUploadProgress(0);
 
     try {
       // Crop to square
@@ -171,7 +168,7 @@ export default function ProfileSettings() {
         }
       }
 
-      // Upload new avatar with progress
+      // Upload new avatar
       const fileName = `${profile.user_id}-${Date.now()}.jpg`;
       const filePath = `avatars/${fileName}`;
 
@@ -179,12 +176,6 @@ export default function ProfileSettings() {
         .from('avatars')
         .upload(filePath, croppedBlob, {
           contentType: 'image/jpeg',
-          onUploadProgress: (progress) => {
-            const percent = progress.total > 0
-              ? Math.round((progress.loaded / progress.total) * 100)
-              : 0;
-            setUploadProgress(percent);
-          },
         });
 
       if (uploadError) throw uploadError;
@@ -211,7 +202,6 @@ export default function ProfileSettings() {
       // Keep modal open on error so user can retry
     } finally {
       setBusy(false);
-      setUploadProgress(0);
     }
   }, [avatarFile, profile, cropToSquare, refreshProfile]);
 
@@ -252,9 +242,33 @@ export default function ProfileSettings() {
     setAvatarFile(null);
   }, []);
 
+  const themes = [
+    { value: "cosmic", label: "Cosmic (Default)" },
+    { value: "ocean", label: "Ocean Depths" },
+    { value: "forest", label: "Enchanted Forest" },
+    { value: "sunset", label: "Golden Sunset" },
+    { value: "midnight", label: "Midnight Galaxy" },
+    { value: "aurora", label: "Aurora Borealis" },
+  ];
+
+  const handleThemeChange = useCallback(async (theme: string) => {
+    if (!profile) return;
+    try {
+      const { error } = await supabase
+        .from("profiles")
+        .update({ theme })
+        .eq("user_id", profile.user_id);
+      if (error) throw error;
+      await refreshProfile();
+      toast.success("Theme updated!");
+    } catch {
+      toast.error("Failed to update theme.");
+    }
+  }, [profile, refreshProfile]);
+
   return (
     <div className="max-w-lg mx-auto px-4 py-6">
-      <h1 className="text-xl font-bold mb-6">Edit Profile</h1>
+      <h1 className="text-xl font-bold mb-6 text-foreground">Edit Profile</h1>
       <div className="post-card p-5 space-y-4">
         {/* Avatar preview */}
         <div className="flex items-center gap-4 mb-2">
@@ -267,7 +281,7 @@ export default function ProfileSettings() {
             }
           </div>
           <div>
-            <p className="font-semibold">@{profile?.username}</p>
+            <p className="font-semibold text-foreground">@{profile?.username}</p>
             <div className="flex items-center gap-2 mt-1">
               <label className="text-xs text-primary cursor-pointer hover:underline flex items-center gap-1 opacity-80 hover:opacity-100 transition-opacity">
                 {busy ? <Loader2 size={12} className="animate-spin" /> : <Upload size={12} />}
@@ -291,52 +305,70 @@ export default function ProfileSettings() {
                 </button>
               )}
             </div>
-            {/* Progress bar */}
-            {busy && (
-              <div className="mt-2 h-1.5 w-32 rounded-full bg-cosmic-gold/10 overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-cosmic-gold transition-all duration-300"
-                  style={{ width: `${uploadProgress}%` }}
-                />
-              </div>
-            )}
           </div>
         </div>
 
         {/* Display name */}
         <div className="space-y-1.5">
-          <label className="text-sm font-medium" htmlFor="display_name">Display Name</label>
-          <input id="display_name" value={form.display_name}
+          <label className="text-sm font-medium text-foreground" htmlFor="display_name">Display Name</label>
+          <input
+            id="display_name"
+            value={form.display_name}
             onChange={e => setField("display_name", e.target.value)}
             placeholder="Your name"
-            className="w-full px-4 py-2.5 rounded-xl bg-muted border border-border/50 text-sm focus:outline-none focus:border-primary/50 transition-colors" />
+            className="w-full px-4 py-2.5 rounded-xl bg-muted border border-border/50 text-sm text-foreground placeholder:text-muted-foreground caret-cosmic-gold focus:outline-none focus:border-primary/50 transition-colors"
+          />
         </div>
 
         {/* Bio */}
         <div className="space-y-1.5">
-          <label className="text-sm font-medium" htmlFor="bio">Bio</label>
-          <textarea id="bio" value={form.bio}
+          <label className="text-sm font-medium text-foreground" htmlFor="bio">Bio</label>
+          <textarea
+            id="bio"
+            value={form.bio}
             onChange={e => setField("bio", e.target.value)}
-            placeholder="Tell people about yourself…" rows={3}
-            className="w-full px-4 py-2.5 rounded-xl bg-muted border border-border/50 text-sm resize-none focus:outline-none focus:border-primary/50 transition-colors" />
+            placeholder="Tell people about yourself…"
+            rows={3}
+            className="w-full px-4 py-2.5 rounded-xl bg-muted border border-border/50 text-sm text-foreground placeholder:text-muted-foreground caret-cosmic-gold resize-none focus:outline-none focus:border-primary/50 transition-colors"
+          />
         </div>
 
         {/* Website */}
         <div className="space-y-1.5">
-          <label className="text-sm font-medium" htmlFor="website">Website</label>
+          <label className="text-sm font-medium text-foreground" htmlFor="website">Website</label>
           <input
             id="website"
             type="url"
             value={form.website}
             onChange={e => setField("website", e.target.value)}
             placeholder="https://your-site.com"
-
-            className="w-full px-4 py-2.5 rounded-xl bg-muted border border-border/50 text-sm focus:outline-none focus:border-primary/50 transition-colors"
+            className="w-full px-4 py-2.5 rounded-xl bg-muted border border-border/50 text-sm text-foreground placeholder:text-muted-foreground caret-cosmic-gold focus:outline-none focus:border-primary/50 transition-colors"
           />
         </div>
 
-        <button onClick={save} disabled={busy}
-          className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-black font-semibold text-sm hover:bg-primary/90 disabled:opacity-60 transition-colors">
+        {/* Theme */}
+        <div className="space-y-1.5">
+          <label className="text-sm font-medium flex items-center gap-2 text-foreground">
+            <Palette size={14} /> Theme
+          </label>
+          <select
+            value={profile?.theme || "cosmic"}
+            onChange={e => handleThemeChange(e.target.value)}
+            className="w-full px-4 py-2.5 rounded-xl bg-muted border border-border/50 text-sm text-foreground focus:outline-none focus:border-primary/50 transition-colors"
+          >
+            {themes.map(t => (
+              <option key={t.value} value={t.value} className="text-foreground bg-background">
+                {t.label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <button
+          onClick={save}
+          disabled={busy}
+          className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-background font-semibold text-sm hover:bg-primary/90 disabled:opacity-60 transition-colors"
+        >
           <Save size={16} /> {busy ? "Saving…" : "Save Changes"}
         </button>
       </div>
