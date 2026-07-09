@@ -13,10 +13,10 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useUnifiedExperience } from "@/hooks/useLivingEngine";
 import { useNavigate } from "react-router-dom";
 import {
-  Sparkles, Heart, Target, Users, Calendar, Compass,
-  BookOpen, Trophy, Star, ArrowRight, RefreshCw, Home
+  Sparkles, Heart, Target, Users, Compass,
+  BookOpen, Trophy, Star, ArrowRight, Home
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 
 // ─── Sanctuary Theme Based on Mood ────────────────────────────────────────────
 
@@ -146,7 +146,7 @@ function FriendshipSpotlight({ connections }: { connections: any[] }) {
             key={i}
             initial={{ opacity: 0, x: -10 }}
             animate={{ opacity: 1, x: 0 }}
-transition={{ delay: i * 0.1 }}
+            transition={{ delay: i * 0.1 }}
             onClick={() => {
               if (conn.user_id) {
                 navigate(`/profile/${conn.user_id}`);
@@ -162,7 +162,7 @@ transition={{ delay: i * 0.1 }}
                 {conn.person || "Someone"}
               </p>
               <p className="text-[10px] text-cosmic-text/50 capitalize">
-                {conn.connection || conn.type.replace(/_/g, " ")}
+                {conn.connection || (conn.type ? conn.type.replace(/_/g, " ") : "")}
               </p>
             </div>
             <ArrowRight size={14} className="text-cosmic-text/30" />
@@ -228,12 +228,12 @@ function RecommendationsPreview({ recommendations }: { recommendations: any[] })
             onClick={() => navigate(rec.action || "/")}
             className="flex items-start gap-3 p-3 rounded-xl bg-cosmic-space/20 border border-cosmic-gold/10 cursor-pointer hover:border-cosmic-gold/30 transition-all"
           >
-            <div className={`w-8 h-8 rounded-lg bg-cosmic-space/30 border border-cosmic-gold/20 flex items-center justify-center shrink-0 ${getTypeColor(rec.type)}`}>
-              {getTypeIcon(rec.type)}
+            <div className={`w-8 h-8 rounded-lg bg-cosmic-space/30 border border-cosmic-gold/20 flex items-center justify-center shrink-0 ${getTypeColor(rec.type || "")}`}>
+              {getTypeIcon(rec.type || "")}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-xs font-semibold text-cosmic-text mb-0.5">{rec.title}</p>
-              <p className="text-[10px] text-cosmic-text/60 line-clamp-2">{rec.description}</p>
+              <p className="text-xs font-semibold text-cosmic-text mb-0.5">{rec.title || ""}</p>
+              <p className="text-[10px] text-cosmic-text/60 line-clamp-2">{rec.description || ""}</p>
             </div>
           </motion.div>
         ))}
@@ -273,7 +273,7 @@ function MilestoneDisplay({ milestones }: { milestones: any[] }) {
           >
             <div className="text-2xl">{milestone.icon || "🏆"}</div>
             <div className="flex-1">
-              <p className="text-xs font-semibold text-cosmic-text">{milestone.title}</p>
+              <p className="text-xs font-semibold text-cosmic-text">{milestone.title || ""}</p>
               <p className="text-[10px] text-cosmic-text/50">
                 {milestone.achieved_at ? new Date(milestone.achieved_at).toLocaleDateString() : ""}
               </p>
@@ -298,8 +298,8 @@ export default function PersonalizedSanctuary() {
       recommendations: unifiedData.recommendations || [],
       connections: unifiedData.connections || [],
       milestones: (unifiedData.surprises || []).map((s: any) => ({
-        title: s.title,
-        achieved_at: s.occurred_at,
+        title: s.title || "",
+        achieved_at: s.occurred_at || null,
         icon: s.type === "friendship_grew" ? "🤝" : "⭐"
       }))
     };
