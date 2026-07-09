@@ -65,7 +65,6 @@ export default function MemoryMatch({ onScoreUpdate }: MemoryMatchProps) {
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {

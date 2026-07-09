@@ -51,8 +51,6 @@ export default function ProfileSettings() {
     const website = form.website.trim();
     if (website) {
       try {
-        // Accept only absolute URLs
-        // eslint-disable-next-line no-new
         new URL(website);
       } catch {
         toast.error("Website must be a valid URL (e.g. https://your-site.com).");
@@ -63,14 +61,13 @@ export default function ProfileSettings() {
 
     setBusy(true);
     try {
-      await supabase
+      const { error } = await supabase
         .from("profiles")
         .update({
           ...form,
           website: website || null,
         })
         .eq("user_id", profile.user_id);
-
 
       if (error) toast.error(error.message);
       else {

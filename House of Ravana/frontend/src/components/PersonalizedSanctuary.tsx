@@ -152,7 +152,7 @@ transition={{ delay: i * 0.1 }}
                 navigate(`/profile/${conn.user_id}`);
               }
             }}
-            className={`flex items-center gap-3 p-3 rounded-xl bg-cosmic-terracotta/5 border border-cosmic-terracotta/10 transition-all ${conn.user_id ? "cursor-pointer hover:border-cosmic-terracotta/30" : "cursor-not-allowed opacity-70"}`
+            className={`flex items-center gap-3 p-3 rounded-xl bg-cosmic-terracotta/5 border border-cosmic-terracotta/10 transition-all ${conn.user_id ? "cursor-pointer hover:border-cosmic-terracotta/30" : "cursor-not-allowed opacity-70"}`}
           >
             <div className="w-10 h-10 rounded-full bg-gradient-to-br from-cosmic-terracotta/30 to-cosmic-gold/30 flex items-center justify-center shrink-0">
               <Users size={16} className="text-cosmic-terracotta" />
