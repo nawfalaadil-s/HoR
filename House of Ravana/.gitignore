@@ -1,0 +1,15 @@
+# -------------------------
+# Codex / Cline temporary files
+# -------------------------
+frontend/.codex-*
+frontend/.codex*/
+frontend/.codex-admin-qa-clean/
+frontend/.codex-chrome-profile*/
+frontend/.codex-admin-qa-auth*/
+frontend/.codex-admin-qa-profile/
+
+# Logs
+frontend/*.log
+
+# Chrome / Crashpad
+frontend/Crashpad/
