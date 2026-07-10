@@ -10,11 +10,12 @@ from datetime import datetime, timedelta
 
 from django.conf import settings
 from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.models import User
 from django.http import JsonResponse
 from django.middleware.csrf import get_token
 from django.views.decorators.http import require_http_methods
 
-from .auth import InputSanitizer, JWTManager
+from .auth import InputSanitizer, JWTManager, authenticate_api
 
 logger = logging.getLogger("cassie")
 
@@ -159,6 +160,60 @@ def _openai_chat(messages: list) -> str:
 # ── Auth Views ───────────────────────────────────────────────────────────────
 
 @require_http_methods(["POST"])
+def auth_register(request):
+    """Register a new user and return JWT tokens."""
+    body = _get_request_payload(request)
+
+    username = InputSanitizer.sanitize_username(body.get("username", ""))
+    email = InputSanitizer.sanitize_email(body.get("email", ""))
+    password = InputSanitizer.sanitize_string(body.get("password", ""), max_length=256)
+
+    if not username:
+        return JsonResponse({"error": "username is required"}, status=400)
+    if not email:
+        return JsonResponse({"error": "email is required"}, status=400)
+    if not password:
+        return JsonResponse({"error": "password is required"}, status=400)
+    if len(password) < 8:
+        return JsonResponse({"error": "password must be at least 8 characters"}, status=400)
+
+    if User.objects.filter(username=username).exists():
+        return JsonResponse({"error": "Username already taken"}, status=409)
+    if User.objects.filter(email=email).exists():
+        return JsonResponse({"error": "Email already registered"}, status=409)
+
+    user = User.objects.create_user(
+        username=username,
+        email=email,
+        password=password,
+    )
+    user.is_active = True
+    user.save()
+
+    roles = ["user"]
+    access_token = JWTManager.create_access_token(user.id, user.username, roles)
+    refresh_token = JWTManager.create_refresh_token(user.id)
+
+    response = JsonResponse({
+        "access_token": access_token,
+        "refresh_token": refresh_token,
+        "expires_in": getattr(settings, "JWT_ACCESS_TOKEN_EXPIRY", 3600),
+        "token_type": "bearer",
+        "user": {"id": user.id, "username": user.username, "email": user.email, "roles": roles},
+    }, status=201)
+    response.set_cookie(
+        "refresh_token",
+        refresh_token,
+        httponly=True,
+        secure=not settings.DEBUG,
+        samesite="Lax",
+        max_age=getattr(settings, "JWT_REFRESH_TOKEN_EXPIRY", 86400),
+    )
+    response.set_cookie("hor_csrftoken", get_token(request), httponly=False, secure=not settings.DEBUG, samesite="Lax")
+    return response
+
+
+@require_http_methods(["POST"])
 def auth_login(request):
     body = _get_request_payload(request)
 
@@ -231,10 +286,8 @@ def auth_logout(request):
 
 
 @require_http_methods(["GET"])
+@authenticate_api
 def auth_me(request):
-    if not hasattr(request, "user") or not getattr(request.user, "is_authenticated", False):
-        return JsonResponse({"error": "Authentication required"}, status=401)
-
     roles = list(request.user.groups.values_list("name", flat=True)) or ["user"]
     return JsonResponse({"user": {"id": request.user.id, "username": request.user.username, "roles": roles}})
 

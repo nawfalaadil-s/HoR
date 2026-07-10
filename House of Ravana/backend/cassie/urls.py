@@ -5,6 +5,7 @@ from .views import (
     auth_logout,
     auth_me,
     auth_refresh,
+    auth_register,
     chat,
 )
 from config.health_check import health_check, readiness_check, liveness_check
@@ -157,6 +158,7 @@ urlpatterns = [
     path("health/ready", readiness_check, name="health-ready"),
     path("health/alive", liveness_check, name="health-alive"),
     # Authentication
+    path("auth/register", auth_register, name="auth-register"),
     path("auth/login", auth_login, name="auth-login"),
     path("auth/refresh", auth_refresh, name="auth-refresh"),
     path("auth/logout", auth_logout, name="auth-logout"),
