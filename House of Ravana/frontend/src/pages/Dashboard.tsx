@@ -302,6 +302,7 @@ export default function Dashboard() {
   const { data: notificationRows = [], unreadCount, markAllRead } = useNotifications();
   const [greeting, setGreeting] = useState("");
   const [showBackToTop, setShowBackToTop] = useState(false);
+  const [showInitialLoader, setShowInitialLoader] = useState(true);
   useFeedRealtime();
 
 
@@ -319,6 +320,16 @@ export default function Dashboard() {
     else if (hour < 17) setGreeting("Good Afternoon");
     else setGreeting("Good Evening");
   }, []);
+
+  useEffect(() => {
+    if (!isLoading) {
+      setShowInitialLoader(false);
+      return;
+    }
+
+    const timeout = window.setTimeout(() => setShowInitialLoader(false), 4000);
+    return () => window.clearTimeout(timeout);
+  }, [isLoading]);
 
   const goTo = useCallback((path: string) => navigate(path), [navigate]);
   const onAuthorClick = useCallback((userId: string) => navigate(`/profile/${userId}`), [navigate]);
@@ -404,7 +415,7 @@ export default function Dashboard() {
     weekday: "long", day: "numeric", month: "long", year: "numeric",
   });
 
-  if (isLoading) {
+  if (isLoading && showInitialLoader) {
     return (
       <div className="min-h-screen cosmic-bg flex items-center justify-center">
         <div className="relative">
@@ -446,10 +457,10 @@ export default function Dashboard() {
                   </div>
                 </div>
                 <div>
-                  <span className="font-orbitron font-bold text-lg gradient-text">
+                  <span className="hidden sm:inline font-orbitron font-bold text-lg gradient-text">
                     HOUSE OF RAVANA
                   </span>
-                  <p className="text-[8px] text-cosmic-text/40 font-mono tracking-wider flex items-center gap-2">
+                  <p className="hidden sm:flex text-[8px] text-cosmic-text/40 font-mono tracking-wider items-center gap-2">
                     <span className="w-1 h-1 rounded-full bg-cosmic-gold animate-pulse" />
                     PERSONAL EDITION
                     <span className="w-1 h-1 rounded-full bg-cosmic-gold animate-pulse" />

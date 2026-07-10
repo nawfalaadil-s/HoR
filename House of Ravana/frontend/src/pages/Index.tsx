@@ -267,15 +267,15 @@ export default function Index() {
     ],
     company: [
       ["About", "/about"],
-      ["Manifesto", "#"],
-      ["Careers", "#"],
-      ["Press", "#"],
+      ["Manifesto", "/about"],
+      ["Careers", "/help"],
+      ["Press", "/report"],
     ],
     legal: [
       ["Privacy", "/privacy-policy"],
       ["Terms", "/terms"],
       ["Help", "/help"],
-      ["Contact", "#"],
+      ["Contact", "/report"],
     ],
   }), []);
 
@@ -297,7 +297,7 @@ export default function Index() {
                 <span className="absolute inset-0 rounded-full bg-cosmic-gold/20 animate-ping" />
                 <Crown size={18} className="relative text-[#0B0C10]" />
               </span>
-              <span className="font-orbitron text-lg font-bold gradient-text">HOUSE OF RAVANA</span>
+              <span className="hidden sm:inline font-orbitron text-lg font-bold gradient-text">HOUSE OF RAVANA</span>
             </button>
 
             <nav className="hidden lg:flex items-center gap-6">

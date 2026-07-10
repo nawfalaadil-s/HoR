@@ -335,16 +335,16 @@ export default function Explore() {
                 </p>
               </div>
             </div>
-            <div className="relative">
-              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-cosmic-text/30" />
-              <input
-                type="text"
-                placeholder="Search creations or users..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-9 pr-4 py-2 rounded-xl glass-input text-sm w-48 md:w-64"
-              />
-            </div>
+              <div className="relative w-full sm:w-auto">
+                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-cosmic-text/30" />
+                <input
+                  type="text"
+                  placeholder="Search..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-9 pr-4 py-2 rounded-xl glass-input text-sm w-full sm:w-48 md:w-64"
+                />
+              </div>
           </div>
         </GlassCard>
       </header>
@@ -496,7 +496,7 @@ export default function Explore() {
                       key={creation.id} 
                       creation={creation} 
                       onAuthorClick={(userId) => navigate(`/profile/${userId}`)}
-                      onCreationClick={(creationId) => navigate(`/create/${creationId}`)}
+                      onCreationClick={(creationId) => navigate(`/profile/${creation.user_id}`)}
                     />
                   ))}
                 </div>

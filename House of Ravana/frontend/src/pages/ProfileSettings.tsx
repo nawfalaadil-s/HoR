@@ -298,7 +298,7 @@ export default function ProfileSettings() {
                 <button
                   type="button"
                   onClick={handleRemoveAvatar}
-                  className="text-xs text-cosmic-terracotta/60 hover:text-cosmic-terracotta flex items-center gap-1 transition-colors"
+                  className="text-xs text-secondary/60 hover:text-secondary flex items-center gap-1 transition-colors"
                 >
                   <Trash2 size={12} />
                   Remove
@@ -316,7 +316,7 @@ export default function ProfileSettings() {
             value={form.display_name}
             onChange={e => setField("display_name", e.target.value)}
             placeholder="Your name"
-            className="w-full px-4 py-2.5 rounded-xl bg-muted border border-border/50 text-sm text-foreground placeholder:text-muted-foreground caret-cosmic-gold focus:outline-none focus:border-primary/50 transition-colors"
+            className="w-full px-4 py-2.5 rounded-xl bg-muted border border-border/50 text-sm text-foreground placeholder:text-muted-foreground caret-primary focus:outline-none focus:border-primary/50 transition-colors"
           />
         </div>
 
@@ -329,7 +329,7 @@ export default function ProfileSettings() {
             onChange={e => setField("bio", e.target.value)}
             placeholder="Tell people about yourself…"
             rows={3}
-            className="w-full px-4 py-2.5 rounded-xl bg-muted border border-border/50 text-sm text-foreground placeholder:text-muted-foreground caret-cosmic-gold resize-none focus:outline-none focus:border-primary/50 transition-colors"
+            className="w-full px-4 py-2.5 rounded-xl bg-muted border border-border/50 text-sm text-foreground placeholder:text-muted-foreground caret-primary resize-none focus:outline-none focus:border-primary/50 transition-colors"
           />
         </div>
 
@@ -342,7 +342,7 @@ export default function ProfileSettings() {
             value={form.website}
             onChange={e => setField("website", e.target.value)}
             placeholder="https://your-site.com"
-            className="w-full px-4 py-2.5 rounded-xl bg-muted border border-border/50 text-sm text-foreground placeholder:text-muted-foreground caret-cosmic-gold focus:outline-none focus:border-primary/50 transition-colors"
+            className="w-full px-4 py-2.5 rounded-xl bg-muted border border-border/50 text-sm text-foreground placeholder:text-muted-foreground caret-primary focus:outline-none focus:border-primary/50 transition-colors"
           />
         </div>
 
@@ -373,42 +373,42 @@ export default function ProfileSettings() {
         </button>
       </div>
 
-      {/* Crop Modal */}
-      {cropModalOpen && avatarPreview && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-cosmic-space/80 backdrop-blur-sm" onClick={closeCropModal}>
-          <div className="bg-cosmic-card border border-cosmic-gold/20 rounded-2xl p-6 max-w-sm w-full shadow-2xl" onClick={e => e.stopPropagation()}>
-            <h3 className="font-orbitron text-lg font-bold text-cosmic-text text-center mb-4">Crop Avatar</h3>
+       {/* Crop Modal */}
+       {cropModalOpen && avatarPreview && (
+         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm" onClick={closeCropModal}>
+           <div className="bg-card border border-primary/20 rounded-2xl p-6 max-w-sm w-full shadow-2xl" onClick={e => e.stopPropagation()}>
+             <h3 className="font-orbitron text-lg font-bold text-foreground text-center mb-4">Crop Avatar</h3>
 
-            <div className="flex justify-center mb-4">
-              <div className="w-32 h-32 rounded-full overflow-hidden border-2 border-cosmic-gold/30 shadow-lg">
-                <img src={avatarPreview} alt="Cropped preview" className="w-full h-full object-cover" />
-              </div>
-            </div>
+             <div className="flex justify-center mb-4">
+               <div className="w-32 h-32 rounded-full overflow-hidden border-2 border-primary/30 shadow-lg">
+                 <img src={avatarPreview} alt="Cropped preview" className="w-full h-full object-cover" />
+               </div>
+             </div>
 
-            <p className="text-xs text-cosmic-text/40 text-center mb-5">
-              Your avatar will be cropped to a square from the center.
-            </p>
+             <p className="text-xs text-muted-foreground text-center mb-5">
+               Your avatar will be cropped to a square from the center.
+             </p>
 
-            <div className="flex gap-3">
-              <button
-                type="button"
-                onClick={closeCropModal}
-                className="flex-1 px-4 py-2.5 rounded-xl border border-cosmic-gold/20 text-sm text-cosmic-text/60 hover:text-cosmic-text hover:border-cosmic-gold/40 transition-all"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={confirmAvatarUpload}
-                disabled={busy}
-                className="flex-1 px-4 py-2.5 rounded-xl bg-gradient-to-r from-cosmic-terracotta to-cosmic-gold text-cosmic-space text-sm font-semibold hover:opacity-90 disabled:opacity-50 transition-opacity"
-              >
-                {busy ? 'Uploading...' : 'Set as Avatar'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+             <div className="flex gap-3">
+               <button
+                 type="button"
+                 onClick={closeCropModal}
+                 className="flex-1 px-4 py-2.5 rounded-xl border border-primary/20 text-sm text-muted-foreground hover:text-foreground hover:border-primary/40 transition-all"
+               >
+                 Cancel
+               </button>
+               <button
+                 type="button"
+                 onClick={confirmAvatarUpload}
+                 disabled={busy}
+                 className="flex-1 px-4 py-2.5 rounded-xl bg-gradient-to-r from-secondary to-primary text-background text-sm font-semibold hover:opacity-90 disabled:opacity-50 transition-opacity"
+               >
+                 {busy ? 'Uploading...' : 'Set as Avatar'}
+               </button>
+             </div>
+           </div>
+         </div>
+       )}
     </div>
   );
 }
