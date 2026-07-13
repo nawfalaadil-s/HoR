@@ -60,7 +60,6 @@ function WelcomeCard({ profile }: { profile: Profile | null }) {
 
 // ─── Daily Purpose Card ───────────────────────────────────────────────────────
 function DailyPurposeCard({ quests, onQuestClick }: { quests: Quest[]; onQuestClick: (id: string) => void }) {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [_navigate] = useState(0); // dummy to keep import
   const navigate = useNavigate();
   
@@ -137,7 +136,6 @@ function DailyPurposeCard({ quests, onQuestClick }: { quests: Quest[]; onQuestCl
 
 // ─── Help Needed Card ─────────────────────────────────────────────────────────
 function HelpNeededCard({ helpRequests, friends }: { helpRequests: Creation[]; friends: Relationship[] }) {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [_navigate] = useState(0);
   const navigate = useNavigate();
 
@@ -209,7 +207,6 @@ function HelpNeededCard({ helpRequests, friends }: { helpRequests: Creation[]; f
 
 // ─── Active Quest Card ────────────────────────────────────────────────────────
 function ActiveQuestCard({ quest }: { quest: Quest | null }) {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [_navigate] = useState(0);
   const navigate = useNavigate();
   const difficultyColors = {
@@ -280,7 +277,6 @@ function ActiveQuestCard({ quest }: { quest: Quest | null }) {
 
 // ─── Kingdom Event Card ───────────────────────────────────────────────────────
 function KingdomEventCard({ event }: { event: any }) {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [_navigate] = useState(0);
   const navigate = useNavigate();
   if (!event) {
@@ -351,7 +347,6 @@ function KingdomEventCard({ event }: { event: any }) {
 
 // ─── Cassie's Guidance Card ───────────────────────────────────────────────────
 function CassieGuidanceCard({ message }: { message: string | null }) {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [_navigate] = useState(0);
   const navigate = useNavigate();
 
@@ -392,7 +387,6 @@ function CassieGuidanceCard({ message }: { message: string | null }) {
 
 // ─── Discover One New Person Card ─────────────────────────────────────────────
 function DiscoverPersonCard({ suggestion }: { suggestion: any }) {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [_navigate] = useState(0);
   const navigate = useNavigate();
 

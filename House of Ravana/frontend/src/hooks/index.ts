@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { useQuery, useMutation, useQueryClient, useInfiniteQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import type { Achievement, Post, Profile, Notification, SearchResult, LeaderboardEntry } from "@/types";
+import type { Achievement, Post, Profile, Notification, SearchResult, LeaderboardEntry, Report, ModerationLog } from "@/types";
 
 // ─── FEED FILTER TYPES ───────────────────────────────────────────────────────
 export type FeedFilter = "all" | "trending" | "latest" | "following";
@@ -726,8 +726,6 @@ export function useAdminAnalytics() {
 }
 
 // ─── MODERATION ───────────────────────────────────────────────────────────────
-import type { Report, ModerationLog } from "@/types";
-
 export function useReport() {
   return useMutation({
     mutationFn: async ({
