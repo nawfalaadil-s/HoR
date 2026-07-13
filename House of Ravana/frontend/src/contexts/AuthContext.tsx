@@ -197,37 +197,45 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     const loadSession = async () => {
       isInitialLoad.current = true;
-      const { data: { session } } = await supabase.auth.getSession();
-      
-      // Check session age and clear if expired past timeout
-      if (session?.user) {
-        const expiresAt = session.expires_at ? session.expires_at * 1000 : Date.now() + SESSION_TIMEOUT_MS;
-        const timeUntilExpiry = expiresAt - Date.now();
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
         
-        if (Date.now() > expiresAt) {
-          await supabase.auth.signOut();
-          await clearSessionState();
-          return;
+        // Check session age and clear if expired past timeout
+        if (session?.user) {
+          const expiresAt = session.expires_at ? session.expires_at * 1000 : Date.now() + SESSION_TIMEOUT_MS;
+          const timeUntilExpiry = expiresAt - Date.now();
+          
+          if (Date.now() > expiresAt) {
+            await supabase.auth.signOut();
+            await clearSessionState();
+            return;
+          }
+          
+          // Log warning if session is about to expire
+          if (timeUntilExpiry < SESSION_WARNING_MS) {
+            console.warn(`Session expiring in ${Math.round(timeUntilExpiry / 1000)} seconds`);
+          }
         }
         
-        // Log warning if session is about to expire
-        if (timeUntilExpiry < SESSION_WARNING_MS) {
-          console.warn(`Session expiring in ${Math.round(timeUntilExpiry / 1000)} seconds`);
+        setSession(session);
+        setUser(session?.user ?? null);
+        if (session?.user) {
+          await fetchProfile(session.user.id);
+          await setupPresence(session.user.id);
+          // Update login streak via RPC (fire-and-forget)
+          supabase.rpc("update_login_streak", { p_user_id: session.user.id }).catch(() => {});
+        } else {
+          setProfile(null);
         }
-      }
-      
-      setSession(session);
-      setUser(session?.user ?? null);
-      if (session?.user) {
-        await fetchProfile(session.user.id);
-        await setupPresence(session.user.id);
-        // Update login streak via RPC (fire-and-forget)
-        supabase.rpc("update_login_streak", { p_user_id: session.user.id }).catch(() => {});
-      } else {
+      } catch (err) {
+        console.error("Failed to load session:", err);
+        setUser(null);
+        setSession(null);
         setProfile(null);
+      } finally {
+        setLoading(false);
+        isInitialLoad.current = false;
       }
-      setLoading(false);
-      isInitialLoad.current = false;
     };
 
     loadSession();
