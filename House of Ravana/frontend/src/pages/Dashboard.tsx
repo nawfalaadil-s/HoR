@@ -773,7 +773,7 @@ export default function Dashboard() {
         {/* Mobile Bottom Navigation */}
         <nav className="lg:hidden fixed inset-x-0 bottom-0 z-50 safe-area-pb">
           <div className="mx-3 mb-3 rounded-2xl border border-cosmic-gold/15 bg-[#0B0C10]/90 backdrop-blur-xl">
-            <div className="flex items-center justify-around py-2">
+            <div className="flex items-center justify-around py-1.5 max-w-lg mx-auto">
               {[
                 { icon: Crown, label: "Home", path: "/dashboard" },
                 { icon: Compass, label: "Explore", path: "/explore" },
@@ -793,7 +793,7 @@ export default function Dashboard() {
                   ) : (
                     <item.icon size={20} />
                   )}
-                  <span className="text-[8px] font-mono tracking-wider">{item.label}</span>
+                  <span className="text-[8px] font-mono tracking-wider leading-none">{item.label}</span>
                   {"badge" in item && item.badge ? (
                     <span className="absolute -top-1 right-1 min-w-[14px] h-3.5 flex items-center justify-center rounded-full bg-cosmic-terracotta text-[7px] font-mono text-white px-1">{item.badge}</span>
                   ) : null}

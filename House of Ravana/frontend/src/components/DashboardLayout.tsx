@@ -101,22 +101,31 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       </main>
 
       {/* ── Mobile Bottom Nav ── */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-background/95 backdrop-blur border-t border-border/50 flex items-center justify-around px-2 py-2 safe-area-pb">
-        {[
-          { to: "/home",          icon: Home },
-          { to: "/explore",       icon: Compass },
-          { to: "/create",        icon: Plus, special: true },
-          { to: "/notifications", icon: Bell },
-          { to: "/profile",       icon: User },
-        ].map(({ to, icon: Icon, special }) => (
-          <NavLink key={to} to={to} className={({ isActive }) =>
-            `flex flex-col items-center justify-center p-2 rounded-xl transition-all
-             ${special ? "bg-primary text-black rounded-xl px-4 -mt-4 shadow-lg shadow-primary/30" : ""}
-             ${!special && isActive ? "text-primary" : !special ? "text-muted-foreground" : ""}`
-          }>
-            <Icon size={22} />
-          </NavLink>
-        ))}
+      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-background/95 backdrop-blur border-t border-border/50 safe-area-pb">
+        <div className="flex items-center justify-around px-1 py-1.5 max-w-lg mx-auto">
+          {[
+            { to: "/home",          icon: Home,         label: "Home" },
+            { to: "/explore",       icon: Compass,      label: "Explore" },
+            { to: "/create",        icon: Plus,         label: "Create", special: true },
+            { to: "/notifications", icon: Bell,         label: "Alerts" },
+            { to: "/profile",       icon: User,         label: "Profile" },
+          ].map(({ to, icon: Icon, label, special }) => (
+            <NavLink key={to} to={to} className={({ isActive }) =>
+              `relative flex flex-col items-center justify-center gap-0.5 w-14 h-14 rounded-xl transition-all
+               ${special ? "bg-primary text-black shadow-lg shadow-primary/30" : ""}
+               ${!special && isActive ? "text-primary" : !special ? "text-muted-foreground" : ""}`
+            }>
+              {special ? (
+                <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center">
+                  <Icon size={20} className="text-black" />
+                </div>
+              ) : (
+                <Icon size={20} />
+              )}
+              <span className="text-[8px] font-mono tracking-wider leading-none">{label}</span>
+            </NavLink>
+          ))}
+        </div>
       </nav>
     </div>
   );

@@ -323,7 +323,7 @@ export default function CassieDigitalGuide() {
   };
 
   return (
-    <div className="fixed bottom-20 right-4 z-50 md:bottom-8 md:right-6 flex flex-col items-end gap-3">
+    <div className="fixed bottom-20 right-2 z-50 md:bottom-8 md:right-6 flex flex-col items-end gap-3 max-w-[calc(100vw-16px)]">
       {/* Guidance Cards Stack */}
       <AnimatePresence>
         {isOpen && activeGuidance.length > 0 && (
@@ -331,7 +331,7 @@ export default function CassieDigitalGuide() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            className="w-72 space-y-3 mb-2"
+            className="w-64 sm:w-72 space-y-3 mb-2"
           >
             {activeGuidance.map((guidance) => (
               <GuidanceCard

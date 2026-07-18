@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { Check, Palette, Sparkles, Moon, Sun, Leaf, Flower2, Star } from "lucide-react";
+import { Check, Palette, Sparkles, Moon, Sun, Leaf, Flower2 } from "lucide-react";
 import { GlassCard } from "@/components/GlassCard";
 import { BackgroundStars, FloatingOrbs } from "@/components/BackgroundElements";
 import { useAuth } from "@/contexts/AuthContext";
@@ -56,10 +55,6 @@ export default function ThemeSelector() {
   const { profile, updateTheme } = useAuth();
   const currentTheme = profile?.theme || localStorage.getItem('theme') || 'cosmic';
 
-  const applyTheme = (themeId: string) => {
-    updateTheme(themeId);
-  };
-
   return (
     <div className="min-h-screen cosmic-bg overflow-hidden">
       <BackgroundStars />
@@ -84,7 +79,7 @@ export default function ThemeSelector() {
                   isActive ? 'ring-2 ring-cosmic-gold/50 border-cosmic-gold/40' : ''
                 }`}
                 glow={isActive}
-                onClick={() => applyTheme(theme.id)}
+                onClick={() => updateTheme(theme.id)}
               >
                 <div className="flex items-start justify-between mb-4">
                   <div className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${theme.preview} flex items-center justify-center`}>

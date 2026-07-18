@@ -7,15 +7,13 @@ import { toast } from "sonner";
 interface ProfileForm {
   display_name: string;
   bio: string;
-  website: string;
 }
 
 export default function ProfileSettings() {
-  const { profile, refreshProfile } = useAuth();
+  const { profile, refreshProfile, updateTheme } = useAuth();
   const [form, setForm] = useState<ProfileForm>({
     display_name: "",
     bio: "",
-    website: "",
   });
   const [busy, setBusy] = useState(false);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
@@ -28,7 +26,6 @@ export default function ProfileSettings() {
     setForm({
       display_name: profile.display_name ?? "",
       bio: profile.bio ?? "",
-      website: profile.website ?? "",
     });
   }, [profile]);
 
@@ -46,24 +43,13 @@ export default function ProfileSettings() {
   const save = useCallback(async (): Promise<void> => {
     if (!profile) return;
 
-    // Minimal validation (avoid runtime/DB errors if website is malformed)
-    const website = form.website.trim();
-    if (website) {
-      try {
-        new URL(website);
-      } catch {
-        toast.error("Website must be a valid URL (e.g. https://your-site.com).");
-        return;
-      }
-    }
-
     setBusy(true);
     try {
       const { error } = await supabase
         .from("profiles")
         .update({
-          ...form,
-          website: website || null,
+          display_name: form.display_name.trim() || null,
+          bio: form.bio.trim() || null,
         })
         .eq("user_id", profile.user_id);
 
@@ -243,46 +229,31 @@ export default function ProfileSettings() {
   }, []);
 
   const themes = [
-    { value: "cosmic", label: "Cosmic (Default)" },
-    { value: "ocean", label: "Ocean Depths" },
-    { value: "forest", label: "Enchanted Forest" },
-    { value: "sunset", label: "Golden Sunset" },
-    { value: "midnight", label: "Midnight Galaxy" },
-    { value: "aurora", label: "Aurora Borealis" },
+    { value: "cosmic", label: "Cosmic" },
+    { value: "dark", label: "Dark" },
+    { value: "light", label: "Light" },
+    { value: "aurora", label: "Aurora" },
+    { value: "sakura", label: "Sakura" },
   ];
-
-  const handleThemeChange = useCallback(async (theme: string) => {
-    if (!profile) return;
-    try {
-      const { error } = await supabase
-        .from("profiles")
-        .update({ theme })
-        .eq("user_id", profile.user_id);
-      if (error) throw error;
-      await refreshProfile();
-      toast.success("Theme updated!");
-    } catch {
-      toast.error("Failed to update theme.");
-    }
-  }, [profile, refreshProfile]);
 
   return (
     <div className="max-w-lg mx-auto px-4 py-6">
-      <h1 className="text-xl font-bold mb-6 text-foreground">Edit Profile</h1>
-      <div className="post-card p-5 space-y-4">
-        {/* Avatar preview */}
-        <div className="flex items-center gap-4 mb-2">
-          <div className="w-16 h-16 rounded-full bg-primary/20 overflow-hidden border-2 border-primary/30">
+      <h1 className="text-xl font-bold mb-6 text-foreground">Profile Settings</h1>
+      <div className="post-card p-5 space-y-5">
+
+        {/* ── Avatar + Username row ── */}
+        <div className="flex items-center gap-5 pb-5 border-b border-border/30">
+          <div className="w-20 h-20 rounded-full bg-primary/20 overflow-hidden border-2 border-primary/30 shrink-0">
             {profile?.avatar_url
               ? <img src={profile.avatar_url} className="w-full h-full object-cover" alt="Your avatar" />
-              : <div className="w-full h-full flex items-center justify-center text-primary text-2xl font-bold">
+              : <div className="w-full h-full flex items-center justify-center text-primary text-3xl font-bold">
                   {profile?.username?.[0]?.toUpperCase()}
                 </div>
             }
           </div>
-          <div>
-            <p className="font-semibold text-foreground">@{profile?.username}</p>
-            <div className="flex items-center gap-2 mt-1">
+          <div className="flex-1 min-w-0">
+            <p className="font-semibold text-foreground text-lg truncate">@{profile?.username}</p>
+            <div className="flex items-center gap-3 mt-2">
               <label className="text-xs text-primary cursor-pointer hover:underline flex items-center gap-1 opacity-80 hover:opacity-100 transition-opacity">
                 {busy ? <Loader2 size={12} className="animate-spin" /> : <Upload size={12} />}
                 {busy ? "Uploading..." : "Change Photo"}
@@ -308,7 +279,7 @@ export default function ProfileSettings() {
           </div>
         </div>
 
-        {/* Display name */}
+        {/* ── Display Name ── */}
         <div className="space-y-1.5">
           <label className="text-sm font-medium text-foreground" htmlFor="display_name">Display Name</label>
           <input
@@ -320,7 +291,7 @@ export default function ProfileSettings() {
           />
         </div>
 
-        {/* Bio */}
+        {/* ── Bio ── */}
         <div className="space-y-1.5">
           <label className="text-sm font-medium text-foreground" htmlFor="bio">Bio</label>
           <textarea
@@ -333,27 +304,14 @@ export default function ProfileSettings() {
           />
         </div>
 
-        {/* Website */}
-        <div className="space-y-1.5">
-          <label className="text-sm font-medium text-foreground" htmlFor="website">Website</label>
-          <input
-            id="website"
-            type="url"
-            value={form.website}
-            onChange={e => setField("website", e.target.value)}
-            placeholder="https://your-site.com"
-            className="w-full px-4 py-2.5 rounded-xl bg-muted border border-border/50 text-sm text-foreground placeholder:text-muted-foreground caret-primary focus:outline-none focus:border-primary/50 transition-colors"
-          />
-        </div>
-
-        {/* Theme */}
-        <div className="space-y-1.5">
+        {/* ── Theme ── */}
+        <div className="space-y-1.5 pb-5 border-b border-border/30">
           <label className="text-sm font-medium flex items-center gap-2 text-foreground">
             <Palette size={14} /> Theme
           </label>
           <select
             value={profile?.theme || "cosmic"}
-            onChange={e => handleThemeChange(e.target.value)}
+            onChange={e => updateTheme(e.target.value)}
             className="w-full px-4 py-2.5 rounded-xl bg-muted border border-border/50 text-sm text-foreground focus:outline-none focus:border-primary/50 transition-colors"
           >
             {themes.map(t => (
@@ -364,10 +322,11 @@ export default function ProfileSettings() {
           </select>
         </div>
 
+        {/* ── Save ── */}
         <button
           onClick={save}
           disabled={busy}
-          className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-background font-semibold text-sm hover:bg-primary/90 disabled:opacity-60 transition-colors"
+          className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-primary text-background font-semibold text-sm hover:bg-primary/90 disabled:opacity-60 transition-colors"
         >
           <Save size={16} /> {busy ? "Saving…" : "Save Changes"}
         </button>
