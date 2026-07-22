@@ -68,8 +68,6 @@ function ProfileCreationCard({ creation, onLike, isLiked }: {
   onLike: () => void; 
   isLiked: boolean;
 }) {
-  const [isHovered, setIsHovered] = useState(false);
-  
   return (
     <GlassCard 
       className="p-4 transition-all duration-300 group"
@@ -234,19 +232,7 @@ export default function Profile() {
     }
   };
 
-  // Show loading state
-  if (!profileUser && !creationsLoading) {
-    return (
-      <div className="min-h-screen cosmic-bg flex items-center justify-center">
-        <div className="relative">
-          <div className="w-16 h-16 rounded-2xl glass-morphism flex items-center justify-center">
-            <div className="w-8 h-8 border-2 border-cosmic-gold border-t-transparent rounded-full animate-spin" />
-          </div>
-        </div>
-      </div>
-    );
-  }
-
+  // Show spinner while profile is loading
   if (!profileUser) {
     return (
       <div className="min-h-screen cosmic-bg flex items-center justify-center">

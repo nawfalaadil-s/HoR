@@ -56,6 +56,7 @@ const CassiesLibrary = lazy(() => import("./pages/locations/CassiesLibrary"));
 const QuestGrounds = lazy(() => import("./pages/locations/QuestGrounds"));
 const CelebrationSquare = lazy(() => import("./pages/locations/CelebrationSquare"));
 const ProfileSettings = lazy(() => import("./pages/ProfileSettings"));
+const AccessibilitySettingsPage = lazy(() => import("./pages/AccessibilitySettings"));
 const MusicPage = lazy(() => import("./pages/MusicPage"));
 
 const queryClient = new QueryClient();
@@ -227,16 +228,16 @@ const App = () => {
           <LanguageProvider>
             <HappinessProvider>
               <ThemeSync />
-            <Toaster />
-            <Sonner />
-            <BrowserRouter
-              future={{
-                v7_startTransition: true,
-                v7_relativeSplatPath: true,
-              }}
-            >
-              <RouteMetadata />
-              <Suspense fallback={<PageLoader />}>
+              <Toaster />
+              <Sonner />
+              <BrowserRouter
+                future={{
+                  v7_startTransition: true,
+                  v7_relativeSplatPath: true,
+                }}
+              >
+                <RouteMetadata />
+                <Suspense fallback={<PageLoader />}>
                 <Routes>
                   <Route path="/" element={<LandingRoute />} />
                   <Route path="/landing" element={<Index />} />
@@ -301,7 +302,7 @@ const App = () => {
                   <Route path="/language" element={<UserRoute section="language" />} />
                   <Route path="/privacy" element={<UserRoute section="privacy" />} />
                   <Route path="/security" element={<UserRoute section="security" />} />
-                  <Route path="/accessibility" element={<UserRoute section="accessibility" />} />
+                  <Route path="/accessibility" element={<ProtectedLayoutPage><AccessibilitySettingsPage /></ProtectedLayoutPage>} />
                   <Route path="/theme" element={<ProtectedLayoutPage><ThemeSelector /></ProtectedLayoutPage>} />
                   <Route path="/search" element={<ProtectedLayoutPage><SearchResults /></ProtectedLayoutPage>} />
                   <Route path="/help" element={<HybridInfoRoute section="help" />} />
@@ -311,9 +312,9 @@ const App = () => {
                   <Route path="/about" element={<HybridInfoRoute section="about" />} />
                   <Route path="*" element={<NotFound />} />
                 </Routes>
-              </Suspense>
-              <CassieDigitalGuide />
-            </BrowserRouter>
+                </Suspense>
+                <CassieDigitalGuide />
+              </BrowserRouter>
             </HappinessProvider>
           </LanguageProvider>
         </AuthProvider>

@@ -32,32 +32,42 @@
 
 /* ── Fix invisible form text ── */
 input, textarea, select {
-  color: #F7F4EF !important;
-  caret-color: #E8DCC4 !important;
+  color: hsl(var(--foreground));
+  caret-color: hsl(var(--primary));
 }
-input::placeholder, textarea::placeholder, select::placeholder {
-  color: rgba(247, 244, 239, 0.3) !important;
+input::placeholder, textarea::placeholder {
+  color: hsl(var(--muted-foreground));
+  opacity: 0.7;
 }
 input:disabled, textarea:disabled, select:disabled {
-  color: rgba(247, 244, 239, 0.3) !important;
-  -webkit-text-fill-color: rgba(247, 244, 239, 0.3) !important;
-  opacity: 0.6;
+  opacity: 0.5;
 }
 
 /* ── Prevent autofill override (Chrome dark mode fix) ── */
-input:-webkit-autofill,
-input:-webkit-autofill:hover,
-input:-webkit-autofill:focus,
-textarea:-webkit-autofill,
-textarea:-webkit-autofill:hover,
-textarea:-webkit-autofill:focus,
-select:-webkit-autofill,
-select:-webkit-autofill:hover,
-select:-webkit-autofill:focus {
+:root:not(.light) input:-webkit-autofill,
+:root:not(.light) input:-webkit-autofill:hover,
+:root:not(.light) input:-webkit-autofill:focus,
+:root:not(.light) textarea:-webkit-autofill,
+:root:not(.light) textarea:-webkit-autofill:hover,
+:root:not(.light) textarea:-webkit-autofill:focus,
+:root:not(.light) select:-webkit-autofill,
+:root:not(.light) select:-webkit-autofill:hover,
+:root:not(.light) select:-webkit-autofill:focus {
   -webkit-text-fill-color: #F7F4EF !important;
   -webkit-box-shadow: 0 0 0px 1000px #1a1b1e inset !important;
   caret-color: #E8DCC4 !important;
   color: #F7F4EF !important;
+}
+
+/* Light theme autofill fix */
+.light input:-webkit-autofill,
+.light input:-webkit-autofill:hover,
+.light input:-webkit-autofill:focus,
+.light textarea:-webkit-autofill,
+.light select:-webkit-autofill {
+  -webkit-text-fill-color: #0B0C10 !important;
+  -webkit-box-shadow: 0 0 0px 1000px #F7F4EF inset !important;
+  caret-color: #C97A63 !important;
 }
 
 /* Cosmic Theme - Base Resets */
