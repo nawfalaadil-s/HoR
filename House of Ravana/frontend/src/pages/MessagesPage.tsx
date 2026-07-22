@@ -84,7 +84,7 @@ function ConversationItem({
           {otherParticipant?.display_name || otherParticipant?.username || 'User'}
         </p>
         <p className="text-cosmic-text/40 text-[10px] font-mono">
-          {conversation?.updated_at ? formatRelativeTime(conversation.updated_at) : 'New conversation'}
+          {conversation?.conversations?.updated_at ? formatRelativeTime(conversation.conversations.updated_at) : 'New conversation'}
         </p>
       </div>
       {isOnline && (
@@ -106,12 +106,12 @@ function MessageBubble({ message, isOwn }: { message: Message; isOwn: boolean })
     >
       {!isOwn && (
         <div className="w-8 h-8 rounded-full overflow-hidden shrink-0 mt-1 border border-cosmic-gold/20">
-          {message.profiles?.avatar_url ? (
-            <img src={message.profiles.avatar_url} className="w-full h-full object-cover" alt="" />
+          {message.sender?.avatar_url ? (
+            <img src={message.sender.avatar_url} className="w-full h-full object-cover" alt="" />
           ) : (
             <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-cosmic-terracotta/20 to-cosmic-gold/20">
               <span className="text-xs font-bold text-cosmic-gold">
-                {message.profiles?.username?.[0]?.toUpperCase() || '?'}
+                {message.sender?.username?.[0]?.toUpperCase() || '?'}
               </span>
             </div>
           )}
@@ -183,7 +183,7 @@ export default function MessagesPage() {
       if (!activeConv) return [];
       const { data, error } = await supabase
         .from("messages")
-        .select("*, profiles(username, avatar_url, display_name)")
+        .select("*, sender:profiles!sender_id(username, avatar_url, display_name)")
         .eq("conversation_id", activeConv)
         .order("created_at", { ascending: true });
       if (error) throw error;
@@ -202,13 +202,13 @@ export default function MessagesPage() {
         try {
           const { data, error } = await supabase
             .from("conversation_participants")
-            .select("user_id, profiles(*)")
+            .select("user_id, profile:profiles!user_id(*)")
             .eq("conversation_id", conv.conversation_id)
             .neq("user_id", user.id)
             .maybeSingle();
           
-          if (!error && data?.profiles) {
-            participants[conv.conversation_id] = data.profiles as unknown as Profile;
+          if (!error && data?.profile) {
+            participants[conv.conversation_id] = data.profile as unknown as Profile;
           }
         } catch (err) {
           console.error("Error fetching participant:", err);
@@ -239,10 +239,10 @@ export default function MessagesPage() {
     const markAsRead = async () => {
       if (!activeConv || !user?.id) return;
       await supabase
-        .from("messages")
-        .update({ read: true })
+        .from("conversation_participants")
+        .update({ last_read_at: new Date().toISOString() })
         .eq("conversation_id", activeConv)
-        .neq("sender_id", user.id);
+        .eq("user_id", user.id);
     };
     markAsRead();
   }, [activeConv, user?.id]);

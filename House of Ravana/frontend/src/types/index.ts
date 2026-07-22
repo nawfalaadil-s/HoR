@@ -72,6 +72,7 @@ export interface Message {
   created_at:      string;
   updated_at:      string;
   profiles?: Pick<Profile, "username" | "avatar_url">;
+  sender?: Pick<Profile, "username" | "avatar_url" | "display_name">;
 }
 
 export interface Conversation {
