@@ -7,6 +7,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { HappinessProvider } from "@/contexts/HappinessContext";
+import { GuildProvider } from "@/contexts/GuildContext";
 import { AdminRoute, ProtectedRoute } from "@/components/ProtectedRoute";
 import RouteMetadata from "@/components/RouteMetadata";
 import DashboardLayout from "@/components/DashboardLayout";
@@ -262,9 +263,9 @@ const App = () => {
                   <Route path="/journey" element={<ProtectedLayoutPage><LivingJourney /></ProtectedLayoutPage>} />
                   <Route path="/relationships" element={<ProtectedLayoutPage><Relationships /></ProtectedLayoutPage>} />
                   <Route path="/creations" element={<ProtectedLayoutPage><Creations /></ProtectedLayoutPage>} />
-                  <Route path="/kingdom" element={<ProtectedLayoutPage><Kingdom /></ProtectedLayoutPage>} />
-                  <Route path="/guilds" element={<ProtectedLayoutPage><GuildsPage /></ProtectedLayoutPage>} />
-                  <Route path="/guilds/:slug" element={<ProtectedLayoutPage><GuildDetailPage /></ProtectedLayoutPage>} />
+<Route path="/kingdom" element={<ProtectedLayoutPage><Kingdom /></ProtectedLayoutPage>} />
+                  <Route path="/guilds" element={<GuildProvider><ProtectedLayoutPage><GuildsPage /></ProtectedLayoutPage></GuildProvider>} />
+                  <Route path="/guilds/:slug" element={<GuildProvider><ProtectedLayoutPage><GuildDetailPage /></ProtectedLayoutPage></GuildProvider>} />
                   <Route path="/kingdom/sanctuary-gate" element={<ProtectedLayoutPage><SanctuaryGate /></ProtectedLayoutPage>} />
                   <Route path="/kingdom/great-hall" element={<ProtectedLayoutPage><GreatHall /></ProtectedLayoutPage>} />
                   <Route path="/kingdom/guild-district" element={<ProtectedLayoutPage><GuildDistrict /></ProtectedLayoutPage>} />

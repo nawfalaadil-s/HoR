@@ -6,6 +6,7 @@ import type { FeedFilter } from "@/hooks";
 import { formatRelativeTime } from "@/lib/utils";
 import { Heart, MessageCircle, Bookmark, Image, Send, Flag, AlertTriangle, Sparkles, Star, RefreshCw, Compass, Target, Lightbulb } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 import ReportModal from "@/components/ReportModal";
 import { MotionWrapper } from "@/components/MotionWrapper";
 import type { Post } from "@/types";
@@ -267,9 +268,9 @@ const CreationCard = memo(function CreationCard({ post }: { post: Post }) {
             <Heart size={16} className={liked ? "fill-current" : ""} />
             <span>{post.likes_count}</span>
           </button>
-          <button 
+<button 
             aria-label="Comments"
-            onClick={() => navigate(`/post/${post.id}`)}
+            onClick={() => toast.info("Comments coming soon!")}
             className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm text-cosmic-text/40 hover:text-cosmic-gold hover:bg-cosmic-gold/10 transition-all duration-300">
             <MessageCircle size={16} />
             <span>{post.comments_count}</span>

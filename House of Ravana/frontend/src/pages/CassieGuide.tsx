@@ -71,8 +71,8 @@ function CassieMessageBubble({ message }: { message: CassieMessage }) {
 
   const handleSuggestionClick = (suggestion: string) => {
     // Parse suggestion and navigate accordingly
-    if (suggestion.includes("quest")) {
-      navigate("/quests");
+if (suggestion.includes("quest")) {
+      navigate("/kingdom/quest-grounds");
     } else if (suggestion.includes("guild")) {
       navigate("/groups");
     } else if (suggestion.includes("collaborat")) {
