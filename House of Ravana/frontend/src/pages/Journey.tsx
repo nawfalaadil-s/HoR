@@ -187,8 +187,8 @@ export default function Journey() {
   const { data: dashboard } = useLivingDashboard();
   const { data: profile } = useProfile(user?.id);
   
-  const summary = useUserSummary(dashboard);
-  const dailyPurpose = useDailyPurpose(dashboard);
+  const summary = useUserSummary(dashboard?.dashboard);
+  const dailyPurpose = useDailyPurpose(dashboard?.dashboard);
 
   return (
     <MotionWrapper>

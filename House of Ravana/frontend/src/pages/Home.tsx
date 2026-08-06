@@ -360,7 +360,7 @@ const CreateCreation = memo(function CreateCreation() {
 function DailyPurposeBanner() {
   const { user } = useAuth();
   const { data: dashboard } = useLivingDashboard();
-  const dailyPurpose = useDailyPurpose(dashboard);
+  const dailyPurpose = useDailyPurpose(dashboard?.dashboard);
 
   if (!dailyPurpose || !user) return null;
 
@@ -388,7 +388,7 @@ function DailyPurposeBanner() {
 function RecommendationsBar() {
   const { user } = useAuth();
   const { data: dashboard } = useLivingDashboard();
-  const recommendations = useRecommendations(dashboard);
+  const recommendations = useRecommendations(dashboard?.dashboard);
 
   if (!recommendations || recommendations.length === 0 || !user) return null;
 

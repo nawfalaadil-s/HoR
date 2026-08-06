@@ -242,10 +242,11 @@ export default function AdminLogin() {
 
                 <form onSubmit={handle} className="space-y-5">
                   <div className="group">
-                    <label className="block font-mono text-[10px] tracking-wider text-cosmic-gold uppercase mb-2 transition-all group-focus-within:text-cosmic-terracotta">
+                    <label htmlFor="admin-email" className="block font-mono text-[10px] tracking-wider text-cosmic-gold uppercase mb-2 transition-all group-focus-within:text-cosmic-terracotta">
                       Editor Email
                     </label>
                     <input 
+                      id="admin-email"
                       type="email" 
                       placeholder="editor@houseofravana.app" 
                       value={email}
@@ -256,11 +257,12 @@ export default function AdminLogin() {
                   </div>
                   
                   <div className="group">
-                    <label className="block font-mono text-[10px] tracking-wider text-cosmic-gold uppercase mb-2 transition-all group-focus-within:text-cosmic-terracotta">
+                    <label htmlFor="admin-password" className="block font-mono text-[10px] tracking-wider text-cosmic-gold uppercase mb-2 transition-all group-focus-within:text-cosmic-terracotta">
                       Secret Code (Password)
                     </label>
                     <div className="relative">
                       <input 
+                        id="admin-password"
                         type={showPassword ? "text" : "password"} 
                         placeholder="••••••••" 
                         value={password}
@@ -272,9 +274,10 @@ export default function AdminLogin() {
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
+                        aria-label={showPassword ? "Hide password" : "Show password"}
                         className="absolute right-3 top-1/2 -translate-y-1/2 text-cosmic-text/40 hover:text-cosmic-gold transition-colors"
                       >
-                        {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                        {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
                       </button>
                     </div>
                     <div className="flex justify-end mt-2">

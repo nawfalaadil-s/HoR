@@ -85,7 +85,7 @@ function MilestoneCard({ milestone }: { milestone: { id: string; title: string; 
 
 export default function Relationships() {
   const { data: dashboard } = useLivingDashboard();
-  const relationshipUpdates = useRelationshipUpdates(dashboard);
+  const relationshipUpdates = useRelationshipUpdates(dashboard?.dashboard);
 
   return (
     <MotionWrapper>

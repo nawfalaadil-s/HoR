@@ -453,7 +453,7 @@ export default function JourneyPage() {
             <MilestoneCard 
               icon={Users}
               label="Allies Made"
-              value={profileUser.friends_count || 0}
+              value={(profileUser as any).friends_count || 0}
               description="Meaningful connections"
             />
             <MilestoneCard 

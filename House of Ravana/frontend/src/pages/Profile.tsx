@@ -109,7 +109,7 @@ function ProfileCreationCard({ creation, onLike, isLiked }: {
 }
 
 // ─── Stat Card Component ─────────────────────────────────────────────────────
-function StatCard({ label, value, onClick, icon: Icon }: { label: string; value: number; onClick?: () => void; icon?: React.ComponentType<{ size?: number; className?: string }> }) {
+function StatCard({ label, value, onClick, icon: Icon }: { label: string; value: number; onClick?: () => void; icon?: React.ComponentType<any> }) {
   const [isHovered, setIsHovered] = useState(false);
   
   return (
@@ -128,7 +128,7 @@ function StatCard({ label, value, onClick, icon: Icon }: { label: string; value:
 }
 
 // ─── Badge Component ─────────────────────────────────────────────────────────
-function Badge({ icon: Icon, label, color, glow }: { icon: React.ComponentType<{ size?: number; className?: string }>; label: string; color: string; glow?: boolean }) {
+function Badge({ icon: Icon, label, color, glow }: { icon: React.ComponentType<any>; label: string; color: string; glow?: boolean }) {
   return (
     <div className={`flex items-center gap-1.5 px-2 py-1 rounded-full ${color} ${glow ? 'animate-pulse-glow' : ''}`}>
       <Icon size={10} />

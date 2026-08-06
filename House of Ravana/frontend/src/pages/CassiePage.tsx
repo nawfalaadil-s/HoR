@@ -46,7 +46,7 @@ function CassieMemoriesSection({ memories }: { memories: any[] }) {
 export default function CassiePage() {
   const { user } = useAuth();
   const { data: dashboard } = useLivingDashboard();
-  const memories = useCassieMemories(dashboard);
+  const memories = useCassieMemories(dashboard?.dashboard);
 
   return (
     <MotionWrapper>

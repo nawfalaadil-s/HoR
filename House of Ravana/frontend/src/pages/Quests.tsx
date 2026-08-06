@@ -7,6 +7,7 @@ import { useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useUserQuests, useCompleteQuest, useQuestStatusColor, useDifficultyColor, useTimeRemaining } from "@/hooks/useLivingEngine";
 import { useGenerateQuest } from "@/hooks/useLivingEngine";
+import type { QuestStatus } from "@/types/living-engine";
 import { 
   Trophy, 
   Sparkles, 
@@ -33,7 +34,7 @@ type QuestSummary = {
 };
 
 function QuestCard({ quest, onComplete }: { quest: QuestSummary; onComplete: () => void }) {
-  const statusColor = useQuestStatusColor(quest.status);
+  const statusColor = useQuestStatusColor(quest.status as QuestStatus);
   const difficultyColor = useDifficultyColor(quest.difficulty);
   const timeRemaining = useTimeRemaining(quest.expires_at);
 

@@ -227,8 +227,8 @@ export default function KingdomConsole() {
   const queryClient = useQueryClient();
   
   const { data: dashboard } = useLivingDashboard();
-  const kingdomChanges = useKingdomChanges(dashboard);
-  const recommendations = useRecommendations(dashboard);
+  const kingdomChanges = useKingdomChanges(dashboard?.dashboard);
+  const recommendations = useRecommendations(dashboard?.dashboard);
 
   const { data: evolutionStatus } = useQuery({
     queryKey: ['evolution-status'],

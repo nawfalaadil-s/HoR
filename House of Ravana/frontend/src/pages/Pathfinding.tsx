@@ -169,8 +169,8 @@ function QuestOpportunities({ recommendations }: { recommendations: Array<{ type
 
 export default function Pathfinding() {
   const { data: dashboard } = useLivingDashboard();
-  const summary = useUserSummary(dashboard);
-  const recommendations = useRecommendations(dashboard);
+  const summary = useUserSummary(dashboard?.dashboard);
+  const recommendations = useRecommendations(dashboard?.dashboard);
 
   return (
     <MotionWrapper>
