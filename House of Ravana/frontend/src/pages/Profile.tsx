@@ -84,7 +84,7 @@ function ProfileCreationCard({ creation, onLike, isLiked }: {
         </button>
       </div>
       
-      <p className={`text-cosmic-text/80 text-sm leading-relaxed mb-3 transition-all duration-300 ${isHovered ? 'text-cosmic-text' : ''}`}>
+      <p className="text-cosmic-text/80 text-sm leading-relaxed mb-3 transition-all duration-300 group-hover:text-cosmic-text">
         {creation.content}
       </p>
       
