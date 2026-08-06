@@ -26,6 +26,7 @@ function NavItem({ to, icon: Icon, label }: { to: string; icon: ElementType; lab
   return (
     <NavLink
       to={to}
+      aria-label={label}
       className={({ isActive }) =>
         `flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-150 group
          ${isActive
@@ -34,7 +35,7 @@ function NavItem({ to, icon: Icon, label }: { to: string; icon: ElementType; lab
          }`
       }
     >
-      <Icon size={20} className="flex-shrink-0" />
+      <Icon size={20} className="flex-shrink-0" aria-hidden="true" />
       <span className="text-sm font-medium hidden lg:block">{label}</span>
     </NavLink>
   );
@@ -47,7 +48,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-background flex overflow-x-hidden">
       {/* ── Desktop Sidebar ── */}
-      <aside className="hidden md:flex flex-col w-16 lg:w-60 min-h-screen border-r border-border/50 px-2 py-4 gap-1 sticky top-0 h-screen overflow-y-auto shrink-0">
+      <aside aria-label="Main sidebar" className="hidden md:flex flex-col w-16 lg:w-60 min-h-screen border-r border-border/50 px-2 py-4 gap-1 sticky top-0 h-screen overflow-y-auto shrink-0">
         {/* Logo */}
         <div className="flex items-center gap-2 px-3 py-2 mb-4">
           <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-black font-bold text-sm">H</div>
@@ -55,7 +56,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         </div>
 
         {/* Nav items */}
-        <nav className="flex flex-col gap-0.5 flex-1">
+        <nav aria-label="Primary navigation" className="flex flex-col gap-0.5 flex-1">
           {NAV.map((item) => (
             <NavItem key={item.to} {...item} />
           ))}
@@ -88,9 +89,9 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           <button
             onClick={(e) => { e.stopPropagation(); signOut(); }}
             className="ml-auto hidden lg:flex p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground"
-            title="Sign out"
+            aria-label="Sign out"
           >
-            <LogOut size={14} />
+            <LogOut size={14} aria-hidden="true" />
           </button>
         </div>
       </aside>
@@ -101,7 +102,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       </main>
 
       {/* ── Mobile Bottom Nav ── */}
-      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-background/95 backdrop-blur border-t border-border/50 safe-area-pb">
+      <nav aria-label="Mobile navigation" className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-background/95 backdrop-blur border-t border-border/50 safe-area-pb">
         <div className="flex items-center justify-around px-1 py-1.5 max-w-lg mx-auto">
           {[
             { to: "/home",          icon: Home,         label: "Home" },

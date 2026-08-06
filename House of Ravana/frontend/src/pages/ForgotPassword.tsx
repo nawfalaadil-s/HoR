@@ -86,12 +86,13 @@ export function ForgotPassword() {
             {/* Form */}
             <form onSubmit={handleResetPassword} className="space-y-5">
               <div>
-                <label className="block font-mono text-[10px] tracking-wider text-cosmic-gold uppercase mb-2">
+                <label htmlFor="forgot-email" className="block font-mono text-[10px] tracking-wider text-cosmic-gold uppercase mb-2">
                   Email Address
                 </label>
                 <div className="relative">
-                  <Mail size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-cosmic-text/30" />
+                  <Mail size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-cosmic-text/30" aria-hidden="true" />
                   <input
+                    id="forgot-email"
                     type="email"
                     required
                     value={email}

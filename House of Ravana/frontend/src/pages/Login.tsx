@@ -502,12 +502,13 @@ export default function Login() {
                 <form onSubmit={handle} className="space-y-4 sm:space-y-5">
                   {mode === "signup" && (
                     <div>
-                      <label className="block font-mono text-[10px] tracking-wider text-cosmic-gold uppercase mb-2">
+                      <label htmlFor="signup-username" className="block font-mono text-[10px] tracking-wider text-cosmic-gold uppercase mb-2">
                         Username
                       </label>
                       <div className="relative">
-                        <User size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-cosmic-text/30" />
+                        <User size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-cosmic-text/30" aria-hidden="true" />
                         <input
+                          id="signup-username"
                           type="text"
                           value={username}
                           onChange={handleUsernameChange}
@@ -530,12 +531,13 @@ export default function Login() {
                   )}
 
                   <div>
-                    <label className="block font-mono text-[10px] tracking-wider text-cosmic-gold uppercase mb-2">
+                    <label htmlFor="login-email" className="block font-mono text-[10px] tracking-wider text-cosmic-gold uppercase mb-2">
                       Email
                     </label>
                     <div className="relative">
-                      <Mail size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-cosmic-text/30" />
+                      <Mail size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-cosmic-text/30" aria-hidden="true" />
                       <input
+                        id="login-email"
                         type="email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
@@ -548,12 +550,13 @@ export default function Login() {
 
                   {mode !== "forgot" && (
                     <div>
-                      <label className="block font-mono text-[10px] tracking-wider text-cosmic-gold uppercase mb-2">
+                      <label htmlFor="login-password" className="block font-mono text-[10px] tracking-wider text-cosmic-gold uppercase mb-2">
                         Password
                       </label>
                       <div className="relative">
-                        <Lock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-cosmic-text/30" />
+                        <Lock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-cosmic-text/30" aria-hidden="true" />
                         <input
+                          id="login-password"
                           type={showPw ? "text" : "password"}
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
@@ -565,9 +568,10 @@ export default function Login() {
                         <button
                           type="button"
                           onClick={() => setShowPw(!showPw)}
+                          aria-label={showPw ? "Hide password" : "Show password"}
                           className="absolute right-3 top-1/2 -translate-y-1/2 text-cosmic-text/40 hover:text-cosmic-gold transition-colors"
                         >
-                          {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
+                          {showPw ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
                         </button>
                       </div>
                     </div>
