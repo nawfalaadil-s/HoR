@@ -94,7 +94,7 @@ function generateGuidance(user: any, activityLevel: number, connections: number)
       message: "I found some quests that match your interests. They're perfect for your current level and could help you grow quickly.",
       icon: Trophy,
       color: "from-yellow-400 to-amber-300",
-      action: { label: "View Quests", path: "/quests" },
+action: { label: "View Quests", path: "/kingdom/quest-grounds" },
       priority: 8,
       expiresAt: new Date(now.getTime() + 90 * 60 * 1000),
     });
@@ -124,7 +124,7 @@ function generateGuidance(user: any, activityLevel: number, connections: number)
       message: "You've been incredibly productive! Remember, even the mightiest heroes need rest. Your sanctuary will be here when you return.",
       icon: Coffee,
       color: "from-green-400 to-emerald-300",
-      action: { label: "Take a Break", path: "/sanctuary-gate" },
+action: { label: "Take a Break", path: "/kingdom/sanctuary-gate" },
       priority: 10,
       expiresAt: new Date(now.getTime() + 30 * 60 * 1000),
     });
@@ -355,7 +355,7 @@ export default function CassieDigitalGuide() {
             className="space-y-2 mb-2"
           >
             <button
-              onClick={() => navigate("/quests")}
+onClick={() => navigate("/kingdom/quest-grounds")}
               className="flex items-center gap-2 px-4 py-2 rounded-full bg-cosmic-space/80 backdrop-blur border border-cosmic-gold/20 text-xs text-cosmic-text/80 hover:border-cosmic-gold/40 hover:text-cosmic-gold transition-all duration-300 w-full"
             >
               <Trophy size={12} className="text-yellow-400" />

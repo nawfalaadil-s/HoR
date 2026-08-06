@@ -338,8 +338,8 @@ export default function QuestDiscoverySystem() {
     }
   }, [unifiedData]);
 
-  const handleJoinQuest = () => {
-    navigate("/quests");
+const handleJoinQuest = () => {
+    navigate("/kingdom/quest-grounds");
   };
 
   const handleDiscover = () => {

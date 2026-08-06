@@ -1,3 +1,10 @@
+// ─── Re-exports from sub-modules ──────────────────────────────────────────────
+export * from "./guilds";
+export * from "./living-engine";
+
+// Local type imports needed by interfaces defined in this file
+import type { QuestStatus, QuestObjective } from "./living-engine";
+
 // ─── Shared domain types ─────────────────────────────────────────────────────
 
 export interface Profile {
@@ -190,7 +197,6 @@ export type CreationType =
   | "journal"
   | "collaboration_request";
 
-export type QuestStatus = "active" | "completed" | "abandoned";
 export type QuestDifficulty = "easy" | "medium" | "hard" | "epic";
 
 export interface Relationship {
@@ -286,25 +292,6 @@ export interface KingdomEvent {
   created_at:  string;
 }
 
-export interface Guild {
-  id:          string;
-  name:        string;
-  description: string;
-  icon:        string | null;
-  member_count: number;
-  is_public:   boolean;
-  created_at:  string;
-}
-
-export interface GuildMembership {
-  id:         string;
-  guild_id:   string;
-  user_id:    string;
-  role:       string;
-  joined_at:  string;
-  guild?: Pick<Guild, "id" | "name" | "description" | "icon" | "member_count">;
-}
-
 // ─── Living World Types ─────────────────────────────────────────────────────────
 
 export type Season = "spring" | "summer" | "autumn" | "winter";
@@ -355,14 +342,6 @@ export interface WorldQuest {
   deadline: string;
   status: "available" | "active" | "completed" | "expired";
   created_at: string;
-}
-
-export interface QuestObjective {
-  id: string;
-  description: string;
-  type: "create" | "explore" | "connect" | "learn" | "help";
-  target: number;
-  current: number;
 }
 
 export interface QuestReward {
@@ -423,17 +402,6 @@ export interface SanctuaryElement {
   description: string;
   acquired_at: string;
   position: { x: number; y: number };
-}
-
-export interface Recommendation {
-  id: string;
-  type: "person" | "project" | "guild" | "quest" | "learning" | "collaboration";
-  title: string;
-  description: string;
-  reason: string;
-  match_score: number;
-  action_route: string;
-  metadata?: Record<string, any>;
 }
 
 export interface UserPreferences {

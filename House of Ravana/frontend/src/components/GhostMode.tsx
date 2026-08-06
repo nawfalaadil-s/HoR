@@ -193,10 +193,10 @@ export default function GhostMode() {
               </div>
 
               {/* Quick Actions */}
-              <div className="mt-6 grid grid-cols-3 gap-2">
+<div className="mt-6 grid grid-cols-3 gap-2">
                 <GlassButton
                   variant="secondary"
-                  onClick={() => navigate("/quest-grounds")}
+                  onClick={() => navigate("/kingdom/quest-grounds")}
                   className="text-xs"
                 >
                   <Target size={14} />

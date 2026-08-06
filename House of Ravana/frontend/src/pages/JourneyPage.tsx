@@ -570,7 +570,7 @@ export default function JourneyPage() {
                   <Edit3 size={12} />
                   Edit Journey
                 </GlassButton>
-                <GlassButton variant="secondary" onClick={() => navigate("/quest-grounds")}>
+<GlassButton variant="secondary" onClick={() => navigate("/kingdom/quest-grounds")}>
                   <Target size={12} />
                   View Quests
                 </GlassButton>

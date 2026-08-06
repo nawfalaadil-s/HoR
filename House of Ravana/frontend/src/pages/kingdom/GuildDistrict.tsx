@@ -232,8 +232,8 @@ function GroupQuests() {
           ))}
         </div>
 
-        <button
-          onClick={() => navigate("/quests")}
+<button
+          onClick={() => navigate("/kingdom/quest-grounds")}
           className="w-full mt-4 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-400/10 border border-blue-400/30 text-blue-300 text-xs font-orbitron tracking-wider hover:bg-blue-400/20 transition-all duration-300"
         >
           Join Group Quest

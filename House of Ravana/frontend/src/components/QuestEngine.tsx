@@ -467,7 +467,7 @@ export default function QuestEngine() {
                 {activeQuests.find(q => q.id === selectedQuest.id) ? (
                   <GlassButton
                     variant="gradient"
-                    onClick={() => navigate("/quest-grounds")}
+onClick={() => navigate("/kingdom/quest-grounds")}
                     className="flex-1"
                   >
                     <Target size={16} />
