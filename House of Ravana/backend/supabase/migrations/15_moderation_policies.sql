@@ -277,7 +277,7 @@ GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO authenticated;
 DO $$
 BEGIN
   RAISE NOTICE '';
-  RAISE NOT '═══════════════════════════════════════════════════════════════';
+  RAISE NOTICE '═══════════════════════════════════════════════════════════════';
   RAISE NOTICE 'TEST: Current User Permissions';
   RAISE NOTICE '═══════════════════════════════════════════════════════════════';
   

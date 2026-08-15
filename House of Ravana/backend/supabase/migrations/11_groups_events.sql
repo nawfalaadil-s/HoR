@@ -379,7 +379,7 @@ CREATE TRIGGER update_event_attendees_count_trigger
 
 -- Check if user is group member
 CREATE OR REPLACE FUNCTION public.is_group_member(p_group_id UUID, p_user_id UUID)
-RETURNS BOOLEAN LANGUAGE plpgsql SECURITY DEFINER AS $$
+RETURNS BOOLEAN LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 BEGIN
   RETURN EXISTS (
     SELECT 1 FROM public.group_members 
@@ -390,7 +390,7 @@ $$;
 
 -- Check if user is group admin
 CREATE OR REPLACE FUNCTION public.is_group_admin(p_group_id UUID, p_user_id UUID)
-RETURNS BOOLEAN LANGUAGE plpgsql SECURITY DEFINER AS $$
+RETURNS BOOLEAN LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 BEGIN
   RETURN EXISTS (
     SELECT 1 FROM public.group_members 
@@ -408,7 +408,7 @@ RETURNS TABLE(
   title TEXT,
   starts_at TIMESTAMPTZ,
   status TEXT
-) LANGUAGE plpgsql SECURITY DEFINER AS $$
+) LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 BEGIN
   RETURN QUERY
   SELECT e.id, e.title, e.starts_at, ea.status
