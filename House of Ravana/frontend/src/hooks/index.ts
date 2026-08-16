@@ -729,16 +729,16 @@ export function useAdminAnalytics() {
 export function useReport() {
   return useMutation({
     mutationFn: async ({
-      creationId, userId, commentId, reason, description,
+      creationId, postId, userId, commentId, reason, description,
     }: {
-      creationId?: string; userId?: string; commentId?: string;
+      creationId?: string; postId?: string; userId?: string; commentId?: string;
       reason: string; description?: string;
     }): Promise<void> => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("Not authenticated");
       const { error } = await supabase.from("reports").insert({
         reporter_id:         user.id,
-        reported_post_id:    creationId ?? null,
+        reported_post_id:    creationId ?? postId ?? null,
         reported_user_id:    userId    ?? null,
         reported_comment_id: commentId ?? null,
         reason,
@@ -823,9 +823,11 @@ export function useUnbanUser() {
 export function useRemoveCreation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ creationId, reason }: { creationId: string; reason: string }): Promise<void> => {
+    mutationFn: async ({ creationId, postId, reason }: { creationId?: string; postId?: string; reason: string }): Promise<void> => {
+      const targetId = creationId ?? postId;
+      if (!targetId) throw new Error("creationId or postId is required");
       const { error } = await supabase.rpc("remove_post", {
-        p_post_id: creationId, p_reason: reason,
+        p_post_id: targetId, p_reason: reason,
       });
       if (error) throw error;
     },

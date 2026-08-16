@@ -360,9 +360,8 @@ CREATE TABLE IF NOT EXISTS public.user_bans (
   created_at       TIMESTAMPTZ DEFAULT now()
 );
 
-CREATE INDEX IF NOT EXISTS idx_user_bans_user ON public.user_bans(user_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_user_bans_active ON public.user_bans(user_id)
-  WHERE lifted_at IS NULL AND (is_permanent = true OR expires_at > now());
+CREATE INDEX IF NOT EXISTS idx_user_bans_active
+ON public.user_bans(user_id);
 
 ALTER TABLE public.user_bans ENABLE ROW LEVEL SECURITY;
 

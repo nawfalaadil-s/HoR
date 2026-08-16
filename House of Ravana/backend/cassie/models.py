@@ -8,6 +8,23 @@ from django.contrib.auth.models import User
 import uuid
 
 
+class SupabaseIdentity(models.Model):
+    """Maps a Supabase Auth user UUID to a local Django user for ORM-backed APIs."""
+
+    supabase_user_id = models.UUIDField(unique=True, db_index=True)
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="supabase_identity")
+    email = models.EmailField(blank=True, default="")
+    metadata = models.JSONField(default=dict, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.supabase_user_id} -> {self.user.username}"
+
+
 class LivingMemory(models.Model):
     """
     Tracks significant first moments and memories in a member's journey.

@@ -65,7 +65,7 @@ BEGIN
 END $$;
 
 -- ──────────────────────────────────────────────────────────
--- 3. CREATE COMMENTS TABLE (if not exists)
+-- 3. CREATE COMMENTS TABLE (if not exists) + ADD MISSING COLUMNS
 -- ──────────────────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS public.comments (
   id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -80,6 +80,26 @@ CREATE TABLE IF NOT EXISTS public.comments (
   created_at          TIMESTAMPTZ DEFAULT now(),
   updated_at          TIMESTAMPTZ DEFAULT now()
 );
+
+-- Add moderation columns to existing comments table (created by migration 04)
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'comments' AND column_name = 'is_removed') THEN
+    ALTER TABLE public.comments ADD COLUMN is_removed BOOLEAN DEFAULT false;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'comments' AND column_name = 'removed_reason') THEN
+    ALTER TABLE public.comments ADD COLUMN removed_reason TEXT;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'comments' AND column_name = 'removed_by') THEN
+    ALTER TABLE public.comments ADD COLUMN removed_by UUID REFERENCES public.profiles(user_id);
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'comments' AND column_name = 'removed_at') THEN
+    ALTER TABLE public.comments ADD COLUMN removed_at TIMESTAMPTZ;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'comments' AND column_name = 'report_count') THEN
+    ALTER TABLE public.comments ADD COLUMN report_count INT DEFAULT 0;
+  END IF;
+END $$;
 
 CREATE INDEX IF NOT EXISTS idx_comments_post ON public.comments(post_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_comments_user ON public.comments(user_id);
@@ -172,7 +192,7 @@ CREATE TABLE IF NOT EXISTS public.user_bans (
 );
 
 CREATE INDEX IF NOT EXISTS idx_user_bans_user ON public.user_bans(user_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_user_bans_active ON public.user_bans(user_id) WHERE lifted_at IS NULL AND (is_permanent = true OR expires_at > now());
+CREATE INDEX IF NOT EXISTS idx_user_bans_active ON public.user_bans(user_id);
 
 -- ──────────────────────────────────────────────────────────
 -- 6. MODERATION AUDIT LOG
