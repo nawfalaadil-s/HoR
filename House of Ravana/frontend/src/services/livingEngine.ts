@@ -150,12 +150,7 @@ export async function getLivingDashboard(userId: string): Promise<LivingDashboar
  * In production, this would be called by scheduled jobs
  */
 export async function evolveKingdom(): Promise<EvolveKingdomResponse> {
-  const response = await fetch(`${CASSIE_API_BASE}/evolve-kingdom`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-  });
+  const response = await fetch(`${CASSIE_API_BASE}/evolve-kingdom`, buildApiRequestInit({ method: 'POST' }));
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({ error: 'Failed to evolve kingdom' }));
@@ -175,12 +170,7 @@ export async function getEvolutionStatus(): Promise<{
   evolution_frequency: string;
   features: Record<string, boolean>;
 }> {
-  const response = await fetch(`${CASSIE_API_BASE}/evolution-status`, {
-    method: 'GET',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-  });
+  const response = await fetch(`${CASSIE_API_BASE}/evolution-status`, buildApiRequestInit({ method: 'GET' }));
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({ error: 'Failed to fetch evolution status' }));
@@ -284,12 +274,7 @@ export function getTimeRemaining(expiresAt: string | null): string {
  * Get emergent stories from real member actions
  */
 export async function getKingdomStories(userId: string): Promise<KingdomStoriesResponse> {
-  const response = await fetch(`${CASSIE_API_BASE}/kingdom-stories/${userId}`, {
-    method: 'GET',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-  });
+  const response = await fetch(`${CASSIE_API_BASE}/kingdom-stories/${userId}`, buildApiRequestInit({ method: 'GET' }));
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({ error: 'Failed to fetch stories' }));
@@ -303,12 +288,7 @@ export async function getKingdomStories(userId: string): Promise<KingdomStoriesR
  * Get dynamic NPCs in the kingdom
  */
 export async function getKingdomNPCs(userId: string): Promise<KingdomNPCsResponse> {
-  const response = await fetch(`${CASSIE_API_BASE}/kingdom-npcs/${userId}`, {
-    method: 'GET',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-  });
+  const response = await fetch(`${CASSIE_API_BASE}/kingdom-npcs/${userId}`, buildApiRequestInit({ method: 'GET' }));
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({ error: 'Failed to fetch NPCs' }));
@@ -322,12 +302,7 @@ export async function getKingdomNPCs(userId: string): Promise<KingdomNPCsRespons
  * Get living places in the kingdom
  */
 export async function getLivingPlaces(userId: string): Promise<LivingPlacesResponse> {
-  const response = await fetch(`${CASSIE_API_BASE}/living-places/${userId}`, {
-    method: 'GET',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-  });
+  const response = await fetch(`${CASSIE_API_BASE}/living-places/${userId}`, buildApiRequestInit({ method: 'GET' }));
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({ error: 'Failed to fetch places' }));
@@ -341,12 +316,7 @@ export async function getLivingPlaces(userId: string): Promise<LivingPlacesRespo
  * Get shared kingdom history
  */
 export async function getKingdomHistory(userId: string): Promise<KingdomHistoryResponse> {
-  const response = await fetch(`${CASSIE_API_BASE}/kingdom-history/${userId}`, {
-    method: 'GET',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-  });
+  const response = await fetch(`${CASSIE_API_BASE}/kingdom-history/${userId}`, buildApiRequestInit({ method: 'GET' }));
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({ error: 'Failed to fetch history' }));
@@ -360,12 +330,7 @@ export async function getKingdomHistory(userId: string): Promise<KingdomHistoryR
  * Get Cassie's invisible connections
  */
 export async function getCassieConnections(userId: string): Promise<CassieConnectionsResponse> {
-  const response = await fetch(`${CASSIE_API_BASE}/cassie-connections/${userId}`, {
-    method: 'GET',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-  });
+  const response = await fetch(`${CASSIE_API_BASE}/cassie-connections/${userId}`, buildApiRequestInit({ method: 'GET' }));
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({ error: 'Failed to fetch connections' }));
@@ -379,12 +344,7 @@ export async function getCassieConnections(userId: string): Promise<CassieConnec
  * Get serendipity moments
  */
 export async function getSerendipityMoments(userId: string): Promise<SerendipityMomentsResponse> {
-  const response = await fetch(`${CASSIE_API_BASE}/serendipity-moments/${userId}`, {
-    method: 'GET',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-  });
+  const response = await fetch(`${CASSIE_API_BASE}/serendipity-moments/${userId}`, buildApiRequestInit({ method: 'GET' }));
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({ error: 'Failed to fetch serendipity' }));
@@ -398,12 +358,7 @@ export async function getSerendipityMoments(userId: string): Promise<Serendipity
  * Get proactive surprises
  */
 export async function getKingdomSurprises(userId: string): Promise<KingdomSurprisesResponse> {
-  const response = await fetch(`${CASSIE_API_BASE}/kingdom-surprises/${userId}`, {
-    method: 'GET',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-  });
+  const response = await fetch(`${CASSIE_API_BASE}/kingdom-surprises/${userId}`, buildApiRequestInit({ method: 'GET' }));
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({ error: 'Failed to fetch surprises' }));
@@ -417,12 +372,7 @@ export async function getKingdomSurprises(userId: string): Promise<KingdomSurpri
  * Get personal legend
  */
 export async function getPersonalLegend(userId: string): Promise<PersonalLegendResponse> {
-  const response = await fetch(`${CASSIE_API_BASE}/personal-legend/${userId}`, {
-    method: 'GET',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-  });
+  const response = await fetch(`${CASSIE_API_BASE}/personal-legend/${userId}`, buildApiRequestInit({ method: 'GET' }));
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({ error: 'Failed to fetch legend' }));
@@ -436,12 +386,7 @@ export async function getPersonalLegend(userId: string): Promise<PersonalLegendR
  * Get contribution leaderboard
  */
 export async function getContributionLeaderboard(userId: string): Promise<ContributionLeaderboardResponse> {
-  const response = await fetch(`${CASSIE_API_BASE}/contributions/leaderboard/${userId}`, {
-    method: 'GET',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-  });
+  const response = await fetch(`${CASSIE_API_BASE}/contributions/leaderboard/${userId}`, buildApiRequestInit({ method: 'GET' }));
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({ error: 'Failed to fetch leaderboard' }));
@@ -455,13 +400,7 @@ export async function getContributionLeaderboard(userId: string): Promise<Contri
  * Pass legacy to a successor
  */
 export async function passLegacy(userId: string, data: LegacyPassRequest): Promise<LegacyPassResponse> {
-  const response = await fetch(`${CASSIE_API_BASE}/legacy/pass`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(data),
-  });
+  const response = await fetch(`${CASSIE_API_BASE}/legacy/pass`, buildApiRequestInit({ method: 'POST', body: JSON.stringify(data) }));
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({ error: 'Failed to pass legacy' }));
@@ -475,12 +414,7 @@ export async function passLegacy(userId: string, data: LegacyPassRequest): Promi
  * Get kingdom status
  */
 export async function getKingdomStatus(userId: string): Promise<KingdomStatusResponse> {
-  const response = await fetch(`${CASSIE_API_BASE}/kingdom-status/${userId}`, {
-    method: 'GET',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-  });
+  const response = await fetch(`${CASSIE_API_BASE}/kingdom-status/${userId}`, buildApiRequestInit({ method: 'GET' }));
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({ error: 'Failed to fetch kingdom status' }));
@@ -498,12 +432,7 @@ export async function getKingdomStatus(userId: string): Promise<KingdomStatusRes
  * Integrates ALL systems: Cassie, Kingdom, Quests, Relationships, Journey, Legacy, Memories, Wellbeing, Guilds, Rituals, Discoveries, Community, Governance
  */
 export async function getKingdomHome(userId: string): Promise<any> {
-  const response = await fetch(`${CASSIE_API_BASE}/home/${userId}`, {
-    method: 'GET',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-  });
+  const response = await fetch(`${CASSIE_API_BASE}/home/${userId}`, buildApiRequestInit({ method: 'GET' }));
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({ error: 'Failed to fetch home' }));
@@ -513,6 +442,77 @@ export async function getKingdomHome(userId: string): Promise<any> {
   return response.json();
 }
 
+/**
+ * Get the complete unified living experience
+ * This is the single endpoint that provides everything a member needs
+ * Integrates ALL systems into one seamless experience
+ */
+export async function getUnifiedExperience(userId: string): Promise<any> {
+  const response = await fetch(`${CASSIE_API_BASE}/home/${userId}`, buildApiRequestInit({ method: 'GET' }));
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ error: 'Failed to fetch experience' }));
+    throw new Error(error.error || 'Failed to fetch experience');
+  }
+
+  return response.json();
+}
+
+/**
+ * Get kingdom culture and identity
+ */
+export async function getKingdomCulture(userId: string): Promise<any> {
+  const response = await fetch(`${CASSIE_API_BASE}/culture/${userId}`, buildApiRequestInit({ method: 'GET' }));
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ error: 'Failed to fetch culture' }));
+    throw new Error(error.error || 'Failed to fetch culture');
+  }
+
+  return response.json();
+}
+
+/**
+ * Get legacy report
+ */
+export async function getLegacyReport(userId: string): Promise<any> {
+  const response = await fetch(`${CASSIE_API_BASE}/legacy-report/${userId}`, buildApiRequestInit({ method: 'GET' }));
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ error: 'Failed to fetch legacy report' }));
+    throw new Error(error.error || 'Failed to fetch legacy report');
+  }
+
+  return response.json();
+}
+
+/**
+ * Record real-world impact
+ */
+export async function recordRealWorldImpact(data: {
+  user_id: string;
+  category: string;
+  title: string;
+  description: string;
+  impact_score?: number;
+  related_users?: number[];
+  evidence?: Record<string, any>;
+}): Promise<any> {
+  const response = await fetch(`${CASSIE_API_BASE}/real-world-impact`, buildApiRequestInit({ method: 'POST', body: JSON.stringify(data) }));
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ error: 'Failed to record impact' }));
+    throw new Error(error.error || 'Failed to record impact');
+  }
+
+  return response.json();
+}
+
+/**
+ * Trigger a Cassie moment
+ */
+export async function getCassieMoment(userId: string, momentType: string): Promise<any> {
+  const response = await fetch(`${CASSIE_API_BASE}/cassie-moment/${userId}/${momentType}`, buildApiRequestInit({ method: 'GET' }));
 /**
  * Get the complete unified living experience
  * This is the single endpoint that provides everything a member needs

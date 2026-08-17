@@ -430,8 +430,8 @@ class UnifiedLivingExperience:
         for memory in memories_with_people:
             related_user_id = memory.context_data.get("related_user_id")
             if related_user_id and related_user_id != self.user.id:
-                try:
-                    related_user = User.objects.get(id=related_user_id)
+                related_user = resolve_user_identifier(related_user_id)
+                if related_user:
                     connections.append({
                         "type": "memory_person",
                         "connection": f"You share a memory with {related_user.username}",
@@ -440,8 +440,6 @@ class UnifiedLivingExperience:
                         "strength": "strong",
                         "cassie_note": f"Cassie remembered this moment you shared with {related_user.username}.",
                     })
-                except User.DoesNotExist:
-                    pass
         
         # Quest-Person connections
         completed_quests = QuestCompletion.objects.filter(user=self.user)
