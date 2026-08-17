@@ -24,6 +24,14 @@ const AuthContext = createContext<AuthContextType>({
 
 export const useAuth = () => useContext(AuthContext);
 
+function syncDjangoApiToken(session: Session | null): void {
+  if (session?.access_token) {
+    window.localStorage.setItem("hor_access_token", session.access_token);
+  } else {
+    window.localStorage.removeItem("hor_access_token");
+  }
+}
+
 // ─── Provider ─────────────────────────────────────────────────────────────────
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user,    setUser]    = useState<User | null>(null);
@@ -67,6 +75,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     presenceChannelRef.current = null;
     
     await supabase.auth.signOut();
+    syncDjangoApiToken(null);
     setUser(null); setSession(null); setProfile(null);
     setIsOnline(false);
   }, [queryClient]);
@@ -237,6 +246,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         }
         
         setSession(session);
+        syncDjangoApiToken(session);
         setUser(session?.user ?? null);
         if (session?.user) {
           await fetchProfile(session.user.id);
@@ -249,8 +259,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       } catch (err) {
         console.error("Failed to load session:", err);
         setUser(null);
-        setSession(null);
-        setProfile(null);
+      setSession(null);
+      syncDjangoApiToken(null);
+      setProfile(null);
       } finally {
         setLoading(false);
         isInitialLoad.current = false;
@@ -272,6 +283,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         setLoading(true);
       }
       setSession(session);
+      syncDjangoApiToken(session);
       setUser(session?.user ?? null);
       if (session?.user) {
         await fetchProfile(session.user.id);

@@ -41,6 +41,7 @@ from .models import (
     # Ghost Mode
     GhostModeSession,
 )
+from .user_bridge import resolve_user_identifier
 
 logger = logging.getLogger("cassie")
 
@@ -786,7 +787,9 @@ def kingdom_home_unified(request, user_id: str):
     Answers the 5 questions every visit.
     """
     try:
-        user = User.objects.get(id=user_id)
+        user = resolve_user_identifier(user_id)
+        if not user:
+            raise User.DoesNotExist
     except User.DoesNotExist:
         return JsonResponse({"error": "User not found"}, status=404)
     
@@ -809,7 +812,9 @@ def cassie_moment_unified(request, user_id: str, moment_type: str):
     Moment types: surprise, serendipity, memory, connection
     """
     try:
-        user = User.objects.get(id=user_id)
+        user = resolve_user_identifier(user_id)
+        if not user:
+            raise User.DoesNotExist
     except User.DoesNotExist:
         return JsonResponse({"error": "User not found"}, status=404)
     
@@ -844,7 +849,9 @@ def kingdom_culture_unified(request, user_id: str):
     Get the complete kingdom culture and identity.
     """
     try:
-        user = User.objects.get(id=user_id)
+        user = resolve_user_identifier(user_id)
+        if not user:
+            raise User.DoesNotExist
     except User.DoesNotExist:
         return JsonResponse({"error": "User not found"}, status=404)
     
@@ -867,7 +874,9 @@ def legacy_report_unified(request, user_id: str):
     Get a comprehensive legacy report for a user.
     """
     try:
-        user = User.objects.get(id=user_id)
+        user = resolve_user_identifier(user_id)
+        if not user:
+            raise User.DoesNotExist
     except User.DoesNotExist:
         return JsonResponse({"error": "User not found"}, status=404)
     
@@ -890,7 +899,9 @@ def record_real_world_impact_unified(request, user_id: str):
     Record a real-world impact.
     """
     try:
-        user = User.objects.get(id=user_id)
+        user = resolve_user_identifier(user_id)
+        if not user:
+            raise User.DoesNotExist
     except User.DoesNotExist:
         return JsonResponse({"error": "User not found"}, status=404)
     

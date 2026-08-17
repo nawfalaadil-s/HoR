@@ -45,6 +45,7 @@ from .models import (
     UserDiscovery,
     WorldState,
 )
+from .user_bridge import resolve_user_identifier
 
 logger = logging.getLogger("cassie")
 
@@ -674,7 +675,9 @@ def get_cassie_experience(user_id: str) -> Dict[str, Any]:
     This is the main entry point for the unified living experience.
     """
     try:
-        user = User.objects.get(id=user_id)
+        user = resolve_user_identifier(user_id)
+        if not user:
+            raise User.DoesNotExist
         orchestrator = CassieOrchestrator(user)
         return orchestrator.get_unified_experience()
     except User.DoesNotExist:
@@ -690,7 +693,9 @@ def trigger_cassie_moment(user_id: str, moment_type: str) -> Dict[str, Any]:
     Used for proactive notifications and surprises.
     """
     try:
-        user = User.objects.get(id=user_id)
+        user = resolve_user_identifier(user_id)
+        if not user:
+            raise User.DoesNotExist
         orchestrator = CassieOrchestrator(user)
         
         if moment_type == "surprise":

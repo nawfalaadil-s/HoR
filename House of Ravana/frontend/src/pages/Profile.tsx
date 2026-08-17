@@ -221,13 +221,21 @@ export default function Profile() {
   };
 
   const handleLike = async (creationId: string) => {
-    if (likedCreations.has(creationId)) return;
+    if (!currentProfile?.user_id || likedCreations.has(creationId)) return;
     
     setLikedCreations(prev => new Set(prev).add(creationId));
     try {
-      await supabase.rpc('increment_likes', { post_id: creationId });
+      const { error } = await supabase
+        .from("likes")
+        .insert({ post_id: creationId, user_id: currentProfile.user_id });
+      if (error) throw error;
       refetch();
     } catch (error) {
+      setLikedCreations(prev => {
+        const next = new Set(prev);
+        next.delete(creationId);
+        return next;
+      });
       console.error('Error liking creation:', error);
     }
   };

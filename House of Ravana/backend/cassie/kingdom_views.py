@@ -25,6 +25,7 @@ from .models import (
     KingdomAchievement,
     WorldState,
 )
+from .user_bridge import resolve_user_identifier
 
 logger = logging.getLogger("cassie")
 
@@ -33,10 +34,7 @@ logger = logging.getLogger("cassie")
 
 def _get_user(user_id: str) -> User | None:
     """Get user by ID."""
-    try:
-        return User.objects.get(id=user_id)
-    except User.DoesNotExist:
-        return None
+    return resolve_user_identifier(user_id)
 
 
 def _get_kingdom() -> Kingdom:

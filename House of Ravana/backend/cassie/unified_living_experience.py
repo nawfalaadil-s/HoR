@@ -16,6 +16,7 @@ from .cassie_orchestrator import CassieOrchestrator, get_cassie_experience
 from .civilization_system import CivilizationSystem
 from .real_world_bridge import RealWorldBridge
 from .legacy_continuation import LegacyContinuationSystem
+from .user_bridge import resolve_user_identifier
 
 logger = logging.getLogger("cassie")
 
@@ -41,7 +42,9 @@ def unified_living_experience(request, user_id: str):
     - Legacy (Your lasting impact)
     """
     try:
-        user = User.objects.get(id=user_id)
+        user = resolve_user_identifier(user_id)
+        if not user:
+            raise User.DoesNotExist
     except User.DoesNotExist:
         return JsonResponse({"error": "User not found"}, status=404)
     
@@ -122,7 +125,9 @@ def kingdom_home(request, user_id: str):
     Simplified version of the unified experience for the home page.
     """
     try:
-        user = User.objects.get(id=user_id)
+        user = resolve_user_identifier(user_id)
+        if not user:
+            raise User.DoesNotExist
     except User.DoesNotExist:
         return JsonResponse({"error": "User not found"}, status=404)
     
@@ -168,7 +173,9 @@ def cassie_moment(request, user_id: str, moment_type: str):
     Moment types: surprise, serendipity, memory, connection
     """
     try:
-        user = User.objects.get(id=user_id)
+        user = resolve_user_identifier(user_id)
+        if not user:
+            raise User.DoesNotExist
     except User.DoesNotExist:
         return JsonResponse({"error": "User not found"}, status=404)
     
@@ -203,7 +210,9 @@ def kingdom_culture(request, user_id: str):
     Get the complete kingdom culture and identity.
     """
     try:
-        user = User.objects.get(id=user_id)
+        user = resolve_user_identifier(user_id)
+        if not user:
+            raise User.DoesNotExist
     except User.DoesNotExist:
         return JsonResponse({"error": "User not found"}, status=404)
     
@@ -225,7 +234,9 @@ def legacy_report(request, user_id: str):
     Get a comprehensive legacy report for a user.
     """
     try:
-        user = User.objects.get(id=user_id)
+        user = resolve_user_identifier(user_id)
+        if not user:
+            raise User.DoesNotExist
     except User.DoesNotExist:
         return JsonResponse({"error": "User not found"}, status=404)
     
@@ -247,7 +258,9 @@ def record_real_world_impact(request, user_id: str):
     Record a real-world impact.
     """
     try:
-        user = User.objects.get(id=user_id)
+        user = resolve_user_identifier(user_id)
+        if not user:
+            raise User.DoesNotExist
     except User.DoesNotExist:
         return JsonResponse({"error": "User not found"}, status=404)
     

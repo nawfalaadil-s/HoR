@@ -271,6 +271,9 @@ LOGGING = {
 SUPABASE_URL = environ.get('SUPABASE_URL', '')
 SUPABASE_SERVICE_ROLE_KEY = environ.get('SUPABASE_SERVICE_ROLE_KEY', '')
 SUPABASE_ANON_KEY = environ.get('SUPABASE_ANON_KEY', '')
+SUPABASE_JWT_SECRET = environ.get('SUPABASE_JWT_SECRET', '')
+SUPABASE_JWT_ALGORITHM = environ.get('SUPABASE_JWT_ALGORITHM', 'HS256')
+SUPABASE_JWT_AUDIENCE = environ.get('SUPABASE_JWT_AUDIENCE', 'authenticated')
 
 # ── OpenAI Configuration ────────────────────────────────────────────────────────
 OPENAI_API_KEY = environ.get('OPENAI_API_KEY', '')

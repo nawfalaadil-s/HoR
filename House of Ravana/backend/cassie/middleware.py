@@ -14,7 +14,7 @@ from django.contrib.auth.models import User
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.utils.deprecation import MiddlewareMixin
 
-from .auth import InputSanitizer, JWTManager
+from .auth import InputSanitizer, authenticate_bearer_token
 
 logger = logging.getLogger("cassie.security")
 
@@ -183,14 +183,10 @@ class AuthenticationMiddleware(MiddlewareMixin):
         if not auth_header.startswith("Bearer "):
             return JsonResponse({"error": "Invalid authorization header"}, status=401)
 
-        payload = JWTManager.validate_token(auth_header[7:].strip())
-        if not payload:
+        auth_result = authenticate_bearer_token(auth_header[7:].strip())
+        if not auth_result:
             return JsonResponse({"error": "Invalid or expired token"}, status=401)
 
-        try:
-            request.user = User.objects.get(id=payload["user_id"])
-        except User.DoesNotExist:
-            return JsonResponse({"error": "User not found"}, status=401)
-
+        request.user, payload = auth_result
         request.auth_payload = payload
         return None

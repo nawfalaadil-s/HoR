@@ -16,6 +16,8 @@ from django.contrib.auth.models import User
 from django.core.cache import cache
 from django.http import HttpRequest, JsonResponse
 
+from .user_bridge import django_user_for_supabase_claims
+
 logger = logging.getLogger("cassie.security")
 
 
@@ -76,6 +78,29 @@ class JWTManager:
             return None
 
     @staticmethod
+    def validate_supabase_token(token: str) -> Optional[Dict[str, Any]]:
+        secret = getattr(settings, "SUPABASE_JWT_SECRET", "")
+        if not secret:
+            return None
+
+        try:
+            return jwt.decode(
+                token,
+                secret,
+                algorithms=[getattr(settings, "SUPABASE_JWT_ALGORITHM", "HS256")],
+                audience=getattr(settings, "SUPABASE_JWT_AUDIENCE", "authenticated"),
+            )
+        except jwt.ExpiredSignatureError:
+            logger.warning("Supabase token expired")
+            return None
+        except jwt.InvalidAudienceError:
+            logger.warning("Invalid Supabase token audience")
+            return None
+        except jwt.InvalidTokenError as exc:
+            logger.warning("Invalid Supabase token: %s", exc)
+            return None
+
+    @staticmethod
     def refresh_access_token(refresh_token: str) -> Optional[Dict[str, Any]]:
         payload = JWTManager.validate_token(refresh_token)
         if not payload or payload.get("type") != "refresh":
@@ -118,6 +143,32 @@ class JWTManager:
         for token_id in token_ids:
             cache.delete(f"refresh:{token_id}")
         cache.delete(f"refresh_tokens:user:{user_id}")
+
+
+def authenticate_bearer_token(token: str) -> Optional[tuple[User, Dict[str, Any]]]:
+    payload = JWTManager.validate_token(token)
+    if payload:
+        try:
+            return User.objects.get(id=payload["user_id"]), payload
+        except User.DoesNotExist:
+            return None
+
+    payload = JWTManager.validate_supabase_token(token)
+    if not payload:
+        return None
+
+    try:
+        user, supabase_user_id = django_user_for_supabase_claims(payload)
+    except ValueError:
+        return None
+
+    bridged_payload = {
+        **payload,
+        "user_id": user.id,
+        "supabase_user_id": str(supabase_user_id),
+        "type": "supabase_access",
+    }
+    return user, bridged_payload
 
 
 class AuthorizationManager:
@@ -267,15 +318,11 @@ def authenticate_api(view_func):
         if not auth_header or not auth_header.startswith("Bearer "):
             return JsonResponse({"error": "Authentication required"}, status=401)
 
-        payload = JWTManager.validate_token(auth_header[7:].strip())
-        if not payload:
+        auth_result = authenticate_bearer_token(auth_header[7:].strip())
+        if not auth_result:
             return JsonResponse({"error": "Invalid or expired token"}, status=401)
 
-        try:
-            user = User.objects.get(id=payload["user_id"])
-        except User.DoesNotExist:
-            return JsonResponse({"error": "User not found"}, status=401)
-
+        user, payload = auth_result
         request.user = user
         request.auth_payload = payload
         return view_func(request, *args, **kwargs)
@@ -290,13 +337,9 @@ def optional_auth(view_func):
     def wrapper(request: HttpRequest, *args, **kwargs):
         auth_header = request.META.get("HTTP_AUTHORIZATION", "")
         if auth_header.startswith("Bearer "):
-            payload = JWTManager.validate_token(auth_header[7:].strip())
-            if payload:
-                try:
-                    request.user = User.objects.get(id=payload["user_id"])
-                    request.auth_payload = payload
-                except User.DoesNotExist:
-                    pass
+            auth_result = authenticate_bearer_token(auth_header[7:].strip())
+            if auth_result:
+                request.user, request.auth_payload = auth_result
 
         return view_func(request, *args, **kwargs)
 

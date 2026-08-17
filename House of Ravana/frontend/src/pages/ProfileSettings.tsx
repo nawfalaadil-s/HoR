@@ -9,6 +9,14 @@ interface ProfileForm {
   bio: string;
 }
 
+function avatarPathFromPublicUrl(publicUrl: string): string | null {
+  const marker = "/avatars/";
+  const index = publicUrl.indexOf(marker);
+  if (index === -1) return null;
+  const path = publicUrl.slice(index + marker.length);
+  return path ? decodeURIComponent(path) : null;
+}
+
 export default function ProfileSettings() {
   const { profile, refreshProfile, updateTheme } = useAuth();
   const [form, setForm] = useState<ProfileForm>({
@@ -148,7 +156,7 @@ export default function ProfileSettings() {
 
       // Delete old avatar from storage
       if (profile.avatar_url) {
-        const oldPath = profile.avatar_url.split('/').pop();
+        const oldPath = avatarPathFromPublicUrl(profile.avatar_url);
         if (oldPath) {
           await supabase.storage.from('avatars').remove([oldPath]);
         }
@@ -156,7 +164,7 @@ export default function ProfileSettings() {
 
       // Upload new avatar
       const fileName = `${profile.user_id}-${Date.now()}.jpg`;
-      const filePath = `avatars/${fileName}`;
+      const filePath = `${profile.user_id}/${fileName}`;
 
       const { error: uploadError } = await supabase.storage
         .from('avatars')
@@ -198,7 +206,7 @@ export default function ProfileSettings() {
     setBusy(true);
     try {
       // Try to remove old file from storage (non-critical)
-      const oldPath = profile.avatar_url.split('/').pop();
+      const oldPath = avatarPathFromPublicUrl(profile.avatar_url);
       if (oldPath) {
         await supabase.storage.from('avatars').remove([oldPath]);
       }
