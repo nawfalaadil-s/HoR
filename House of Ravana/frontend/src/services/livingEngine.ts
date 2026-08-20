@@ -400,7 +400,7 @@ export async function getContributionLeaderboard(userId: string): Promise<Contri
  * Pass legacy to a successor
  */
 export async function passLegacy(userId: string, data: LegacyPassRequest): Promise<LegacyPassResponse> {
-  const response = await fetch(`${CASSIE_API_BASE}/legacy/pass`, buildApiRequestInit({ method: 'POST', body: JSON.stringify(data) }));
+  const response = await fetch(`${CASSIE_API_BASE}/legacy/pass/${userId}`, buildApiRequestInit({ method: 'POST', body: JSON.stringify(data) }));
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({ error: 'Failed to pass legacy' }));
@@ -498,7 +498,7 @@ export async function recordRealWorldImpact(data: {
   related_users?: number[];
   evidence?: Record<string, any>;
 }): Promise<any> {
-  const response = await fetch(`${CASSIE_API_BASE}/real-world-impact`, buildApiRequestInit({ method: 'POST', body: JSON.stringify(data) }));
+  const response = await fetch(`${CASSIE_API_BASE}/real-world-impact/${data.user_id}`, buildApiRequestInit({ method: 'POST', body: JSON.stringify(data) }));
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({ error: 'Failed to record impact' }));
@@ -513,103 +513,6 @@ export async function recordRealWorldImpact(data: {
  */
 export async function getCassieMoment(userId: string, momentType: string): Promise<any> {
   const response = await fetch(`${CASSIE_API_BASE}/cassie-moment/${userId}/${momentType}`, buildApiRequestInit({ method: 'GET' }));
-/**
- * Get the complete unified living experience
- * This is the single endpoint that provides everything a member needs
- * Integrates ALL systems into one seamless experience
- */
-export async function getUnifiedExperience(userId: string): Promise<any> {
-  const response = await fetch(`${CASSIE_API_BASE}/home/${userId}`, {
-    method: 'GET',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-  });
-
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({ error: 'Failed to fetch experience' }));
-    throw new Error(error.error || 'Failed to fetch experience');
-  }
-
-  return response.json();
-}
-
-/**
- * Get kingdom culture and identity
- */
-export async function getKingdomCulture(userId: string): Promise<any> {
-  const response = await fetch(`${CASSIE_API_BASE}/culture/${userId}`, {
-    method: 'GET',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-  });
-
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({ error: 'Failed to fetch culture' }));
-    throw new Error(error.error || 'Failed to fetch culture');
-  }
-
-  return response.json();
-}
-
-/**
- * Get legacy report
- */
-export async function getLegacyReport(userId: string): Promise<any> {
-  const response = await fetch(`${CASSIE_API_BASE}/legacy-report/${userId}`, {
-    method: 'GET',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-  });
-
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({ error: 'Failed to fetch legacy report' }));
-    throw new Error(error.error || 'Failed to fetch legacy report');
-  }
-
-  return response.json();
-}
-
-/**
- * Record real-world impact
- */
-export async function recordRealWorldImpact(data: {
-  user_id: string;
-  category: string;
-  title: string;
-  description: string;
-  impact_score?: number;
-  related_users?: number[];
-  evidence?: Record<string, any>;
-}): Promise<any> {
-  const response = await fetch(`${CASSIE_API_BASE}/real-world-impact`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(data),
-  });
-
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({ error: 'Failed to record impact' }));
-    throw new Error(error.error || 'Failed to record impact');
-  }
-
-  return response.json();
-}
-
-/**
- * Trigger a Cassie moment
- */
-export async function getCassieMoment(userId: string, momentType: string): Promise<any> {
-  const response = await fetch(`${CASSIE_API_BASE}/cassie-moment/${userId}/${momentType}`, {
-    method: 'GET',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-  });
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({ error: 'Failed to fetch moment' }));

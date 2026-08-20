@@ -75,7 +75,19 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         </button>
 
         {/* User mini-profile */}
-        <div className="flex items-center gap-2 px-2 py-2 rounded-xl hover:bg-muted cursor-pointer" onClick={() => navigate("/settings/profile")}>
+        <div
+          role="button"
+          tabIndex={0}
+          aria-label="Profile settings"
+          className="flex items-center gap-2 px-2 py-2 rounded-xl hover:bg-muted cursor-pointer"
+          onClick={() => navigate("/settings/profile")}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              navigate("/settings/profile");
+            }
+          }}
+        >
           <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center overflow-hidden shrink-0">
             {profile?.avatar_url
               ? <img src={profile.avatar_url} className="w-full h-full object-cover" alt="" />

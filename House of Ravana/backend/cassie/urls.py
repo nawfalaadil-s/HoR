@@ -278,12 +278,12 @@ urlpatterns = [
     path("kingdom-surprises/<str:user_id>", kingdom_surprises, name="kingdom-surprises"),
     path("personal-legend/<str:user_id>", personal_legend, name="personal-legend"),
     path("contributions/leaderboard/<str:user_id>", contribution_leaderboard, name="contribution-leaderboard"),
-    path("legacy/pass", pass_legacy, name="pass-legacy"),
+    path("legacy/pass/<str:user_id>", pass_legacy, name="pass-legacy"),
     path("kingdom-status/<str:user_id>", kingdom_status, name="kingdom-status"),
     # Unified Living Experience - The Single Source of Truth
     path("home/<str:user_id>", kingdom_home_unified, name="kingdom-home-unified"),
     path("cassie-moment/<str:user_id>/<str:moment_type>", cassie_moment_unified, name="cassie-moment-unified"),
     path("culture/<str:user_id>", kingdom_culture_unified, name="kingdom-culture-unified"),
     path("legacy-report/<str:user_id>", legacy_report_unified, name="legacy-report-unified"),
-    path("real-world-impact", record_real_world_impact_unified, name="record-real-world-impact-unified"),
+    path("real-world-impact/<str:user_id>", record_real_world_impact_unified, name="record-real-world-impact-unified"),
 ]

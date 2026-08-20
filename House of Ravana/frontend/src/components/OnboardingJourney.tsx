@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  Sparkles, Heart, Compass, Users, Target, Gift,
+  Sparkles, Heart, Compass, Users, Target,
   ChevronRight, CheckCircle2, Circle, Star, Zap,
   Shield, BookOpen, Globe, ArrowRight, Home, MessageCircle
 } from "lucide-react";
@@ -9,7 +9,8 @@ import { GlassCard } from "@/components/GlassCard";
 import { GlassButton } from "@/components/GlassButton";
 import { BackgroundStars, FloatingOrbs } from "@/components/BackgroundElements";
 import { MotionWrapper } from "@/components/MotionWrapper";
-import { getOnboardingJourney, updateOnboardingJourney, completeOnboarding } from "@/services/onboardingApi";
+import { getCompanionMatches } from "@/services/onboardingApi";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface OnboardingStage {
   id: string;
@@ -60,10 +61,11 @@ const pathTypes = [
 export default function OnboardingJourney() {
   const navigate = useNavigate();
   const [currentStage, setCurrentStage] = useState(0);
-  const [showStage, setShowStage] = useState(true);
   const [discoveredStrengths, setDiscoveredStrengths] = useState<Strength[]>([]);
   const [chosenPath, setChosenPath] = useState<PathChoice | null>(null);
   const [companionMatches, setCompanionMatches] = useState<any[]>([]);
+  const [companionLoading, setCompanionLoading] = useState(false);
+  const { user } = useAuth();
 
   const stages: OnboardingStage[] = [
     {
@@ -118,26 +120,36 @@ export default function OnboardingJourney() {
 
   const [journeyStages, setJourneyStages] = useState<OnboardingStage[]>(stages);
 
-  const mockCompanionMatches = [
-    {
-      id: "1",
-      username: "Traveler_42",
-      display_name: "Alex",
-      avatar_url: null,
-      compatibility_score: 92,
-      match_reasons: ["Shared interest in learning", "Complementary strengths", "Similar journey stage"],
-      shared_interests: ["Technology", "Philosophy", "Creative Writing"],
-    },
-    {
-      id: "2",
-      username: "Seeker_88",
-      display_name: "Jordan",
-      avatar_url: null,
-      compatibility_score: 87,
-      match_reasons: ["Both value kindness", "Compatible personalities", "Mutual growth goals"],
-      shared_interests: ["Community Building", "Mentoring", "Art"],
-    },
-  ];
+  // Fetch real companion matches from the backend when the companion_matching stage is reached
+  useEffect(() => {
+    const stage = journeyStages[currentStage];
+    if (stage?.id === "companion_matching" && user?.id && !companionLoading) {
+      setCompanionLoading(true);
+      getCompanionMatches(user.id as unknown as number)
+        .then((matches) => {
+          // Transform real CompanionMatch data to the shape the UI expects
+          const transformed = matches.map((m: any) => {
+            const isUserA = String(m.user_a_id) === String(user.id);
+            const otherUsername = isUserA ? m.user_b_username : m.user_a_username;
+            return {
+              id: m.id,
+              username: otherUsername,
+              display_name: otherUsername,
+              avatar_url: null,
+              compatibility_score: m.compatibility_score,
+              match_reasons: m.match_reasons,
+              shared_interests: m.shared_interests,
+            };
+          });
+          setCompanionMatches(transformed);
+        })
+        .catch(() => {
+          // No real matches available — show truthful empty state
+          setCompanionMatches([]);
+        })
+        .finally(() => setCompanionLoading(false));
+    }
+  }, [currentStage, journeyStages, user?.id]);
 
   const handleStrengthSelect = (strength: any) => {
     if (!discoveredStrengths.find(s => s.category === strength.id)) {
@@ -196,7 +208,8 @@ export default function OnboardingJourney() {
       case "companion_matching":
         return (
           <CompanionMatchingStage
-            matches={mockCompanionMatches}
+            matches={companionMatches}
+            loading={companionLoading}
             onNext={handleNextStage}
           />
         );
@@ -534,9 +547,11 @@ function FirstQuestStage({ onNext }: { onNext: () => void }) {
 
 function CompanionMatchingStage({
   matches,
+  loading,
   onNext
 }: {
   matches: any[];
+  loading: boolean;
   onNext: () => void;
 }) {
   return (
@@ -551,56 +566,68 @@ function CompanionMatchingStage({
         </p>
       </div>
 
-      <div className="space-y-3 mb-6">
-        {matches.map((match) => (
-          <div
-            key={match.id}
-            className="p-4 rounded-xl bg-cosmic-gold/5 border border-cosmic-gold/20"
-          >
-            <div className="flex items-start gap-3">
-              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-cosmic-terracotta/30 to-cosmic-gold/30 flex items-center justify-center">
-                {match.avatar_url ? (
-                  <img src={match.avatar_url} className="w-full h-full rounded-full object-cover" alt="" />
-                ) : (
-                  <span className="text-cosmic-gold font-bold font-orbitron">
-                    {match.display_name?.[0]?.toUpperCase()}
-                  </span>
-                )}
-              </div>
-              <div className="flex-1">
-                <div className="flex items-center gap-2 mb-1">
-                  <h3 className="text-sm font-semibold text-cosmic-text">
-                    {match.display_name}
-                  </h3>
-                  <span className="text-xs text-cosmic-gold">
-                    {match.compatibility_score}% match
-                  </span>
-                </div>
-                <p className="text-xs text-cosmic-text/60 mb-2">
-                  @{match.username}
-                </p>
-                <div className="flex flex-wrap gap-1 mb-2">
-                  {match.shared_interests.map((interest: string) => (
-                    <span
-                      key={interest}
-                      className="text-[10px] px-2 py-0.5 rounded-full bg-cosmic-gold/10 text-cosmic-gold"
-                    >
-                      {interest}
+      {loading ? (
+        <div className="text-center py-8">
+          <p className="text-sm text-cosmic-text/60">Searching for compatible travelers…</p>
+        </div>
+      ) : matches.length === 0 ? (
+        <div className="text-center py-8">
+          <p className="text-sm text-cosmic-text/60">
+            No companion matches found yet. Continue your journey and check back later.
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-3 mb-6">
+          {matches.map((match) => (
+            <div
+              key={match.id}
+              className="p-4 rounded-xl bg-cosmic-gold/5 border border-cosmic-gold/20"
+            >
+              <div className="flex items-start gap-3">
+                <div className="w-12 h-12 rounded-full bg-gradient-to-br from-cosmic-terracotta/30 to-cosmic-gold/30 flex items-center justify-center">
+                  {match.avatar_url ? (
+                    <img src={match.avatar_url} className="w-full h-full rounded-full object-cover" alt="" />
+                  ) : (
+                    <span className="text-cosmic-gold font-bold font-orbitron">
+                      {match.display_name?.[0]?.toUpperCase()}
                     </span>
-                  ))}
+                  )}
                 </div>
-                <div className="space-y-1">
-                  {match.match_reasons.map((reason: string, idx: number) => (
-                    <p key={idx} className="text-xs text-cosmic-text/50">
-                      • {reason}
-                    </p>
-                  ))}
+                <div className="flex-1">
+                  <div className="flex items-center gap-2 mb-1">
+                    <h3 className="text-sm font-semibold text-cosmic-text">
+                      {match.display_name}
+                    </h3>
+                    <span className="text-xs text-cosmic-gold">
+                      {match.compatibility_score}% match
+                    </span>
+                  </div>
+                  <p className="text-xs text-cosmic-text/60 mb-2">
+                    @{match.username}
+                  </p>
+                  <div className="flex flex-wrap gap-1 mb-2">
+                    {match.shared_interests.map((interest: string) => (
+                      <span
+                        key={interest}
+                        className="text-[10px] px-2 py-0.5 rounded-full bg-cosmic-gold/10 text-cosmic-gold"
+                      >
+                        {interest}
+                      </span>
+                    ))}
+                  </div>
+                  <div className="space-y-1">
+                    {match.match_reasons.map((reason: string, idx: number) => (
+                      <p key={idx} className="text-xs text-cosmic-text/50">
+                        • {reason}
+                      </p>
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
 
       <div className="flex items-center justify-between">
         <p className="text-xs text-cosmic-text/60">

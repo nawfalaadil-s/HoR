@@ -331,11 +331,11 @@ const createPage = usePagination();
 
         <div className="relative z-10 max-w-7xl mx-auto px-6 py-8">
           <GlassCard className="p-0 overflow-hidden mb-6 luxury-hover" cinematic glow>
-            <div className="relative min-h-[390px]">
+            <div className="relative min-h-[300px] sm:min-h-[360px] lg:min-h-[390px]">
               <img src={adminMedia.command} alt="Technology command center hardware" className="absolute inset-0 h-full w-full object-cover hdr-enhanced" />
               <div className="absolute inset-0 bg-gradient-to-r from-cosmic-space via-cosmic-space/80 to-cosmic-space/20" />
               <div className="absolute inset-0 bg-gradient-to-t from-cosmic-space via-transparent to-transparent" />
-              <div className="relative p-6 lg:p-9 min-h-[390px] flex flex-col justify-between gap-8">
+              <div className="relative p-6 lg:p-9 min-h-[300px] sm:min-h-[360px] lg:min-h-[390px] flex flex-col justify-between gap-8">
                 <div className="flex items-center justify-between gap-4 flex-wrap">
                   <div className="inline-flex items-center gap-2 rounded-full border border-cosmic-gold/20 bg-cosmic-space/45 backdrop-blur-xl px-3 py-1.5 text-[10px] font-mono uppercase tracking-[0.24em] text-cosmic-gold">
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-300 animate-pulse" />

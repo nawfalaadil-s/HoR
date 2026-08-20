@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Heart, Users, Star, Shield, Gift, ChevronRight,
@@ -8,6 +8,8 @@ import {
 import { GlassCard } from "@/components/GlassCard";
 import { GlassButton } from "@/components/GlassButton";
 import { MotionWrapper } from "@/components/MotionWrapper";
+import { useAuth } from "@/contexts/AuthContext";
+import { getRelationships } from "@/services/onboardingApi";
 
 interface Relationship {
   id: string;
@@ -37,48 +39,47 @@ interface TrustLevel {
 
 export default function LivingRelationships() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [activeTab, setActiveTab] = useState<"all" | "close" | "companions">("all");
   const [selectedRelationship, setSelectedRelationship] = useState<Relationship | null>(null);
+  const [relationships, setRelationships] = useState<Relationship[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  // Mock data - in production, this comes from API
-  const relationships: Relationship[] = [
-    {
-      id: "1",
-      user_b: {
-        username: "Traveler_42",
-        display_name: "Alex",
-        avatar_url: null,
-      },
-      relationship_type: "friendship",
-      trust_level: "close_friend",
-      trust_score: 85,
-      total_interactions: 47,
-      times_helped_each_other: 12,
-      collaborations_completed: 3,
-      last_interaction: "2026-02-15T10:30:00Z",
-      shared_quests: [],
-      memories: [],
-      milestones: [],
-    },
-    {
-      id: "2",
-      user_b: {
-        username: "Seeker_88",
-        display_name: "Jordan",
-        avatar_url: null,
-      },
-      relationship_type: "companion",
-      trust_level: "friend",
-      trust_score: 65,
-      total_interactions: 23,
-      times_helped_each_other: 5,
-      collaborations_completed: 1,
-      last_interaction: "2026-02-14T15:20:00Z",
-      shared_quests: [],
-      memories: [],
-      milestones: [],
-    },
-  ];
+  useEffect(() => {
+    let active = true;
+
+    const loadRelationships = async () => {
+      if (!user?.id) {
+        setLoading(false);
+        return;
+      }
+
+      try {
+        setLoading(true);
+        setError(null);
+        const data = await getRelationships(Number(user.id));
+        if (active) {
+          setRelationships(data);
+        }
+      } catch (err) {
+        if (active) {
+          console.error("Failed to load relationships", err);
+          setError("Unable to load your connections right now.");
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadRelationships();
+
+    return () => {
+      active = false;
+    };
+  }, [user?.id]);
 
   const getTrustLevelColor = (level: string) => {
     switch (level) {
