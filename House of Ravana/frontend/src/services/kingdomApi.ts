@@ -5,7 +5,15 @@
 
 import { buildApiRequestInit } from '@/lib/apiAuth';
 
-const API_BASE = (import.meta as any).env?.VITE_API_URL || 'http://localhost:8000';
+function normalizeApiBase(base: string): string {
+  const trimmed = (base || 'http://localhost:8000').trim().replace(/\/+$/, '');
+  if (!trimmed || trimmed === '/') return '/api/cassie';
+  if (trimmed.endsWith('/api/cassie')) return trimmed;
+  if (trimmed.endsWith('/api')) return `${trimmed}/cassie`;
+  return `${trimmed}/api/cassie`;
+}
+
+const API_BASE = normalizeApiBase((import.meta as any).env?.VITE_API_URL || 'http://localhost:8000');
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -211,8 +219,8 @@ async function fetchApi<T>(
   endpoint: string,
   options?: RequestInit
 ): Promise<T> {
-  const url = `${API_BASE}/api/cassie/${endpoint}`;
-  
+  const url = `${API_BASE}/${endpoint.replace(/^\/+/, '')}`;
+
   const response = await fetch(url, buildApiRequestInit(options));
 
   if (!response.ok) {

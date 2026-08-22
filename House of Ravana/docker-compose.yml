@@ -58,6 +58,7 @@ services:
       - OPENAI_API_KEY=${OPENAI_API_KEY:-}
       - SUPABASE_URL=${SUPABASE_URL:-}
       - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY:-}
+      - SUPABASE_JWT_SECRET=${SUPABASE_JWT_SECRET:-}
     volumes:
       - ./backend:/app
       - static_volume:/app/staticfiles
@@ -70,7 +71,7 @@ services:
       redis:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "python manage.py health_check"]
+      test: ["CMD-SHELL", "python -c \"import urllib.request; r = urllib.request.urlopen('http://127.0.0.1:8000/api/cassie/health', timeout=5); assert r.status == 200\""]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -177,18 +178,3 @@ volumes:
 networks:
   houseofravana-network:
     driver: bridge
-
-</parameter>
-<task_progress>
-- [x] Examine project structure
-- [x] Check existing tests
-- [x] Check Docker/CI/CD setup
-- [x] Document verification status
-- [x] Create comprehensive report
-- [x] Create Docker configuration
-- [ ] Create CI/CD pipeline
-- [ ] Create health checks
-- [ ] Create monitoring setup
-- [ ] Final QA
-</task_progress>
-</write_to_file>

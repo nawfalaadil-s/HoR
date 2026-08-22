@@ -36,7 +36,15 @@ import type {
 } from "@/types";
 import { buildApiRequestInit } from "@/lib/apiAuth";
 
-const API_BASE = import.meta.env.VITE_API_BASE || "/api/cassie";
+function normalizeApiBase(base: string): string {
+  const trimmed = (base || "/api/cassie").trim().replace(/\/+$/, "");
+  if (!trimmed || trimmed === "/") return "/api/cassie";
+  if (trimmed.endsWith("/api/cassie")) return trimmed;
+  if (trimmed.endsWith("/api")) return `${trimmed}/cassie`;
+  return `${trimmed}/api/cassie`;
+}
+
+const API_BASE = normalizeApiBase(import.meta.env.VITE_API_BASE || "/api/cassie");
 
 async function request<T>(
   path: string,

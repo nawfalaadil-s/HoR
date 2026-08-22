@@ -33,7 +33,7 @@ jobs:
       - name: Run type check
         run: |
           cd frontend
-          npm run typecheck
+          npm exec tsc -- --noEmit
       
       - name: Run linting
         run: |
@@ -114,18 +114,3 @@ jobs:
           name: frontend-build
           path: frontend/dist
           retention-days: 30
-
-</parameter>
-<task_progress>
-- [x] Examine project structure
-- [x] Check existing tests
-- [x] Check Docker/CI/CD setup
-- [x] Document verification status
-- [x] Create comprehensive report
-- [x] Create Docker configuration
-- [x] Create CI/CD pipeline
-- [ ] Create health checks
-- [ ] Create monitoring setup
-- [ ] Final QA
-</task_progress>
-</write_to_file>

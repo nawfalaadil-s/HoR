@@ -3,7 +3,8 @@ FROM node:18-alpine AS builder
 
 # Set environment variables
 ENV NODE_ENV=production
-ENV VITE_API_BASE=/api
+ENV VITE_API_BASE=/
+ENV VITE_API_URL=/
 
 # Set work directory
 WORKDIR /app
@@ -42,18 +43,3 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
 
 # Start nginx
 CMD ["nginx", "-g", "daemon off;"]
-
-</parameter>
-<task_progress>
-- [x] Examine project structure
-- [x] Check existing tests
-- [x] Check Docker/CI/CD setup
-- [x] Document verification status
-- [x] Create comprehensive report
-- [x] Create Docker configuration
-- [ ] Create CI/CD pipeline
-- [ ] Create health checks
-- [ ] Create monitoring setup
-- [ ] Final QA
-</task_progress>
-</write_to_file>
