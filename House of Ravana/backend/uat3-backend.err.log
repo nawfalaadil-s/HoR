@@ -173,3 +173,9 @@ D:\Game\HoR\.venv\Lib\site-packages\django\db\models\fields\__init__.py:1671: Ru
 [05/Sep/2026 17:00:28] "GET /api/cassie/seasonal-festivals HTTP/1.1" 200 38
 [2026-09-05 17:00:31,101] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
 [05/Sep/2026 17:00:31] "GET /api/cassie/remembrance-events HTTP/1.1" 200 38
+[2026-09-05 17:00:33,421] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 17:00:33] "GET /api/cassie/collaborative-missions HTTP/1.1" 200 42
+[2026-09-05 17:00:35,676] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 17:00:35] "GET /api/cassie/legacy-leaderboard HTTP/1.1" 200 38
+[2026-09-05 17:00:37,884] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 17:00:37] "GET /api/cassie/dashboard/memory/dad7b386-69d3-48bc-b6db-db7486d9630b HTTP/1.1" 200 189
