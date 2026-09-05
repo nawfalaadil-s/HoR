@@ -23,6 +23,16 @@ class SecurityMiddleware(MiddlewareMixin):
     """Adds security headers and validates incoming requests."""
 
     def process_request(self, request: HttpRequest) -> Optional[HttpResponse]:
+        # Answer browser CORS preflights directly with 200 so they never reach
+        # method-restricted views (a 405 preflight makes browsers abort the
+        # actual request). Headers are attached in process_response below.
+        if (
+            request.method == "OPTIONS"
+            and request.META.get("HTTP_ORIGIN")
+            and request.META.get("HTTP_ACCESS_CONTROL_REQUEST_METHOD")
+        ):
+            return HttpResponse(status=200)
+
         if request.path.startswith("/api/cassie/health"):
             return None
 
@@ -55,14 +65,22 @@ class SecurityMiddleware(MiddlewareMixin):
         for header, value in security_headers.items():
             response[header] = value
 
-        if request.method == "OPTIONS":
-            origin = request.META.get("HTTP_ORIGIN")
-            allowed_origins = getattr(settings, "CORS_ALLOWED_ORIGINS", [])
-            response["Access-Control-Allow-Origin"] = origin if origin in allowed_origins else (allowed_origins[0] if allowed_origins else "")
+        origin = request.META.get("HTTP_ORIGIN")
+        allowed_origins = getattr(settings, "CORS_ALLOWED_ORIGINS", [])
+        if request.method == "OPTIONS" and origin in allowed_origins:
+            # Preflight response for an allowed origin.
+            response["Access-Control-Allow-Origin"] = origin
             response["Access-Control-Allow-Methods"] = "GET, POST, PUT, PATCH, DELETE, OPTIONS"
             response["Access-Control-Allow-Headers"] = "Content-Type, Authorization, X-CSRFToken, X-Requested-With"
             response["Access-Control-Allow-Credentials"] = "true"
             response["Access-Control-Max-Age"] = "86400"
+        elif origin in allowed_origins:
+            # Actual cross-origin responses must also carry ACAO, otherwise
+            # browsers block them even after a successful preflight.
+            response["Access-Control-Allow-Origin"] = origin
+            response["Access-Control-Allow-Credentials"] = "true"
+        if origin:
+            response.setdefault("Vary", "Origin")
 
         response["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
         if "Server" in response:

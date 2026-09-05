@@ -1,0 +1,55 @@
+health /api/cassie/health -> 200
+health /api/cassie/health/ready -> 200
+health /api/cassie/health/alive -> 200
+auth/me -> 401
+dj GET /api/cassie/guilds -> 401
+dj GET /api/cassie/guilds/a69c9bb7-a09c-4c7a-8520-858accb2dd34 -> 401
+dj GET /api/cassie/kingdom -> 401
+dj GET /api/cassie/kingdom/dashboard -> 401
+dj GET /api/cassie/seasons -> 401
+dj GET /api/cassie/seasons/current -> 401
+dj GET /api/cassie/world-events -> 401
+dj GET /api/cassie/discoveries -> 401
+dj GET /api/cassie/kingdom-achievements -> 401
+dj GET /api/cassie/world-states -> 401
+dj GET /api/cassie/memories -> 401
+dj GET /api/cassie/legacy-books -> 401
+dj GET /api/cassie/impacts -> 401
+dj GET /api/cassie/impacts/metrics/a69c9bb7-a09c-4c7a-8520-858accb2dd34 -> 401
+dj GET /api/cassie/anniversaries -> 401
+dj GET /api/cassie/milestones -> 401
+dj GET /api/cassie/conversations -> 401
+dj GET /api/cassie/dashboard/memory/a69c9bb7-a09c-4c7a-8520-858accb2dd34 -> 401
+dj GET /api/cassie/usage-sessions -> 401
+dj GET /api/cassie/daily-reflections -> 401
+dj GET /api/cassie/council-members -> 401
+dj GET /api/cassie/community-events -> 401
+dj GET /api/cassie/contributions -> 401
+dj GET /api/cassie/contributions/metrics/a69c9bb7-a09c-4c7a-8520-858accb2dd34 -> 401
+dj GET /api/cassie/contribution-types -> 401
+dj GET /api/cassie/skills -> 401
+dj GET /api/cassie/onboarding-journey -> 401
+dj GET /api/cassie/companion-matches -> 401
+dj GET /api/cassie/relationships -> 401
+dj GET /api/cassie/mood-checks -> 401
+dj GET /api/cassie/happiness-metrics -> 401
+dj GET /api/cassie/wellbeing-checks -> 401
+dj GET /api/cassie/support-resources -> 401
+dj GET /api/cassie/wellbeing-dashboard/a69c9bb7-a09c-4c7a-8520-858accb2dd34 -> 401
+dj GET /api/cassie/living-dashboard/a69c9bb7-a09c-4c7a-8520-858accb2dd34 -> 401
+dj GET /api/cassie/quests/user/a69c9bb7-a09c-4c7a-8520-858accb2dd34 -> 401
+dj GET /api/cassie/evolution-status -> 401
+dj GET /api/cassie/kingdom-status/a69c9bb7-a09c-4c7a-8520-858accb2dd34 -> 401
+dj GET /api/cassie/home/a69c9bb7-a09c-4c7a-8520-858accb2dd34 -> 401
+dj GET /api/cassie/culture/a69c9bb7-a09c-4c7a-8520-858accb2dd34 -> 401
+dj GET /api/cassie/legacy-report/a69c9bb7-a09c-4c7a-8520-858accb2dd34 -> 401
+dj GET /api/cassie/legacy-leaderboard -> 401
+dj GET /api/cassie/member-legacy/a69c9bb7-a09c-4c7a-8520-858accb2dd34 -> 401
+no-token guilds -> 401
+bad-token guilds -> 401
+origin4173 guilds -> 401 acao=None
+origin8080 guilds -> 401 acao=None
+origin3000 guilds -> 401 acao=None
+django-admin -> 401
+chat valid-token -> 401
+chat bad-token -> 401

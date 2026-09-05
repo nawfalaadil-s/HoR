@@ -24,6 +24,33 @@ logger = logging.getLogger("cassie.security")
 class JWTManager:
     """Manages JWT token creation, validation, refresh, and revocation."""
 
+    # Cached PyJWKClient for Supabase ES256 public-key validation (module-wide).
+    _jwks_client = None
+
+    @staticmethod
+    def _get_supabase_jwks_client() -> Optional["jwt.PyJWKClient"]:
+        if JWTManager._jwks_client is not None:
+            return JWTManager._jwks_client
+
+        jwks_url = getattr(settings, "SUPABASE_JWKS_URL", "")
+        if not jwks_url:
+            logger.warning("Supabase JWKS URL not configured; Supabase token validation unavailable")
+            return None
+
+        try:
+            # Cache the fetched JWK set for 1 hour so key rotation is honoured
+            # without a network round-trip on every request.
+            JWTManager._jwks_client = jwt.PyJWKClient(
+                jwks_url,
+                cache_keys=True,
+                cache_jwk_set=True,
+                lifespan=3600,
+            )
+        except Exception as exc:
+            logger.warning("Could not initialise Supabase JWKS client: %s", exc)
+            JWTManager._jwks_client = None
+        return JWTManager._jwks_client
+
     @staticmethod
     def _now() -> datetime:
         return datetime.now(timezone.utc)
@@ -79,6 +106,40 @@ class JWTManager:
 
     @staticmethod
     def validate_supabase_token(token: str) -> Optional[Dict[str, Any]]:
+        """Validate a Supabase-issued access token.
+
+        Primary path: asymmetric ES256 validation against the project's public
+        JWKS (production-compatible, no shared secret required). Falls back to
+        the legacy HS256 shared-secret path only when JWKS validation is not
+        possible/configured.
+        """
+        jwks_client = JWTManager._get_supabase_jwks_client()
+        if jwks_client is not None:
+            try:
+                signing_key = jwks_client.get_signing_key_from_jwt(token)
+                return jwt.decode(
+                    token,
+                    signing_key.key,
+                    algorithms=["ES256"],
+                    audience=getattr(settings, "SUPABASE_JWT_AUDIENCE", "authenticated"),
+                    # Tolerate small clock skew between this server and the
+                    # Supabase auth service (observed ~15s locally).
+                    leeway=getattr(settings, "SUPABASE_JWT_LEEWAY", 30),
+                )
+            except jwt.ExpiredSignatureError:
+                logger.warning("Supabase token expired")
+                return None
+            except jwt.InvalidAudienceError:
+                logger.warning("Invalid Supabase token audience")
+                return None
+            except jwt.PyJWKClientError:
+                # Key not found in the JWKS (e.g. legacy HS256 token) -
+                # fall through to the shared-secret path below.
+                pass
+            except jwt.InvalidTokenError as exc:
+                logger.warning("Invalid Supabase token: %s", exc)
+                return None
+
         secret = getattr(settings, "SUPABASE_JWT_SECRET", "")
         if not secret:
             return None
@@ -89,6 +150,7 @@ class JWTManager:
                 secret,
                 algorithms=[getattr(settings, "SUPABASE_JWT_ALGORITHM", "HS256")],
                 audience=getattr(settings, "SUPABASE_JWT_AUDIENCE", "authenticated"),
+                leeway=getattr(settings, "SUPABASE_JWT_LEEWAY", 30),
             )
         except jwt.ExpiredSignatureError:
             logger.warning("Supabase token expired")

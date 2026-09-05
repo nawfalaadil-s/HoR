@@ -1,0 +1,175 @@
+[05/Sep/2026 16:26:12] "GET /api/cassie/health HTTP/1.1" 200 483
+[05/Sep/2026 16:26:27] "GET /api/cassie/health HTTP/1.1" 200 483
+[2026-09-05 16:26:29,359] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[2026-09-05 16:26:29,737] SECURITY ERROR cassie.security: Server error on /api/cassie/guilds: b'\n<!doctype html>\n<html lang="en">\n<head>\n  <title>Server Error (500)</title>\n</head>\n<body>\n  <h1>Server Error (500)</h1><p></p>\n</body>\n</html>\n'
+[05/Sep/2026 16:26:29] "GET /api/cassie/guilds HTTP/1.1" 500 34
+[2026-09-05 16:26:31,772] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[2026-09-05 16:26:31,777] SECURITY ERROR cassie.security: Server error on /api/cassie/auth/me: b'\n<!doctype html>\n<html lang="en">\n<head>\n  <title>Server Error (500)</title>\n</head>\n<body>\n  <h1>Server Error (500)</h1><p></p>\n</body>\n</html>\n'
+[05/Sep/2026 16:26:31] "GET /api/cassie/auth/me HTTP/1.1" 500 34
+[2026-09-05 16:26:33,837] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[2026-09-05 16:26:33,842] SECURITY ERROR cassie.security: Server error on /api/cassie/kingdom: b'\n<!doctype html>\n<html lang="en">\n<head>\n  <title>Server Error (500)</title>\n</head>\n<body>\n  <h1>Server Error (500)</h1><p></p>\n</body>\n</html>\n'
+[05/Sep/2026 16:26:33] "GET /api/cassie/kingdom HTTP/1.1" 500 34
+[2026-09-05 16:26:35,883] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[2026-09-05 16:26:35,886] SECURITY ERROR cassie.security: Server error on /api/cassie/memories: b'\n<!doctype html>\n<html lang="en">\n<head>\n  <title>Server Error (500)</title>\n</head>\n<body>\n  <h1>Server Error (500)</h1><p></p>\n</body>\n</html>\n'
+[05/Sep/2026 16:26:35] "GET /api/cassie/memories HTTP/1.1" 500 34
+[2026-09-05 16:26:37,924] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[2026-09-05 16:26:37,928] SECURITY ERROR cassie.security: Server error on /api/cassie/home/a25012e8-1524-4d07-bfb2-bfb0e2a822f7: b'\n<!doctype html>\n<html lang="en">\n<head>\n  <title>Server Error (500)</title>\n</head>\n<body>\n  <h1>Server Error (500)</h1><p></p>\n</body>\n</html>\n'
+[05/Sep/2026 16:26:37] "GET /api/cassie/home/a25012e8-1524-4d07-bfb2-bfb0e2a822f7 HTTP/1.1" 500 34
+[2026-09-05 16:26:39,976] SECURITY WARNING cassie.security: Missing authentication for /api/cassie/guilds
+[05/Sep/2026 16:26:39] "GET /api/cassie/guilds HTTP/1.1" 401 36
+[05/Sep/2026 16:26:42] "OPTIONS /api/cassie/guilds HTTP/1.1" 405 0
+[05/Sep/2026 16:26:44] "OPTIONS /api/cassie/guilds HTTP/1.1" 405 0
+[05/Sep/2026 16:26:46] "OPTIONS /api/cassie/guilds HTTP/1.1" 405 0
+[05/Sep/2026 16:26:48] "OPTIONS /api/cassie/guilds HTTP/1.1" 405 0
+[2026-09-05 16:26:52,453] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[2026-09-05 16:26:52,460] SECURITY ERROR cassie.security: Server error on /api/cassie/guilds: b'\n<!doctype html>\n<html lang="en">\n<head>\n  <title>Server Error (500)</title>\n</head>\n<body>\n  <h1>Server Error (500)</h1><p></p>\n</body>\n</html>\n'
+[05/Sep/2026 16:26:52] "GET /api/cassie/guilds HTTP/1.1" 500 34
+[05/Sep/2026 16:28:35] "GET /api/cassie/health HTTP/1.1" 200 483
+[2026-09-05 16:28:37,864] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 16:28:37] "GET /api/cassie/guilds HTTP/1.1" 200 26
+[2026-09-05 16:28:39,934] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 16:28:39] "GET /api/cassie/auth/me HTTP/1.1" 200 71
+[2026-09-05 16:28:41,993] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 16:28:41] "GET /api/cassie/kingdom HTTP/1.1" 200 572
+[2026-09-05 16:28:44,036] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 16:28:44] "GET /api/cassie/memories HTTP/1.1" 400 32
+[2026-09-05 16:28:46,085] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+D:\Game\HoR\.venv\Lib\site-packages\django\db\models\fields\__init__.py:1671: RuntimeWarning: DateTimeField Relationship.last_interaction received a naive datetime (2026-07-07 16:28:46.126670) while time zone support is active.
+  warnings.warn(
+[2026-09-05 16:28:46,176] ERROR cassie: Error generating kingdom home: name 'WorldEvent' is not defined
+[2026-09-05 16:28:46,176] SECURITY ERROR cassie.security: Server error on /api/cassie/home/dad7b386-69d3-48bc-b6db-db7486d9630b: b'{"error": "name \'WorldEvent\' is not defined"}'
+[05/Sep/2026 16:28:46] "GET /api/cassie/home/dad7b386-69d3-48bc-b6db-db7486d9630b HTTP/1.1" 500 34
+[2026-09-05 16:28:48,219] SECURITY WARNING cassie.security: Missing authentication for /api/cassie/guilds
+[05/Sep/2026 16:28:48] "GET /api/cassie/guilds HTTP/1.1" 401 36
+[05/Sep/2026 16:28:50] "OPTIONS /api/cassie/guilds HTTP/1.1" 405 0
+[05/Sep/2026 16:28:52] "OPTIONS /api/cassie/guilds HTTP/1.1" 405 0
+[05/Sep/2026 16:28:54] "OPTIONS /api/cassie/guilds HTTP/1.1" 405 0
+[05/Sep/2026 16:28:56] "OPTIONS /api/cassie/guilds HTTP/1.1" 405 0
+[2026-09-05 16:29:00,072] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 16:29:00] "GET /api/cassie/guilds HTTP/1.1" 200 26
+[05/Sep/2026 16:29:34] "OPTIONS /api/cassie/guilds HTTP/1.1" 200 0
+[05/Sep/2026 16:29:35] "OPTIONS /api/cassie/guilds HTTP/1.1" 200 0
+[2026-09-05 16:29:35,537] SECURITY WARNING cassie.security: Missing authentication for /api/cassie/guilds
+[05/Sep/2026 16:29:35] "GET /api/cassie/guilds HTTP/1.1" 401 36
+[2026-09-05 16:30:07,293] SECURITY WARNING cassie.security: Missing authentication for /api/cassie/guilds
+[05/Sep/2026 16:30:07] "GET /api/cassie/guilds HTTP/1.1" 401 36
+[05/Sep/2026 16:34:19] "GET /api/cassie/health HTTP/1.1" 200 483
+[05/Sep/2026 16:50:09] "GET /api/cassie/health HTTP/1.1" 200 483
+[05/Sep/2026 16:50:31] "GET /api/cassie/health HTTP/1.1" 200 483
+[2026-09-05 16:58:02,897] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 16:58:02] "GET /api/cassie/auth/me HTTP/1.1" 200 71
+[2026-09-05 16:58:05,126] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 16:58:05] "GET /api/cassie/guilds HTTP/1.1" 200 26
+[2026-09-05 16:58:07,269] SECURITY WARNING cassie.security: Missing authentication for /api/cassie/guilds
+[05/Sep/2026 16:58:07] "GET /api/cassie/guilds HTTP/1.1" 401 36
+[2026-09-05 16:58:09,410] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[2026-09-05 16:58:09,412] SECURITY WARNING cassie.security: Invalid Supabase token: Signature verification failed
+[05/Sep/2026 16:58:09] "GET /api/cassie/guilds HTTP/1.1" 401 37
+[2026-09-05 16:58:11,919] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 16:58:11] "GET /api/cassie/guilds HTTP/1.1" 200 26
+[05/Sep/2026 16:58:14] "OPTIONS /api/cassie/guilds HTTP/1.1" 200 0
+[05/Sep/2026 16:58:16] "OPTIONS /api/cassie/guilds HTTP/1.1" 200 0
+[2026-09-05 16:58:19,094] SECURITY WARNING cassie.security: Missing authentication for /api/cassie/guilds
+[05/Sep/2026 16:58:19] "GET /api/cassie/guilds HTTP/1.1" 401 36
+[2026-09-05 16:58:42,862] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 16:58:42] "GET /api/cassie/guilds HTTP/1.1" 200 26
+[2026-09-05 16:58:45,014] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 16:58:45] "GET /api/cassie/kingdom HTTP/1.1" 200 572
+[2026-09-05 16:58:47,133] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 16:58:47] "GET /api/cassie/kingdom/dashboard HTTP/1.1" 200 715
+[2026-09-05 16:58:49,261] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 16:58:49] "GET /api/cassie/seasons HTTP/1.1" 200 27
+[2026-09-05 16:58:51,372] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 16:58:51] "GET /api/cassie/seasons/current HTTP/1.1" 200 16
+[2026-09-05 16:58:53,551] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 16:58:53] "GET /api/cassie/world-events HTTP/1.1" 200 32
+[2026-09-05 16:58:55,644] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 16:58:55] "GET /api/cassie/discoveries HTTP/1.1" 200 31
+[2026-09-05 16:58:57,763] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 16:58:57] "GET /api/cassie/user-discoveries HTTP/1.1" 400 32
+[2026-09-05 16:58:59,885] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 16:58:59] "GET /api/cassie/kingdom-achievements HTTP/1.1" 200 40
+[2026-09-05 16:59:02,006] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 16:59:02] "GET /api/cassie/world-states HTTP/1.1" 200 32
+[2026-09-05 16:59:04,118] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 16:59:04] "GET /api/cassie/mood-checks HTTP/1.1" 400 32
+[2026-09-05 16:59:06,239] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 16:59:06] "GET /api/cassie/burnout-indicators HTTP/1.1" 400 32
+[2026-09-05 16:59:08,382] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 16:59:08] "GET /api/cassie/loneliness-signals HTTP/1.1" 400 32
+[2026-09-05 16:59:10,560] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 16:59:10] "GET /api/cassie/support-interactions HTTP/1.1" 400 32
+[2026-09-05 16:59:12,700] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 16:59:12] "GET /api/cassie/happiness-metrics HTTP/1.1" 400 32
+[2026-09-05 16:59:14,821] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 16:59:14] "GET /api/cassie/wellbeing-checks HTTP/1.1" 400 32
+[2026-09-05 16:59:17,084] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 16:59:17] "GET /api/cassie/overwhelm-signals HTTP/1.1" 400 32
+[2026-09-05 16:59:20,339] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 16:59:20] "GET /api/cassie/support-resources HTTP/1.1" 200 37
+[2026-09-05 16:59:22,517] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 16:59:22] "GET /api/cassie/legacy-books HTTP/1.1" 400 32
+[2026-09-05 16:59:24,627] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 16:59:24] "GET /api/cassie/impacts HTTP/1.1" 400 32
+[2026-09-05 16:59:26,727] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 16:59:26] "GET /api/cassie/anniversaries HTTP/1.1" 400 32
+[2026-09-05 16:59:28,884] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 16:59:28] "GET /api/cassie/milestones HTTP/1.1" 400 32
+[2026-09-05 16:59:31,024] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 16:59:31] "GET /api/cassie/conversations HTTP/1.1" 400 32
+[2026-09-05 16:59:33,149] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 16:59:33] "GET /api/cassie/usage-sessions HTTP/1.1" 400 32
+[2026-09-05 16:59:35,302] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 16:59:35] "GET /api/cassie/daily-reflections HTTP/1.1" 400 32
+[2026-09-05 16:59:37,427] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 16:59:37] "GET /api/cassie/council-members HTTP/1.1" 200 35
+[2026-09-05 16:59:39,542] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 16:59:39] "GET /api/cassie/community-events HTTP/1.1" 200 26
+[2026-09-05 16:59:41,633] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 16:59:41] "GET /api/cassie/mentorship-relationships HTTP/1.1" 400 32
+[2026-09-05 16:59:43,802] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 16:59:43] "GET /api/cassie/contributions HTTP/1.1" 400 32
+[2026-09-05 16:59:45,907] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 16:59:45] "GET /api/cassie/contribution-types HTTP/1.1" 200 38
+[2026-09-05 16:59:48,027] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 16:59:48] "GET /api/cassie/skills HTTP/1.1" 200 26
+[2026-09-05 16:59:50,150] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 16:59:50] "GET /api/cassie/user-skills HTTP/1.1" 400 32
+[2026-09-05 16:59:52,271] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 16:59:52] "GET /api/cassie/accessibility-preferences HTTP/1.1" 400 32
+[2026-09-05 16:59:54,419] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 16:59:54] "GET /api/cassie/language-preferences HTTP/1.1" 400 32
+[2026-09-05 16:59:56,568] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 16:59:56] "GET /api/cassie/onboarding-journey HTTP/1.1" 400 32
+[2026-09-05 16:59:58,738] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 16:59:58] "GET /api/cassie/strength-discoveries HTTP/1.1" 400 32
+[2026-09-05 17:00:00,889] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 17:00:00] "GET /api/cassie/path-choices HTTP/1.1" 400 32
+[2026-09-05 17:00:03,022] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 17:00:03] "GET /api/cassie/companion-matches HTTP/1.1" 400 32
+[2026-09-05 17:00:05,157] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 17:00:05] "GET /api/cassie/relationships HTTP/1.1" 400 32
+[2026-09-05 17:00:07,280] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 17:00:07] "GET /api/cassie/trust-levels HTTP/1.1" 400 40
+[2026-09-05 17:00:09,452] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 17:00:09] "GET /api/cassie/shared-quests HTTP/1.1" 400 40
+[2026-09-05 17:00:11,595] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 17:00:11] "GET /api/cassie/relationship-memories HTTP/1.1" 400 40
+[2026-09-05 17:00:13,729] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 17:00:13] "GET /api/cassie/relationship-milestones HTTP/1.1" 400 40
+[2026-09-05 17:00:15,882] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 17:00:15] "GET /api/cassie/legacy-projects HTTP/1.1" 200 35
+[2026-09-05 17:00:18,031] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 17:00:18] "GET /api/cassie/wisdom-teachings HTTP/1.1" 200 36
+[2026-09-05 17:00:20,195] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 17:00:20] "GET /api/cassie/community-rituals HTTP/1.1" 200 37
+[2026-09-05 17:00:22,350] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 17:00:22] "GET /api/cassie/kingdom-traditions HTTP/1.1" 200 38
+[2026-09-05 17:00:24,575] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 17:00:24] "GET /api/cassie/mentorship-graduations HTTP/1.1" 200 42
+[2026-09-05 17:00:26,755] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 17:00:26] "GET /api/cassie/welcome-ceremonies HTTP/1.1" 200 38
+[2026-09-05 17:00:28,915] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 17:00:28] "GET /api/cassie/seasonal-festivals HTTP/1.1" 200 38
+[2026-09-05 17:00:31,101] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[05/Sep/2026 17:00:31] "GET /api/cassie/remembrance-events HTTP/1.1" 200 38

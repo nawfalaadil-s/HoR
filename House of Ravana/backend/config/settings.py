@@ -174,6 +174,7 @@ CSRF_TRUSTED_ORIGINS = environ.get('CSRF_TRUSTED_ORIGINS', 'https://*.anking.app
 # CORS Settings
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:3000",
+    "http://localhost:4173",
     "http://localhost:5173",
     "http://localhost:8080",
     "https://anking.app",
@@ -272,9 +273,17 @@ LOGGING = {
 SUPABASE_URL = environ.get('SUPABASE_URL', '')
 SUPABASE_SERVICE_ROLE_KEY = environ.get('SUPABASE_SERVICE_ROLE_KEY', '')
 SUPABASE_ANON_KEY = environ.get('SUPABASE_ANON_KEY', '')
+# JWKS endpoint for production-compatible ES256 token validation (public keys).
+# Override via environment if the Supabase project exposes JWKS elsewhere.
+SUPABASE_JWKS_URL = environ.get(
+    'SUPABASE_JWKS_URL',
+    (SUPABASE_URL.rstrip('/') + '/auth/v1/.well-known/jwks.json') if SUPABASE_URL else '',
+)
 SUPABASE_JWT_SECRET = environ.get('SUPABASE_JWT_SECRET', '')
 SUPABASE_JWT_ALGORITHM = environ.get('SUPABASE_JWT_ALGORITHM', 'HS256')
 SUPABASE_JWT_AUDIENCE = environ.get('SUPABASE_JWT_AUDIENCE', 'authenticated')
+# Seconds of clock skew tolerated when validating Supabase tokens (iat/exp).
+SUPABASE_JWT_LEEWAY = int(environ.get('SUPABASE_JWT_LEEWAY', '30'))
 
 # ── OpenAI Configuration ────────────────────────────────────────────────────────
 OPENAI_API_KEY = environ.get('OPENAI_API_KEY', '')
