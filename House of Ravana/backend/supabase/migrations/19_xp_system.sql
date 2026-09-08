@@ -113,7 +113,7 @@ CREATE OR REPLACE FUNCTION public.trigger_like_xp()
 RETURNS TRIGGER LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 BEGIN
   -- Award XP to the user who gives the like
-  PERFORM public.award_xp(NEW.user_id, 'like', NEW.id, 2);
+  PERFORM public.award_xp(NEW.user_id, 'like', NEW.post_id, 2);
   RETURN NEW;
 END;
 $$;
