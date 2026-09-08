@@ -436,3 +436,4 @@ urllib.error.HTTPError: HTTP Error 401: Unauthorized
 [08/Sep/2026 20:51:06] "GET /api/cassie/home/dad7b386-69d3-48bc-b6db-db7486d9630b HTTP/1.1" 500 34
 [2026-09-08 20:51:08,080] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
 [08/Sep/2026 20:51:08] "GET /api/cassie/home/00000000-0000-0000-0000-000000000000 HTTP/1.1" 404 27
+[08/Sep/2026 22:09:39] "GET /api/cassie/health HTTP/1.1" 200 483
