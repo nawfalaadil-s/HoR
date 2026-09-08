@@ -1,0 +1,33 @@
+[2026-09-08 19:59:47,652] SECURITY WARNING cassie.security: Missing authentication for /api/health/
+[08/Sep/2026 19:59:47] "GET /api/health/ HTTP/1.1" 401 36
+[2026-09-08 19:59:48,018] SECURITY WARNING cassie.security: Missing authentication for /api/health/
+[08/Sep/2026 19:59:48] "GET /api/health/ HTTP/1.1" 401 36
+[2026-09-08 19:59:55,425] SECURITY WARNING cassie.security: Missing authentication for /api/health/
+[08/Sep/2026 19:59:55] "GET /api/health/ HTTP/1.1" 401 36
+[2026-09-08 19:59:55,719] SECURITY WARNING cassie.security: Missing authentication for /api/health/liveness/
+[08/Sep/2026 19:59:55] "GET /api/health/liveness/ HTTP/1.1" 401 36
+[2026-09-08 19:59:55,969] SECURITY WARNING cassie.security: Missing authentication for /api/health/readiness/
+[08/Sep/2026 19:59:55] "GET /api/health/readiness/ HTTP/1.1" 401 36
+[2026-09-08 20:04:50,819] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[08/Sep/2026 20:04:51] "GET /api/cassie/auth/me HTTP/1.1" 200 71
+[2026-09-08 20:04:53,317] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[08/Sep/2026 20:04:53] "GET /api/cassie/guilds HTTP/1.1" 200 26
+[2026-09-08 20:04:55,383] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[08/Sep/2026 20:04:55] "GET /api/cassie/kingdom HTTP/1.1" 200 572
+[08/Sep/2026 20:04:57] "OPTIONS /api/cassie/guilds HTTP/1.1" 200 0
+[08/Sep/2026 20:04:59] "OPTIONS /api/cassie/guilds HTTP/1.1" 200 0
+[2026-09-08 20:05:01,595] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[08/Sep/2026 20:05:01] "GET /api/cassie/guilds HTTP/1.1" 200 26
+[2026-09-08 20:05:03,656] SECURITY WARNING cassie.security: Missing authentication for /api/cassie/guilds
+[08/Sep/2026 20:05:03] "GET /api/cassie/guilds HTTP/1.1" 401 36
+[2026-09-08 20:05:05,732] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[2026-09-08 20:05:05,737] SECURITY WARNING cassie.security: Invalid Supabase token: Signature verification failed
+[08/Sep/2026 20:05:05] "GET /api/cassie/guilds HTTP/1.1" 401 37
+[2026-09-08 20:05:08,442] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[08/Sep/2026 20:05:08] "GET /api/cassie/auth/me HTTP/1.1" 200 72
+[2026-09-08 20:05:13,103] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[08/Sep/2026 20:05:13] "GET /api/cassie/guilds HTTP/1.1" 200 26
+[2026-09-08 20:06:12,653] SECURITY WARNING cassie.security: Missing authentication for /admin/
+[08/Sep/2026 20:06:12] "GET /admin/ HTTP/1.1" 401 36
+[2026-09-08 20:06:14,680] SECURITY WARNING cassie.security: Invalid token: The specified alg value is not allowed
+[08/Sep/2026 20:06:14] "GET /api/cassie/auth/me HTTP/1.1" 200 72
