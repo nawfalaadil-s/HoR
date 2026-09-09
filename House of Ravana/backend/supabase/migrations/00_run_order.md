@@ -26,6 +26,7 @@ Run these files in the Supabase SQL Editor in this exact order:
 | 20 | `20_login_streak.sql` | login_streak fields and update_login_streak() RPC |
 | 21 | `21_production_fixes.sql` | compatibility fixes for notifications, storage policies, grants, and RPCs |
 | 22 | `22_production_hardening.sql` | idempotent hardening pass for production schema, RLS, grants, realtime |
+| | 23 | `23_fix_posts_messaging_rls.sql` | posts INSERT policy ensure + conversations INSERT + participant (add / mark-read) policies (idempotent) |
 
 ## Notes
 
