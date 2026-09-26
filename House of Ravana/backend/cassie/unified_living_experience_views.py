@@ -13,9 +13,10 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 from django.db.models import Q, Count, Sum, Max, F
 
+from .auth import authenticate_api
 from .models import (
     # Core
-    Kingdom, WorldState, Season,
+    Kingdom, WorldState, Season, WorldEvent,
     # Memories & Legacy
     LivingMemory, LegacyBook, RealWorldImpact, ImpactMetric,
     Anniversary, Milestone, MeaningfulConversation,
@@ -78,10 +79,10 @@ class UnifiedLivingExperience:
         try:
             journey = OnboardingJourney.objects.get(user=self.user)
             context["journey"] = {
-                "path_type": journey.path_type,
+                "path_type": journey.chosen_path,
                 "interest_areas": journey.interest_areas,
-                "strengths": journey.strengths,
-                "completed": journey.completed,
+                "strengths": journey.discovered_strengths,
+                "completed": journey.completed_at is not None or journey.current_stage == "completed",
             }
         except OnboardingJourney.DoesNotExist:
             context["journey"] = None
@@ -778,6 +779,7 @@ class UnifiedLivingExperience:
 
 @csrf_exempt
 @require_http_methods(["GET"])
+@authenticate_api
 def kingdom_home_unified(request, user_id: str):
     """
     The unified kingdom home page.
@@ -804,6 +806,7 @@ def kingdom_home_unified(request, user_id: str):
 
 @csrf_exempt
 @require_http_methods(["GET"])
+@authenticate_api
 def cassie_moment_unified(request, user_id: str, moment_type: str):
     """
     Trigger a specific Cassie moment.
@@ -842,6 +845,7 @@ def cassie_moment_unified(request, user_id: str, moment_type: str):
 
 @csrf_exempt
 @require_http_methods(["GET"])
+@authenticate_api
 def kingdom_culture_unified(request, user_id: str):
     """
     Get the complete kingdom culture and identity.
@@ -867,6 +871,7 @@ def kingdom_culture_unified(request, user_id: str):
 
 @csrf_exempt
 @require_http_methods(["GET"])
+@authenticate_api
 def legacy_report_unified(request, user_id: str):
     """
     Get a comprehensive legacy report for a user.

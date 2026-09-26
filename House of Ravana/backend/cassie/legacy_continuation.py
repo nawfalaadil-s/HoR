@@ -19,6 +19,8 @@ from .models import (
     MentorshipRelationship,
     CommunityRitual,
     KingdomTradition,
+    CollaborativeMission,
+    SeasonalFestival,
     RealWorldImpact,
     Relationship,
     LivingMemory,

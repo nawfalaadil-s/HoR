@@ -16,6 +16,8 @@ from django.views.decorators.http import require_http_methods
 from django.contrib.auth.models import User
 from django.db.models import Count, Q, Sum, Max, F
 
+from .auth import authenticate_api
+
 from .models import (
     User as UserModel,
     Kingdom,
@@ -1036,6 +1038,7 @@ def kingdom_surprises(request, user_id: str):
 
 @csrf_exempt
 @require_http_methods(["GET"])
+@authenticate_api
 def personal_legend(request, user_id: str):
     """
     Get a member's personal legend earned through actions, not levels.

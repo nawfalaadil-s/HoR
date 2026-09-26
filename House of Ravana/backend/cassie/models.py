@@ -6,6 +6,7 @@ These models track the meaningful moments and impact in a member's journey.
 from django.db import models
 from django.contrib.auth.models import User
 import uuid
+from django.utils import timezone
 
 
 class SupabaseIdentity(models.Model):
@@ -3197,7 +3198,7 @@ class MemberLegacy(models.Model):
     epitaph = models.TextField(null=True, blank=True)  # What they'll be remembered for
     
     # Journey
-    joined_at = models.DateTimeField()
+    joined_at = models.DateTimeField(default=timezone.now)
     legacy_established_at = models.DateTimeField(null=True, blank=True)
     last_legacy_activity = models.DateTimeField(null=True, blank=True)
     

@@ -14,6 +14,8 @@ from django.views.decorators.http import require_http_methods
 from django.contrib.auth.models import User
 from django.db.models import Count, Q
 
+from .auth import authenticate_api
+
 from .models import (
     LegacyProject,
     WisdomTeaching,
@@ -1216,6 +1218,7 @@ def kingdom_cultures(request):
 
 @csrf_exempt
 @require_http_methods(["GET"])
+@authenticate_api
 def member_legacy(request, user_id):
     """Get a member's legacy profile."""
     user = _get_user(user_id)

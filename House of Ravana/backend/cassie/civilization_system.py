@@ -15,9 +15,14 @@ from .models import (
     KingdomCulture,
     CommunityRitual,
     RitualParticipation,
+    WelcomeCeremony,
+    MentorshipGraduation,
+    WorldEvent,
     SeasonalFestival,
     Guild,
     GuildMembership,
+    HiddenDiscovery,
+    QuestCompletion,
     Relationship,
     LivingMemory,
     WisdomTeaching,
@@ -217,19 +222,18 @@ class CivilizationSystem:
         ceremonies = []
         
         # Welcome ceremonies
-        recent_welcomes = CommunityRitual.objects.filter(
-            ritual_type="welcoming",
+        recent_welcomes = WelcomeCeremony.objects.filter(
             celebrated_at__gte=datetime.now() - timedelta(days=30)
         ).order_by("-celebrated_at")[:5]
         
-        for ritual in recent_welcomes:
+        for ceremony in recent_welcomes:
             ceremonies.append({
                 "type": "welcome",
-                "title": ritual.title,
-                "description": ritual.description,
-                "honoree": ritual.new_member.username if ritual.new_member else "A new member",
-                "attendance": ritual.attendance_count,
-                "occurred_at": ritual.celebrated_at.isoformat(),
+                "title": ceremony.ceremony_name,
+                "description": ceremony.description,
+                "honoree": ceremony.new_member.username if ceremony.new_member else "A new member",
+                "attendance": ceremony.witnesses.count() + ceremony.hosts.count(),
+                "occurred_at": ceremony.celebrated_at.isoformat(),
                 "cassie_note": "Cassie welcomed them with open arms.",
             })
         

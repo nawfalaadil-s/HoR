@@ -1,0 +1,21 @@
+== LISTENERS ==
+port 8000: OPEN
+port 4173: closed
+port 3000: closed
+port 8080: closed
+port 5000: closed
+port 5432: closed
+port 8001: closed
+
+== HTTP PROBES ==
+django-health: OK status=200 len=483
+  body(head): {"status": "healthy", "timestamp": "2026-09-12T20:15:44.845781", "components": {"database": {"status": "healthy", "message": "Database connection successful"}, 
+django-ready: OK status=200 len=19
+  body(head): {"status": "ready"}
+django-alive: OK status=200 len=19
+  body(head): {"status": "alive"}
+vite-dev: OSERR <urlopen error [WinError 10061] No connection could be made because the target machine actively refused it>
+supabase-rest-v1: HTTP status=401
+supabase-auth-v1: HTTP status=401
+
+DONE

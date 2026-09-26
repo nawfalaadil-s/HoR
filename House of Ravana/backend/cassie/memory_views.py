@@ -15,6 +15,8 @@ from django.views.decorators.http import require_http_methods
 from django.contrib.auth.models import User
 from django.db.models import Sum, Q
 
+from .auth import authenticate_api
+
 
 from .models import (
     LivingMemory,
@@ -31,6 +33,7 @@ from .models import (
     MentorshipRelationship,
     Contribution,
     ContributionType,
+    ContributionMetric,
     Skill,
     UserSkill,
     AccessibilityPreference,
@@ -1457,6 +1460,7 @@ def _update_contribution_metrics(user: User):
 
 @csrf_exempt
 @require_http_methods(["GET"])
+@authenticate_api
 def contribution_metrics(request, user_id):
     """Get contribution metrics for a user."""
     user = _get_user(user_id)
