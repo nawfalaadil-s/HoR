@@ -2,7 +2,7 @@ import uuid
 from typing import Any
 
 from django.contrib.auth.models import User
-from django.db import transaction
+from django.db import IntegrityError, transaction
 
 from .models import SupabaseIdentity
 
@@ -37,27 +37,39 @@ def django_user_for_supabase_claims(claims: dict[str, Any]) -> tuple[User, uuid.
     email = claims.get("email") or metadata.get("email") or ""
     preferred_username = metadata.get("username") or metadata.get("preferred_username") or email.split("@")[0]
 
-    with transaction.atomic():
+    try:
+        with transaction.atomic():
+            identity = SupabaseIdentity.objects.select_related("user").filter(
+                supabase_user_id=supabase_user_id,
+            ).first()
+            if identity:
+                if email and identity.email != email:
+                    identity.email = email
+                    identity.save(update_fields=["email", "updated_at"])
+                return identity.user, supabase_user_id
+
+            username = _unique_username(preferred_username or f"supabase_{supabase_user_id.hex[:12]}")
+            user = User.objects.create_user(username=username, email=email)
+            user.set_unusable_password()
+            user.save(update_fields=["password"])
+            SupabaseIdentity.objects.create(
+                supabase_user_id=supabase_user_id,
+                user=user,
+                email=email,
+                metadata=metadata if isinstance(metadata, dict) else {},
+            )
+            return user, supabase_user_id
+    except IntegrityError:
+        # Concurrent provisioning race: a parallel first request created this
+        # user+identity between our identity lookup and our inserts, and our own
+        # transaction rolled back on the unique constraint. The winner has now
+        # committed, so resolve the identity again instead of surfacing a 500.
         identity = SupabaseIdentity.objects.select_related("user").filter(
             supabase_user_id=supabase_user_id,
         ).first()
         if identity:
-            if email and identity.email != email:
-                identity.email = email
-                identity.save(update_fields=["email", "updated_at"])
             return identity.user, supabase_user_id
-
-        username = _unique_username(preferred_username or f"supabase_{supabase_user_id.hex[:12]}")
-        user = User.objects.create_user(username=username, email=email)
-        user.set_unusable_password()
-        user.save(update_fields=["password"])
-        SupabaseIdentity.objects.create(
-            supabase_user_id=supabase_user_id,
-            user=user,
-            email=email,
-            metadata=metadata if isinstance(metadata, dict) else {},
-        )
-        return user, supabase_user_id
+        raise
 
 
 def resolve_user_identifier(user_id: Any) -> User | None:

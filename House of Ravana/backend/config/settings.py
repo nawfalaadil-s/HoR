@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 
 from pathlib import Path
 from os import environ
+from django.core.exceptions import ImproperlyConfigured
 
 
 def _get_bool(name: str, default: bool = False) -> bool:
@@ -88,12 +89,47 @@ WSGI_APPLICATION = 'config.wsgi.application'
 
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
+#
+# The application runs directly on the host and uses a real local PostgreSQL
+# instance. Configuration comes from the environment (backend/.env, loaded by
+# manage.py/wsgi/asgi via python-dotenv). SQLite is intentionally not used.
+
+
+def _resolve_database():
+    database_url = environ.get('DATABASE_URL', '').strip()
+    if database_url:
+        import urllib.parse as _urlparse
+        parsed = _urlparse.urlparse(database_url)
+        if parsed.scheme != 'postgresql' and parsed.scheme != 'postgres':
+            raise ImproperlyConfigured(f"Unsupported DATABASE_URL scheme: {parsed.scheme!r}")
+        return {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': parsed.path.lstrip('/'),
+            'USER': parsed.username,
+            'PASSWORD': parsed.password,
+            'HOST': parsed.hostname or '127.0.0.1',
+            'PORT': parsed.port or '5432',
+        }
+
+    password = environ.get('POSTGRES_PASSWORD')
+    if not password:
+        raise ImproperlyConfigured(
+            "POSTGRES_PASSWORD is required. Set POSTGRES_DB/POSTGRES_USER/POSTGRES_PASSWORD/"
+            "POSTGRES_HOST/POSTGRES_PORT in backend/.env (or set DATABASE_URL) to use the "
+            "local PostgreSQL instance."
+        )
+    return {
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': environ.get('POSTGRES_DB', 'houseofravana'),
+        'USER': environ.get('POSTGRES_USER', 'ravana'),
+        'PASSWORD': password,
+        'HOST': environ.get('POSTGRES_HOST', '127.0.0.1'),
+        'PORT': environ.get('POSTGRES_PORT', '5432'),
+    }
+
 
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-    }
+    'default': _resolve_database(),
 }
 
 

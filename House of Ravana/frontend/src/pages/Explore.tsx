@@ -262,7 +262,7 @@ export default function Explore() {
     queryFn: async (): Promise<Post[]> => {
       let query = supabase
         .from("posts")
-        .select("*, profiles(username, display_name, avatar_url, is_verified)")
+        .select("*, profiles!posts_user_id_fkey(username, display_name, avatar_url, is_verified)")
         .eq("is_draft", false)
         .eq("is_archived", false);
       

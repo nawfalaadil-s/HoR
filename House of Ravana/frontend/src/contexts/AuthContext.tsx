@@ -43,6 +43,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const isInitialLoad = useRef(true);
   const queryClient = useQueryClient();
 
+  // setupPresence is a dependency of the auth bootstrap effect below. Reading
+  // these through refs keeps its identity stable, so the effect does not re-run
+  // every time Supabase hands back a fresh `user` object.
+  const presenceUserRef = useRef<User | null>(null);
+  const presenceUsernameRef = useRef<string | undefined>(undefined);
+  presenceUserRef.current = user;
+  presenceUsernameRef.current = profile?.username;
+
   const fetchProfile = useCallback(async (userId: string): Promise<void> => {
     try {
       const { data, error } = await supabase
@@ -174,7 +182,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         await channel.track({
           user_id: userId,
           online_at: new Date().toISOString(),
-          username: profile?.username || 'user',
+          username: presenceUsernameRef.current || 'user',
         });
         setIsOnline(true);
       }
@@ -182,7 +190,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     // Heartbeat every 30 seconds
     const heartbeat = setInterval(async () => {
-      if (channel && user) {
+      if (channel && presenceUserRef.current) {
         await channel.track({
           user_id: userId,
           online_at: new Date().toISOString(),
@@ -196,7 +204,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return () => {
       clearInterval(heartbeat);
     };
-  }, [profile?.username, user]);
+  }, []);
 
   useEffect(() => {
     if (!isSupabaseConfigured) {
@@ -252,7 +260,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           await fetchProfile(session.user.id);
           await setupPresence(session.user.id);
           // Update login streak via RPC (fire-and-forget)
-          supabase.rpc("update_login_streak", { p_user_id: session.user.id }).catch(() => {});
+          // supabase.rpc() returns a PostgrestBuilder thenable, which implements
+          // then() but not catch(); calling .catch() on it throws synchronously
+          // and lands in the catch below, which tears down the session.
+          void Promise.resolve(
+            supabase.rpc("update_login_streak", { p_user_id: session.user.id })
+          ).catch(() => {});
         } else {
           setProfile(null);
         }
@@ -278,27 +291,35 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       }
     }, 60000); // Check every minute
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
-      if (!isInitialLoad.current) {
-        setLoading(true);
-      }
-      setSession(session);
-      syncDjangoApiToken(session);
-      setUser(session?.user ?? null);
-      if (session?.user) {
-        await fetchProfile(session.user.id);
-        await setupPresence(session.user.id);
-      } else {
-        setProfile(null);
-        const current = presenceChannelRef.current;
-        if (current) {
-          await current.untrack();
-          await supabase.removeChannel(current);
-          presenceChannelRef.current = null;
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      // Supabase awaits this callback while holding its internal auth storage
+      // lock. Awaiting fetchProfile()/setupPresence() here re-enters that same
+      // lock, which deadlocks it against the getSession() that raised the event
+      // and never dispatches the request. Defer one task so the body runs once
+      // the lock has been released.
+      const wasInitialLoad = isInitialLoad.current;
+      setTimeout(async () => {
+        if (!wasInitialLoad) {
+          setLoading(true);
         }
-        setIsOnline(false);
-      }
-      setLoading(false);
+        setSession(session);
+        syncDjangoApiToken(session);
+        setUser(session?.user ?? null);
+        if (session?.user) {
+          await fetchProfile(session.user.id);
+          await setupPresence(session.user.id);
+        } else {
+          setProfile(null);
+          const current = presenceChannelRef.current;
+          if (current) {
+            await current.untrack();
+            await supabase.removeChannel(current);
+            presenceChannelRef.current = null;
+          }
+          setIsOnline(false);
+        }
+        setLoading(false);
+      }, 0);
     });
 
     return () => {

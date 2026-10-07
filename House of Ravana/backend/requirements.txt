@@ -10,4 +10,7 @@ cryptography>=42.0.0
 python-dateutil>=2.9.0
 
 # ── Production deployment ────────────────────────────────────
+# gunicorn is the Linux production WSGI server. On Windows hosts the app runs
+# directly via waitress (pure-Python, cross-platform WSGI server).
 gunicorn>=23.0.0
+waitress>=3.0.0

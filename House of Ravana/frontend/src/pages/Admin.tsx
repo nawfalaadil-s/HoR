@@ -195,7 +195,7 @@ const createPage = usePagination();
     staleTime: 60_000,
     queryFn: async (): Promise<Post[]> => {
       const { data, error } = await supabase.from("posts")
-        .select("*, profiles(username)").order("created_at",{ascending:false}).range(createPage.page * 50, (createPage.page + 1) * 50 - 1);
+        .select("*, profiles!posts_user_id_fkey(username)").order("created_at",{ascending:false}).range(createPage.page * 50, (createPage.page + 1) * 50 - 1);
       if (error) throw error;
       return (data??[]) as Post[];
     },

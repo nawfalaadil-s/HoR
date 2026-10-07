@@ -27,6 +27,8 @@ Run these files in the Supabase SQL Editor in this exact order:
 | 21 | `21_production_fixes.sql` | compatibility fixes for notifications, storage policies, grants, and RPCs |
 | 22 | `22_production_hardening.sql` | idempotent hardening pass for production schema, RLS, grants, realtime |
 | | 23 | `23_fix_posts_messaging_rls.sql` | posts INSERT policy ensure + conversations INSERT + participant (add / mark-read) policies (idempotent) |
+| | 24 | `24_privilege_escalation_hardening.sql` | privilege-escalation hardening: least-privilege column-level UPDATE grant on `profiles`, `update_user_role()` NULL admin-guard fix, `security_invoker` on `admin_role_log_view`, `update_login_streak()` own-streak check (idempotent) |
+| | 25 | `25_rls_corrections.sql` | messaging bootstrap: `conversations` INSERT policy, creator→participant trigger, participant add/update policies, private `groups`/`events` INSERT policies (idempotent) |
 
 ## Notes
 
@@ -35,3 +37,20 @@ Run these files in the Supabase SQL Editor in this exact order:
 - Migration `06` must run after `02`, `03`, `04`, and `05` because it creates notification triggers for those tables.
 - Migrations `14` and `15` are a pair: run moderation table/column changes before moderation policies.
 - Migrations `21` and `22` are follow-up hardening migrations and must run after the feature migrations they patch.
+- `24` must run after `18` (creates `admin_role_log` and `update_user_role()`) and after `20`/`21` (latest `update_login_streak()`), because it replaces those definitions.
+- `25` must run after `09` (creates `conversations` / `conversation_participants`), after `11` (creates `groups` / `events`), and after `22`/`23`, whose participant and message policies it builds on.
+- `24` and `25` touch disjoint objects (`profiles` + two functions vs. messaging + groups/events), so their relative order does not matter. Both are idempotent and safe to re-run.
+
+## Deployment status
+
+`REPO PRESENT` and `LIVE APPLIED` are tracked separately. A migration being committed to this repository says nothing about whether the live database has received it.
+
+| File | REPO PRESENT | LIVE APPLIED |
+|---|---|---|
+| `01`–`23` | yes | assumed applied — not re-verified by the current audit |
+| `24_privilege_escalation_hardening.sql` | yes (tracked) | **UNKNOWN** — not verified against the live database |
+| `25_rls_corrections.sql` | yes (tracked) | **NO — confirmed unapplied** |
+
+`25` is confirmed unapplied by live testing: an authenticated `INSERT` into `public.conversations` fails with `42501 new row violates row-level security policy`, no creator→participant trigger exists on `public.conversations`, and `INSERT` into `groups`/`events` with `is_private = true` fails with `403 42501` while the same payload with `is_private = false` succeeds.
+
+Applying `24` and `25` requires an authorized Supabase SQL Editor / CLI / database connection. No such connection is currently available, so neither migration has been applied.

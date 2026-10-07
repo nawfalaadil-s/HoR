@@ -36,7 +36,7 @@ import type {
   KingdomStatusResponse,
 } from '../types/living-engine';
 
-const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:8000';
+const API_BASE = import.meta.env.VITE_API_BASE || '/api/cassie';
 const CASSIE_API_BASE = (() => {
   const base = API_BASE.replace(/\/$/, '');
   if (base.endsWith('/api/cassie')) return base;

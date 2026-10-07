@@ -73,7 +73,7 @@ export function useFeedCreations() {
     queryFn: async (): Promise<Post[]> => {
       const { data, error } = await supabase
         .from("posts")
-        .select("*, profiles(username, display_name, avatar_url, is_verified)")
+        .select("*, profiles!posts_user_id_fkey(username, display_name, avatar_url, is_verified)")
         .eq("is_draft", false)
         .eq("is_archived", false)
         .order("created_at", { ascending: false })
@@ -96,7 +96,7 @@ export function useFeedCreationsInfinite(filter: FeedFilter = "all") {
     (cursor?: string) => {
       let q = supabase
         .from("posts")
-        .select("*, profiles(username, display_name, avatar_url, is_verified)")
+        .select("*, profiles!posts_user_id_fkey(username, display_name, avatar_url, is_verified)")
         .eq("is_draft", false)
         .eq("is_archived", false)
         .limit(PAGE_SIZE);
@@ -142,7 +142,7 @@ export function useFeedCreationsInfinite(filter: FeedFilter = "all") {
 
         let q = supabase
           .from("posts")
-          .select("*, profiles(username, display_name, avatar_url, is_verified)")
+          .select("*, profiles!posts_user_id_fkey(username, display_name, avatar_url, is_verified)")
           .eq("is_draft", false)
           .eq("is_archived", false)
           .in("user_id", followingIds)
@@ -247,7 +247,7 @@ export function useUserCreations(userId?: string, includeDrafts = false, limit =
     queryFn: async (): Promise<Post[]> => {
       let q = supabase
         .from("posts")
-        .select("*, profiles(username, display_name, avatar_url)")
+        .select("*, profiles!posts_user_id_fkey(username, display_name, avatar_url)")
         .eq("user_id", userId!);
       if (!includeDrafts) q = q.eq("is_draft", false);
       const { data, error } = await q.order("created_at", { ascending: false }).limit(upperLimit);

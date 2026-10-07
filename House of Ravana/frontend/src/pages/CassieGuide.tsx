@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { MotionWrapper } from "@/components/MotionWrapper";
 import { GlassCard } from "@/components/GlassCard";
+import { sendCassieMessage, fetchCassieHistory } from "@/services/cassieApi";
 import type { Journey, Quest, Relationship, Creation, Profile } from "@/types";
 
 // ─── Cassie Message Types ─────────────────────────────────────────────────────
@@ -17,6 +18,7 @@ interface CassieMessage {
   content: string;
   timestamp: Date;
   suggestions?: string[];
+  isError?: boolean;
 }
 
 // ─── Contextual Suggestions ───────────────────────────────────────────────────
@@ -107,7 +109,15 @@ if (suggestion.includes("quest")) {
             <Sparkles size={16} className="text-cosmic-space" />
           </div>
           <div className="flex-1 px-4 py-3 rounded-2xl bg-cosmic-space/40 border border-cosmic-gold/20">
-            <p className="text-sm text-cosmic-text/80 mb-2">{message.content}</p>
+            <p
+              className={
+                message.isError
+                  ? "text-sm text-cosmic-terracotta"
+                  : "text-sm text-cosmic-text/80 mb-2"
+              }
+            >
+              {message.content}
+            </p>
             {message.suggestions && message.suggestions.length > 0 && (
               <div className="space-y-2 mt-3">
                 <p className="text-[10px] text-cosmic-text/60 uppercase tracking-wider">
@@ -201,10 +211,16 @@ function JourneyInsights({ journey, activeQuest }: { journey: Journey | null; ac
 
 // ─── Main Cassie Guide Page ───────────────────────────────────────────────────
 export default function CassieGuide() {
-  const { profile } = useAuth();
+  const { profile, user } = useAuth();
   const navigate = useNavigate();
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  
+
+  const sessionIdRef = useRef<string>(
+    typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+      ? crypto.randomUUID()
+      : `session-${Date.now()}-${Math.random().toString(16).slice(2)}`
+  );
+
   const [messages, setMessages] = useState<CassieMessage[]>([
     {
       id: "1",
@@ -234,68 +250,78 @@ export default function CassieGuide() {
     scrollToBottom();
   }, [messages]);
 
-  const generateCassieResponse = (userMessage: string): CassieMessage => {
-    const lowerMessage = userMessage.toLowerCase();
-    let response = "";
-    let suggestions: string[] = [];
+  useEffect(() => {
+    let cancelled = false;
 
-    if (lowerMessage.includes("quest") || lowerMessage.includes("adventure")) {
-      response = "I can see you're interested in quests! Quests are a great way to grow and earn XP. Would you like me to show you available quests or check your current progress?";
-      suggestions = ["Show available quests", "Check my progress", "Quest tips"];
-    } else if (lowerMessage.includes("friend") || lowerMessage.includes("people") || lowerMessage.includes("connect")) {
-      response = "Building meaningful relationships is at the heart of our sanctuary. I can help you discover people with similar interests or suggest ways to strengthen existing connections.";
-      suggestions = ["Discover new people", "View my relationships", "Join a guild"];
-    } else if (lowerMessage.includes("create") || lowerMessage.includes("make") || lowerMessage.includes("build")) {
-      response = "Creativity flourishes here! You can create ideas, artwork, projects, journals, lessons, and more. What type of creation calls to you today?";
-      suggestions = ["Create an idea", "Start a project", "Share a story"];
-    } else if (lowerMessage.includes("help") || lowerMessage.includes("support")) {
-      response = "I'm here to help! Whether you need guidance on your journey, help finding resources, or someone to talk to, I'm all ears. What do you need?";
-      suggestions = ["I need guidance", "Find resources", "Talk to someone"];
-    } else if (lowerMessage.includes("event") || lowerMessage.includes("kingdom") || lowerMessage.includes("season")) {
-      response = "Our kingdom hosts various events throughout the seasons! These are opportunities to collaborate, compete, and celebrate together. Would you like to know about upcoming events?";
-      suggestions = ["View upcoming events", "Join current event", "Event history"];
-    } else if (lowerMessage.includes("journey") || lowerMessage.includes("progress") || lowerMessage.includes("growth")) {
-      response = "Your journey is unique and meaningful. Every step you take, every connection you make, and every creation you share contributes to your growth. Would you like to see your journey statistics?";
-      suggestions = ["View my journey", "See milestones", "Check achievements"];
-    } else {
-      response = "That's interesting! I'm here to support you in many ways. I can help with quests, relationships, creations, events, or just be here to listen. What would you like to explore?";
-      suggestions = [
-        "Tell me about quests",
-        "Help me connect with others",
-        "What can I create?",
-        "Show me kingdom events",
-      ];
+    async function loadHistory() {
+      if (!user?.id) return;
+      try {
+        const history = await fetchCassieHistory(user.id, sessionIdRef.current);
+        if (cancelled || history.length === 0) return;
+        setMessages((prev) => [
+          ...prev,
+          ...history.map((turn, idx) => ({
+            id: `history-${idx}-${turn.role}`,
+            type: turn.role === "user" ? ("user" as const) : ("cassie" as const),
+            content: turn.content,
+            timestamp: new Date(),
+          })),
+        ]);
+      } catch {
+        return;
+      }
     }
 
-    return {
-      id: Date.now().toString(),
-      type: "cassie",
-      content: response,
-      timestamp: new Date(),
-      suggestions,
-    };
-  };
+    loadHistory();
+    return () => { cancelled = true; };
+  }, [user?.id]);
 
-  const handleSendMessage = () => {
-    if (!inputValue.trim()) return;
+  const sendToCassie = async (text: string) => {
+    const trimmed = text.trim();
+    if (!trimmed || isTyping) return;
 
     const userMessage: CassieMessage = {
       id: Date.now().toString(),
       type: "user",
-      content: inputValue.trim(),
+      content: trimmed,
       timestamp: new Date(),
     };
 
-    setMessages(prev => [...prev, userMessage]);
-    setInputValue("");
+    setMessages((prev) => [...prev, userMessage]);
     setIsTyping(true);
 
-    // Simulate Cassie thinking
-    setTimeout(() => {
-      const cassieResponse = generateCassieResponse(userMessage.content);
-      setMessages(prev => [...prev, cassieResponse]);
+    try {
+      const data = await sendCassieMessage(trimmed, sessionIdRef.current);
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `${Date.now()}-cassie`,
+          type: "cassie",
+          content: data.reply,
+          timestamp: new Date(),
+        },
+      ]);
+    } catch (error) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `${Date.now()}-error`,
+          type: "cassie",
+          content: error instanceof Error ? error.message : "Cassie is unavailable right now.",
+          timestamp: new Date(),
+          isError: true,
+        },
+      ]);
+    } finally {
       setIsTyping(false);
-    }, 1000 + Math.random() * 1000);
+    }
+  };
+
+  const handleSendMessage = () => {
+    const text = inputValue;
+    if (!text.trim()) return;
+    setInputValue("");
+    void sendToCassie(text);
   };
 
   const handleQuickAction = (action: string) => {
@@ -306,39 +332,11 @@ export default function CassieGuide() {
       explore: "What's happening in the kingdom?",
     };
 
-    const message: CassieMessage = {
-      id: Date.now().toString(),
-      type: "user",
-      content: actionMessages[action] || action,
-      timestamp: new Date(),
-    };
-
-    setMessages(prev => [...prev, message]);
-    setIsTyping(true);
-
-    setTimeout(() => {
-      const cassieResponse = generateCassieResponse(message.content);
-      setMessages(prev => [...prev, cassieResponse]);
-      setIsTyping(false);
-    }, 1000 + Math.random() * 1000);
+    void sendToCassie(actionMessages[action] || action);
   };
 
   const handleSuggestionClick = (suggestion: string) => {
-    const message: CassieMessage = {
-      id: Date.now().toString(),
-      type: "user",
-      content: suggestion,
-      timestamp: new Date(),
-    };
-
-    setMessages(prev => [...prev, message]);
-    setIsTyping(true);
-
-    setTimeout(() => {
-      const cassieResponse = generateCassieResponse(suggestion);
-      setMessages(prev => [...prev, cassieResponse]);
-      setIsTyping(false);
-    }, 1000 + Math.random() * 1000);
+    void sendToCassie(suggestion);
   };
 
   return (

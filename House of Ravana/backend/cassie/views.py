@@ -13,9 +13,12 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.models import User
 from django.http import JsonResponse
 from django.middleware.csrf import get_token
+from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 
 from .auth import InputSanitizer, JWTManager, authenticate_api
+from .models import SupabaseIdentity
+from .user_bridge import resolve_user_identifier
 
 logger = logging.getLogger("cassie")
 
@@ -92,8 +95,31 @@ def _is_rate_limited(user_id: str) -> bool:
 
 # ── Supabase helpers ──────────────────────────────────────────────────────────
 
+def _canonical_user_uuid(request) -> str | None:
+    """Return the authenticated caller's Supabase UUID, or None if there is none.
+
+    cassie_chats.user_id is a uuid column while request.user.id is Django's integer
+    primary key, so the two must never be interchanged: writing the integer pk made
+    every save fail with 22P02 "invalid input syntax for type uuid". The canonical
+    value comes from the already-verified token claims, falling back to the
+    SupabaseIdentity bridge that the auth layer already maintains, so this adds no
+    new authentication path.
+    """
+    payload = getattr(request, "auth_payload", None) or {}
+    candidate = payload.get("supabase_user_id") or payload.get("sub")
+    if candidate:
+        try:
+            return str(uuid.UUID(str(candidate)))
+        except (TypeError, ValueError, AttributeError):
+            logger.warning("[cassie] token subject is not a UUID; falling back to identity lookup")
+
+    identity = SupabaseIdentity.objects.filter(user_id=request.user.pk).only("supabase_user_id").first()
+    return str(identity.supabase_user_id) if identity else None
+
+
 def _supabase_request(method: str, path: str, body=None):
     if not SUPABASE_URL or not SUPABASE_KEY:
+        logger.error("[cassie] Supabase REST not configured; cannot reach %s", path)
         return None
     url = f"{SUPABASE_URL}/rest/v1/{path}"
     data = json.dumps(body).encode() if body else None
@@ -106,14 +132,25 @@ def _supabase_request(method: str, path: str, body=None):
             "Prefer": "return=representation",
         },
     )
+    # Failures are reported rather than swallowed: a bare "return None" here made a
+    # rejected write look identical to a successful one that stored nothing.
     try:
         with urllib.request.urlopen(req, timeout=5) as resp:
-            return json.loads(resp.read())
-    except Exception:
+            raw = resp.read()
+            return json.loads(raw) if raw else []
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="replace")[:300]
+        logger.error("[cassie] Supabase %s %s failed: HTTP %s %s", method, path, exc.code, detail)
+        return None
+    except Exception as exc:
+        logger.error("[cassie] Supabase %s %s failed: %s", method, path, exc, exc_info=True)
         return None
 
 
 def _load_history(user_id: str, session_id: str) -> list:
+    if not user_id:
+        logger.error("[cassie] history requested without a Supabase user id")
+        return []
     rows = _supabase_request(
         "GET",
         f"cassie_chats?user_id=eq.{user_id}&session_id=eq.{session_id}"
@@ -124,14 +161,21 @@ def _load_history(user_id: str, session_id: str) -> list:
     return [{"role": r["role"], "content": r["content"]} for r in rows]
 
 
-def _save_message(user_id: str, session_id: str, role: str, content: str):
-    _supabase_request("POST", "cassie_chats", {
+def _save_message(user_id: str, session_id: str, role: str, content: str) -> bool:
+    """Persist one message. Returns False when the write did not happen."""
+    if not user_id:
+        logger.error("[cassie] refusing to persist %s message with no Supabase user id", role)
+        return False
+    rows = _supabase_request("POST", "cassie_chats", {
         "id": str(uuid.uuid4()),
-        "user_id": user_id if user_id and user_id != "anonymous" else None,
+        "user_id": user_id,
         "session_id": session_id,
         "role": role,
         "content": content,
     })
+    if rows is None:
+        return False
+    return True
 
 
 # ── OpenAI call ───────────────────────────────────────────────────────────────
@@ -159,6 +203,7 @@ def _openai_chat(messages: list) -> str:
 
 # ── Auth Views ───────────────────────────────────────────────────────────────
 
+@csrf_exempt
 @require_http_methods(["POST"])
 def auth_register(request):
     """Register a new user and return JWT tokens."""
@@ -213,6 +258,7 @@ def auth_register(request):
     return response
 
 
+@csrf_exempt
 @require_http_methods(["POST"])
 def auth_login(request):
     body = _get_request_payload(request)
@@ -250,6 +296,7 @@ def auth_login(request):
     return response
 
 
+@csrf_exempt
 @require_http_methods(["POST"])
 def auth_refresh(request):
     body = _get_request_payload(request)
@@ -274,6 +321,7 @@ def auth_refresh(request):
     return response
 
 
+@csrf_exempt
 @require_http_methods(["POST"])
 def auth_logout(request):
     refresh_token = request.COOKIES.get("refresh_token")
@@ -299,15 +347,31 @@ def auth_csrf(request):
 
 # ── View ──────────────────────────────────────────────────────────────────────
 
+@csrf_exempt
 @require_http_methods(["GET", "POST"])
 def chat(request):
     if request.method == "GET":
-        user_id = request.GET.get("user_id", "")
+        claimed = request.GET.get("user_id", "")
         session_id = request.GET.get("session_id", "")
-        if not user_id or not session_id:
+        if not claimed or not session_id:
             return JsonResponse({"history": []})
-        history = _load_history(user_id, session_id)
-        return JsonResponse({"history": history})
+
+        # The lookup below is scoped to a single account, so the identifier the
+        # caller supplied has to be checked against the session first.
+        owner = resolve_user_identifier(claimed)
+        if owner is None or owner.pk != request.user.pk:
+            logger.warning(
+                "[cassie] blocked cross-user history read: user %s asked for account %s",
+                request.user.pk,
+                claimed,
+            )
+            return JsonResponse({"error": "Forbidden"}, status=403)
+
+        owner_uuid = _canonical_user_uuid(request)
+        if not owner_uuid:
+            logger.error("[cassie] no Supabase identity for user %s; history unavailable", request.user.pk)
+            return JsonResponse({"history": []})
+        return JsonResponse({"history": _load_history(owner_uuid, session_id)})
 
     body = _get_request_payload(request)
 
@@ -318,33 +382,54 @@ def chat(request):
     if not getattr(request, "user", None) or not getattr(request.user, "is_authenticated", False):
         return JsonResponse({"error": "Authentication required. Please log in to use Cassie."}, status=401)
 
-    if user_id and user_id != str(request.user.id):
-        return JsonResponse({"error": "User mismatch"}, status=403)
-
-    user_id = str(request.user.id)
+    if user_id:
+        # Resolve the claimed id the same way the rest of the API does. Comparing it
+        # directly against request.user.id rejected every caller that passed the
+        # Supabase UUID (the id form the frontend and every other endpoint use),
+        # because request.user.id is the internal integer primary key.
+        claimed = resolve_user_identifier(user_id)
+        if claimed is None or claimed.pk != request.user.pk:
+            return JsonResponse({"error": "User mismatch"}, status=403)
     if not user_msg:
         return JsonResponse({"error": "message is required"}, status=400)
 
     if len(user_msg) > MAX_MESSAGE_LENGTH:
         return JsonResponse({"error": f"Message too long. Maximum length is {MAX_MESSAGE_LENGTH} characters."}, status=400)
 
-    if _is_rate_limited(user_id):
+    if _is_rate_limited(str(request.user.pk)):
         return JsonResponse({"error": "Rate limit exceeded. Please wait a moment before sending another message."}, status=429)
 
-    history = _load_history(user_id, session_id)
+    # cassie_chats.user_id is a uuid column, so history and persistence both key off
+    # the caller's Supabase UUID rather than the Django integer primary key.
+    owner_uuid = _canonical_user_uuid(request)
+    if owner_uuid:
+        history = _load_history(owner_uuid, session_id)
+    else:
+        logger.error("[cassie] no Supabase identity for user %s; history unavailable", request.user.pk)
+        history = []
     history.append({"role": "user", "content": user_msg})
     context = history[-(CONTEXT_PAIRS * 2):]
 
     if not OPENAI_API_KEY:
-        return JsonResponse({"error": "OpenAI API key not configured.", "reply": "Cassie is thinking. Ask again?"}, status=503)
+        # No placeholder reply here either: a 503 that carries a canned "thinking"
+        # string reads as a working answer to the user even though nothing ran.
+        return JsonResponse({"error": "OpenAI API key not configured."}, status=503)
 
     try:
         reply = _openai_chat(context)
     except Exception as exc:
+        # Surfaced as an error rather than a fabricated reply: returning 200 here
+        # made the client render a canned message while silently discarding
+        # everything the user actually sent.
         logger.error("[cassie] OpenAI call failed: %s", exc, exc_info=True)
-        return JsonResponse({"reply": "Cassie is thinking. Ask again?", "session_id": session_id}, status=200)
+        return JsonResponse({"error": "Cassie is unavailable right now. Please try again."}, status=503)
 
-    _save_message(user_id, session_id, "user", user_msg)
-    _save_message(user_id, session_id, "assistant", reply)
+    if owner_uuid:
+        if not _save_message(owner_uuid, session_id, "user", user_msg):
+            logger.error("[cassie] user message NOT persisted for session %s", session_id)
+        if not _save_message(owner_uuid, session_id, "assistant", reply):
+            logger.error("[cassie] assistant reply NOT persisted for session %s", session_id)
+    else:
+        logger.error("[cassie] reply not persisted for session %s: no Supabase identity", session_id)
 
     return JsonResponse({"reply": reply, "session_id": session_id})

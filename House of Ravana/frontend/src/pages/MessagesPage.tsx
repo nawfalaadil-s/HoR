@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback, type KeyboardEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Send, MessageCircle, Users, Search, MoreVertical, Phone, Video, Smile, Paperclip, ArrowLeft } from "lucide-react";
@@ -238,11 +239,12 @@ export default function MessagesPage() {
   useEffect(() => {
     const markAsRead = async () => {
       if (!activeConv || !user?.id) return;
-      await supabase
+      const { error } = await supabase
         .from("conversation_participants")
         .update({ last_read_at: new Date().toISOString() })
         .eq("conversation_id", activeConv)
         .eq("user_id", user.id);
+      if (error) console.error("Error marking conversation as read:", error);
     };
     markAsRead();
   }, [activeConv, user?.id]);
@@ -255,16 +257,19 @@ export default function MessagesPage() {
   const sendMessage = useCallback(async () => {
     if (!draft.trim() || !activeConv || !user?.id || sending) return;
     const content = draft.trim();
-    setDraft("");
     setSending(true);
     try {
-      await supabase.from("messages").insert({
+      const { error } = await supabase.from("messages").insert({
         conversation_id: activeConv, sender_id: user.id, content,
       });
+      if (error) throw error;
+      setDraft("");
       await refetchMsgs();
       await refetchConvs();
     } catch (error) {
       console.error("Error sending message:", error);
+      setDraft(content);
+      toast.error(error instanceof Error ? error.message : "Failed to send message. Please try again.");
     } finally {
       setSending(false);
       inputRef.current?.focus();

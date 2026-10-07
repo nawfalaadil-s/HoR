@@ -6,14 +6,14 @@
 import { buildApiRequestInit } from '@/lib/apiAuth';
 
 function normalizeApiBase(base: string): string {
-  const trimmed = (base || 'http://localhost:8000').trim().replace(/\/+$/, '');
+  const trimmed = (base || '/api/cassie').trim().replace(/\/+$/, '');
   if (!trimmed || trimmed === '/') return '/api/cassie';
   if (trimmed.endsWith('/api/cassie')) return trimmed;
   if (trimmed.endsWith('/api')) return `${trimmed}/cassie`;
   return `${trimmed}/api/cassie`;
 }
 
-const API_BASE = normalizeApiBase(import.meta.env.VITE_API_URL || 'http://localhost:8000');
+const API_BASE = normalizeApiBase(import.meta.env.VITE_API_BASE || import.meta.env.VITE_API_URL || '/api/cassie');
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
