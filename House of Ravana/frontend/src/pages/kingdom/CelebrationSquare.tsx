@@ -28,11 +28,10 @@ function FestiveParticles() {
           }}
           transition={{
             duration: 3 + Math.random() * 3,
-            repeat: Infinity,
             delay: Math.random() * 2,
           }}
         >
-          <div className="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-pink-400 to-purple-400 shadow-lg shadow-pink-400/50" />
+          <div className="w-2.5 h-2.5 rounded-full bg-cosmic-terracotta  " />
         </motion.div>
       ))}
     </div>
@@ -49,12 +48,12 @@ function EventPlaza() {
   ];
 
   return (
-    <GlassCard className="p-6 bg-gradient-to-br from-pink-500/10 to-purple-500/10 border-pink-400/30 relative overflow-hidden">
+    <GlassCard className="p-6 bg-cosmic-terracotta/10 border-cosmic-terracotta/30 relative overflow-hidden">
       <FestiveParticles />
       <div className="relative z-10">
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-pink-400 to-purple-400 flex items-center justify-center">
-            <PartyPopper size={20} className="text-white" />
+          <div className="w-10 h-10 rounded-full bg-cosmic-terracotta flex items-center justify-center">
+            <PartyPopper size={20} className="text-foreground" />
           </div>
           <h3 className="text-lg font-orbitron font-bold text-cosmic-text">Event Plaza</h3>
         </div>
@@ -66,23 +65,23 @@ function EventPlaza() {
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: i * 0.1 }}
-              className="p-4 rounded-xl bg-cosmic-space/20 border border-pink-400/20 cursor-pointer hover:border-pink-400/40 transition-all duration-300 group"
+              className="p-4 rounded-xl bg-cosmic-space/20 border border-cosmic-terracotta/30 cursor-pointer hover:border-cosmic-terracotta/30 transition-all duration-300 group"
             >
               <div className="flex items-start justify-between mb-2">
                 <div className="flex-1">
-                  <h4 className="text-sm font-semibold text-cosmic-text mb-1 group-hover:text-pink-300 transition-colors">
+                  <h4 className="text-sm font-semibold text-cosmic-text mb-1 group-hover:text-cosmic-terracotta transition-colors">
                     {event.name}
                   </h4>
-                  <div className="flex items-center gap-2 text-xs text-cosmic-text/60">
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
                     <span>{event.date}</span>
-                    <span className="px-2 py-0.5 rounded-full bg-gradient-to-r from-pink-400 to-purple-400 text-cosmic-space text-[10px] font-orbitron">
+                    <span className="px-2 py-0.5 rounded-full bg-cosmic-terracotta text-cosmic-space text-[11px] font-sans">
                       {event.type}
                     </span>
                   </div>
                 </div>
-                <ChevronRight size={16} className="text-cosmic-text/30 group-hover:text-pink-400 group-hover:translate-x-1 transition-all" />
+                <ChevronRight size={16} className="text-muted-foreground group-hover:text-cosmic-terracotta group-hover:translate-x-1 transition-all" />
               </div>
-              <div className="flex items-center gap-1 text-xs text-cosmic-text/60">
+              <div className="flex items-center gap-1 text-xs text-muted-foreground">
                 <Users size={12} />
                 {event.attendees} attending
               </div>
@@ -92,7 +91,7 @@ function EventPlaza() {
 
         <button
           onClick={() => navigate("/events")}
-          className="w-full mt-4 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-pink-400/10 border border-pink-400/30 text-pink-300 text-xs font-orbitron tracking-wider hover:bg-pink-400/20 transition-all duration-300"
+ className="w-full mt-4 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-cosmic-terracotta/10 border border-cosmic-terracotta/30 text-cosmic-terracotta text-xs font-orbitron hover:bg-cosmic-terracotta/20 transition-all duration-300"
         >
           View All Events
           <ChevronRight size={14} />
@@ -114,19 +113,19 @@ function AchievementStage() {
   ];
 
   const rarityColors = {
-    Common: "from-gray-400 to-gray-500",
-    Rare: "from-blue-400 to-cyan-400",
-    Epic: "from-purple-400 to-indigo-400",
-    Legendary: "from-yellow-400 to-amber-400",
+    Common: "bg-gray-400",
+    Rare: "bg-blue-400",
+    Epic: "bg-cosmic-terracotta",
+    Legendary: "bg-yellow-400",
   };
 
   return (
-    <GlassCard className="p-6 bg-gradient-to-br from-purple-500/10 to-pink-500/10 border-purple-400/30 relative overflow-hidden">
+    <GlassCard className="p-6 bg-cosmic-terracotta/10 border-cosmic-terracotta/30 relative overflow-hidden">
       <FestiveParticles />
       <div className="relative z-10">
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-400 to-pink-400 flex items-center justify-center">
-            <Trophy size={20} className="text-white" />
+          <div className="w-10 h-10 rounded-full bg-cosmic-terracotta flex items-center justify-center">
+            <Trophy size={20} className="text-foreground" />
           </div>
           <h3 className="text-lg font-orbitron font-bold text-cosmic-text">Achievement Stage</h3>
         </div>
@@ -139,19 +138,19 @@ function AchievementStage() {
             exit={{ opacity: 0, y: -20 }}
             className="mb-4"
           >
-            <div className="p-4 rounded-xl bg-cosmic-space/20 border border-purple-400/20">
+            <div className="p-4 rounded-xl bg-cosmic-space/20 border border-cosmic-terracotta/30">
               <div className="flex items-start gap-3 mb-3">
-                <div className={`w-12 h-12 rounded-full bg-gradient-to-br ${rarityColors[achievements[selectedAchievement].rarity as keyof typeof rarityColors]} flex items-center justify-center shrink-0`}>
-                  {(() => { const Icon = achievements[selectedAchievement].icon; return <Icon size={24} className="text-white" />; })()}
+                <div className={`w-12 h-12 rounded-full ${rarityColors[achievements[selectedAchievement].rarity as keyof typeof rarityColors]} flex items-center justify-center shrink-0`}>
+                  {(() => { const Icon = achievements[selectedAchievement].icon; return <Icon size={24} className="text-foreground" />; })()}
                 </div>
                 <div className="flex-1">
                   <h4 className="text-sm font-semibold text-cosmic-text mb-1">
                     {achievements[selectedAchievement].name}
                   </h4>
-                  <p className="text-xs text-cosmic-text/60 mb-2">
+                  <p className="text-xs text-muted-foreground mb-2">
                     {achievements[selectedAchievement].description}
                   </p>
-                  <span className={`px-2 py-1 rounded-full bg-gradient-to-r ${rarityColors[achievements[selectedAchievement].rarity as keyof typeof rarityColors]} text-cosmic-space text-[10px] font-orbitron`}>
+                  <span className={`px-2 py-1 rounded-full ${rarityColors[achievements[selectedAchievement].rarity as keyof typeof rarityColors]} text-cosmic-space text-[11px] font-sans`}>
                     {achievements[selectedAchievement].rarity}
                   </span>
                 </div>
@@ -167,8 +166,8 @@ function AchievementStage() {
               onClick={() => setSelectedAchievement(i)}
               className={`flex-1 py-2 rounded-lg text-xs font-orbitron transition-all duration-300 ${
                 selectedAchievement === i
-                  ? "bg-purple-400/20 border border-purple-400/40 text-purple-300"
-                  : "bg-cosmic-space/20 border border-purple-400/20 text-cosmic-text/60 hover:border-purple-400/30"
+                  ? "bg-cosmic-terracotta/20 border border-cosmic-terracotta/30 text-cosmic-terracotta"
+                  : "bg-cosmic-space/20 border border-cosmic-terracotta/30 text-muted-foreground hover:border-cosmic-terracotta/30"
               }`}
             >
               {achievement.name.split(" ")[0]}
@@ -178,7 +177,7 @@ function AchievementStage() {
 
         <button
           onClick={() => navigate("/impact")}
-          className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-purple-400/10 border border-purple-400/30 text-purple-300 text-xs font-orbitron tracking-wider hover:bg-purple-400/20 transition-all duration-300"
+ className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-cosmic-terracotta/10 border border-cosmic-terracotta/30 text-cosmic-terracotta text-xs font-orbitron hover:bg-cosmic-terracotta/20 transition-all duration-300"
         >
           View Achievements
           <ChevronRight size={14} />
@@ -200,12 +199,12 @@ function FestivalGrounds() {
   ];
 
   return (
-    <GlassCard className="p-6 bg-gradient-to-br from-pink-500/10 to-purple-500/10 border-pink-400/30 relative overflow-hidden">
+    <GlassCard className="p-6 bg-cosmic-terracotta/10 border-cosmic-terracotta/30 relative overflow-hidden">
       <FestiveParticles />
       <div className="relative z-10">
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-pink-400 to-purple-400 flex items-center justify-center">
-            <Music size={20} className="text-white" />
+          <div className="w-10 h-10 rounded-full bg-cosmic-terracotta flex items-center justify-center">
+            <Music size={20} className="text-foreground" />
           </div>
           <h3 className="text-lg font-orbitron font-bold text-cosmic-text">Festival Grounds</h3>
         </div>
@@ -218,24 +217,24 @@ function FestivalGrounds() {
             exit={{ opacity: 0, scale: 0.95 }}
             className="mb-4"
           >
-            <div className="p-4 rounded-xl bg-cosmic-space/20 border border-pink-400/20">
+            <div className="p-4 rounded-xl bg-cosmic-space/20 border border-cosmic-terracotta/30">
               <div className="flex items-start justify-between mb-3">
                 <div>
                   <h4 className="text-sm font-semibold text-cosmic-text mb-1">
                     {festivals[activeFestival].name}
                   </h4>
-                  <div className="flex items-center gap-2 text-xs text-cosmic-text/60">
-                    <Heart size={12} className="text-pink-400" />
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                    <Heart size={12} className="text-cosmic-terracotta" />
                     {festivals[activeFestival].mood}
                   </div>
                 </div>
-                <span className="px-2 py-1 rounded-full bg-pink-400/10 text-[10px] font-orbitron text-pink-300">
+                <span className="px-2 py-1 rounded-full bg-cosmic-terracotta/10 text-[11px] font-sans text-cosmic-terracotta">
                   {festivals[activeFestival].duration}
                 </span>
               </div>
-              <div className="flex items-center justify-between text-xs text-cosmic-text/60">
+              <div className="flex items-center justify-between text-xs text-muted-foreground">
                 <span>{festivals[activeFestival].activities} activities</span>
-                <Sparkles size={12} className="text-purple-400" />
+                <Sparkles size={12} className="text-cosmic-terracotta" />
               </div>
             </div>
           </motion.div>
@@ -248,8 +247,8 @@ function FestivalGrounds() {
               onClick={() => setActiveFestival(i)}
               className={`flex-1 py-2 rounded-lg text-xs font-orbitron transition-all duration-300 ${
                 activeFestival === i
-                  ? "bg-purple-400/20 border border-purple-400/40 text-purple-300"
-                  : "bg-cosmic-space/20 border border-purple-400/20 text-cosmic-text/60 hover:border-purple-400/30"
+                  ? "bg-cosmic-terracotta/20 border border-cosmic-terracotta/30 text-cosmic-terracotta"
+                  : "bg-cosmic-space/20 border border-cosmic-terracotta/30 text-muted-foreground hover:border-cosmic-terracotta/30"
               }`}
             >
               {festival.name.split(" ")[0]}
@@ -259,7 +258,7 @@ function FestivalGrounds() {
 
         <button
           onClick={() => navigate("/impact")}
-          className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-pink-400/10 border border-pink-400/30 text-pink-300 text-xs font-orbitron tracking-wider hover:bg-pink-400/20 transition-all duration-300"
+ className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-cosmic-terracotta/10 border border-cosmic-terracotta/30 text-cosmic-terracotta text-xs font-orbitron hover:bg-cosmic-terracotta/20 transition-all duration-300"
         >
           Join Celebrations
           <ChevronRight size={14} />
@@ -275,7 +274,7 @@ export default function CelebrationSquare() {
     <MotionWrapper>
       <div className="min-h-screen cosmic-bg relative overflow-hidden">
         {/* Animated Background */}
-        <div className="absolute inset-0 bg-gradient-to-br from-pink-900/20 via-cosmic-space to-purple-900/20" />
+        <div className="absolute inset-0 bg-background" />
         <FestiveParticles />
 
         {/* Main Content */}
@@ -289,21 +288,21 @@ export default function CelebrationSquare() {
             <div className="flex items-center justify-center gap-3 mb-4">
               <motion.div
                 animate={{ rotate: 360 }}
-                transition={{ duration: 12, repeat: Infinity, ease: "linear" }}
+                transition={{ duration: 12, ease: "linear" }}
               >
-                <PartyPopper size={32} className="text-pink-400" />
+                <PartyPopper size={32} className="text-cosmic-terracotta" />
               </motion.div>
-              <h1 className="text-4xl md:text-5xl font-orbitron font-bold bg-gradient-to-r from-pink-300 via-purple-200 to-pink-400 bg-clip-text text-transparent">
+              <h1 className="text-4xl md:text-5xl font-orbitron font-bold     text-cosmic-text ">
                 CELEBRATION SQUARE
               </h1>
               <motion.div
                 animate={{ rotate: -360 }}
-                transition={{ duration: 12, repeat: Infinity, ease: "linear" }}
+                transition={{ duration: 12, ease: "linear" }}
               >
-                <PartyPopper size={32} className="text-purple-400" />
+                <PartyPopper size={32} className="text-cosmic-terracotta" />
               </motion.div>
             </div>
-            <p className="text-cosmic-text/60 text-sm md:text-base max-w-2xl mx-auto">
+            <p className="text-muted-foreground text-sm md:text-base max-w-2xl mx-auto">
               Where joy and achievements are celebrated. Honor milestones, 
               join festive gatherings, and share in the kingdom's triumphs.
             </p>
@@ -347,8 +346,8 @@ export default function CelebrationSquare() {
             className="mt-8"
           >
             <GlassCard className="p-6">
-              <h3 className="text-sm font-orbitron font-bold text-cosmic-text tracking-wider mb-4 flex items-center gap-2">
-                <Star size={16} className="text-pink-400" />
+ <h3 className="text-sm font-orbitron font-bold text-cosmic-text mb-4 flex items-center gap-2">
+                <Star size={16} className="text-cosmic-terracotta" />
                 SQUARE FEATURES
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -362,10 +361,10 @@ export default function CelebrationSquare() {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 1 + i * 0.1 }}
-                    className="p-4 rounded-xl bg-pink-400/5 border border-pink-400/20"
+                    className="p-4 rounded-xl bg-cosmic-terracotta/5 border border-cosmic-terracotta/30"
                   >
                     <h4 className="text-sm font-semibold text-cosmic-text mb-2">{feature.title}</h4>
-                    <p className="text-xs text-cosmic-text/60">{feature.desc}</p>
+                    <p className="text-xs text-muted-foreground">{feature.desc}</p>
                   </motion.div>
                 ))}
               </div>

@@ -340,9 +340,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return (
       <div className="min-h-screen cosmic-bg flex flex-col items-center justify-center text-center px-6">
         <div className="cosmic-card p-8 max-w-md">
-          <div className="text-6xl mb-4">🚫</div>
+          <div className="text-6xl mb-4"></div>
           <h1 className="font-orbitron text-2xl font-bold text-cosmic-text mb-2">Account Suspended</h1>
-          <p className="text-cosmic-text/60 mb-4">
+          <p className="text-muted-foreground mb-4">
             Your account has been suspended for violating our community guidelines.
           </p>
           {profile?.ban_reason && (
@@ -352,14 +352,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
               </p>
             </div>
           )}
-          <p className="text-xs text-cosmic-text/40 mb-6">
+          <p className="text-xs text-muted-foreground mb-6">
             If you believe this is a mistake, contact{" "}
             <a href="mailto:support@houseofravana.app" className="text-cosmic-gold hover:underline">
               support@houseofravana.app
             </a>
           </p>
           <button onClick={signOut}
-            className="w-full px-5 py-2 rounded-full glass-morphism text-cosmic-text hover:border-cosmic-gold/40 transition-all">
+            className="w-full px-5 py-2 rounded-full glass-morphism text-cosmic-text hover:border-border transition-all">
             Sign Out
           </button>
         </div>

@@ -28,11 +28,10 @@ function AdventureParticles() {
           }}
           transition={{
             duration: 4 + Math.random() * 3,
-            repeat: Infinity,
             delay: Math.random() * 2,
           }}
         >
-          <div className="w-2 h-2 rounded-full bg-gradient-to-r from-rose-400 to-pink-400 shadow-lg shadow-rose-400/50" />
+          <div className="w-2 h-2 rounded-full bg-cosmic-terracotta  " />
         </motion.div>
       ))}
     </div>
@@ -49,19 +48,19 @@ function ActiveQuests() {
   ];
 
   const difficultyColors = {
-    Easy: "from-green-400 to-emerald-400",
-    Medium: "from-blue-400 to-cyan-400",
-    Hard: "from-purple-400 to-indigo-400",
-    Epic: "from-rose-400 to-pink-400",
+    Easy: "bg-green-400",
+    Medium: "bg-blue-400",
+    Hard: "bg-cosmic-terracotta",
+    Epic: "bg-cosmic-terracotta",
   };
 
   return (
-    <GlassCard className="p-6 bg-gradient-to-br from-rose-500/10 to-pink-500/10 border-rose-400/30 relative overflow-hidden">
+    <GlassCard className="p-6 bg-cosmic-terracotta/10 border-cosmic-terracotta/30 relative overflow-hidden">
       <AdventureParticles />
       <div className="relative z-10">
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-rose-400 to-pink-400 flex items-center justify-center">
-            <Sword size={20} className="text-white" />
+          <div className="w-10 h-10 rounded-full bg-cosmic-terracotta flex items-center justify-center">
+            <Sword size={20} className="text-foreground" />
           </div>
           <h3 className="text-lg font-orbitron font-bold text-cosmic-text">Active Quests</h3>
         </div>
@@ -73,25 +72,25 @@ function ActiveQuests() {
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: i * 0.1 }}
-              className="p-4 rounded-xl bg-cosmic-space/20 border border-rose-400/20 cursor-pointer hover:border-rose-400/40 transition-all duration-300 group"
+              className="p-4 rounded-xl bg-cosmic-space/20 border border-cosmic-terracotta/30 cursor-pointer hover:border-cosmic-terracotta/30 transition-all duration-300 group"
             >
               <div className="flex items-start justify-between mb-2">
                 <div className="flex-1">
-                  <h4 className="text-sm font-semibold text-cosmic-text mb-1 group-hover:text-rose-300 transition-colors">
+                  <h4 className="text-sm font-semibold text-cosmic-text mb-1 group-hover:text-cosmic-terracotta transition-colors">
                     {quest.title}
                   </h4>
                   <div className="flex items-center gap-2 mb-2">
-                    <span className={`px-2 py-0.5 rounded-full bg-gradient-to-r ${difficultyColors[quest.difficulty as keyof typeof difficultyColors]} text-cosmic-space text-[10px] font-orbitron`}>
+                    <span className={`px-2 py-0.5 rounded-full ${difficultyColors[quest.difficulty as keyof typeof difficultyColors]} text-cosmic-space text-[11px] font-sans`}>
                       {quest.difficulty}
                     </span>
-                    <span className="text-xs text-cosmic-text/60">{quest.participants} adventurers</span>
+                    <span className="text-xs text-muted-foreground">{quest.participants} adventurers</span>
                   </div>
                 </div>
-                <ChevronRight size={16} className="text-cosmic-text/30 group-hover:text-rose-400 group-hover:translate-x-1 transition-all" />
+                <ChevronRight size={16} className="text-muted-foreground group-hover:text-cosmic-terracotta group-hover:translate-x-1 transition-all" />
               </div>
-              <div className="h-1.5 bg-cosmic-space/40 rounded-full overflow-hidden">
+              <div className="h-1.5 bg-card rounded-full overflow-hidden">
                 <motion.div
-                  className="h-full bg-gradient-to-r from-rose-400 to-pink-400"
+                  className="h-full bg-cosmic-terracotta"
                   initial={{ width: 0 }}
                   animate={{ width: `${quest.progress}%` }}
                   transition={{ duration: 1, delay: i * 0.2 }}
@@ -103,7 +102,7 @@ function ActiveQuests() {
 
 <button
           onClick={() => navigate("/kingdom/quest-grounds")}
-          className="w-full mt-4 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-rose-400/10 border border-rose-400/30 text-rose-300 text-xs font-orbitron tracking-wider hover:bg-rose-400/20 transition-all duration-300"
+ className="w-full mt-4 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-cosmic-terracotta/10 border border-cosmic-terracotta/30 text-cosmic-terracotta text-xs font-orbitron hover:bg-cosmic-terracotta/20 transition-all duration-300"
         >
 View All Quests
           <ChevronRight size={14} />
@@ -125,12 +124,12 @@ function BattleArenas() {
   ];
 
   return (
-    <GlassCard className="p-6 bg-gradient-to-br from-pink-500/10 to-rose-500/10 border-pink-400/30 relative overflow-hidden">
+    <GlassCard className="p-6 bg-cosmic-terracotta/10 border-cosmic-terracotta/30 relative overflow-hidden">
       <AdventureParticles />
       <div className="relative z-10">
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-pink-400 to-rose-400 flex items-center justify-center">
-            <Shield size={20} className="text-white" />
+          <div className="w-10 h-10 rounded-full bg-cosmic-terracotta flex items-center justify-center">
+            <Shield size={20} className="text-foreground" />
           </div>
           <h3 className="text-lg font-orbitron font-bold text-cosmic-text">Battle Arenas</h3>
         </div>
@@ -143,27 +142,27 @@ function BattleArenas() {
             exit={{ opacity: 0, y: -20 }}
             className="mb-4"
           >
-            <div className="p-4 rounded-xl bg-cosmic-space/20 border border-pink-400/20">
+            <div className="p-4 rounded-xl bg-cosmic-space/20 border border-cosmic-terracotta/30">
               <div className="flex items-start justify-between mb-3">
                 <div>
                   <h4 className="text-sm font-semibold text-cosmic-text mb-1">
                     {arenas[activeArena].name}
                   </h4>
-                  <div className="flex items-center gap-2 text-xs text-cosmic-text/60">
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
                     <Target size={12} />
                     {arenas[activeArena].type} Mode
                   </div>
                 </div>
-                <span className="px-2 py-1 rounded-full bg-pink-400/10 text-[10px] font-orbitron text-pink-300">
+                <span className="px-2 py-1 rounded-full bg-cosmic-terracotta/10 text-[11px] font-sans text-cosmic-terracotta">
                   {arenas[activeArena].status}
                 </span>
               </div>
-              <div className="flex items-center justify-between text-xs text-cosmic-text/60">
+              <div className="flex items-center justify-between text-xs text-muted-foreground">
                 <span className="flex items-center gap-1">
                   <Users size={12} />
                   {arenas[activeArena].players} players
                 </span>
-                <Flame size={12} className="text-pink-400" />
+                <Flame size={12} className="text-cosmic-terracotta" />
               </div>
             </div>
           </motion.div>
@@ -176,8 +175,8 @@ function BattleArenas() {
               onClick={() => setActiveArena(i)}
               className={`flex-1 py-2 rounded-lg text-xs font-orbitron transition-all duration-300 ${
                 activeArena === i
-                  ? "bg-pink-400/20 border border-pink-400/40 text-pink-300"
-                  : "bg-cosmic-space/20 border border-pink-400/20 text-cosmic-text/60 hover:border-pink-400/30"
+                  ? "bg-cosmic-terracotta/20 border border-cosmic-terracotta/30 text-cosmic-terracotta"
+                  : "bg-cosmic-space/20 border border-cosmic-terracotta/30 text-muted-foreground hover:border-cosmic-terracotta/30"
               }`}
             >
               {arena.name.split(" ")[0]}
@@ -187,7 +186,7 @@ function BattleArenas() {
 
         <button
           onClick={() => navigate("/games")}
-          className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-pink-400/10 border border-pink-400/30 text-pink-300 text-xs font-orbitron tracking-wider hover:bg-pink-400/20 transition-all duration-300"
+ className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-cosmic-terracotta/10 border border-cosmic-terracotta/30 text-cosmic-terracotta text-xs font-orbitron hover:bg-cosmic-terracotta/20 transition-all duration-300"
         >
           Enter Arena
           <ChevronRight size={14} />
@@ -207,12 +206,12 @@ function TreasureHunts() {
   ];
 
   return (
-    <GlassCard className="p-6 bg-gradient-to-br from-rose-500/10 to-pink-500/10 border-rose-400/30 relative overflow-hidden">
+    <GlassCard className="p-6 bg-cosmic-terracotta/10 border-cosmic-terracotta/30 relative overflow-hidden">
       <AdventureParticles />
       <div className="relative z-10">
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-rose-400 to-pink-400 flex items-center justify-center">
-            <Trophy size={20} className="text-white" />
+          <div className="w-10 h-10 rounded-full bg-cosmic-terracotta flex items-center justify-center">
+            <Trophy size={20} className="text-foreground" />
           </div>
           <h3 className="text-lg font-orbitron font-bold text-cosmic-text">Treasure Hunts</h3>
         </div>
@@ -224,24 +223,24 @@ function TreasureHunts() {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: i * 0.1 }}
-              className="p-4 rounded-xl bg-cosmic-space/20 border border-rose-400/20 cursor-pointer hover:border-rose-400/40 transition-all duration-300 group"
+              className="p-4 rounded-xl bg-cosmic-space/20 border border-cosmic-terracotta/30 cursor-pointer hover:border-cosmic-terracotta/30 transition-all duration-300 group"
             >
               <div className="flex items-start justify-between mb-2">
                 <div className="flex-1">
-                  <h4 className="text-sm font-semibold text-cosmic-text mb-1 group-hover:text-rose-300 transition-colors">
+                  <h4 className="text-sm font-semibold text-cosmic-text mb-1 group-hover:text-cosmic-terracotta transition-colors">
                     {hunt.name}
                   </h4>
-                  <div className="flex items-center gap-3 text-xs text-cosmic-text/60">
+                  <div className="flex items-center gap-3 text-xs text-muted-foreground">
                     <span className="flex items-center gap-1">
-                      <Star size={12} className="text-rose-400" />
+                      <Star size={12} className="text-cosmic-terracotta" />
                       {hunt.treasures} treasures
                     </span>
                     <span>{hunt.difficulty}</span>
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className="text-xs text-cosmic-text/40 mb-1">Time Left</div>
-                  <div className="text-xs font-orbitron text-rose-300">{hunt.timeLeft}</div>
+                  <div className="text-xs text-muted-foreground mb-1">Time Left</div>
+                  <div className="text-xs font-orbitron text-cosmic-terracotta">{hunt.timeLeft}</div>
                 </div>
               </div>
             </motion.div>
@@ -250,7 +249,7 @@ function TreasureHunts() {
 
         <button
           onClick={() => navigate("/explore")}
-          className="w-full mt-4 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-rose-400/10 border border-rose-400/30 text-rose-300 text-xs font-orbitron tracking-wider hover:bg-rose-400/20 transition-all duration-300"
+ className="w-full mt-4 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-cosmic-terracotta/10 border border-cosmic-terracotta/30 text-cosmic-terracotta text-xs font-orbitron hover:bg-cosmic-terracotta/20 transition-all duration-300"
         >
           Join Treasure Hunt
           <ChevronRight size={14} />
@@ -266,7 +265,7 @@ export default function QuestGrounds() {
     <MotionWrapper>
       <div className="min-h-screen cosmic-bg relative overflow-hidden">
         {/* Animated Background */}
-        <div className="absolute inset-0 bg-gradient-to-br from-rose-900/20 via-cosmic-space to-pink-900/20" />
+        <div className="absolute inset-0 bg-background" />
         <AdventureParticles />
 
         {/* Main Content */}
@@ -280,21 +279,21 @@ export default function QuestGrounds() {
             <div className="flex items-center justify-center gap-3 mb-4">
               <motion.div
                 animate={{ rotate: 360 }}
-                transition={{ duration: 14, repeat: Infinity, ease: "linear" }}
+                transition={{ duration: 14, ease: "linear" }}
               >
-                <Sword size={32} className="text-rose-400" />
+                <Sword size={32} className="text-cosmic-terracotta" />
               </motion.div>
-              <h1 className="text-4xl md:text-5xl font-orbitron font-bold bg-gradient-to-r from-rose-300 via-pink-200 to-rose-400 bg-clip-text text-transparent">
+              <h1 className="text-4xl md:text-5xl font-orbitron font-bold     text-cosmic-text ">
                 QUEST GROUNDS
               </h1>
               <motion.div
                 animate={{ rotate: -360 }}
-                transition={{ duration: 14, repeat: Infinity, ease: "linear" }}
+                transition={{ duration: 14, ease: "linear" }}
               >
-                <Sword size={32} className="text-pink-400" />
+                <Sword size={32} className="text-cosmic-terracotta" />
               </motion.div>
             </div>
-            <p className="text-cosmic-text/60 text-sm md:text-base max-w-2xl mx-auto">
+            <p className="text-muted-foreground text-sm md:text-base max-w-2xl mx-auto">
               Challenges and adventures for the brave. Embark on epic quests, 
               battle in arenas, and hunt for legendary treasures.
             </p>
@@ -338,8 +337,8 @@ export default function QuestGrounds() {
             className="mt-8"
           >
             <GlassCard className="p-6">
-              <h3 className="text-sm font-orbitron font-bold text-cosmic-text tracking-wider mb-4 flex items-center gap-2">
-                <Star size={16} className="text-rose-400" />
+ <h3 className="text-sm font-orbitron font-bold text-cosmic-text mb-4 flex items-center gap-2">
+                <Star size={16} className="text-cosmic-terracotta" />
                 GROUNDS FEATURES
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -353,10 +352,10 @@ export default function QuestGrounds() {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 1 + i * 0.1 }}
-                    className="p-4 rounded-xl bg-rose-400/5 border border-rose-400/20"
+                    className="p-4 rounded-xl bg-cosmic-terracotta/5 border border-cosmic-terracotta/30"
                   >
                     <h4 className="text-sm font-semibold text-cosmic-text mb-2">{feature.title}</h4>
-                    <p className="text-xs text-cosmic-text/60">{feature.desc}</p>
+                    <p className="text-xs text-muted-foreground">{feature.desc}</p>
                   </motion.div>
                 ))}
               </div>

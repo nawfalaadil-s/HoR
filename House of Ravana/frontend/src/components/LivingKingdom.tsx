@@ -22,9 +22,9 @@ const LOCATIONS = [
     name: "Sanctuary Gate",
     path: "/kingdom/sanctuary-gate",
     icon: DoorOpen,
-    color: "from-amber-500/20 to-orange-500/20",
+    color: "bg-amber-500/20",
     borderColor: "border-amber-500/30",
-    glowColor: "shadow-amber-500/20",
+    glowColor: "",
     description: "The grand entrance to your digital sanctuary",
     atmosphere: "warm",
     features: ["Welcome Portal", "Daily Blessings", "Entry Rituals"],
@@ -34,9 +34,9 @@ const LOCATIONS = [
     name: "Great Hall",
     path: "/kingdom/great-hall",
     icon: Castle,
-    color: "from-purple-500/20 to-indigo-500/20",
-    borderColor: "border-purple-500/30",
-    glowColor: "shadow-purple-500/20",
+    color: "bg-cosmic-terracotta/20",
+    borderColor: "border-cosmic-terracotta/30",
+    glowColor: "",
     description: "The heart of your kingdom where stories unfold",
     atmosphere: "majestic",
     features: ["Story Circles", "Wisdom Sharing", "Community Gatherings"],
@@ -46,9 +46,9 @@ const LOCATIONS = [
     name: "Guild District",
     path: "/kingdom/guild-district",
     icon: Users,
-    color: "from-blue-500/20 to-cyan-500/20",
+    color: "bg-blue-500/20",
     borderColor: "border-blue-500/30",
-    glowColor: "shadow-blue-500/20",
+    glowColor: "",
     description: "Where communities and friendships flourish",
     atmosphere: "social",
     features: ["Guild Halls", "Friend Networks", "Group Quests"],
@@ -58,9 +58,9 @@ const LOCATIONS = [
     name: "Creation Forge",
     path: "/kingdom/creation-forge",
     icon: Hammer,
-    color: "from-red-500/20 to-orange-500/20",
+    color: "bg-red-500/20",
     borderColor: "border-red-500/30",
-    glowColor: "shadow-red-500/20",
+    glowColor: "",
     description: "Where ideas transform into reality",
     atmosphere: "energetic",
     features: ["Creative Studios", "Project Workshops", "Artisan Tools"],
@@ -70,9 +70,9 @@ const LOCATIONS = [
     name: "Journey Garden",
     path: "/kingdom/journey-garden",
     icon: Flower,
-    color: "from-green-500/20 to-emerald-500/20",
+    color: "bg-green-500/20",
     borderColor: "border-green-500/30",
-    glowColor: "shadow-green-500/20",
+    glowColor: "",
     description: "Your personal path of growth and discovery",
     atmosphere: "peaceful",
     features: ["Growth Paths", "Milestone Trees", "Reflection Ponds"],
@@ -82,9 +82,9 @@ const LOCATIONS = [
     name: "Cassie's Library",
     path: "/kingdom/cassies-library",
     icon: BookOpen,
-    color: "from-yellow-500/20 to-amber-500/20",
+    color: "bg-yellow-500/20",
     borderColor: "border-yellow-500/30",
-    glowColor: "shadow-yellow-500/20",
+    glowColor: "",
     description: "Ancient wisdom and magical guidance await",
     atmosphere: "mystical",
     features: ["Ancient Tomes", "Wisdom Oracle", "Spell Books"],
@@ -94,9 +94,9 @@ const LOCATIONS = [
     name: "Quest Grounds",
     path: "/kingdom/quest-grounds",
     icon: Sword,
-    color: "from-rose-500/20 to-pink-500/20",
-    borderColor: "border-rose-500/30",
-    glowColor: "shadow-rose-500/20",
+    color: "bg-cosmic-terracotta/20",
+    borderColor: "border-cosmic-terracotta/30",
+    glowColor: "",
     description: "Challenges and adventures for the brave",
     atmosphere: "adventurous",
     features: ["Active Quests", "Battle Arenas", "Treasure Hunts"],
@@ -106,9 +106,9 @@ const LOCATIONS = [
     name: "Celebration Square",
     path: "/kingdom/celebration-square",
     icon: PartyPopper,
-    color: "from-pink-500/20 to-purple-500/20",
-    borderColor: "border-pink-500/30",
-    glowColor: "shadow-pink-500/20",
+    color: "bg-cosmic-terracotta/20",
+    borderColor: "border-cosmic-terracotta/30",
+    glowColor: "",
     description: "Where joy and achievements are celebrated",
     atmosphere: "festive",
     features: ["Event Plaza", "Achievement Stage", "Festival Grounds"],
@@ -118,14 +118,14 @@ const LOCATIONS = [
 // ─── Atmosphere Particles ─────────────────────────────────────────────────────
 function AtmosphereParticles({ atmosphere }: { atmosphere: string }) {
   const particles = {
-    warm: "from-amber-400/30",
-    majestic: "from-purple-400/30",
-    social: "from-blue-400/30",
-    energetic: "from-red-400/30",
-    peaceful: "from-green-400/30",
-    mystical: "from-yellow-400/30",
-    adventurous: "from-rose-400/30",
-    festive: "from-pink-400/30",
+    warm: "bg-amber-400/30",
+    majestic: "bg-cosmic-terracotta/30",
+    social: "bg-blue-400/30",
+    energetic: "bg-red-400/30",
+    peaceful: "bg-green-400/30",
+    mystical: "bg-yellow-400/30",
+    adventurous: "bg-cosmic-terracotta/30",
+    festive: "bg-cosmic-terracotta/30",
   };
 
   return (
@@ -133,7 +133,7 @@ function AtmosphereParticles({ atmosphere }: { atmosphere: string }) {
       {[...Array(20)].map((_, i) => (
         <motion.div
           key={i}
-          className={`absolute w-1 h-1 bg-gradient-to-r ${particles[atmosphere as keyof typeof particles] || "from-white/30"} rounded-full`}
+          className={`absolute w-1 h-1 ${particles[atmosphere as keyof typeof particles] || "bg-card"} rounded-full`}
           initial={{
             x: Math.random() * 100 + "%",
             y: Math.random() * 100 + "%",
@@ -145,7 +145,6 @@ function AtmosphereParticles({ atmosphere }: { atmosphere: string }) {
           }}
           transition={{
             duration: 3 + Math.random() * 4,
-            repeat: Infinity,
             delay: Math.random() * 2,
           }}
         />
@@ -174,9 +173,9 @@ function LocationCard({
       whileHover={{ scale: 1.02, y: -4 }}
       whileTap={{ scale: 0.98 }}
       onClick={() => onNavigate(location.path)}
-      className={`relative group cursor-pointer rounded-2xl bg-gradient-to-br ${location.color} 
+      className={`relative group cursor-pointer rounded-2xl ${location.color}
         border ${location.borderColor} p-6 transition-all duration-500
-        hover:shadow-2xl ${location.glowColor} backdrop-blur-sm`}
+         ${location.glowColor} `}
     >
       {/* Atmosphere */}
       <AtmosphereParticles atmosphere={location.atmosphere} />
@@ -184,9 +183,9 @@ function LocationCard({
       {/* Content */}
       <div className="relative z-10">
         <div className="flex items-start justify-between mb-4">
-          <div className={`w-14 h-14 rounded-xl bg-gradient-to-br ${location.color} 
+          <div className={`w-14 h-14 rounded-xl ${location.color}
             border ${location.borderColor} flex items-center justify-center
-            group-hover:scale-110 transition-transform duration-300`}>
+             transition-transform duration-300`}>
             <Icon size={28} className="text-cosmic-gold" />
           </div>
           <motion.div
@@ -194,7 +193,7 @@ function LocationCard({
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: index * 0.1 + 0.3 }}
           >
-            <ChevronRight size={20} className="text-cosmic-text/30 group-hover:text-cosmic-gold 
+            <ChevronRight size={20} className="text-muted-foreground group-hover:text-cosmic-gold
               group-hover:translate-x-1 transition-all duration-300" />
           </motion.div>
         </div>
@@ -204,7 +203,7 @@ function LocationCard({
           {location.name}
         </h3>
         
-        <p className="text-sm text-cosmic-text/60 mb-4 leading-relaxed">
+        <p className="text-sm text-muted-foreground mb-4 leading-relaxed">
           {location.description}
         </p>
 
@@ -212,9 +211,9 @@ function LocationCard({
           {location.features.map((feature, i) => (
             <span
               key={i}
-              className="px-2.5 py-1 rounded-full bg-cosmic-space/30 border border-cosmic-gold/10 
-                text-[10px] font-orbitron tracking-wider text-cosmic-text/50 
-                group-hover:border-cosmic-gold/30 group-hover:text-cosmic-text/70 
+              className="px-2.5 py-1 rounded-full bg-card border border-border
+                text-[11px] font-sans  text-muted-foreground
+                group-hover:border-border group-hover:text-cosmic-text/70
                 transition-all duration-300"
             >
               {feature}
@@ -225,7 +224,7 @@ function LocationCard({
 
       {/* Hover glow effect */}
       <div className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 
-        transition-opacity duration-500 bg-gradient-to-br from-white/5 to-transparent" />
+        transition-opacity duration-500 bg-card" />
     </motion.div>
   );
 }
@@ -288,38 +287,38 @@ export default function LivingKingdom() {
           <div className="flex items-center justify-center gap-3 mb-4">
             <motion.div
               animate={{ rotate: 360 }}
-              transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+              transition={{ duration: 20, ease: "linear" }}
             >
               <Sparkles size={32} className="text-cosmic-gold" />
             </motion.div>
-            <h1 className="text-4xl md:text-5xl font-orbitron font-bold bg-gradient-to-r 
-              from-cosmic-text via-cosmic-gold to-cosmic-terracotta bg-clip-text text-transparent">
+            <h1 className="text-4xl md:text-5xl font-orbitron font-bold
+                 text-cosmic-text ">
               THE LIVING KINGDOM
             </h1>
             <motion.div
               animate={{ rotate: -360 }}
-              transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+              transition={{ duration: 20, ease: "linear" }}
             >
               <Sparkles size={32} className="text-cosmic-terracotta" />
             </motion.div>
           </div>
           
-          <p className="text-cosmic-text/60 text-sm md:text-base max-w-2xl mx-auto mb-6">
+          <p className="text-muted-foreground text-sm md:text-base max-w-2xl mx-auto mb-6">
             Explore a world where every location tells a story. Choose your path and discover 
             what awaits in each corner of your digital realm.
           </p>
 
           {/* Kingdom Stats */}
           <div className="flex items-center justify-center gap-6 text-xs font-orbitron">
-            <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-cosmic-space/30 border border-cosmic-gold/20">
+            <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-card border border-border">
               <Map size={14} className="text-cosmic-gold" />
               <span className="text-cosmic-text/70">8 Locations</span>
             </div>
-            <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-cosmic-space/30 border border-cosmic-gold/20">
+            <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-card border border-border">
               <Star size={14} className="text-cosmic-gold" />
               <span className="text-cosmic-text/70">Infinite Adventures</span>
             </div>
-            <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-cosmic-space/30 border border-cosmic-gold/20">
+            <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-card border border-border">
               <Compass size={14} className="text-cosmic-gold" />
               <span className="text-cosmic-text/70">Your Journey Awaits</span>
             </div>
@@ -358,9 +357,9 @@ export default function LivingKingdom() {
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 onClick={handleBackToKingdom}
-                className="mb-6 flex items-center gap-2 px-4 py-2 rounded-xl bg-cosmic-space/30 
-                  border border-cosmic-gold/20 text-cosmic-text/70 hover:text-cosmic-gold 
-                  hover:border-cosmic-gold/40 transition-all duration-300"
+                className="mb-6 flex items-center gap-2 px-4 py-2 rounded-xl bg-card
+                  border border-border text-cosmic-text/70 hover:text-cosmic-gold
+                  hover:border-border transition-all duration-300"
               >
                 <ChevronRight size={16} className="rotate-180" />
                 <span className="text-sm font-orbitron">Back to Kingdom</span>
@@ -387,7 +386,7 @@ export default function LivingKingdom() {
             transition={{ delay: 1 }}
             className="mt-12 text-center"
           >
-            <p className="text-xs text-cosmic-text/40 font-mono">
+            <p className="text-xs text-muted-foreground font-sans tabular-nums">
               Click any location to begin your exploration
             </p>
           </motion.div>

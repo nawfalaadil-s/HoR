@@ -1,10 +1,16 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { 
-  Sword, Shield, Trophy, Target, Zap, Flame,
+  Sword, Shield, Trophy, Medal, Award, Target, Zap, Flame,
   ChevronRight, Star, Heart
 } from "lucide-react";
 import { toast } from "sonner";
+
+function LeaderboardBadge({ rank }: { rank: number }) {
+  const Icon = rank === 1 ? Trophy : rank === 2 ? Medal : Award;
+  const color = rank === 1 ? "text-cosmic-gold" : rank === 2 ? "text-cosmic-text/70" : "text-cosmic-terracotta";
+  return <Icon size={20} className={color} aria-hidden="true" />;
+}
 
 export default function QuestGrounds() {
   const [activeQuests] = useState(23);
@@ -24,13 +30,13 @@ export default function QuestGrounds() {
     <div className="min-h-screen cosmic-bg relative overflow-hidden">
       {/* Adventurous animated background */}
       <div className="absolute inset-0">
-        <div className="absolute inset-0 bg-gradient-to-br from-rose-500/10 via-pink-500/10 to-rose-500/10" />
+        <div className="absolute inset-0 bg-cosmic-terracotta/10" />
         
         {/* Battle energy particles */}
         {[...Array(20)].map((_, i) => (
           <motion.div
             key={i}
-            className="absolute w-1 h-1 bg-gradient-to-r from-rose-400 to-pink-400 rounded-full"
+            className="absolute w-1 h-1 bg-cosmic-terracotta rounded-full"
             initial={{
               x: Math.random() * 100 + "%",
               y: Math.random() * 100 + "%",
@@ -43,7 +49,6 @@ export default function QuestGrounds() {
             }}
             transition={{
               duration: 2 + Math.random() * 2,
-              repeat: Infinity,
               delay: Math.random() * 2,
             }}
           />
@@ -53,7 +58,7 @@ export default function QuestGrounds() {
         {[...Array(3)].map((_, i) => (
           <motion.div
             key={i}
-            className="absolute h-px bg-gradient-to-r from-transparent via-rose-400/50 to-transparent"
+            className="absolute h-px "
             style={{
               width: "40%",
               left: `${30 + i * 20}%`,
@@ -65,7 +70,6 @@ export default function QuestGrounds() {
             }}
             transition={{
               duration: 1.5,
-              repeat: Infinity,
               delay: i * 0.5,
             }}
           />
@@ -83,18 +87,18 @@ export default function QuestGrounds() {
             animate={{ 
               rotate: [0, 5, -5, 0],
             }}
-            transition={{ duration: 2, repeat: Infinity }}
+            transition={{ duration: 2, }}
             className="inline-block mb-4"
           >
-            <div className="w-28 h-28 rounded-2xl bg-gradient-to-br from-rose-500/30 to-pink-500/30 
-              border-2 border-rose-500/40 flex items-center justify-center
-              shadow-2xl shadow-rose-500/30">
-              <Sword size={56} className="text-rose-300" />
+            <div className="w-28 h-28 rounded-2xl bg-cosmic-terracotta/30
+              border-2 border-cosmic-terracotta/30 flex items-center justify-center
+               ">
+              <Sword size={56} className="text-cosmic-terracotta" />
             </div>
           </motion.div>
 
-          <h1 className="text-4xl md:text-6xl font-orbitron font-bold bg-gradient-to-r 
-            from-rose-300 via-pink-300 to-rose-300 bg-clip-text text-transparent mb-4">
+          <h1 className="text-4xl md:text-6xl font-orbitron font-bold
+               text-cosmic-text  mb-4">
             QUEST GROUNDS
           </h1>
           
@@ -111,8 +115,8 @@ export default function QuestGrounds() {
           transition={{ delay: 0.2 }}
           className="mb-8"
         >
-          <div className="relative rounded-3xl bg-gradient-to-br from-rose-500/10 to-pink-500/10 
-            border-2 border-rose-500/30 p-6 overflow-hidden">
+          <div className="relative rounded-3xl bg-cosmic-terracotta/10
+            border-2 border-cosmic-terracotta/30 p-6 overflow-hidden">
             
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-4">
@@ -120,27 +124,27 @@ export default function QuestGrounds() {
                   animate={{ 
                     scale: [1, 1.3, 1],
                   }}
-                  transition={{ duration: 0.8, repeat: Infinity }}
+                  transition={{ duration: 0.8, }}
                 >
-                  <Flame size={32} className="text-rose-400" />
+                  <Flame size={32} className="text-cosmic-terracotta" />
                 </motion.div>
                 <div>
                   <h3 className="text-lg font-orbitron font-bold text-cosmic-text">Battle Energy</h3>
-                  <p className="text-sm text-cosmic-text/60">Ready for adventure</p>
+                  <p className="text-sm text-muted-foreground">Ready for adventure</p>
                 </div>
               </div>
               
               <div className="text-right">
-                <div className="text-3xl font-orbitron font-bold text-rose-400">
+                <div className="text-3xl font-orbitron font-bold text-cosmic-terracotta">
                   {Math.round(battleEnergy)}
                 </div>
-                <div className="text-xs text-cosmic-text/50">Energy Points</div>
+                <div className="text-xs text-muted-foreground">Energy Points</div>
               </div>
             </div>
 
-            <div className="h-3 bg-cosmic-space/40 rounded-full overflow-hidden">
+            <div className="h-3 bg-card rounded-full overflow-hidden">
               <motion.div
-                className="h-full bg-gradient-to-r from-rose-500 to-pink-500"
+                className="h-full bg-cosmic-terracotta"
                 animate={{ width: `${(battleEnergy / 1000) * 100}%` }}
                 transition={{ duration: 0.3 }}
               />
@@ -162,8 +166,8 @@ export default function QuestGrounds() {
               description: "Current missions awaiting your valor",
               quests: activeQuests,
               difficulty: "Varies",
-              color: "from-rose-500/20 to-pink-500/20",
-              borderColor: "border-rose-500/30"
+              color: "bg-cosmic-terracotta/20",
+              borderColor: "border-cosmic-terracotta/30"
             },
             {
               icon: Shield,
@@ -171,8 +175,8 @@ export default function QuestGrounds() {
               description: "Test your skills against worthy opponents",
               quests: 12,
               difficulty: "Challenging",
-              color: "from-pink-500/20 to-red-500/20",
-              borderColor: "border-pink-500/30"
+              color: "bg-cosmic-terracotta/20",
+              borderColor: "border-cosmic-terracotta/30"
             },
             {
               icon: Trophy,
@@ -180,8 +184,8 @@ export default function QuestGrounds() {
               description: "Discover hidden riches and rare artifacts",
               quests: 8,
               difficulty: "Expert",
-              color: "from-rose-500/20 to-red-500/20",
-              borderColor: "border-rose-500/30"
+              color: "bg-cosmic-terracotta/20",
+              borderColor: "border-cosmic-terracotta/30"
             },
             {
               icon: Zap,
@@ -189,8 +193,8 @@ export default function QuestGrounds() {
               description: "Race against time for glory",
               quests: 15,
               difficulty: "Fast",
-              color: "from-pink-500/20 to-rose-500/20",
-              borderColor: "border-pink-500/30"
+              color: "bg-cosmic-terracotta/20",
+              borderColor: "border-cosmic-terracotta/30"
             },
             {
               icon: Star,
@@ -198,7 +202,7 @@ export default function QuestGrounds() {
               description: "Face the ultimate tests of courage",
               quests: 3,
               difficulty: "Legendary",
-              color: "from-red-500/20 to-rose-500/20",
+              color: "bg-red-500/20",
               borderColor: "border-red-500/30"
             },
             {
@@ -207,8 +211,8 @@ export default function QuestGrounds() {
               description: "Strengthen connections through adventure",
               quests: 9,
               difficulty: "Cooperative",
-              color: "from-rose-500/20 to-pink-500/20",
-              borderColor: "border-rose-500/30"
+              color: "bg-cosmic-terracotta/20",
+              borderColor: "border-cosmic-terracotta/30"
             }
           ].map((questType, i) => (
             <motion.div
@@ -218,23 +222,23 @@ export default function QuestGrounds() {
               transition={{ delay: 0.5 + i * 0.1 }}
               whileHover={{ scale: 1.03, y: -5 }}
               onClick={() => toast.info(`${questType.title} - Coming soon!`)}
-              className={`relative rounded-2xl bg-gradient-to-br ${questType.color} 
+              className={`relative rounded-2xl ${questType.color}
                 border ${questType.borderColor} p-6 group overflow-hidden cursor-pointer`}
             >
               {/* Shimmer effect */}
               <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent 
+                <div className="absolute inset-0
                   translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000" />
               </div>
 
               <div className="relative z-10">
                 <div className="flex items-start justify-between mb-4">
-                  <div className="w-12 h-12 rounded-xl bg-cosmic-space/30 border border-cosmic-gold/20 
-                    flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <div className="w-12 h-12 rounded-xl bg-card border border-border
+                    flex items-center justify-center  transition-transform">
                     <questType.icon size={24} className="text-cosmic-gold" />
                   </div>
-                  <div className="px-3 py-1 rounded-full bg-cosmic-space/30 border border-cosmic-gold/20 
-                    text-xs text-cosmic-text/60">
+                  <div className="px-3 py-1 rounded-full bg-card border border-border
+                    text-xs text-muted-foreground">
                     {questType.difficulty}
                   </div>
                 </div>
@@ -243,12 +247,12 @@ export default function QuestGrounds() {
                   {questType.title}
                 </h3>
 
-                <p className="text-sm text-cosmic-text/60 mb-4">
+                <p className="text-sm text-muted-foreground mb-4">
                   {questType.description}
                 </p>
 
                 <div className="flex items-between justify-between">
-                  <div className="text-xs text-cosmic-text/50">
+                  <div className="text-xs text-muted-foreground">
                     <span className="text-cosmic-gold font-semibold">{questType.quests}</span> available
                   </div>
                   <div className="flex items-center gap-2 text-xs text-cosmic-gold font-orbitron">
@@ -268,9 +272,9 @@ export default function QuestGrounds() {
           transition={{ delay: 0.6 }}
           className="mt-8"
         >
-          <div className="rounded-2xl bg-cosmic-space/20 border border-cosmic-gold/10 p-6">
+          <div className="rounded-2xl bg-cosmic-space/20 border border-border p-6">
             <div className="flex items-center gap-3 mb-4">
-              <Trophy size={20} className="text-yellow-400" />
+              <Trophy size={20} className="text-cosmic-gold" />
               <h3 className="text-lg font-orbitron font-bold text-cosmic-text">
                 Top Adventurers
               </h3>
@@ -278,17 +282,17 @@ export default function QuestGrounds() {
             
             <div className="space-y-3">
               {[
-                { rank: 1, name: "DragonSlayer", quests: 156, badge: "🥇" },
-                { rank: 2, name: "ShadowHunter", quests: 142, badge: "🥈" },
-                { rank: 3, name: "MysticBlade", quests: 138, badge: "🥉" }
+                { rank: 1, name: "DragonSlayer", quests: 156 },
+                { rank: 2, name: "ShadowHunter", quests: 142 },
+                { rank: 3, name: "MysticBlade", quests: 138 }
               ].map((adventurer, i) => (
-                <div key={i} className="flex items-center gap-3 p-3 rounded-xl bg-cosmic-space/20 border border-rose-400/20">
-                  <div className="text-2xl">{adventurer.badge}</div>
+                <div key={i} className="flex items-center gap-3 p-3 rounded-xl bg-cosmic-space/20 border border-cosmic-terracotta/30">
+                  <LeaderboardBadge rank={adventurer.rank} />
                   <div className="flex-1">
                     <div className="text-sm font-semibold text-cosmic-text">{adventurer.name}</div>
-                    <div className="text-xs text-cosmic-text/60">{adventurer.quests} quests completed</div>
+                    <div className="text-xs text-muted-foreground">{adventurer.quests} quests completed</div>
                   </div>
-                  <Star size={14} className="text-yellow-400" />
+                  <Star size={14} className="text-cosmic-gold" />
                 </div>
               ))}
             </div>
@@ -303,10 +307,10 @@ export default function QuestGrounds() {
           className="mt-12 text-center"
         >
           <div className="inline-flex items-center gap-3 px-6 py-3 rounded-full 
-            bg-cosmic-space/20 border border-cosmic-gold/20">
+            bg-cosmic-space/20 border border-border">
             <motion.div
               animate={{ rotate: 360 }}
-              transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
+              transition={{ duration: 2, ease: "linear" }}
             >
               <Sword size={16} className="text-cosmic-gold" />
             </motion.div>

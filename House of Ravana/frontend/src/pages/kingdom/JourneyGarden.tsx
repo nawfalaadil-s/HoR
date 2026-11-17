@@ -28,11 +28,10 @@ function NatureParticles() {
           }}
           transition={{
             duration: 7 + Math.random() * 4,
-            repeat: Infinity,
             delay: Math.random() * 3,
           }}
         >
-          <div className="w-2 h-2 rounded-full bg-gradient-to-r from-green-400 to-emerald-400 shadow-lg shadow-green-400/50" />
+          <div className="w-2 h-2 rounded-full bg-green-400  " />
         </motion.div>
       ))}
     </div>
@@ -43,18 +42,18 @@ function NatureParticles() {
 function GrowthPaths() {
   const navigate = useNavigate();
   const paths = [
-    { name: "Learning Path", progress: 65, milestones: 12, color: "from-green-400 to-emerald-400" },
-    { name: "Creative Journey", progress: 40, milestones: 8, color: "from-emerald-400 to-teal-400" },
-    { name: "Connection Trail", progress: 80, milestones: 15, color: "from-green-500 to-emerald-400" },
+    { name: "Learning Path", progress: 65, milestones: 12, color: "bg-green-400" },
+    { name: "Creative Journey", progress: 40, milestones: 8, color: "bg-emerald-400" },
+    { name: "Connection Trail", progress: 80, milestones: 15, color: "bg-green-500" },
   ];
 
   return (
-    <GlassCard className="p-6 bg-gradient-to-br from-green-500/10 to-emerald-500/10 border-green-400/30 relative overflow-hidden">
+    <GlassCard className="p-6 bg-green-500/10 border-green-400/30 relative overflow-hidden">
       <NatureParticles />
       <div className="relative z-10">
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-green-400 to-emerald-400 flex items-center justify-center">
-            <TreePine size={20} className="text-white" />
+          <div className="w-10 h-10 rounded-full bg-green-400 flex items-center justify-center">
+            <TreePine size={20} className="text-foreground" />
           </div>
           <h3 className="text-lg font-orbitron font-bold text-cosmic-text">Growth Paths</h3>
         </div>
@@ -70,17 +69,17 @@ function GrowthPaths() {
             >
               <div className="flex items-center justify-between mb-2">
                 <h4 className="text-sm font-semibold text-cosmic-text">{path.name}</h4>
-                <span className="text-xs text-cosmic-text/60">{path.milestones} milestones</span>
+                <span className="text-xs text-muted-foreground">{path.milestones} milestones</span>
               </div>
-              <div className="h-2 bg-cosmic-space/40 rounded-full overflow-hidden mb-2">
+              <div className="h-2 bg-card rounded-full overflow-hidden mb-2">
                 <motion.div
-                  className={`h-full bg-gradient-to-r ${path.color}`}
+                  className={`h-full ${path.color}`}
                   initial={{ width: 0 }}
                   animate={{ width: `${path.progress}%` }}
                   transition={{ duration: 1, delay: i * 0.2 }}
                 />
               </div>
-              <div className="flex items-center justify-between text-xs text-cosmic-text/60">
+              <div className="flex items-center justify-between text-xs text-muted-foreground">
                 <span>{path.progress}% complete</span>
                 <Star size={12} className="text-green-400" />
               </div>
@@ -90,7 +89,7 @@ function GrowthPaths() {
 
         <button
           onClick={() => navigate("/journey")}
-          className="w-full mt-4 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-green-400/10 border border-green-400/30 text-green-300 text-xs font-orbitron tracking-wider hover:bg-green-400/20 transition-all duration-300"
+ className="w-full mt-4 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-green-400/10 border border-green-400/30 text-green-300 text-xs font-orbitron hover:bg-green-400/20 transition-all duration-300"
         >
           View Your Journey
           <ChevronRight size={14} />
@@ -112,12 +111,12 @@ function MilestoneTrees() {
   ];
 
   return (
-    <GlassCard className="p-6 bg-gradient-to-br from-emerald-500/10 to-green-500/10 border-emerald-400/30 relative overflow-hidden">
+    <GlassCard className="p-6 bg-emerald-500/10 border-emerald-400/30 relative overflow-hidden">
       <NatureParticles />
       <div className="relative z-10">
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-400 to-green-400 flex items-center justify-center">
-            <Leaf size={20} className="text-white" />
+          <div className="w-10 h-10 rounded-full bg-emerald-400 flex items-center justify-center">
+            <Leaf size={20} className="text-foreground" />
           </div>
           <h3 className="text-lg font-orbitron font-bold text-cosmic-text">Milestone Trees</h3>
         </div>
@@ -132,17 +131,17 @@ function MilestoneTrees() {
           >
             <div className="p-4 rounded-xl bg-cosmic-space/20 border border-emerald-400/20">
               <div className="flex items-start gap-3 mb-3">
-                <div className="w-12 h-12 rounded-full bg-gradient-to-br from-emerald-400/30 to-green-400/30 flex items-center justify-center shrink-0">
+                <div className="w-12 h-12 rounded-full bg-emerald-400/30 flex items-center justify-center shrink-0">
                   <TreePine size={24} className="text-emerald-400" />
                 </div>
                 <div className="flex-1">
                   <h4 className="text-sm font-semibold text-cosmic-text mb-1">
                     {trees[selectedTree].name}
                   </h4>
-                  <p className="text-xs text-cosmic-text/60 mb-2">
+                  <p className="text-xs text-muted-foreground mb-2">
                     {trees[selectedTree].description}
                   </p>
-                  <div className="flex items-center gap-3 text-xs text-cosmic-text/60">
+                  <div className="flex items-center gap-3 text-xs text-muted-foreground">
                     <span className="flex items-center gap-1">
                       <Sparkles size={12} className="text-emerald-400" />
                       {trees[selectedTree].fruits} fruits
@@ -163,7 +162,7 @@ function MilestoneTrees() {
               className={`flex-1 py-2 rounded-lg text-xs font-orbitron transition-all duration-300 ${
                 selectedTree === i
                   ? "bg-emerald-400/20 border border-emerald-400/40 text-emerald-300"
-                  : "bg-cosmic-space/20 border border-emerald-400/20 text-cosmic-text/60 hover:border-emerald-400/30"
+                  : "bg-cosmic-space/20 border border-emerald-400/20 text-muted-foreground hover:border-emerald-400/30"
               }`}
             >
               {tree.name.split(" ")[0]}
@@ -173,7 +172,7 @@ function MilestoneTrees() {
 
         <button
           onClick={() => navigate("/journey")}
-          className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-400/10 border border-emerald-400/30 text-emerald-300 text-xs font-orbitron tracking-wider hover:bg-emerald-400/20 transition-all duration-300"
+ className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-400/10 border border-emerald-400/30 text-emerald-300 text-xs font-orbitron hover:bg-emerald-400/20 transition-all duration-300"
         >
           Explore Your Garden
           <ChevronRight size={14} />
@@ -202,12 +201,12 @@ function ReflectionPonds() {
   }, []);
 
   return (
-    <GlassCard className="p-6 bg-gradient-to-br from-green-500/10 to-emerald-500/10 border-green-400/30 relative overflow-hidden">
+    <GlassCard className="p-6 bg-green-500/10 border-green-400/30 relative overflow-hidden">
       <NatureParticles />
       <div className="relative z-10">
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-green-400 to-emerald-400 flex items-center justify-center">
-            <Heart size={20} className="text-white" />
+          <div className="w-10 h-10 rounded-full bg-green-400 flex items-center justify-center">
+            <Heart size={20} className="text-foreground" />
           </div>
           <h3 className="text-lg font-orbitron font-bold text-cosmic-text">Reflection Ponds</h3>
         </div>
@@ -231,7 +230,7 @@ function ReflectionPonds() {
 
         <button
           onClick={() => navigate("/journey")}
-          className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-green-400/10 border border-green-400/30 text-green-300 text-xs font-orbitron tracking-wider hover:bg-green-400/20 transition-all duration-300"
+ className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-green-400/10 border border-green-400/30 text-green-300 text-xs font-orbitron hover:bg-green-400/20 transition-all duration-300"
         >
           Reflect More
           <ChevronRight size={14} />
@@ -247,7 +246,7 @@ export default function JourneyGarden() {
     <MotionWrapper>
       <div className="min-h-screen cosmic-bg relative overflow-hidden">
         {/* Animated Background */}
-        <div className="absolute inset-0 bg-gradient-to-br from-green-900/20 via-cosmic-space to-emerald-900/20" />
+        <div className="absolute inset-0 bg-background" />
         <NatureParticles />
 
         {/* Main Content */}
@@ -261,21 +260,21 @@ export default function JourneyGarden() {
             <div className="flex items-center justify-center gap-3 mb-4">
               <motion.div
                 animate={{ rotate: 360 }}
-                transition={{ duration: 22, repeat: Infinity, ease: "linear" }}
+                transition={{ duration: 22, ease: "linear" }}
               >
                 <Flower size={32} className="text-green-400" />
               </motion.div>
-              <h1 className="text-4xl md:text-5xl font-orbitron font-bold bg-gradient-to-r from-green-300 via-emerald-200 to-green-400 bg-clip-text text-transparent">
+              <h1 className="text-4xl md:text-5xl font-orbitron font-bold     text-cosmic-text ">
                 JOURNEY GARDEN
               </h1>
               <motion.div
                 animate={{ rotate: -360 }}
-                transition={{ duration: 22, repeat: Infinity, ease: "linear" }}
+                transition={{ duration: 22, ease: "linear" }}
               >
                 <Flower size={32} className="text-emerald-400" />
               </motion.div>
             </div>
-            <p className="text-cosmic-text/60 text-sm md:text-base max-w-2xl mx-auto">
+            <p className="text-muted-foreground text-sm md:text-base max-w-2xl mx-auto">
               Your personal path of growth and discovery. Nurture your journey, 
               celebrate milestones, and reflect on your transformation.
             </p>
@@ -319,7 +318,7 @@ export default function JourneyGarden() {
             className="mt-8"
           >
             <GlassCard className="p-6">
-              <h3 className="text-sm font-orbitron font-bold text-cosmic-text tracking-wider mb-4 flex items-center gap-2">
+ <h3 className="text-sm font-orbitron font-bold text-cosmic-text mb-4 flex items-center gap-2">
                 <Star size={16} className="text-green-400" />
                 GARDEN FEATURES
               </h3>
@@ -337,7 +336,7 @@ export default function JourneyGarden() {
                     className="p-4 rounded-xl bg-green-400/5 border border-green-400/20"
                   >
                     <h4 className="text-sm font-semibold text-cosmic-text mb-2">{feature.title}</h4>
-                    <p className="text-xs text-cosmic-text/60">{feature.desc}</p>
+                    <p className="text-xs text-muted-foreground">{feature.desc}</p>
                   </motion.div>
                 ))}
               </div>

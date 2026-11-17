@@ -35,9 +35,9 @@ function generateGuidance(user: any, activityLevel: number, connections: number)
   // Welcome message at different times of day
   if (!localStorage.getItem("cassie-welcomed")) {
     const greetings = {
-      morning: { title: "Good Morning! ☀️", msg: "A new day in the kingdom awaits. Ready to make it meaningful?" },
-      afternoon: { title: "Welcome Back! ✨", msg: "The kingdom has been waiting for you. Let's continue your journey." },
-      evening: { title: "Peaceful Evening 🌙", msg: "The stars are out in the kingdom. Perfect time for reflection." },
+      morning: { title: "Good Morning!", msg: "A new day in the kingdom awaits. Ready to make it meaningful?" },
+      afternoon: { title: "Welcome Back!", msg: "The kingdom has been waiting for you. Let's continue your journey." },
+      evening: { title: "Peaceful Evening", msg: "The stars are out in the kingdom. Perfect time for reflection." },
     };
     const timeOfDay = hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening";
     const greeting = greetings[timeOfDay as keyof typeof greetings];
@@ -48,7 +48,7 @@ function generateGuidance(user: any, activityLevel: number, connections: number)
       title: greeting.title,
       message: greeting.msg,
       icon: Sparkles,
-      color: "from-amber-400 to-yellow-300",
+      color: "bg-amber-400",
       action: { label: "Start Exploring", path: "/explore" },
       priority: 10,
       expiresAt: new Date(now.getTime() + 30 * 60 * 1000),
@@ -60,10 +60,10 @@ function generateGuidance(user: any, activityLevel: number, connections: number)
     guidance.push({
       id: "connect",
       type: "check-in",
-      title: "You're Not Alone 🤝",
+      title: "You're Not Alone",
       message: "I've noticed you've been exploring on your own. The kingdom is full of wonderful people who'd love to meet you.",
       icon: Heart,
-      color: "from-rose-400 to-pink-300",
+      color: "bg-cosmic-terracotta",
       action: { label: "Find Friends", path: "/relationships" },
       priority: 9,
       expiresAt: new Date(now.getTime() + 60 * 60 * 1000),
@@ -75,10 +75,10 @@ function generateGuidance(user: any, activityLevel: number, connections: number)
     guidance.push({
       id: "guild",
       type: "recommendation",
-      title: "Join a Guild 🏰",
+      title: "Join a Guild",
       message: "Guilds are where magic happens! Find your tribe and create together. I can recommend some perfect for you.",
       icon: Users,
-      color: "from-blue-400 to-cyan-300",
+      color: "bg-blue-400",
       action: { label: "Explore Guilds", path: "/groups" },
       priority: 7,
       expiresAt: new Date(now.getTime() + 120 * 60 * 1000),
@@ -90,10 +90,10 @@ function generateGuidance(user: any, activityLevel: number, connections: number)
     guidance.push({
       id: "quest",
       type: "recommendation",
-      title: "Adventure Awaits! 🗺️",
+      title: "Adventure Awaits!",
       message: "I found some quests that match your interests. They're perfect for your current level and could help you grow quickly.",
       icon: Trophy,
-      color: "from-yellow-400 to-amber-300",
+      color: "bg-yellow-400",
 action: { label: "View Quests", path: "/kingdom/quest-grounds" },
       priority: 8,
       expiresAt: new Date(now.getTime() + 90 * 60 * 1000),
@@ -105,10 +105,10 @@ action: { label: "View Quests", path: "/kingdom/quest-grounds" },
     guidance.push({
       id: "celebrate",
       type: "celebration",
-      title: "Milestone Achieved! 🎉",
+      title: "Milestone Achieved!",
       message: "Look at you go! You've been making incredible progress. Take a moment to celebrate your achievements.",
       icon: PartyPopper,
-      color: "from-purple-400 to-pink-400",
+      color: "bg-cosmic-terracotta",
       action: { label: "View Journey", path: "/journey" },
       priority: 6,
       expiresAt: new Date(now.getTime() + 60 * 60 * 1000),
@@ -120,10 +120,10 @@ action: { label: "View Quests", path: "/kingdom/quest-grounds" },
     guidance.push({
       id: "break",
       type: "wellness",
-      title: "Time for a Rest 🌿",
+      title: "Time for a Rest",
       message: "You've been incredibly productive! Remember, even the mightiest heroes need rest. Your sanctuary will be here when you return.",
       icon: Coffee,
-      color: "from-green-400 to-emerald-300",
+      color: "bg-green-400",
 action: { label: "Take a Break", path: "/kingdom/sanctuary-gate" },
       priority: 10,
       expiresAt: new Date(now.getTime() + 30 * 60 * 1000),
@@ -135,10 +135,10 @@ action: { label: "Take a Break", path: "/kingdom/sanctuary-gate" },
     guidance.push({
       id: "collaborate",
       type: "collaboration",
-      title: "Create Together 🤝",
+      title: "Create Together",
       message: "You have great connections! Why not collaborate on a project? Combining talents creates something truly magical.",
       icon: BookOpen,
-      color: "from-orange-400 to-red-300",
+      color: "bg-orange-400",
       action: { label: "Start Collaboration", path: "/create" },
       priority: 5,
       expiresAt: new Date(now.getTime() + 120 * 60 * 1000),
@@ -162,16 +162,16 @@ function GuidanceCard({ guidance, onDismiss, onAction }: {
       transition={{ type: "spring", stiffness: 300, damping: 25 }}
       className="relative"
     >
-      <GlassCard className="p-4 bg-gradient-to-br from-cosmic-space/90 to-cosmic-space/80 border-cosmic-gold/20 backdrop-blur-xl">
+      <GlassCard className="p-4 bg-card border-border ">
         <button
           onClick={() => onDismiss(guidance.id)}
-          className="absolute top-2 right-2 p-1 rounded-full hover:bg-cosmic-gold/10 text-cosmic-text/30 hover:text-cosmic-text transition-all"
+          className="absolute top-2 right-2 p-1 rounded-full hover:bg-cosmic-gold/10 text-muted-foreground hover:text-cosmic-text transition-all"
         >
           <X size={12} />
         </button>
 
         <div className="flex items-start gap-3">
-          <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${guidance.color} flex items-center justify-center shrink-0`}>
+          <div className={`w-10 h-10 rounded-xl ${guidance.color} flex items-center justify-center shrink-0`}>
             <guidance.icon size={20} className="text-cosmic-space" />
           </div>
           <div className="flex-1 min-w-0 pr-4">
@@ -181,7 +181,7 @@ function GuidanceCard({ guidance, onDismiss, onAction }: {
             </p>
             <button
               onClick={() => onAction(guidance.action.path)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-cosmic-terracotta to-cosmic-gold text-cosmic-space text-[10px] font-orbitron tracking-wider hover:shadow-lg transition-all duration-300"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cosmic-terracotta text-cosmic-space text-[11px] font-sans   transition-all duration-300"
             >
               {guidance.action.label}
               <ArrowRight size={10} />
@@ -190,9 +190,9 @@ function GuidanceCard({ guidance, onDismiss, onAction }: {
         </div>
 
         {/* Priority indicator */}
-        <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-cosmic-space/40 rounded-full overflow-hidden">
+        <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-card rounded-full overflow-hidden">
           <motion.div
-            className={`h-full bg-gradient-to-r ${guidance.color}`}
+            className={`h-full ${guidance.color}`}
             initial={{ width: "100%" }}
             animate={{ width: "0%" }}
             transition={{ duration: 30, ease: "linear" }}
@@ -215,11 +215,11 @@ function CassieAvatar({ isActive, onClick }: { isActive: boolean; onClick: () =>
       {/* Glow effects */}
       <motion.div
         animate={{ scale: isActive ? [1, 1.2, 1] : 1 }}
-        transition={{ duration: 2, repeat: Infinity }}
-        className="absolute inset-0 rounded-full bg-cosmic-gold/20 blur-xl"
+        transition={{ duration: 2, }}
+        className="absolute inset-0 rounded-full bg-cosmic-gold/20 "
       />
       
-      <div className="relative w-14 h-14 rounded-full bg-gradient-to-br from-cosmic-gold to-cosmic-terracotta flex items-center justify-center border-2 border-cosmic-gold/30 shadow-lg shadow-cosmic-gold/20">
+      <div className="relative w-14 h-14 rounded-full bg-cosmic-gold flex items-center justify-center border-2 border-border  ">
         <Sparkles size={24} className="text-cosmic-space" />
       </div>
 
@@ -232,7 +232,7 @@ function CassieAvatar({ isActive, onClick }: { isActive: boolean; onClick: () =>
         />
       )}
 
-      <span className="absolute -bottom-6 left-1/2 -translate-x-1/2 text-[8px] font-mono text-cosmic-text/40 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity">
+      <span className="absolute -bottom-6 left-1/2 -translate-x-1/2 text-[11px] font-sans tabular-nums text-muted-foreground whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity">
         Cassie
       </span>
     </motion.button>
@@ -356,21 +356,21 @@ export default function CassieDigitalGuide() {
           >
             <button
 onClick={() => navigate("/kingdom/quest-grounds")}
-              className="flex items-center gap-2 px-4 py-2 rounded-full bg-cosmic-space/80 backdrop-blur border border-cosmic-gold/20 text-xs text-cosmic-text/80 hover:border-cosmic-gold/40 hover:text-cosmic-gold transition-all duration-300 w-full"
+              className="flex items-center gap-2 px-4 py-2 rounded-full bg-cosmic-space/80  border border-border text-xs text-cosmic-text/80 hover:border-border hover:text-cosmic-gold transition-all duration-300 w-full"
             >
               <Trophy size={12} className="text-yellow-400" />
               View Quests
             </button>
             <button
               onClick={() => navigate("/relationships")}
-              className="flex items-center gap-2 px-4 py-2 rounded-full bg-cosmic-space/80 backdrop-blur border border-cosmic-gold/20 text-xs text-cosmic-text/80 hover:border-cosmic-gold/40 hover:text-cosmic-gold transition-all duration-300 w-full"
+              className="flex items-center gap-2 px-4 py-2 rounded-full bg-cosmic-space/80  border border-border text-xs text-cosmic-text/80 hover:border-border hover:text-cosmic-gold transition-all duration-300 w-full"
             >
-              <Heart size={12} className="text-rose-400" />
+              <Heart size={12} className="text-cosmic-terracotta" />
               Check Relationships
             </button>
             <button
               onClick={() => navigate("/create")}
-              className="flex items-center gap-2 px-4 py-2 rounded-full bg-cosmic-space/80 backdrop-blur border border-cosmic-gold/20 text-xs text-cosmic-text/80 hover:border-cosmic-gold/40 hover:text-cosmic-gold transition-all duration-300 w-full"
+              className="flex items-center gap-2 px-4 py-2 rounded-full bg-cosmic-space/80  border border-border text-xs text-cosmic-text/80 hover:border-border hover:text-cosmic-gold transition-all duration-300 w-full"
             >
               <BookOpen size={12} className="text-orange-400" />
               Start Creating
@@ -388,7 +388,7 @@ onClick={() => navigate("/kingdom/quest-grounds")}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: 20 }}
               onClick={handleOpenChat}
-              className="px-4 py-2 rounded-full bg-gradient-to-r from-cosmic-gold to-cosmic-terracotta text-cosmic-space text-xs font-orbitron tracking-wider hover:shadow-lg transition-all duration-300"
+ className="px-4 py-2 rounded-full bg-cosmic-gold text-cosmic-space text-xs font-orbitron transition-all duration-300"
             >
               Chat with Cassie
             </motion.button>
@@ -409,7 +409,7 @@ onClick={() => navigate("/kingdom/quest-grounds")}
             exit={{ scale: 0 }}
             className="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-cosmic-terracotta flex items-center justify-center"
           >
-            <span className="text-[10px] font-bold text-white">
+            <span className="text-[11px] font-bold text-foreground">
               {activeGuidance.length}
             </span>
           </motion.div>

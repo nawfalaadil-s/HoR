@@ -73,8 +73,8 @@ export default function CommunityCouncil() {
             onClick={() => setActiveTab("council")}
             className={`px-6 py-3 rounded-lg transition-all ${
               activeTab === "council"
-                ? "bg-cosmic-gold/20 text-cosmic-gold border border-cosmic-gold/40"
-                : "bg-white/5 text-cosmic-text/70 hover:bg-white/10"
+                ? "bg-cosmic-gold/20 text-cosmic-gold border border-border"
+                : "bg-card text-cosmic-text/70 hover:bg-card"
             }`}
           >
             Council Members
@@ -83,8 +83,8 @@ export default function CommunityCouncil() {
             onClick={() => setActiveTab("events")}
             className={`px-6 py-3 rounded-lg transition-all ${
               activeTab === "events"
-                ? "bg-cosmic-gold/20 text-cosmic-gold border border-cosmic-gold/40"
-                : "bg-white/5 text-cosmic-text/70 hover:bg-white/10"
+                ? "bg-cosmic-gold/20 text-cosmic-gold border border-border"
+                : "bg-card text-cosmic-text/70 hover:bg-card"
             }`}
           >
             Community Events
@@ -93,8 +93,8 @@ export default function CommunityCouncil() {
             onClick={() => setActiveTab("mentorship")}
             className={`px-6 py-3 rounded-lg transition-all ${
               activeTab === "mentorship"
-                ? "bg-cosmic-gold/20 text-cosmic-gold border border-cosmic-gold/40"
-                : "bg-white/5 text-cosmic-text/70 hover:bg-white/10"
+                ? "bg-cosmic-gold/20 text-cosmic-gold border border-border"
+                : "bg-card text-cosmic-text/70 hover:bg-card"
             }`}
           >
             My Mentorships
@@ -122,7 +122,7 @@ export default function CommunityCouncil() {
                       <div className="text-sm text-cosmic-gold mb-2">
                         {member.role_display}
                       </div>
-                      <div className="text-xs text-cosmic-text/60">
+                      <div className="text-xs text-muted-foreground">
                         Reputation: {member.reputation_score}
                       </div>
                     </div>
@@ -158,18 +158,18 @@ export default function CommunityCouncil() {
                       <div className="text-sm text-cosmic-text/70 mb-2">
                         {event.description}
                       </div>
-                      <div className="text-sm text-cosmic-text/60 mb-2">
+                      <div className="text-sm text-muted-foreground mb-2">
                         Organized by {event.organizer_name}
                       </div>
-                      <div className="text-sm text-cosmic-text/60">
+                      <div className="text-sm text-muted-foreground">
                         {new Date(event.start_date).toLocaleDateString()} - {new Date(event.end_date).toLocaleDateString()}
                       </div>
                       {event.location && (
-                        <div className="text-sm text-cosmic-text/60">
+                        <div className="text-sm text-muted-foreground">
                           Location: {event.location}
                         </div>
                       )}
-                      <div className="text-sm text-cosmic-text/60">
+                      <div className="text-sm text-muted-foreground">
                         Participants: {event.participants_count}
                         {event.max_participants && ` / ${event.max_participants}`}
                       </div>
@@ -203,10 +203,10 @@ export default function CommunityCouncil() {
                       <div className="text-sm text-cosmic-gold mb-2">
                         Status: {rel.status}
                       </div>
-                      <div className="text-sm text-cosmic-text/60 mb-2">
+                      <div className="text-sm text-muted-foreground mb-2">
                         Started: {new Date(rel.started_at).toLocaleDateString()}
                       </div>
-                      <div className="text-sm text-cosmic-text/60">
+                      <div className="text-sm text-muted-foreground">
                         Sessions: {rel.sessions_completed}
                       </div>
                       {rel.goals.length > 0 && (

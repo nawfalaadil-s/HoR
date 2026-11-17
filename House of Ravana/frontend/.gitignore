@@ -1,8 +1,24 @@
+```gitignore
+# Dependencies
 node_modules/
+
+# Build outputs
 dist/
 dist-ssr/
+
+# Environment files — root and nested directories
 .env
-.env.local
-.env.*.local
+.env.*
+**/.env
+**/.env.*
+
+# Allow safe example templates
+!.env.example
+!**/.env.example
+
+# OS files
 .DS_Store
+
+# TypeScript build information
 *.tsbuildinfo
+```

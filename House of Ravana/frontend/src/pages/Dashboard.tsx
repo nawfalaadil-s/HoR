@@ -32,13 +32,13 @@ function TrendingTopic({ topic, posts, trend }: { topic: string; posts: string; 
       onMouseLeave={() => setIsHovered(false)}
     >
       <div className="flex items-center gap-2">
-        <TrendingUp size={12} className={`transition-all duration-300 ${isHovered ? 'text-cosmic-gold rotate-12' : 'text-cosmic-text/30'}`} />
+        <TrendingUp size={12} className={`transition-all duration-300 ${isHovered ? 'text-cosmic-gold rotate-12' : 'text-muted-foreground'}`} />
         <div>
           <p className="font-orbitron text-xs font-semibold text-cosmic-text">#{topic}</p>
-          <p className="text-cosmic-text/30 text-[9px]">{posts} creations</p>
+          <p className="text-muted-foreground text-[11px]">{posts} creations</p>
         </div>
       </div>
-      <span className={`text-[9px] font-mono transition-all duration-300 ${isHovered ? 'text-cosmic-gold' : 'text-cosmic-text/30'}`}>
+      <span className={`text-[11px] font-sans tabular-nums transition-all duration-300 ${isHovered ? 'text-cosmic-gold' : 'text-muted-foreground'}`}>
         {trend}
       </span>
     </div>
@@ -57,12 +57,12 @@ function ActivityCard({ icon: Icon, label, value, change, color }: { icon: Lucid
     >
       <div className="flex items-center justify-between mb-2">
         <Icon size={16} className={color} />
-        <span className={`text-[9px] font-mono ${change.startsWith('+') ? 'text-green-400' : 'text-cosmic-terracotta'}`}>
+        <span className={`text-[11px] font-sans tabular-nums ${change.startsWith('+') ? 'text-green-400' : 'text-cosmic-terracotta'}`}>
           {change}
         </span>
       </div>
       <p className="font-orbitron text-xl font-bold text-cosmic-text">{value}</p>
-      <p className="text-cosmic-text/40 text-[9px] font-mono tracking-wider">{label}</p>
+      <p className="text-muted-foreground text-[11px] font-sans tabular-nums ">{label}</p>
     </div>
   );
 }
@@ -78,14 +78,14 @@ function NotificationItem({ icon: Icon, message, time, isRead, onClick }: { icon
       onMouseLeave={() => setIsHovered(false)}
       onClick={onClick}
     >
-      <div className={`w-8 h-8 rounded-full flex items-center justify-center ${!isRead ? 'bg-cosmic-gold/20' : 'bg-white/5'}`}>
-        <Icon size={14} className={!isRead ? 'text-cosmic-gold' : 'text-cosmic-text/30'} />
+      <div className={`w-8 h-8 rounded-full flex items-center justify-center ${!isRead ? 'bg-cosmic-gold/20' : 'bg-card'}`}>
+        <Icon size={14} className={!isRead ? 'text-cosmic-gold' : 'text-muted-foreground'} />
       </div>
       <div className="flex-1">
-        <p className={`text-xs ${!isRead ? 'text-cosmic-text' : 'text-cosmic-text/60'}`}>{message}</p>
-        <p className="text-cosmic-text/30 text-[9px] font-mono mt-1">{time}</p>
+        <p className={`text-xs ${!isRead ? 'text-cosmic-text' : 'text-muted-foreground'}`}>{message}</p>
+        <p className="text-muted-foreground text-[11px] font-sans tabular-nums mt-1">{time}</p>
       </div>
-      {!isRead && <div className="w-2 h-2 rounded-full bg-cosmic-gold animate-pulse" />}
+      {!isRead && <div className="w-2 h-2 rounded-full bg-cosmic-gold " />}
     </div>
   );
 }
@@ -110,14 +110,14 @@ function MiniCreation({ creation, index, onAuthorClick }: {
 
   return (
     <div
-      className="pb-4 mb-4 border-b border-cosmic-gold/10 transition-all duration-300"
+      className="pb-4 mb-4 border-b border-border transition-all duration-300"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
       {index === 0 && (
         <div className="inline-flex items-center gap-2 px-2 py-1 rounded-full glass-morphism mb-2">
-          <span className="w-1.5 h-1.5 rounded-full bg-cosmic-gold animate-pulse" />
-          <span className="font-mono text-[8px] tracking-wider text-cosmic-gold uppercase">Top Dispatch</span>
+          <span className="w-1.5 h-1.5 rounded-full bg-cosmic-gold " />
+          <span className="font-sans tabular-nums text-[11px]  text-cosmic-gold ">Top Dispatch</span>
           <Star size={8} className="text-cosmic-gold" />
         </div>
       )}
@@ -125,14 +125,14 @@ function MiniCreation({ creation, index, onAuthorClick }: {
         {creation.content.slice(0, 80)}{creation.content.length > 80 ? "…" : ""}
       </h3>
       {index === 0 && creation.content.length > 80 && (
-        <p className="text-cosmic-text/50 text-xs italic mb-2">
+        <p className="text-muted-foreground text-xs italic mb-2">
           {creation.content.slice(80, 180)}{creation.content.length > 180 ? "…" : ""}
         </p>
       )}
       {creation.image_url && (
-        <img src={creation.image_url} alt="" loading="lazy" className="mb-3 max-h-56 w-full rounded-xl object-cover border border-cosmic-gold/10" />
+        <img src={creation.image_url} alt="" loading="lazy" className="mb-3 max-h-56 w-full rounded-xl object-cover border border-border" />
       )}
-      <div className="flex items-center gap-3 text-[10px] text-cosmic-text/40">
+      <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
         {creation.profiles?.avatar_url && (
           <img src={creation.profiles.avatar_url} alt="" loading="lazy" className="h-5 w-5 rounded-full object-cover" />
         )}
@@ -166,18 +166,18 @@ function NavItem({ icon: Icon, label, active, onClick, badge }: { icon: LucideIc
       onMouseLeave={() => setIsHovered(false)}
       className={`
         w-full flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all duration-300
-        ${active ? 'glass-card border-cosmic-gold/30 text-cosmic-gold' : 'text-cosmic-text/60 hover:text-cosmic-text'}
+        ${active ? 'glass-card border-border text-cosmic-gold' : 'text-muted-foreground hover:text-cosmic-text'}
         ${isHovered ? 'translate-x-1' : ''}
       `}
     >
       <Icon size={18} className={active ? 'text-cosmic-gold' : ''} />
-      <span className="font-mono text-sm tracking-wide">{label}</span>
+      <span className="font-sans tabular-nums text-sm tracking-wide">{label}</span>
       {badge && badge > 0 && (
-        <span className="ml-auto text-[9px] px-1.5 py-0.5 rounded-full bg-cosmic-terracotta/30 text-cosmic-terracotta">
+        <span className="ml-auto text-[11px] px-1.5 py-0.5 rounded-full bg-cosmic-terracotta/30 text-cosmic-terracotta">
           {badge}
         </span>
       )}
-      {isHovered && <ChevronRight size={14} className="ml-auto animate-pulse" />}
+      {isHovered && <ChevronRight size={14} className="ml-auto " />}
     </button>
   );
 }
@@ -187,12 +187,12 @@ function BadgeIcon({ rarity, icon }: { rarity: string; icon: string | null }) {
   const ringClass = rarity === "legendary"
     ? "ring-cosmic-gold ring-2"
     : rarity === "epic"
-      ? "ring-purple-500/50 ring-2"
+      ? "ring-cosmic-gold/40 ring-2"
       : rarity === "rare"
         ? "ring-blue-400/30 ring-2"
         : "ring-cosmic-gold/10 ring-1";
   return (
-    <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br from-cosmic-gold/20 to-cosmic-terracotta/10 flex items-center justify-center text-2xl ${ringClass}`}>
+    <div className={`w-14 h-14 rounded-2xl bg-cosmic-gold/20 flex items-center justify-center text-2xl ${ringClass}`}>
       {icon || "🏆"}
     </div>
   );
@@ -203,19 +203,19 @@ function QuestCard({ label, current, target, icon: Icon, unit }: { label: string
   const pct = Math.min(100, Math.round((current / target) * 100));
   const done = current >= target;
   return (
-    <div className={`rounded-xl border p-3 transition-all duration-300 ${done ? "border-green-500/30 bg-green-500/5" : "border-cosmic-gold/10 bg-white/[0.025]"}`}>
+    <div className={`rounded-xl border p-3 transition-all duration-300 ${done ? "border-green-500/30 bg-green-500/5" : "border-border bg-card"}`}>
       <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
           <Icon size={14} className={done ? "text-green-400" : "text-cosmic-gold"} />
           <span className={`text-xs font-medium ${done ? "text-green-400" : "text-cosmic-text/70"}`}>{label}</span>
         </div>
-        <span className={`text-[10px] font-mono ${done ? "text-green-400" : "text-cosmic-gold"}`}>
+        <span className={`text-[11px] font-sans tabular-nums ${done ? "text-green-400" : "text-cosmic-gold"}`}>
           {done ? "✓" : `${Math.min(current, target)}/${target} ${unit}`}
         </span>
       </div>
       {!done && (
-        <div className="h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
-          <div className="h-full rounded-full bg-gradient-to-r from-cosmic-terracotta to-cosmic-gold" style={{ width: `${pct}%` }} />
+        <div className="h-1.5 rounded-full bg-card overflow-hidden">
+          <div className="h-full rounded-full bg-cosmic-terracotta" style={{ width: `${pct}%` }} />
         </div>
       )}
     </div>
@@ -226,11 +226,11 @@ function QuestCard({ label, current, target, icon: Icon, unit }: { label: string
 function DispatchMini({ creation, onAuthorClick }: { creation: Post; onAuthorClick: (id: string) => void }) {
   const { liked, toggle: toggleLike } = useLike(creation.id);
   return (
-    <div className="flex items-start gap-3 py-3 border-b border-cosmic-gold/5 last:border-0">
-      <div className="w-7 h-7 rounded-full shrink-0 overflow-hidden ring-1 ring-cosmic-gold/20 bg-gradient-to-br from-cosmic-terracotta/30 to-cosmic-gold/30">
+    <div className="flex items-start gap-3 py-3 border-b border-border last:border-0">
+      <div className="w-7 h-7 rounded-full shrink-0 overflow-hidden ring-1 ring-cosmic-gold/20 bg-cosmic-terracotta/30">
         {creation.profiles?.avatar_url
           ? <img src={creation.profiles.avatar_url} className="w-full h-full object-cover" alt="" />
-          : <div className="w-full h-full flex items-center justify-center text-cosmic-gold text-[10px] font-bold">
+          : <div className="w-full h-full flex items-center justify-center text-cosmic-gold text-[11px] font-bold">
               {creation.profiles?.username?.[0]?.toUpperCase()}
             </div>
         }
@@ -238,12 +238,12 @@ function DispatchMini({ creation, onAuthorClick }: { creation: Post; onAuthorCli
       <div className="flex-1 min-w-0">
         <p className="text-xs text-cosmic-text/70 leading-relaxed line-clamp-2">{creation.content}</p>
         <div className="flex items-center gap-3 mt-1">
-          <button onClick={() => onAuthorClick(creation.user_id)} className="text-[9px] font-mono text-cosmic-text/30 hover:text-cosmic-gold transition-colors">
+          <button onClick={() => onAuthorClick(creation.user_id)} className="text-[11px] font-sans tabular-nums text-muted-foreground hover:text-cosmic-gold transition-colors">
             @{creation.profiles?.username}
           </button>
-          <span className="text-[8px] text-cosmic-text/20">•</span>
-          <span className="text-[8px] text-cosmic-text/20">{formatRelativeTime(creation.created_at)}</span>
-          <button onClick={() => toggleLike()} className={`flex items-center gap-1 text-[9px] transition-colors ${liked ? "text-cosmic-terracotta" : "text-cosmic-text/20 hover:text-cosmic-terracotta"}`}>
+          <span className="text-[11px] text-muted-foreground">•</span>
+          <span className="text-[11px] text-muted-foreground">{formatRelativeTime(creation.created_at)}</span>
+          <button onClick={() => toggleLike()} className={`flex items-center gap-1 text-[11px] transition-colors ${liked ? "text-cosmic-terracotta" : "text-muted-foreground hover:text-cosmic-terracotta"}`}>
             <Heart size={9} className={liked ? "fill-current" : ""} /> {creation.likes_count}
           </button>
         </div>
@@ -256,15 +256,15 @@ function DispatchMini({ creation, onAuthorClick }: { creation: Post; onAuthorCli
 function MissiveItem({ icon: Icon, message, time, isRead, onClick }: { icon: LucideIcon; message: string; time: string; isRead: boolean; onClick?: () => void }) {
   return (
     <div
-      className={`flex items-start gap-2 py-2 px-2 rounded-lg cursor-pointer transition-all ${!isRead ? "bg-cosmic-gold/5" : "hover:bg-white/[0.02]"}`}
+      className={`flex items-start gap-2 py-2 px-2 rounded-lg cursor-pointer transition-all ${!isRead ? "bg-cosmic-gold/5" : "hover:bg-card"}`}
       onClick={onClick}
     >
-      <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${!isRead ? "bg-cosmic-gold/15" : "bg-white/5"}`}>
-        <Icon size={12} className={!isRead ? "text-cosmic-gold" : "text-cosmic-text/30"} />
+      <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${!isRead ? "bg-cosmic-gold/15" : "bg-card"}`}>
+        <Icon size={12} className={!isRead ? "text-cosmic-gold" : "text-muted-foreground"} />
       </div>
       <div className="flex-1 min-w-0">
-        <p className={`text-[10px] leading-snug ${!isRead ? "text-cosmic-text" : "text-cosmic-text/50"}`}>{message}</p>
-        <p className="text-[8px] text-cosmic-text/20 font-mono mt-0.5">{time}</p>
+        <p className={`text-[11px] leading-snug ${!isRead ? "text-cosmic-text" : "text-muted-foreground"}`}>{message}</p>
+        <p className="text-[11px] text-muted-foreground font-sans tabular-nums mt-0.5">{time}</p>
       </div>
       {!isRead && <span className="w-1.5 h-1.5 rounded-full bg-cosmic-gold mt-1 shrink-0" />}
     </div>
@@ -277,13 +277,13 @@ function NavLink({ icon: Icon, label, active, onClick, badge }: { icon: LucideIc
     <button
       onClick={onClick}
       className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl transition-all duration-300
-        ${active ? "bg-cosmic-gold/10 border border-cosmic-gold/20 text-cosmic-gold" : "text-cosmic-text/50 hover:text-cosmic-text hover:bg-white/[0.03] border border-transparent"}
+        ${active ? "bg-cosmic-gold/10 border border-border text-cosmic-gold" : "text-muted-foreground hover:text-cosmic-text hover:bg-card border border-transparent"}
       `}
     >
       <Icon size={16} />
-      <span className="font-mono text-xs tracking-wide">{label}</span>
+      <span className="font-sans tabular-nums text-xs tracking-wide">{label}</span>
       {badge && badge > 0 && (
-        <span className="ml-auto text-[8px] px-1.5 py-0.5 rounded-full bg-cosmic-terracotta/30 text-cosmic-terracotta font-mono">{badge}</span>
+        <span className="ml-auto text-[11px] px-1.5 py-0.5 rounded-full bg-cosmic-terracotta/30 text-cosmic-terracotta font-sans tabular-nums">{badge}</span>
       )}
     </button>
   );
@@ -382,10 +382,10 @@ export default function Dashboard() {
   });
 
   const quickActions = [
-    { icon: FileText, label: "Create", path: "/create", color: "from-cosmic-terracotta to-cosmic-gold" },
-    { icon: Camera, label: "Upload Photo", path: "/settings/profile", color: "from-cosmic-gold to-cosmic-terracotta" },
-    { icon: Music, label: "Add Music", path: "/music", color: "from-cosmic-terracotta/70 to-cosmic-gold/70" },
-    { icon: Users, label: "Invite Friends", path: "/invite", color: "from-cosmic-gold/70 to-cosmic-terracotta/70" },
+    { icon: FileText, label: "Create", path: "/create", color: "bg-cosmic-terracotta" },
+    { icon: Camera, label: "Upload Photo", path: "/settings/profile", color: "bg-cosmic-gold" },
+    { icon: Music, label: "Add Music", path: "/music", color: "bg-cosmic-terracotta/70" },
+    { icon: Users, label: "Invite Friends", path: "/invite", color: "bg-cosmic-gold/70" },
   ];
 
   // ─── Welcome back detection ──────────────────────────────────────────────────
@@ -420,9 +420,9 @@ export default function Dashboard() {
       <div className="min-h-screen cosmic-bg flex items-center justify-center">
         <div className="relative">
           <div className="w-16 h-16 rounded-2xl glass-morphism flex items-center justify-center">
-            <div className="w-8 h-8 border-2 border-cosmic-gold border-t-transparent rounded-full animate-spin" />
+            <div className="w-8 h-8 border-2 border-border border-t-transparent rounded-full animate-spin" />
           </div>
-          <p className="absolute -bottom-8 left-1/2 -translate-x-1/2 text-cosmic-text/40 text-xs font-mono whitespace-nowrap">
+          <p className="absolute -bottom-8 left-1/2 -translate-x-1/2 text-muted-foreground text-xs font-sans tabular-nums whitespace-nowrap">
             Loading your cosmos...
           </p>
         </div>
@@ -443,16 +443,16 @@ export default function Dashboard() {
               {/* Mobile hamburger */}
               <button
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="lg:hidden p-2 rounded-xl text-cosmic-text/60 hover:text-cosmic-gold hover:bg-white/[0.03] transition-all"
+                className="lg:hidden p-2 rounded-xl text-muted-foreground hover:text-cosmic-gold hover:bg-card transition-all"
                 aria-label="Toggle menu"
               >
                 {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
               </button>
               <div className="flex items-center gap-3">
                 <div className="relative">
-                  <div className="absolute inset-0 rounded-full bg-cosmic-gold/20 animate-ping" />
-                  <div className="absolute inset-0 rounded-full border border-cosmic-gold/30 animate-spin-slow" />
-                  <div className="relative w-10 h-10 rounded-full bg-gradient-to-br from-cosmic-terracotta to-cosmic-gold flex items-center justify-center">
+                  <div className="absolute inset-0 rounded-full bg-cosmic-gold/20 " />
+                  <div className="absolute inset-0 rounded-full border border-border " />
+                  <div className="relative w-10 h-10 rounded-full bg-cosmic-terracotta flex items-center justify-center">
                     <Sparkles size={16} className="text-cosmic-space" />
                   </div>
                 </div>
@@ -460,31 +460,31 @@ export default function Dashboard() {
                   <span className="hidden sm:inline font-orbitron font-bold text-lg gradient-text">
                     HOUSE OF RAVANA
                   </span>
-                  <p className="hidden sm:flex text-[8px] text-cosmic-text/40 font-mono tracking-wider items-center gap-2">
-                    <span className="w-1 h-1 rounded-full bg-cosmic-gold animate-pulse" />
+                  <p className="hidden sm:flex text-[11px] text-muted-foreground font-sans tabular-nums  items-center gap-2">
+                    <span className="w-1 h-1 rounded-full bg-cosmic-gold " />
                     PERSONAL EDITION
-                    <span className="w-1 h-1 rounded-full bg-cosmic-gold animate-pulse" />
+                    <span className="w-1 h-1 rounded-full bg-cosmic-gold " />
                   </p>
                 </div>
               </div>
               <div className="flex items-center gap-4">
                 <div className="text-right hidden sm:block">
-                  <p className="text-[10px] text-cosmic-text/60">{greeting}, {profile?.display_name || profile?.username}</p>
-                  <p className="text-[8px] text-cosmic-text/30 font-mono">{today}</p>
+                  <p className="text-[11px] text-muted-foreground">{greeting}, {profile?.display_name || profile?.username}</p>
+                  <p className="text-[11px] text-muted-foreground font-sans tabular-nums">{today}</p>
                 </div>
                 <div className="relative group">
-                  <div className="w-10 h-10 rounded-full glass-morphism overflow-hidden cursor-pointer group-hover:scale-105 transition-transform duration-300">
+                  <div className="w-10 h-10 rounded-full glass-morphism overflow-hidden cursor-pointer  transition-transform duration-300">
                     {profile?.avatar_url ? (
                       <img src={profile.avatar_url} className="w-full h-full object-cover" alt="avatar" />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-cosmic-terracotta/30 to-cosmic-gold/30">
+                      <div className="w-full h-full flex items-center justify-center bg-cosmic-terracotta/30">
                         <span className="font-orbitron font-bold text-cosmic-gold text-sm">
                           {profile?.username?.[0]?.toUpperCase()}
                         </span>
                       </div>
                     )}
                   </div>
-                  <div className={`absolute -bottom-1 -right-1 w-3 h-3 rounded-full border-2 border-cosmic-space ${isOnline ? "bg-green-500 animate-pulse" : "bg-gray-500"}`} />
+                  <div className={`absolute -bottom-1 -right-1 w-3 h-3 rounded-full border-2 border-cosmic-space ${isOnline ? "bg-green-500 " : "bg-gray-500"}`} />
                 </div>
               </div>
             </div>
@@ -492,17 +492,17 @@ export default function Dashboard() {
         </header>
 
         {/* Main Content */}
-        <div className="relative z-10 max-w-6xl mx-auto px-0 py-6 pb-28 lg:pb-8">
+        <div className="relative z-10 max-w-7xl mx-auto px-0 py-6 pb-28 lg:pb-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
             {/* MOBILE DRAWER */}
             {mobileMenuOpen && (
               <div className="lg:hidden fixed inset-0 z-50">
-                <div className="absolute inset-0 bg-cosmic-space/80 backdrop-blur-sm" onClick={() => setMobileMenuOpen(false)} />
-                <div className="absolute left-0 top-0 bottom-0 w-72 max-w-[80vw] bg-cosmic-space border-r border-cosmic-gold/10 p-4 overflow-y-auto">
-                  <div className="flex items-center justify-between mb-4 pb-3 border-b border-cosmic-gold/10">
+                <div className="absolute inset-0 bg-cosmic-space/80 " onClick={() => setMobileMenuOpen(false)} />
+                <div className="absolute left-0 top-0 bottom-0 w-72 max-w-[80vw] bg-cosmic-space border-r border-border p-4 overflow-y-auto">
+                  <div className="flex items-center justify-between mb-4 pb-3 border-b border-border">
                     <span className="font-orbitron text-sm font-bold gradient-text">Menu</span>
-                    <button onClick={() => setMobileMenuOpen(false)} className="p-2 rounded-xl text-cosmic-text/60 hover:text-cosmic-gold transition-colors">
+                    <button onClick={() => setMobileMenuOpen(false)} className="p-2 rounded-xl text-muted-foreground hover:text-cosmic-gold transition-colors">
                       <X size={18} />
                     </button>
                   </div>
@@ -512,31 +512,31 @@ export default function Dashboard() {
                         key={item.label}
                         onClick={() => { goTo(item.path); setMobileMenuOpen(false); }}
                         className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 min-h-[44px]
-                          ${location.pathname === item.path ? 'glass-card border-cosmic-gold/30 text-cosmic-gold' : 'text-cosmic-text/60 hover:text-cosmic-text'}`}
+                          ${location.pathname === item.path ? 'glass-card border-border text-cosmic-gold' : 'text-muted-foreground hover:text-cosmic-text'}`}
                       >
                         <item.icon size={18} />
-                        <span className="font-mono text-sm tracking-wide">{item.label}</span>
+                        <span className="font-sans tabular-nums text-sm tracking-wide">{item.label}</span>
                         {item.badge && item.badge > 0 && (
-                          <span className="ml-auto text-[9px] px-1.5 py-0.5 rounded-full bg-cosmic-terracotta/30 text-cosmic-terracotta">
+                          <span className="ml-auto text-[11px] px-1.5 py-0.5 rounded-full bg-cosmic-terracotta/30 text-cosmic-terracotta">
                             {item.badge}
                           </span>
                         )}
                       </button>
                     ))}
-                    <div className="pt-2 mt-2 border-t border-cosmic-gold/10">
+                    <div className="pt-2 mt-2 border-t border-border">
                       <button
                         onClick={() => { goTo("/settings"); setMobileMenuOpen(false); }}
-                        className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-cosmic-text/60 hover:text-cosmic-text transition-all min-h-[44px]"
+                        className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-muted-foreground hover:text-cosmic-text transition-all min-h-[44px]"
                       >
                         <Settings size={18} />
-                        <span className="font-mono text-sm tracking-wide">Settings</span>
+                        <span className="font-sans tabular-nums text-sm tracking-wide">Settings</span>
                       </button>
                       <button
                         onClick={handleSignOut}
                         className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-cosmic-terracotta/80 hover:text-cosmic-terracotta hover:bg-cosmic-terracotta/10 transition-all min-h-[44px]"
                       >
                         <LogOut size={18} />
-                        <span className="font-mono text-sm tracking-wide">Sign Out</span>
+                        <span className="font-sans tabular-nums text-sm tracking-wide">Sign Out</span>
                       </button>
                     </div>
                   </div>
@@ -548,9 +548,9 @@ export default function Dashboard() {
             <aside className="lg:col-span-3 space-y-4">
               {/* Navigation */}
               <GlassCard className="p-4">
-                <div className="flex items-center gap-2 mb-3 pb-2 border-b border-cosmic-gold/10">
+                <div className="flex items-center gap-2 mb-3 pb-2 border-b border-border">
                   <Zap size={12} className="text-cosmic-gold" />
-                  <span className="font-orbitron text-[9px] tracking-wider text-cosmic-gold uppercase">Navigation</span>
+                  <span className="font-sans text-[11px]  text-cosmic-gold ">Navigation</span>
                 </div>
                 <div className="space-y-1">
                   {navigationItems.map((item) => (
@@ -568,9 +568,9 @@ export default function Dashboard() {
 
               {/* Activity Stats */}
               <GlassCard className="p-4">
-                <div className="flex items-center gap-2 mb-3 pb-2 border-b border-cosmic-gold/10">
+                <div className="flex items-center gap-2 mb-3 pb-2 border-b border-border">
                   <TrendingUp size={12} className="text-cosmic-gold" />
-                  <span className="font-orbitron text-[9px] tracking-wider text-cosmic-gold uppercase">Activity Stats</span>
+                  <span className="font-sans text-[11px]  text-cosmic-gold ">Activity Stats</span>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   {activities.map((activity, idx) => (
@@ -581,13 +581,13 @@ export default function Dashboard() {
 
               {/* Trending Topics */}
               <GlassCard className="p-4">
-                <div className="flex items-center gap-2 mb-3 pb-2 border-b border-cosmic-gold/10">
+                <div className="flex items-center gap-2 mb-3 pb-2 border-b border-border">
                   <TrendingUp size={12} className="text-cosmic-gold" />
-                  <span className="font-orbitron text-[9px] tracking-wider text-cosmic-gold uppercase">Trending Now</span>
+                  <span className="font-sans text-[11px]  text-cosmic-gold ">Trending Now</span>
                 </div>
                 <div className="space-y-1">
                   {trendingTopics.length === 0 && (
-                    <p className="text-cosmic-text/35 text-xs italic py-2">No hashtags trending yet.</p>
+                    <p className="text-muted-foreground text-xs italic py-2">No hashtags trending yet.</p>
                   )}
                   {trendingTopics.map((topic, idx) => (
                     <TrendingTopic key={idx} {...topic} />
@@ -605,7 +605,7 @@ export default function Dashboard() {
                     <h2 className="font-orbitron text-2xl font-bold text-cosmic-text mb-2">
                       {greeting}, {profile?.display_name || profile?.username}
                     </h2>
-                    <p className="text-cosmic-text/60 text-sm">
+                    <p className="text-muted-foreground text-sm">
                       {isReturning ? "Welcome back! You have unread activity." : "Your kingdom awaits. Start exploring!"}
                     </p>
                     <div className="flex gap-2 mt-4">
@@ -632,17 +632,17 @@ export default function Dashboard() {
               {/* Getting Started */}
               {showGettingStarted && (
                 <GlassCard className="p-5" glow>
-                  <div className="flex items-center gap-2 mb-4 pb-3 border-b border-cosmic-gold/10">
+                  <div className="flex items-center gap-2 mb-4 pb-3 border-b border-border">
                     <Target size={14} className="text-cosmic-gold" />
-                    <span className="font-orbitron text-xs tracking-wider text-cosmic-gold uppercase">Getting Started</span>
+ <span className="font-orbitron text-xs text-cosmic-gold ">Getting Started</span>
                   </div>
                   <div className="space-y-2">
                     {setupItems.map((item) => (
                       <div key={item.label} className="flex items-center gap-3">
-                        <div className={`w-5 h-5 rounded-full flex items-center justify-center ${item.done ? 'bg-green-500/20 text-green-400' : 'bg-cosmic-gold/10 text-cosmic-text/30'}`}>
+                        <div className={`w-5 h-5 rounded-full flex items-center justify-center ${item.done ? 'bg-green-500/20 text-green-400' : 'bg-cosmic-gold/10 text-muted-foreground'}`}>
                           {item.done ? <CheckCircle2 size={12} /> : <span className="w-2 h-2 rounded-full bg-current" />}
                         </div>
-                        <span className={`text-sm ${item.done ? 'text-cosmic-text/60 line-through' : 'text-cosmic-text'}`}>{item.label}</span>
+                        <span className={`text-sm ${item.done ? 'text-muted-foreground line-through' : 'text-cosmic-text'}`}>{item.label}</span>
                       </div>
                     ))}
                   </div>
@@ -652,9 +652,9 @@ export default function Dashboard() {
               {/* Featured Creation */}
               {featuredCreation && (
                 <GlassCard className="p-5" glow>
-                  <div className="flex items-center gap-2 mb-3 pb-2 border-b border-cosmic-gold/10">
+                  <div className="flex items-center gap-2 mb-3 pb-2 border-b border-border">
                     <Star size={12} className="text-cosmic-gold" />
-                    <span className="font-orbitron text-[9px] tracking-wider text-cosmic-gold uppercase">Featured Dispatch</span>
+                    <span className="font-sans text-[11px]  text-cosmic-gold ">Featured Dispatch</span>
                   </div>
                   <MiniCreation creation={featuredCreation} index={0} onAuthorClick={onAuthorClick} />
                 </GlassCard>
@@ -662,18 +662,18 @@ export default function Dashboard() {
 
               {/* Feed */}
               <GlassCard className="p-5">
-                  <div className="flex items-center justify-between mb-4 pb-3 border-b border-cosmic-gold/10">
+                  <div className="flex items-center justify-between mb-4 pb-3 border-b border-border">
                     <div className="flex items-center gap-2">
                       <ScrollText size={14} className="text-cosmic-gold" />
-                      <span className="font-orbitron text-xs tracking-wider text-cosmic-gold uppercase">Recent Dispatches</span>
+ <span className="font-orbitron text-xs text-cosmic-gold ">Recent Dispatches</span>
                     </div>
                     <div className="flex items-center gap-2">
                       {isFetching && (
-                        <span className="text-[9px] font-mono text-cosmic-gold/60 animate-pulse">Refreshing…</span>
+                        <span className="text-[11px] font-sans tabular-nums text-cosmic-gold/60 ">Refreshing…</span>
                       )}
                       <button
                         onClick={() => { qc.invalidateQueries({ queryKey: ["creations", "feed"] }); refetch(); }}
-                        className="text-cosmic-text/30 hover:text-cosmic-gold transition-colors"
+                        className="text-muted-foreground hover:text-cosmic-gold transition-colors"
                         aria-label="Refresh feed"
                       >
                         <RefreshCw size={14} className={`${isFetching ? "animate-spin" : ""}`} />
@@ -689,7 +689,7 @@ export default function Dashboard() {
                   </div>
                 ) : !creations || creations.length === 0 ? (
                   <div className="text-center py-8">
-                    <p className="text-cosmic-text/40 text-sm mb-3">No dispatches in the realm yet.</p>
+                    <p className="text-muted-foreground text-sm mb-3">No dispatches in the realm yet.</p>
                     <GlassButton variant="gradient" onClick={() => goTo("/create")} className="text-xs">
                       Create your first creation
                     </GlassButton>
@@ -708,19 +708,19 @@ export default function Dashboard() {
             <aside className="lg:col-span-3 space-y-4">
               {/* Quick Actions */}
               <GlassCard className="p-4">
-                <div className="flex items-center gap-2 mb-3 pb-2 border-b border-cosmic-gold/10">
+                <div className="flex items-center gap-2 mb-3 pb-2 border-b border-border">
                   <Sparkles size={12} className="text-cosmic-gold" />
-                  <span className="font-orbitron text-[9px] tracking-wider text-cosmic-gold uppercase">Quick Actions</span>
+                  <span className="font-sans text-[11px]  text-cosmic-gold ">Quick Actions</span>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   {quickActions.map((action) => (
                     <button
                       key={action.label}
                       onClick={() => goTo(action.path)}
-                      className={`p-3 rounded-xl bg-gradient-to-br ${action.color} bg-opacity-10 border border-cosmic-gold/10 hover:border-cosmic-gold/30 transition-all text-left`}
+                      className={`p-3 rounded-xl ${action.color} bg-opacity-10 border border-border hover:border-border transition-all text-left`}
                     >
                       <action.icon size={18} className="text-cosmic-gold mb-1" />
-                      <p className="text-[10px] font-mono text-cosmic-text/70">{action.label}</p>
+                      <p className="text-[11px] font-sans tabular-nums text-cosmic-text/70">{action.label}</p>
                     </button>
                   ))}
                 </div>
@@ -728,30 +728,30 @@ export default function Dashboard() {
 
               {/* Notifications */}
               <GlassCard className="p-4">
-                <div className="flex items-center justify-between mb-3 pb-2 border-b border-cosmic-gold/10">
+                <div className="flex items-center justify-between mb-3 pb-2 border-b border-border">
                   <div className="flex items-center gap-2">
                     <Bell size={12} className="text-cosmic-gold" />
-                    <span className="font-orbitron text-[9px] tracking-wider text-cosmic-gold uppercase">Notifications</span>
+                    <span className="font-sans text-[11px]  text-cosmic-gold ">Notifications</span>
                     {unreadCount > 0 && (
-                      <span className="px-1.5 py-0.5 rounded-full bg-cosmic-terracotta/30 text-cosmic-terracotta text-[7px] font-mono">
+                      <span className="px-1.5 py-0.5 rounded-full bg-cosmic-terracotta/30 text-cosmic-terracotta text-[11px] font-sans tabular-nums">
                         {unreadCount}
                       </span>
                     )}
                   </div>
-                  <button onClick={markAllRead} className="text-cosmic-text/30 text-[8px] font-mono hover:text-cosmic-gold transition-colors">
+                  <button onClick={markAllRead} className="text-muted-foreground text-[11px] font-sans tabular-nums hover:text-cosmic-gold transition-colors">
                     Mark all read
                   </button>
                 </div>
                 <div className="space-y-1 max-h-80 overflow-y-auto custom-scroll">
                   {notifications.length === 0 ? (
-                    <p className="text-cosmic-text/35 text-xs italic py-3">No notifications yet.</p>
+                    <p className="text-muted-foreground text-xs italic py-3">No notifications yet.</p>
                   ) : (
                     notifications.map((notif, idx) => (
                       <NotificationItem key={idx} {...notif} onClick={() => notif.postId ? navigate("/home") : navigate("/notifications")} />
                     ))
                   )}
                 </div>
-                <button onClick={() => goTo("/notifications")} className="w-full mt-3 text-center text-cosmic-text/30 text-[8px] font-mono hover:text-cosmic-gold transition-colors">
+                <button onClick={() => goTo("/notifications")} className="w-full mt-3 text-center text-muted-foreground text-[11px] font-sans tabular-nums hover:text-cosmic-gold transition-colors">
                   View all notifications →
                 </button>
               </GlassCard>
@@ -759,10 +759,10 @@ export default function Dashboard() {
               {/* Daily Quote */}
               <GlassCard className="p-4 text-center">
                 <Sparkles size={14} className="text-cosmic-gold mx-auto mb-2 opacity-60" />
-                <p className="font-orbitron text-[9px] italic text-cosmic-text/60 leading-relaxed">
+                <p className="font-sans text-[11px] italic text-muted-foreground leading-relaxed">
                   "A free press is the guardian of a free people."
                 </p>
-                <p className="font-mono text-[7px] tracking-wider text-cosmic-gold/40 mt-2">
+ <p className="font-sans tabular-nums text-[11px] text-cosmic-gold/40 mt-2">
                   — The HOUSE OF RAVANA Credo
                 </p>
               </GlassCard>
@@ -772,7 +772,7 @@ export default function Dashboard() {
 
         {/* Mobile Bottom Navigation */}
         <nav className="lg:hidden fixed inset-x-0 bottom-0 z-50 safe-area-pb">
-          <div className="mx-3 mb-3 rounded-2xl border border-cosmic-gold/15 bg-[#0B0C10]/90 backdrop-blur-xl">
+          <div className="mx-3 mb-3 rounded-2xl border border-border bg-[#0B0C10]/90 ">
             <div className="flex items-center justify-around py-1.5 max-w-lg mx-auto">
               {[
                 { icon: Crown, label: "Home", path: "/dashboard" },
@@ -784,18 +784,18 @@ export default function Dashboard() {
                 <button
                   key={item.label}
                   onClick={() => goTo(item.path)}
-                  className={`relative flex flex-col items-center justify-center gap-0.5 w-14 h-14 rounded-xl transition-colors ${location.pathname === item.path ? "text-cosmic-gold" : "text-cosmic-text/40"}`}
+                  className={`relative flex flex-col items-center justify-center gap-0.5 w-14 h-14 rounded-xl transition-colors ${location.pathname === item.path ? "text-cosmic-gold" : "text-muted-foreground"}`}
                 >
                   {item.accent ? (
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-cosmic-terracotta to-cosmic-gold flex items-center justify-center">
+                    <div className="w-10 h-10 rounded-full bg-cosmic-terracotta flex items-center justify-center">
                       <item.icon size={20} className="text-[#0B0C10]" />
                     </div>
                   ) : (
                     <item.icon size={20} />
                   )}
-                  <span className="text-[8px] font-mono tracking-wider leading-none">{item.label}</span>
+                  <span className="text-[11px] font-sans tabular-nums  leading-none">{item.label}</span>
                   {"badge" in item && item.badge ? (
-                    <span className="absolute -top-1 right-1 min-w-[14px] h-3.5 flex items-center justify-center rounded-full bg-cosmic-terracotta text-[7px] font-mono text-white px-1">{item.badge}</span>
+                    <span className="absolute -top-1 right-1 min-w-[14px] h-3.5 flex items-center justify-center rounded-full bg-cosmic-terracotta text-[11px] font-sans tabular-nums text-foreground px-1">{item.badge}</span>
                   ) : null}
                 </button>
               ))}

@@ -133,10 +133,10 @@ export default function QuestEngine() {
     switch (difficulty) {
       case "easy": return "border-green-400/30 bg-green-400/5";
       case "medium": return "border-blue-400/30 bg-blue-400/5";
-      case "hard": return "border-purple-400/30 bg-purple-400/5";
-      case "epic": return "border-cosmic-gold/30 bg-cosmic-gold/5";
+      case "hard": return "border-cosmic-terracotta/30 bg-cosmic-terracotta/5";
+      case "epic": return "border-border bg-cosmic-gold/5";
       case "legendary": return "border-cosmic-terracotta/30 bg-cosmic-terracotta/5";
-      default: return "border-cosmic-gold/10 bg-white/[0.025]";
+      default: return "border-border bg-card";
     }
   };
 
@@ -188,15 +188,15 @@ export default function QuestEngine() {
         <GlassCard className="p-4" glow>
           <div className="flex items-center gap-2 mb-3">
             <Flame size={16} className="text-cosmic-gold" />
-            <span className="text-xs font-orbitron text-cosmic-gold uppercase tracking-wider">
+ <span className="text-xs font-orbitron text-cosmic-gold ">
               Quest Streaks
             </span>
           </div>
           <div className="flex gap-3">
             {streaks.map((streak) => (
-              <div key={streak.streak_type} className="flex-1 p-3 rounded-xl bg-cosmic-gold/5 border border-cosmic-gold/20">
+              <div key={streak.streak_type} className="flex-1 p-3 rounded-xl bg-cosmic-gold/5 border border-border">
                 <div className="flex items-center justify-between mb-1">
-                  <span className="text-[10px] font-mono text-cosmic-text/60 uppercase capitalize">
+                  <span className="text-[11px] font-sans tabular-nums text-muted-foreground  capitalize">
                     {streak.streak_type}
                   </span>
                   <Flame size={12} className="text-cosmic-terracotta" />
@@ -204,7 +204,7 @@ export default function QuestEngine() {
                 <p className="text-lg font-orbitron font-bold text-cosmic-text">
                   {streak.current_streak}
                 </p>
-                <p className="text-[9px] text-cosmic-text/40">
+                <p className="text-[11px] text-muted-foreground">
                   Best: {streak.longest_streak}
                 </p>
               </div>
@@ -216,7 +216,7 @@ export default function QuestEngine() {
       {/* Active Quests */}
       <div>
         <div className="flex items-center justify-between mb-3">
-          <h3 className="text-sm font-orbitron text-cosmic-gold uppercase tracking-wider">
+ <h3 className="text-sm font-orbitron text-cosmic-gold ">
             Active Quests ({activeQuests.length})
           </h3>
         </div>
@@ -230,7 +230,7 @@ export default function QuestEngine() {
               <div
                 key={quest.id}
                 onClick={() => handleQuestClick(quest)}
-                className={`p-4 rounded-xl border cursor-pointer transition-all duration-300 hover:scale-[1.01] ${getDifficultyColor(quest.difficulty)}`}
+                className={`p-4 rounded-xl border cursor-pointer transition-all duration-300  ${getDifficultyColor(quest.difficulty)}`}
               >
                 <div className="flex items-start justify-between mb-2">
                   <div className="flex items-start gap-3 flex-1">
@@ -239,11 +239,11 @@ export default function QuestEngine() {
                     </div>
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-1">
-                        <span className="text-[9px] font-mono text-cosmic-text/40 uppercase tracking-wider">
+                        <span className="text-[11px] font-sans tabular-nums text-muted-foreground  ">
                           {quest.quest_type}
                         </span>
                         {quest.is_hidden && (
-                          <span className="text-[8px] px-1.5 py-0.5 rounded-full bg-cosmic-terracotta/20 text-cosmic-terracotta">
+                          <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-cosmic-terracotta/20 text-cosmic-terracotta">
                             HIDDEN
                           </span>
                         )}
@@ -251,19 +251,19 @@ export default function QuestEngine() {
                       <h4 className="text-sm font-semibold text-cosmic-text mb-1">
                         {quest.title}
                       </h4>
-                      <p className="text-xs text-cosmic-text/60 line-clamp-2 mb-2">
+                      <p className="text-xs text-muted-foreground line-clamp-2 mb-2">
                         {quest.description}
                       </p>
                       
                       {/* Progress Bar */}
                       <div className="flex items-center gap-2 mb-2">
-                        <div className="flex-1 h-1.5 bg-cosmic-space/40 rounded-full overflow-hidden">
+                        <div className="flex-1 h-1.5 bg-card rounded-full overflow-hidden">
                           <div 
-                            className="h-full bg-gradient-to-r from-cosmic-terracotta to-cosmic-gold transition-all duration-500"
+                            className="h-full bg-cosmic-terracotta transition-all duration-500"
                             style={{ width: `${(quest.progress / quest.max_progress) * 100}%` }}
                           />
                         </div>
-                        <span className="text-[10px] text-cosmic-text/40 font-mono">
+                        <span className="text-[11px] text-muted-foreground font-sans tabular-nums">
                           {quest.progress}/{quest.max_progress}
                         </span>
                       </div>
@@ -275,9 +275,9 @@ export default function QuestEngine() {
                             {obj.completed ? (
                               <CheckCircle2 size={12} className="text-green-400" />
                             ) : (
-                              <Circle size={12} className="text-cosmic-text/30" />
+                              <Circle size={12} className="text-muted-foreground" />
                             )}
-                            <span className={`text-[10px] ${obj.completed ? 'text-cosmic-text/40 line-through' : 'text-cosmic-text/70'}`}>
+                            <span className={`text-[11px] ${obj.completed ? 'text-muted-foreground line-through' : 'text-cosmic-text/70'}`}>
                               {obj.description}
                             </span>
                           </div>
@@ -285,26 +285,26 @@ export default function QuestEngine() {
                       </div>
                     </div>
                   </div>
-                  <ChevronRight size={16} className="text-cosmic-text/30 ml-2" />
+                  <ChevronRight size={16} className="text-muted-foreground ml-2" />
                 </div>
                 
-                <div className="flex items-center justify-between mt-3 pt-3 border-t border-cosmic-gold/10">
+                <div className="flex items-center justify-between mt-3 pt-3 border-t border-border">
                   <div className="flex items-center gap-3">
                     <div className="flex items-center gap-1">
                       <Zap size={12} className="text-cosmic-gold" />
-                      <span className="text-[10px] font-mono text-cosmic-text/60">
+                      <span className="text-[11px] font-sans tabular-nums text-muted-foreground">
                         +{quest.xp_reward} XP
                       </span>
                     </div>
                     <div className="flex items-center gap-1">
                       <Award size={12} className="text-cosmic-terracotta" />
-                      <span className="text-[10px] font-mono text-cosmic-text/60">
+                      <span className="text-[11px] font-sans tabular-nums text-muted-foreground">
                         +{quest.contribution_points} pts
                       </span>
                     </div>
                   </div>
                   {timeRemaining && (
-                    <span className="text-[9px] font-mono text-cosmic-text/40">
+                    <span className="text-[11px] font-sans tabular-nums text-muted-foreground">
                       {timeRemaining}
                     </span>
                   )}
@@ -319,7 +319,7 @@ export default function QuestEngine() {
       {availableQuests.length > 0 && (
         <div>
           <div className="flex items-center justify-between mb-3">
-            <h3 className="text-sm font-orbitron text-cosmic-text/60 uppercase tracking-wider">
+ <h3 className="text-sm font-orbitron text-muted-foreground ">
               Available Quests ({availableQuests.length})
             </h3>
           </div>
@@ -332,17 +332,17 @@ export default function QuestEngine() {
                 <div
                   key={quest.id}
                   onClick={() => handleQuestClick(quest)}
-                  className={`p-3 rounded-xl border border-dashed cursor-pointer transition-all duration-300 hover:scale-[1.01] ${getDifficultyColor(quest.difficulty)}`}
+                  className={`p-3 rounded-xl border border-dashed cursor-pointer transition-all duration-300  ${getDifficultyColor(quest.difficulty)}`}
                 >
                   <div className="flex items-start gap-3">
-                    <TypeIcon size={16} className="text-cosmic-text/40 mt-0.5" />
+                    <TypeIcon size={16} className="text-muted-foreground mt-0.5" />
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-1">
-                        <span className="text-[9px] font-mono text-cosmic-text/40 uppercase">
+                        <span className="text-[11px] font-sans tabular-nums text-muted-foreground ">
                           {quest.quest_type}
                         </span>
                         {quest.is_hidden && (
-                          <span className="text-[8px] px-1.5 py-0.5 rounded-full bg-cosmic-terracotta/20 text-cosmic-terracotta">
+                          <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-cosmic-terracotta/20 text-cosmic-terracotta">
                             HIDDEN
                           </span>
                         )}
@@ -350,25 +350,25 @@ export default function QuestEngine() {
                       <h4 className="text-sm font-medium text-cosmic-text/80 mb-1">
                         {quest.title}
                       </h4>
-                      <p className="text-xs text-cosmic-text/50 line-clamp-2 mb-2">
+                      <p className="text-xs text-muted-foreground line-clamp-2 mb-2">
                         {quest.description}
                       </p>
                       <div className="flex items-center gap-3">
                         <div className="flex items-center gap-1">
                           <Zap size={10} className="text-cosmic-gold/60" />
-                          <span className="text-[9px] font-mono text-cosmic-text/50">
+                          <span className="text-[11px] font-sans tabular-nums text-muted-foreground">
                             +{quest.xp_reward} XP
                           </span>
                         </div>
                         <div className="flex items-center gap-1">
                           <Award size={10} className="text-cosmic-terracotta/60" />
-                          <span className="text-[9px] font-mono text-cosmic-text/50">
+                          <span className="text-[11px] font-sans tabular-nums text-muted-foreground">
                             +{quest.contribution_points} pts
                           </span>
                         </div>
                       </div>
                     </div>
-                    <ChevronRight size={14} className="text-cosmic-text/30" />
+                    <ChevronRight size={14} className="text-muted-foreground" />
                   </div>
                 </div>
               );
@@ -380,11 +380,11 @@ export default function QuestEngine() {
       {/* Quest Details Modal */}
       {showQuestDetails && selectedQuest && (
         <MotionWrapper>
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-6 bg-cosmic-space/80 backdrop-blur-xl">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-6 bg-cosmic-space/80 ">
             <GlassCard className="p-6 max-w-2xl w-full max-h-[80vh] overflow-y-auto">
               <div className="flex items-start justify-between mb-4">
                 <div className="flex items-start gap-3">
-                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-cosmic-terracotta/20 to-cosmic-gold/20 flex items-center justify-center">
+                  <div className="w-12 h-12 rounded-xl bg-cosmic-terracotta/20 flex items-center justify-center">
                     {(() => {
                       const Icon = getQuestTypeIcon(selectedQuest.quest_type);
                       return <Icon size={24} className="text-cosmic-gold" />;
@@ -395,11 +395,11 @@ export default function QuestEngine() {
                       {selectedQuest.title}
                     </h3>
                     <div className="flex items-center gap-2">
-                      <span className="text-[9px] font-mono text-cosmic-text/40 uppercase">
+                      <span className="text-[11px] font-sans tabular-nums text-muted-foreground ">
                         {selectedQuest.quest_type}
                       </span>
-                      <span className="text-[8px] text-cosmic-text/20">•</span>
-                      <span className="text-[9px] font-mono text-cosmic-text/40 capitalize">
+                      <span className="text-[11px] text-muted-foreground">•</span>
+                      <span className="text-[11px] font-sans tabular-nums text-muted-foreground capitalize">
                         {selectedQuest.difficulty}
                       </span>
                     </div>
@@ -409,7 +409,7 @@ export default function QuestEngine() {
                   onClick={() => setShowQuestDetails(false)}
                   className="p-2 rounded-lg hover:bg-cosmic-gold/10 transition-colors"
                 >
-                  <X size={20} className="text-cosmic-text/60" />
+                  <X size={20} className="text-muted-foreground" />
                 </button>
               </div>
 
@@ -419,21 +419,21 @@ export default function QuestEngine() {
 
               {/* Objectives */}
               <div className="mb-6">
-                <h4 className="text-xs font-orbitron text-cosmic-gold uppercase tracking-wider mb-3">
+ <h4 className="text-xs font-orbitron text-cosmic-gold mb-3">
                   Objectives
                 </h4>
                 <div className="space-y-2">
                   {selectedQuest.objectives.map((obj) => (
                     <div
                       key={obj.id}
-                      className="flex items-start gap-3 p-3 rounded-lg bg-cosmic-space/30"
+                      className="flex items-start gap-3 p-3 rounded-lg bg-card"
                     >
                       {obj.completed ? (
                         <CheckCircle2 size={16} className="text-green-400 mt-0.5" />
                       ) : (
-                        <Circle size={16} className="text-cosmic-text/30 mt-0.5" />
+                        <Circle size={16} className="text-muted-foreground mt-0.5" />
                       )}
-                      <span className={`text-sm ${obj.completed ? 'text-cosmic-text/40 line-through' : 'text-cosmic-text/80'}`}>
+                      <span className={`text-sm ${obj.completed ? 'text-muted-foreground line-through' : 'text-cosmic-text/80'}`}>
                         {obj.description}
                       </span>
                     </div>
@@ -442,8 +442,8 @@ export default function QuestEngine() {
               </div>
 
               {/* Rewards */}
-              <div className="mb-6 p-4 rounded-xl bg-cosmic-gold/5 border border-cosmic-gold/20">
-                <h4 className="text-xs font-orbitron text-cosmic-gold uppercase tracking-wider mb-3">
+              <div className="mb-6 p-4 rounded-xl bg-cosmic-gold/5 border border-border">
+ <h4 className="text-xs font-orbitron text-cosmic-gold mb-3">
                   Rewards
                 </h4>
                 <div className="flex gap-4">

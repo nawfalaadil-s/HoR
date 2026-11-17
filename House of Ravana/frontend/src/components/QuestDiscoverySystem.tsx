@@ -7,7 +7,8 @@ import { useUnifiedExperience } from "@/hooks/useLivingEngine";
 import { useNavigate } from "react-router-dom";
 import {
   Target, Compass, MapPin, Gift, Users, Calendar,
-  Clock, Star, Trophy, ArrowRight, Sparkles, Eye, Globe
+  Clock, Star, Trophy, ArrowRight, Sparkles, Eye, Globe,
+  Crown, Gem, Search, type LucideIcon
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import type {
@@ -26,22 +27,22 @@ function WorldQuestCard({ quest, onJoin }: { quest: WorldQuest; onJoin: () => vo
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="cosmic-card p-5 bg-gradient-to-br from-cosmic-gold/10 to-cosmic-terracotta/10 border-cosmic-gold/20"
+      className="cosmic-card p-5 bg-cosmic-gold/10 border-border"
     >
       <div className="flex items-start gap-3 mb-3">
-        <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-cosmic-gold to-cosmic-terracotta flex items-center justify-center shrink-0">
+        <div className="w-12 h-12 rounded-xl bg-cosmic-gold flex items-center justify-center shrink-0">
           <Globe size={24} className="text-cosmic-space" />
         </div>
         <div className="flex-1">
           <div className="flex items-center gap-2 mb-1">
-            <span className="text-[10px] font-orbitron tracking-wider text-cosmic-gold uppercase">
+            <span className="text-xs font-sans  text-cosmic-gold ">
               World Quest
             </span>
-            <span className="text-[10px] text-cosmic-text/40">•</span>
-            <span className="text-[10px] text-cosmic-text/40 capitalize">{quest.difficulty}</span>
+            <span className="text-xs text-muted-foreground">•</span>
+            <span className="text-xs text-muted-foreground capitalize">{quest.difficulty}</span>
           </div>
           <h4 className="text-sm font-bold text-cosmic-text mb-1">{quest.title}</h4>
-          <p className="text-xs text-cosmic-text/60">{quest.description}</p>
+          <p className="text-xs text-muted-foreground">{quest.description}</p>
         </div>
       </div>
 
@@ -51,7 +52,7 @@ function WorldQuestCard({ quest, onJoin }: { quest: WorldQuest; onJoin: () => vo
           <div key={objective.id} className="flex items-center gap-2">
             <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
               objective.current >= objective.target 
-                ? "bg-cosmic-gold border-cosmic-gold" 
+                ? "bg-cosmic-gold border-border"
                 : "border-cosmic-text/30"
             }`}>
               {objective.current >= objective.target && (
@@ -60,12 +61,12 @@ function WorldQuestCard({ quest, onJoin }: { quest: WorldQuest; onJoin: () => vo
             </div>
             <span className={`text-xs flex-1 ${
               objective.current >= objective.target 
-                ? "text-cosmic-text/40 line-through" 
+                ? "text-muted-foreground line-through"
                 : "text-cosmic-text/70"
             }`}>
               {objective.description}
             </span>
-            <span className="text-[10px] text-cosmic-text/40 font-mono">
+            <span className="text-xs text-muted-foreground font-sans tabular-nums">
               {objective.current}/{objective.target}
             </span>
           </div>
@@ -74,13 +75,13 @@ function WorldQuestCard({ quest, onJoin }: { quest: WorldQuest; onJoin: () => vo
 
       {/* Progress */}
       <div className="flex items-center gap-2 mb-3">
-        <div className="flex-1 h-2 bg-cosmic-space/40 rounded-full overflow-hidden">
+        <div className="flex-1 h-2 bg-card rounded-full overflow-hidden">
           <div 
-            className="h-full bg-gradient-to-r from-cosmic-terracotta to-cosmic-gold transition-all duration-500"
+            className="h-full bg-cosmic-terracotta transition-[width] duration-500"
             style={{ width: `${Math.min(progress, 100)}%` }}
           />
         </div>
-        <span className="text-xs text-cosmic-text/40 font-mono">
+        <span className="text-xs text-muted-foreground font-sans tabular-nums">
           {Math.round(progress)}%
         </span>
       </div>
@@ -91,13 +92,13 @@ function WorldQuestCard({ quest, onJoin }: { quest: WorldQuest; onJoin: () => vo
           {quest.rewards.slice(0, 3).map((reward, i) => (
             <div key={i} className="flex items-center gap-1">
               <Gift size={12} className="text-cosmic-gold" />
-              <span className="text-[10px] text-cosmic-text/60">{reward.description}</span>
+              <span className="text-xs text-muted-foreground">{reward.description}</span>
             </div>
           ))}
         </div>
         <button 
           onClick={onJoin}
-          className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-cosmic-gold/10 border border-cosmic-gold/20 text-cosmic-gold text-xs font-orbitron tracking-wider hover:bg-cosmic-gold/20 transition-all"
+ className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-cosmic-gold/10 border border-border text-cosmic-gold text-xs font-orbitron hover:bg-cosmic-gold/20 transition-colors"
         >
           Join Quest
           <ArrowRight size={10} />
@@ -115,44 +116,48 @@ function HiddenDiscoveryCard({ discovery, onDiscover }: { discovery: HiddenDisco
 
   const rarityColors = {
     common: "border-cosmic-text/20",
-    rare: "border-cosmic-gold/40",
-    epic: "border-purple-400/40",
+    rare: "border-border",
+    epic: "border-cosmic-terracotta/30",
     legendary: "border-cosmic-terracotta/40"
   };
 
-  const rarityIcons = {
-    common: "🔍",
-    rare: "✨",
-    epic: "💎",
-    legendary: "👑"
+  const rarityIcons: Record<HiddenDiscovery["rarity"], LucideIcon> = {
+    common: Search,
+    rare: Sparkles,
+    epic: Gem,
+    legendary: Crown,
   };
+
+  const RarityIcon = rarityIcons[discovery.rarity];
 
   return (
     <motion.div
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
-      className={`cosmic-card p-5 bg-gradient-to-br ${rarityColors[discovery.rarity]} border-2`}
+      className={`cosmic-card p-5 ${rarityColors[discovery.rarity]} border-2`}
     >
       <div className="flex items-start gap-3">
-        <div className="text-3xl">{rarityIcons[discovery.rarity]}</div>
+        <div className="shrink-0">
+          <RarityIcon size={28} className="text-cosmic-gold" aria-hidden="true" />
+        </div>
         <div className="flex-1">
           <div className="flex items-center gap-2 mb-1">
             <MapPin size={12} className="text-cosmic-gold" />
-            <span className="text-[10px] text-cosmic-text/50 font-mono uppercase">
+            <span className="text-xs text-muted-foreground font-sans tabular-nums ">
               {discovery.location}
             </span>
-            <span className="text-[10px] text-cosmic-text/40 capitalize">•</span>
-            <span className="text-[10px] text-cosmic-gold capitalize">{discovery.rarity}</span>
+            <span className="text-xs text-muted-foreground capitalize">•</span>
+            <span className="text-xs text-cosmic-gold capitalize">{discovery.rarity}</span>
           </div>
           <h4 className="text-sm font-bold text-cosmic-text mb-1">{discovery.title}</h4>
-          <p className="text-xs text-cosmic-text/60 mb-3">{discovery.description}</p>
+          <p className="text-xs text-muted-foreground mb-3">{discovery.description}</p>
 
           {/* Requirements */}
           <div className="space-y-1 mb-3">
             {discovery.requirements.map((req, i) => (
               <div key={i} className="flex items-center gap-2">
                 <div className="w-3 h-3 rounded-full border border-cosmic-text/30" />
-                <span className="text-[10px] text-cosmic-text/60">{req}</span>
+                <span className="text-xs text-muted-foreground">{req}</span>
               </div>
             ))}
           </div>
@@ -160,14 +165,14 @@ function HiddenDiscoveryCard({ discovery, onDiscover }: { discovery: HiddenDisco
           {/* Rewards preview */}
           <div className="flex items-center gap-2 mb-3">
             <Gift size={12} className="text-cosmic-gold" />
-            <span className="text-[10px] text-cosmic-text/60">
+            <span className="text-xs text-muted-foreground">
               {discovery.rewards.map(r => r.description).join(", ")}
             </span>
           </div>
 
           <button 
             onClick={onDiscover}
-            className="w-full flex items-center justify-center gap-2 py-2 rounded-lg bg-cosmic-gold/10 border border-cosmic-gold/20 text-cosmic-gold text-xs font-orbitron tracking-wider hover:bg-cosmic-gold/20 transition-all"
+ className="w-full flex items-center justify-center gap-2 py-2 rounded-lg bg-cosmic-gold/10 border border-border text-cosmic-gold text-xs font-orbitron hover:bg-cosmic-gold/20 transition-colors"
           >
             <Eye size={12} />
             Attempt Discovery
@@ -190,29 +195,29 @@ function CollaborativeAdventureCard({ adventure, onJoin }: { adventure: Collabor
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="cosmic-card p-5 bg-gradient-to-br from-blue-500/10 to-cosmic-gold/10 border-cosmic-gold/20"
+      className="cosmic-card p-5 bg-cosmic-terracotta/10 border-border"
     >
       <div className="flex items-start gap-3 mb-3">
-        <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-400 to-cosmic-gold flex items-center justify-center shrink-0">
+        <div className="w-12 h-12 rounded-xl bg-cosmic-terracotta flex items-center justify-center shrink-0">
           <Users size={24} className="text-cosmic-space" />
         </div>
         <div className="flex-1">
           <div className="flex items-center gap-2 mb-1">
-            <span className="text-[10px] font-orbitron tracking-wider text-cosmic-gold uppercase">
+            <span className="text-xs font-sans  text-cosmic-gold ">
               Collaborative Adventure
             </span>
-            <span className="text-[10px] text-cosmic-text/40">•</span>
-            <span className="text-[10px] text-cosmic-text/40">
+            <span className="text-xs text-muted-foreground">•</span>
+            <span className="text-xs text-muted-foreground">
               {adventure.duration_hours}h
             </span>
           </div>
           <h4 className="text-sm font-bold text-cosmic-text mb-1">{adventure.title}</h4>
-          <p className="text-xs text-cosmic-text/60 mb-2">{adventure.description}</p>
+          <p className="text-xs text-muted-foreground mb-2">{adventure.description}</p>
           
           {/* Participants */}
           <div className="flex items-center gap-2 mb-3">
             <Users size={12} className="text-cosmic-gold" />
-            <span className="text-xs text-cosmic-text/60">
+            <span className="text-xs text-muted-foreground">
               {adventure.current_participants.length} / {adventure.participants_needed} participants
             </span>
           </div>
@@ -223,12 +228,12 @@ function CollaborativeAdventureCard({ adventure, onJoin }: { adventure: Collabor
       <div className="space-y-2 mb-3">
         {adventure.phases.map((phase, i) => (
           <div key={phase.id} className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded-lg bg-cosmic-space/30 border border-cosmic-gold/20 flex items-center justify-center text-[10px] font-orbitron text-cosmic-gold">
+            <div className="w-6 h-6 rounded-lg bg-card border border-border flex items-center justify-center text-xs font-sans text-cosmic-gold">
               {i + 1}
             </div>
             <div className="flex-1">
               <p className="text-xs font-semibold text-cosmic-text">{phase.name}</p>
-              <p className="text-[10px] text-cosmic-text/50">{phase.description}</p>
+              <p className="text-xs text-muted-foreground">{phase.description}</p>
             </div>
           </div>
         ))}
@@ -240,13 +245,13 @@ function CollaborativeAdventureCard({ adventure, onJoin }: { adventure: Collabor
           {adventure.rewards.slice(0, 2).map((reward, i) => (
             <div key={i} className="flex items-center gap-1">
               <Trophy size={12} className="text-cosmic-gold" />
-              <span className="text-[10px] text-cosmic-text/60">{reward.description}</span>
+              <span className="text-xs text-muted-foreground">{reward.description}</span>
             </div>
           ))}
         </div>
         <button 
           onClick={onJoin}
-          className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-cosmic-gold/10 border border-cosmic-gold/20 text-cosmic-gold text-xs font-orbitron tracking-wider hover:bg-cosmic-gold/20 transition-all"
+ className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-cosmic-gold/10 border border-border text-cosmic-gold text-xs font-orbitron hover:bg-cosmic-gold/20 transition-colors"
         >
           Join Adventure
           <ArrowRight size={10} />
@@ -266,33 +271,33 @@ function FestivalEventCard({ event, onParticipate }: { event: KingdomEvent; onPa
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="cosmic-card p-5 bg-gradient-to-br from-cosmic-terracotta/10 to-cosmic-gold/10 border-cosmic-gold/20"
+      className="cosmic-card p-5 bg-cosmic-terracotta/10 border-border"
     >
       <div className="flex items-start gap-3 mb-3">
-        <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-cosmic-terracotta to-cosmic-gold flex items-center justify-center shrink-0 text-2xl">
-          🎉
+        <div className="w-12 h-12 rounded-xl bg-cosmic-terracotta flex items-center justify-center shrink-0">
+          <Sparkles size={20} className="text-cosmic-space" aria-hidden="true" />
         </div>
         <div className="flex-1">
           <div className="flex items-center gap-2 mb-1">
             <Calendar size={12} className="text-cosmic-gold" />
-            <span className="text-[10px] text-cosmic-text/50 font-mono uppercase">
+            <span className="text-xs text-muted-foreground font-sans tabular-nums ">
               {event.season} Festival
             </span>
           </div>
           <h4 className="text-sm font-bold text-cosmic-text mb-1">{event.title}</h4>
-          <p className="text-xs text-cosmic-text/60 mb-2">{event.description}</p>
+          <p className="text-xs text-muted-foreground mb-2">{event.description}</p>
         </div>
       </div>
 
       {/* Participation */}
       <div className="flex items-center gap-2 mb-3">
-        <div className="flex-1 h-2 bg-cosmic-space/40 rounded-full overflow-hidden">
+        <div className="flex-1 h-2 bg-card rounded-full overflow-hidden">
           <div 
-            className="h-full bg-gradient-to-r from-cosmic-terracotta to-cosmic-gold transition-all duration-500"
+            className="h-full bg-cosmic-terracotta transition-[width] duration-500"
             style={{ width: `${Math.min(progress, 100)}%` }}
           />
         </div>
-        <span className="text-xs text-cosmic-text/40 font-mono">
+        <span className="text-xs text-muted-foreground font-sans tabular-nums">
           {event.participants}/{event.max_participants}
         </span>
       </div>
@@ -303,13 +308,13 @@ function FestivalEventCard({ event, onParticipate }: { event: KingdomEvent; onPa
           {event.rewards.slice(0, 2).map((reward, i) => (
             <div key={i} className="flex items-center gap-1">
               <Gift size={12} className="text-cosmic-gold" />
-              <span className="text-[10px] text-cosmic-text/60">{reward}</span>
+              <span className="text-xs text-muted-foreground">{reward}</span>
             </div>
           ))}
         </div>
         <button 
           onClick={onParticipate}
-          className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-cosmic-gold/10 border border-cosmic-gold/20 text-cosmic-gold text-xs font-orbitron tracking-wider hover:bg-cosmic-gold/20 transition-all"
+ className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-cosmic-gold/10 border border-border text-cosmic-gold text-xs font-orbitron hover:bg-cosmic-gold/20 transition-colors"
         >
           Participate
           <ArrowRight size={10} />
@@ -361,7 +366,7 @@ const handleJoinQuest = () => {
         <div>
           <div className="flex items-center gap-2 mb-3">
             <Globe size={18} className="text-cosmic-gold" />
-            <h3 className="text-sm font-orbitron font-bold text-cosmic-text tracking-wider">
+ <h3 className="text-sm font-orbitron font-bold text-cosmic-text ">
               WORLD QUESTS
             </h3>
           </div>
@@ -382,7 +387,7 @@ const handleJoinQuest = () => {
         <div>
           <div className="flex items-center gap-2 mb-3">
             <Compass size={18} className="text-cosmic-terracotta" />
-            <h3 className="text-sm font-orbitron font-bold text-cosmic-text tracking-wider">
+ <h3 className="text-sm font-orbitron font-bold text-cosmic-text ">
               HIDDEN DISCOVERIES
             </h3>
           </div>
@@ -402,8 +407,8 @@ const handleJoinQuest = () => {
       {adventures.length > 0 && (
         <div>
           <div className="flex items-center gap-2 mb-3">
-            <Users size={18} className="text-blue-400" />
-            <h3 className="text-sm font-orbitron font-bold text-cosmic-text tracking-wider">
+            <Users size={18} className="text-cosmic-terracotta" />
+ <h3 className="text-sm font-orbitron font-bold text-cosmic-text ">
               COLLABORATIVE ADVENTURES
             </h3>
           </div>
@@ -424,7 +429,7 @@ const handleJoinQuest = () => {
         <div>
           <div className="flex items-center gap-2 mb-3">
             <Calendar size={18} className="text-cosmic-terracotta" />
-            <h3 className="text-sm font-orbitron font-bold text-cosmic-text tracking-wider">
+ <h3 className="text-sm font-orbitron font-bold text-cosmic-text ">
               FESTIVAL EVENTS
             </h3>
           </div>
@@ -444,7 +449,7 @@ const handleJoinQuest = () => {
       {worldQuests.length === 0 && discoveries.length === 0 && adventures.length === 0 && festivals.length === 0 && (
         <div className="cosmic-card p-8 text-center">
           <Sparkles size={32} className="text-cosmic-gold/40 mx-auto mb-3" />
-          <p className="text-sm text-cosmic-text/60">
+          <p className="text-sm text-muted-foreground">
             The realm is peaceful. Check back later for quests and discoveries.
           </p>
         </div>

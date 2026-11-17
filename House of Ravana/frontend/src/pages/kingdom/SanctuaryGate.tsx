@@ -29,12 +29,11 @@ function FloatingLights() {
           }}
           transition={{
             duration: 4 + Math.random() * 3,
-            repeat: Infinity,
             delay: Math.random() * 2,
             ease: "easeInOut",
           }}
         >
-          <div className="w-2 h-2 rounded-full bg-gradient-to-r from-amber-400 to-yellow-300 shadow-lg shadow-amber-400/50" />
+          <div className="w-2 h-2 rounded-full bg-amber-400  " />
         </motion.div>
       ))}
     </div>
@@ -69,11 +68,11 @@ function DailyBlessing() {
   };
 
   return (
-    <GlassCard className="p-6 bg-gradient-to-br from-amber-500/10 to-yellow-500/10 border-amber-400/30 relative overflow-hidden">
+    <GlassCard className="p-6 bg-amber-500/10 border-amber-400/30 relative overflow-hidden">
       <FloatingLights />
       <div className="relative z-10">
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-amber-400 to-yellow-300 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-full bg-amber-400 flex items-center justify-center">
             <Sun size={20} className="text-cosmic-space" />
           </div>
           <h3 className="text-lg font-orbitron font-bold text-cosmic-text">Daily Blessing</h3>
@@ -95,7 +94,7 @@ function DailyBlessing() {
 
         <button
           onClick={revealNewBlessing}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-amber-400/10 border border-amber-400/30 text-amber-300 text-xs font-orbitron tracking-wider hover:bg-amber-400/20 transition-all duration-300"
+ className="flex items-center gap-2 px-4 py-2 rounded-lg bg-amber-400/10 border border-amber-400/30 text-amber-300 text-xs font-orbitron hover:bg-amber-400/20 transition-all duration-300"
         >
           <Zap size={14} />
           Reveal Another Blessing
@@ -124,14 +123,14 @@ function WelcomePortal() {
   };
 
   return (
-    <GlassCard className="p-8 bg-gradient-to-br from-amber-500/20 to-orange-500/20 border-amber-400/40 relative overflow-hidden">
+    <GlassCard className="p-8 bg-amber-500/20 border-amber-400/40 relative overflow-hidden">
       <FloatingLights />
       <div className="relative z-10 text-center">
         <motion.div
           initial={{ scale: 0, rotate: -180 }}
           animate={{ scale: 1, rotate: 0 }}
           transition={{ type: "spring", duration: 0.8 }}
-          className="w-20 h-20 rounded-full bg-gradient-to-br from-amber-400 to-yellow-300 flex items-center justify-center mx-auto mb-4 shadow-xl shadow-amber-400/50"
+          className="w-20 h-20 rounded-full bg-amber-400 flex items-center justify-center mx-auto mb-4  "
         >
           <Shield size={40} className="text-cosmic-space" />
         </motion.div>
@@ -163,14 +162,14 @@ function WelcomePortal() {
         >
           <button
             onClick={() => navigate("/home")}
-            className="flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-300 text-cosmic-space font-orbitron text-sm tracking-wider hover:shadow-lg hover:shadow-amber-400/50 transition-all duration-300"
+ className="flex items-center gap-2 px-6 py-3 rounded-xl bg-amber-400 text-cosmic-space font-orbitron text-sm hover: transition-all duration-300"
           >
             Enter Sanctuary
             <ArrowRight size={16} />
           </button>
           <button
             onClick={() => navigate("/kingdom")}
-            className="flex items-center gap-2 px-6 py-3 rounded-xl bg-cosmic-space/30 border border-amber-400/30 text-amber-300 font-orbitron text-sm tracking-wider hover:bg-cosmic-space/50 transition-all duration-300"
+ className="flex items-center gap-2 px-6 py-3 rounded-xl bg-card border border-amber-400/30 text-amber-300 font-orbitron text-sm hover:bg-card transition-all duration-300"
           >
             Explore Kingdom
             <ChevronRight size={16} />
@@ -193,7 +192,7 @@ function EntryRituals() {
 
   return (
     <div className="space-y-3">
-      <h3 className="text-sm font-orbitron font-bold text-cosmic-text tracking-wider mb-4 flex items-center gap-2">
+ <h3 className="text-sm font-orbitron font-bold text-cosmic-text mb-4 flex items-center gap-2">
         <Sparkles size={16} className="text-amber-400" />
         ENTRY RITUALS
       </h3>
@@ -209,16 +208,16 @@ function EntryRituals() {
             className="p-4 cursor-pointer hover:border-amber-400/40 transition-all duration-300 group"
           >
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-400/20 to-yellow-400/20 border border-amber-400/30 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+              <div className="w-12 h-12 rounded-xl bg-amber-400/20 border border-amber-400/30 flex items-center justify-center  transition-transform duration-300">
                 <ritual.icon size={24} className="text-amber-400" />
               </div>
               <div className="flex-1">
                 <h4 className="text-sm font-semibold text-cosmic-text mb-1 group-hover:text-amber-300 transition-colors">
                   {ritual.title}
                 </h4>
-                <p className="text-xs text-cosmic-text/60">{ritual.desc}</p>
+                <p className="text-xs text-muted-foreground">{ritual.desc}</p>
               </div>
-              <ChevronRight size={16} className="text-cosmic-text/30 group-hover:text-amber-400 group-hover:translate-x-1 transition-all" />
+              <ChevronRight size={16} className="text-muted-foreground group-hover:text-amber-400 group-hover:translate-x-1 transition-all" />
             </div>
           </GlassCard>
         </motion.div>
@@ -233,7 +232,7 @@ export default function SanctuaryGate() {
     <MotionWrapper>
       <div className="min-h-screen cosmic-bg relative overflow-hidden">
         {/* Animated Background */}
-        <div className="absolute inset-0 bg-gradient-to-br from-amber-900/20 via-cosmic-space to-orange-900/20" />
+        <div className="absolute inset-0 bg-background" />
         <FloatingLights />
 
         {/* Main Content */}
@@ -247,21 +246,21 @@ export default function SanctuaryGate() {
             <div className="flex items-center justify-center gap-3 mb-4">
               <motion.div
                 animate={{ rotate: 360 }}
-                transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
+                transition={{ duration: 15, ease: "linear" }}
               >
                 <Sparkles size={28} className="text-amber-400" />
               </motion.div>
-              <h1 className="text-4xl md:text-5xl font-orbitron font-bold bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-400 bg-clip-text text-transparent">
+              <h1 className="text-4xl md:text-5xl font-orbitron font-bold     text-cosmic-text ">
                 SANCTUARY GATE
               </h1>
               <motion.div
                 animate={{ rotate: -360 }}
-                transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
+                transition={{ duration: 15, ease: "linear" }}
               >
                 <Sparkles size={28} className="text-amber-400" />
               </motion.div>
             </div>
-            <p className="text-cosmic-text/60 text-sm md:text-base max-w-2xl mx-auto">
+            <p className="text-muted-foreground text-sm md:text-base max-w-2xl mx-auto">
               The grand entrance to your digital sanctuary. Here, warmth and welcome 
               greet every traveler who seeks a place to belong.
             </p>
@@ -306,7 +305,7 @@ export default function SanctuaryGate() {
             className="mt-8"
           >
             <GlassCard className="p-6">
-              <h3 className="text-sm font-orbitron font-bold text-cosmic-text tracking-wider mb-4 flex items-center gap-2">
+ <h3 className="text-sm font-orbitron font-bold text-cosmic-text mb-4 flex items-center gap-2">
                 <Star size={16} className="text-amber-400" />
                 GATE FEATURES
               </h3>
@@ -324,7 +323,7 @@ export default function SanctuaryGate() {
                     className="p-4 rounded-xl bg-amber-400/5 border border-amber-400/20"
                   >
                     <h4 className="text-sm font-semibold text-cosmic-text mb-2">{feature.title}</h4>
-                    <p className="text-xs text-cosmic-text/60">{feature.desc}</p>
+                    <p className="text-xs text-muted-foreground">{feature.desc}</p>
                   </motion.div>
                 ))}
               </div>

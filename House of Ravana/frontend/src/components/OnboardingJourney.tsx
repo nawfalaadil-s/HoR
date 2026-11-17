@@ -240,19 +240,19 @@ export default function OnboardingJourney() {
                           stage.completed
                             ? 'bg-green-500/20 border-2 border-green-400'
                             : stage.current
-                            ? 'bg-cosmic-gold/20 border-2 border-cosmic-gold'
-                            : 'bg-cosmic-space/30 border-2 border-cosmic-text/20'
+                            ? 'bg-cosmic-gold/20 border-2 border-border'
+                            : 'bg-card border-2 border-cosmic-text/20'
                         }`}>
                           {stage.completed ? (
                             <CheckCircle2 size={20} className="text-green-400" />
                           ) : (
                             <Icon size={20} className={
-                              stage.current ? 'text-cosmic-gold' : 'text-cosmic-text/40'
+                              stage.current ? 'text-cosmic-gold' : 'text-muted-foreground'
                             } />
                           )}
                         </div>
-                        <span className={`text-[9px] font-mono mt-1 ${
-                          stage.current ? 'text-cosmic-gold' : 'text-cosmic-text/40'
+                        <span className={`text-[11px] font-sans tabular-nums mt-1 ${
+                          stage.current ? 'text-cosmic-gold' : 'text-muted-foreground'
                         }`}>
                           {stage.title}
                         </span>
@@ -284,7 +284,7 @@ export default function OnboardingJourney() {
 function WelcomeStage({ onNext }: { onNext: () => void }) {
   return (
     <div className="text-center">
-      <div className="w-20 h-20 rounded-full bg-gradient-to-br from-cosmic-terracotta to-cosmic-gold flex items-center justify-center mx-auto mb-6">
+      <div className="w-20 h-20 rounded-full bg-cosmic-terracotta flex items-center justify-center mx-auto mb-6">
         <Home size={40} className="text-cosmic-space" />
       </div>
       
@@ -296,11 +296,11 @@ function WelcomeStage({ onNext }: { onNext: () => void }) {
         You've arrived at a place unlike any other. Here, you'll find purpose, community, and a journey uniquely yours.
       </p>
 
-      <div className="bg-cosmic-gold/5 border border-cosmic-gold/20 rounded-xl p-6 mb-6 text-left">
+      <div className="bg-cosmic-gold/5 border border-border rounded-xl p-6 mb-6 text-left">
         <div className="flex items-start gap-3">
           <Sparkles size={20} className="text-cosmic-gold mt-1" />
           <div>
-            <h3 className="text-sm font-orbitron text-cosmic-gold uppercase tracking-wider mb-2">
+ <h3 className="text-sm font-orbitron text-cosmic-gold mb-2">
               Cassie's Welcome
             </h3>
             <p className="text-sm text-cosmic-text/80 leading-relaxed italic">
@@ -343,7 +343,7 @@ function StrengthDiscoveryStage({
         <h2 className="text-2xl font-orbitron font-bold text-cosmic-text mb-2">
           Discover Your Strengths
         </h2>
-        <p className="text-sm text-cosmic-text/60">
+        <p className="text-sm text-muted-foreground">
           Select the strengths that resonate with you. Choose at least 3.
         </p>
       </div>
@@ -359,15 +359,15 @@ function StrengthDiscoveryStage({
               onClick={() => handleStrengthClick(strength)}
               className={`p-4 rounded-xl border-2 transition-all duration-300 text-left ${
                 isSelected
-                  ? 'border-cosmic-gold bg-cosmic-gold/10'
-                  : 'border-cosmic-gold/20 hover:border-cosmic-gold/40'
+                  ? 'border-border bg-cosmic-gold/10'
+                  : 'border-border hover:border-border'
               }`}
             >
-              <Icon size={24} className={`mb-2 ${isSelected ? 'text-cosmic-gold' : 'text-cosmic-text/60'}`} />
+              <Icon size={24} className={`mb-2 ${isSelected ? 'text-cosmic-gold' : 'text-muted-foreground'}`} />
               <h3 className="text-sm font-semibold text-cosmic-text mb-1">
                 {strength.name}
               </h3>
-              <p className="text-xs text-cosmic-text/60">
+              <p className="text-xs text-muted-foreground">
                 {strength.description}
               </p>
             </button>
@@ -376,7 +376,7 @@ function StrengthDiscoveryStage({
       </div>
 
       <div className="flex items-center justify-between">
-        <p className="text-xs text-cosmic-text/60">
+        <p className="text-xs text-muted-foreground">
           Selected: {selectedCount} / 10
         </p>
         <GlassButton
@@ -411,7 +411,7 @@ function PathSelectionStage({
         <h2 className="text-2xl font-orbitron font-bold text-cosmic-text mb-2">
           Choose Your Path
         </h2>
-        <p className="text-sm text-cosmic-text/60">
+        <p className="text-sm text-muted-foreground">
           Select the path that aligns with your strengths and aspirations
         </p>
       </div>
@@ -427,15 +427,15 @@ function PathSelectionStage({
               onClick={() => onSelect(path)}
               className={`p-4 rounded-xl border-2 transition-all duration-300 text-left ${
                 isSelected
-                  ? 'border-cosmic-gold bg-cosmic-gold/10 scale-105'
-                  : 'border-cosmic-gold/20 hover:border-cosmic-gold/40'
+                  ? 'border-border bg-cosmic-gold/10 scale-105'
+                  : 'border-border hover:border-border'
               }`}
             >
-              <Icon size={28} className={`mb-2 ${isSelected ? 'text-cosmic-gold' : 'text-cosmic-text/60'}`} />
+              <Icon size={28} className={`mb-2 ${isSelected ? 'text-cosmic-gold' : 'text-muted-foreground'}`} />
               <h3 className="text-sm font-semibold text-cosmic-text mb-1">
                 {path.name}
               </h3>
-              <p className="text-xs text-cosmic-text/60">
+              <p className="text-xs text-muted-foreground">
                 {path.description}
               </p>
             </button>
@@ -444,7 +444,7 @@ function PathSelectionStage({
       </div>
 
       <div className="flex items-center justify-between">
-        <p className="text-xs text-cosmic-text/60">
+        <p className="text-xs text-muted-foreground">
           {chosenPath ? 'Path selected!' : 'Select a path to continue'}
         </p>
         <GlassButton
@@ -483,12 +483,12 @@ function FirstQuestStage({ onNext }: { onNext: () => void }) {
         <h2 className="text-2xl font-orbitron font-bold text-cosmic-text mb-2">
           Your First Quest
         </h2>
-        <p className="text-sm text-cosmic-text/60">
+        <p className="text-sm text-muted-foreground">
           Complete this quest to officially begin your journey
         </p>
       </div>
 
-      <div className="bg-cosmic-gold/5 border border-cosmic-gold/20 rounded-xl p-6 mb-6">
+      <div className="bg-cosmic-gold/5 border border-border rounded-xl p-6 mb-6">
         <div className="flex items-start gap-3 mb-4">
           <div className="w-12 h-12 rounded-xl bg-cosmic-gold/20 flex items-center justify-center">
             <Target size={24} className="text-cosmic-gold" />
@@ -501,7 +501,7 @@ function FirstQuestStage({ onNext }: { onNext: () => void }) {
               {firstQuest.description}
             </p>
             <div className="flex items-center gap-3">
-              <span className="text-xs text-cosmic-text/60">
+              <span className="text-xs text-muted-foreground">
                 Difficulty: {firstQuest.difficulty}
               </span>
               <span className="text-xs text-cosmic-gold">
@@ -515,9 +515,9 @@ function FirstQuestStage({ onNext }: { onNext: () => void }) {
           {firstQuest.objectives.map((obj) => (
             <div
               key={obj.id}
-              className="flex items-start gap-3 p-3 rounded-lg bg-cosmic-space/30"
+              className="flex items-start gap-3 p-3 rounded-lg bg-card"
             >
-              <Circle size={16} className="text-cosmic-text/30 mt-0.5" />
+              <Circle size={16} className="text-muted-foreground mt-0.5" />
               <span className="text-sm text-cosmic-text/80">
                 {obj.description}
               </span>
@@ -527,7 +527,7 @@ function FirstQuestStage({ onNext }: { onNext: () => void }) {
       </div>
 
       <div className="flex items-center justify-between">
-        <p className="text-xs text-cosmic-text/60">
+        <p className="text-xs text-muted-foreground">
           Complete this quest to unlock companion matching
         </p>
         <GlassButton
@@ -561,18 +561,18 @@ function CompanionMatchingStage({
         <h2 className="text-2xl font-orbitron font-bold text-cosmic-text mb-2">
           Meet Your Companions
         </h2>
-        <p className="text-sm text-cosmic-text/60">
+        <p className="text-sm text-muted-foreground">
           Cassie has found compatible travelers for you
         </p>
       </div>
 
       {loading ? (
         <div className="text-center py-8">
-          <p className="text-sm text-cosmic-text/60">Searching for compatible travelers…</p>
+          <p className="text-sm text-muted-foreground">Searching for compatible travelers…</p>
         </div>
       ) : matches.length === 0 ? (
         <div className="text-center py-8">
-          <p className="text-sm text-cosmic-text/60">
+          <p className="text-sm text-muted-foreground">
             No companion matches found yet. Continue your journey and check back later.
           </p>
         </div>
@@ -581,10 +581,10 @@ function CompanionMatchingStage({
           {matches.map((match) => (
             <div
               key={match.id}
-              className="p-4 rounded-xl bg-cosmic-gold/5 border border-cosmic-gold/20"
+              className="p-4 rounded-xl bg-cosmic-gold/5 border border-border"
             >
               <div className="flex items-start gap-3">
-                <div className="w-12 h-12 rounded-full bg-gradient-to-br from-cosmic-terracotta/30 to-cosmic-gold/30 flex items-center justify-center">
+                <div className="w-12 h-12 rounded-full bg-cosmic-terracotta/30 flex items-center justify-center">
                   {match.avatar_url ? (
                     <img src={match.avatar_url} className="w-full h-full rounded-full object-cover" alt="" />
                   ) : (
@@ -602,14 +602,14 @@ function CompanionMatchingStage({
                       {match.compatibility_score}% match
                     </span>
                   </div>
-                  <p className="text-xs text-cosmic-text/60 mb-2">
+                  <p className="text-xs text-muted-foreground mb-2">
                     @{match.username}
                   </p>
                   <div className="flex flex-wrap gap-1 mb-2">
                     {match.shared_interests.map((interest: string) => (
                       <span
                         key={interest}
-                        className="text-[10px] px-2 py-0.5 rounded-full bg-cosmic-gold/10 text-cosmic-gold"
+                        className="text-[11px] px-2 py-0.5 rounded-full bg-cosmic-gold/10 text-cosmic-gold"
                       >
                         {interest}
                       </span>
@@ -617,7 +617,7 @@ function CompanionMatchingStage({
                   </div>
                   <div className="space-y-1">
                     {match.match_reasons.map((reason: string, idx: number) => (
-                      <p key={idx} className="text-xs text-cosmic-text/50">
+                      <p key={idx} className="text-xs text-muted-foreground">
                         • {reason}
                       </p>
                     ))}
@@ -630,7 +630,7 @@ function CompanionMatchingStage({
       )}
 
       <div className="flex items-center justify-between">
-        <p className="text-xs text-cosmic-text/60">
+        <p className="text-xs text-muted-foreground">
           You can connect with them after onboarding
         </p>
         <GlassButton
@@ -651,7 +651,7 @@ function CompanionMatchingStage({
 function CommunityIntegrationStage({ onNext }: { onNext: () => void }) {
   return (
     <div className="text-center">
-      <div className="w-20 h-20 rounded-full bg-gradient-to-br from-cosmic-terracotta to-cosmic-gold flex items-center justify-center mx-auto mb-6">
+      <div className="w-20 h-20 rounded-full bg-cosmic-terracotta flex items-center justify-center mx-auto mb-6">
         <CheckCircle2 size={40} className="text-cosmic-space" />
       </div>
       
@@ -663,7 +663,7 @@ function CommunityIntegrationStage({ onNext }: { onNext: () => void }) {
         Your journey in the House of Ravana begins now. Remember:
       </p>
 
-      <div className="bg-cosmic-gold/5 border border-cosmic-gold/20 rounded-xl p-6 mb-6 text-left space-y-3">
+      <div className="bg-cosmic-gold/5 border border-border rounded-xl p-6 mb-6 text-left space-y-3">
         <div className="flex items-start gap-3">
           <Heart size={20} className="text-cosmic-terracotta mt-1" />
           <p className="text-sm text-cosmic-text/80">
@@ -683,7 +683,7 @@ function CommunityIntegrationStage({ onNext }: { onNext: () => void }) {
           </p>
         </div>
         <div className="flex items-start gap-3">
-          <Sparkles size={20} className="text-purple-400 mt-1" />
+          <Sparkles size={20} className="text-cosmic-terracotta mt-1" />
           <p className="text-sm text-cosmic-text/80">
             <span className="font-semibold">Cassie is here</span> — Ask for guidance anytime
           </p>

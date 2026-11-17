@@ -29,22 +29,22 @@ function ImpactMetricCard({
   return (
     <GlassCard className="p-5">
       <div className="flex items-start gap-4">
-        <div className={`w-12 h-12 rounded-full bg-gradient-to-br ${color} flex items-center justify-center shrink-0`}>
+        <div className={`w-12 h-12 rounded-full ${color} flex items-center justify-center shrink-0`}>
           <Icon size={20} className="text-cosmic-space" />
         </div>
         
         <div className="flex-1">
-          <p className="text-[10px] text-cosmic-text/60 uppercase tracking-wider mb-1">
+          <p className="text-[11px] text-muted-foreground   mb-1">
             {label}
           </p>
           <p className="text-2xl font-bold font-orbitron text-cosmic-text mb-1">
             {value}
           </p>
-          <p className="text-xs text-cosmic-text/60 mb-2">
+          <p className="text-xs text-muted-foreground mb-2">
             {description}
           </p>
           {trend && (
-            <div className="flex items-center gap-1 text-[10px] text-green-400">
+            <div className="flex items-center gap-1 text-[11px] text-green-400">
               <TrendingUp size={10} />
               <span>{trend}</span>
             </div>
@@ -60,11 +60,11 @@ function GrowthTimeline({ milestones }: { milestones: Milestone[] }) {
   if (milestones.length === 0) {
     return (
       <GlassCard className="p-8 text-center">
-        <Award size={40} className="text-cosmic-text/20 mx-auto mb-4" />
+        <Award size={40} className="text-muted-foreground mx-auto mb-4" />
         <h3 className="text-sm font-orbitron font-bold text-cosmic-text mb-2">
           Your impact is growing
         </h3>
-        <p className="text-xs text-cosmic-text/60">
+        <p className="text-xs text-muted-foreground">
           Every action you take creates ripples of positive change.
         </p>
       </GlassCard>
@@ -77,11 +77,11 @@ function GrowthTimeline({ milestones }: { milestones: Milestone[] }) {
         <GlassCard key={milestone.id} className="p-4">
           <div className="flex items-start gap-4">
             <div className="relative">
-              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-cosmic-terracotta/30 to-cosmic-gold/30 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-full bg-cosmic-terracotta/30 flex items-center justify-center shrink-0">
                 <Star size={18} className="text-cosmic-gold" />
               </div>
               {index < milestones.length - 1 && (
-                <div className="absolute top-10 left-1/2 -translate-x-1/2 w-0.5 h-8 bg-gradient-to-b from-cosmic-gold/30 to-transparent" />
+                <div className="absolute top-10 left-1/2 -translate-x-1/2 w-0.5 h-8 bg-cosmic-gold/30" />
               )}
             </div>
             
@@ -89,10 +89,10 @@ function GrowthTimeline({ milestones }: { milestones: Milestone[] }) {
               <h3 className="text-sm font-semibold text-cosmic-text mb-1">
                 {milestone.title}
               </h3>
-              <p className="text-xs text-cosmic-text/60 mb-2">
+              <p className="text-xs text-muted-foreground mb-2">
                 {milestone.description}
               </p>
-              <p className="text-[10px] text-cosmic-text/40 font-mono">
+              <p className="text-[11px] text-muted-foreground font-sans tabular-nums">
                 {new Date(milestone.achieved_at).toLocaleDateString('en-US', {
                   month: 'short',
                   day: 'numeric',
@@ -115,7 +115,7 @@ function CommunityImpact({ journey }: { journey: Journey | null }) {
       label: "Kindness Shown",
       value: journey?.kindness_shown || 0,
       description: "Times you helped others",
-      color: "from-cosmic-terracotta/20 to-cosmic-gold/20",
+      color: "bg-cosmic-terracotta/20",
       iconColor: "text-cosmic-terracotta",
     },
     {
@@ -123,7 +123,7 @@ function CommunityImpact({ journey }: { journey: Journey | null }) {
       label: "Friendships Formed",
       value: journey?.friendships_count || 0,
       description: "Meaningful connections made",
-      color: "from-blue-500/20 to-blue-400/20",
+      color: "bg-blue-500/20",
       iconColor: "text-blue-400",
     },
     {
@@ -131,7 +131,7 @@ function CommunityImpact({ journey }: { journey: Journey | null }) {
       label: "Collaborations",
       value: journey?.collaborations_count || 0,
       description: "Projects built together",
-      color: "from-cosmic-gold/20 to-cosmic-terracotta/20",
+      color: "bg-cosmic-gold/20",
       iconColor: "text-cosmic-gold",
     },
     {
@@ -139,7 +139,7 @@ function CommunityImpact({ journey }: { journey: Journey | null }) {
       label: "Communities Joined",
       value: journey?.communities_joined || 0,
       description: "Guilds and groups",
-      color: "from-green-500/20 to-green-400/20",
+      color: "bg-green-500/20",
       iconColor: "text-green-400",
     },
   ];
@@ -169,7 +169,7 @@ function PersonalGrowth({ journey }: { journey: Journey | null }) {
       value: journey?.quests_completed || 0,
       description: "Challenges overcome",
       trend: "Keep growing!",
-      color: "from-cosmic-gold/20 to-cosmic-terracotta/20",
+      color: "bg-cosmic-gold/20",
     },
     {
       icon: Zap,
@@ -177,7 +177,7 @@ function PersonalGrowth({ journey }: { journey: Journey | null }) {
       value: journey?.skills_learned || 0,
       description: "New abilities gained",
       trend: "Knowledge is power",
-      color: "from-purple-500/20 to-purple-400/20",
+      color: "bg-cosmic-terracotta/20",
     },
     {
       icon: Gift,
@@ -185,7 +185,7 @@ function PersonalGrowth({ journey }: { journey: Journey | null }) {
       value: journey?.projects_created || 0,
       description: "Things you've built",
       trend: "Creator mindset",
-      color: "from-green-500/20 to-green-400/20",
+      color: "bg-green-500/20",
     },
     {
       icon: Star,
@@ -193,7 +193,7 @@ function PersonalGrowth({ journey }: { journey: Journey | null }) {
       value: journey?.total_xp || 0,
       description: "Experience points earned",
       trend: "Level up!",
-      color: "from-cosmic-terracotta/20 to-cosmic-gold/20",
+      color: "bg-cosmic-terracotta/20",
     },
   ];
 
@@ -232,7 +232,7 @@ function BelongingScore({ journey, relationships }: { journey: Journey | null; r
   const scoreLevel = score >= 80 ? "Belonging Master" : score >= 60 ? "Connected" : score >= 40 ? "Growing" : score >= 20 ? "Exploring" : "Beginning";
 
   return (
-    <GlassCard className="p-6 bg-gradient-to-br from-cosmic-gold/10 to-cosmic-terracotta/10 border-cosmic-gold/20">
+    <GlassCard className="p-6 bg-cosmic-gold/10 border-border">
       <div className="flex items-center gap-4 mb-4">
         <div className="relative">
           <svg className="w-24 h-24 transform -rotate-90">
@@ -271,30 +271,30 @@ function BelongingScore({ journey, relationships }: { journey: Journey | null; r
           <p className="text-xs text-cosmic-gold font-semibold mb-2">
             {scoreLevel}
           </p>
-          <p className="text-xs text-cosmic-text/60">
+          <p className="text-xs text-muted-foreground">
             Based on connections, collaborations, and community participation
           </p>
         </div>
       </div>
       
       <div className="grid grid-cols-3 gap-2 text-center">
-        <div className="p-2 rounded-lg bg-cosmic-space/30">
+        <div className="p-2 rounded-lg bg-card">
           <p className="text-lg font-bold font-orbitron text-cosmic-text">
             {relationships.length}
           </p>
-          <p className="text-[10px] text-cosmic-text/60">Relationships</p>
+          <p className="text-[11px] text-muted-foreground">Relationships</p>
         </div>
-        <div className="p-2 rounded-lg bg-cosmic-space/30">
+        <div className="p-2 rounded-lg bg-card">
           <p className="text-lg font-bold font-orbitron text-cosmic-text">
             {journey?.communities_joined || 0}
           </p>
-          <p className="text-[10px] text-cosmic-text/60">Communities</p>
+          <p className="text-[11px] text-muted-foreground">Communities</p>
         </div>
-        <div className="p-2 rounded-lg bg-cosmic-space/30">
+        <div className="p-2 rounded-lg bg-card">
           <p className="text-lg font-bold font-orbitron text-cosmic-text">
             {journey?.quests_completed || 0}
           </p>
-          <p className="text-[10px] text-cosmic-text/60">Quests Done</p>
+          <p className="text-[11px] text-muted-foreground">Quests Done</p>
         </div>
       </div>
     </GlassCard>
@@ -390,11 +390,11 @@ export default function Impact() {
           <div className="mb-6">
             <div className="flex items-center gap-2 mb-4">
               <Heart size={20} className="text-cosmic-terracotta" />
-              <h1 className="text-2xl font-bold font-orbitron tracking-wider bg-gradient-to-r from-cosmic-text to-cosmic-gold bg-clip-text text-transparent">
+ <h1 className="text-2xl font-bold font-orbitron text-cosmic-text ">
                 YOUR IMPACT
               </h1>
             </div>
-            <p className="text-xs text-cosmic-text/60">
+            <p className="text-xs text-muted-foreground">
               True success is measured by connections made, lives touched, and growth achieved.
             </p>
           </div>
@@ -412,7 +412,7 @@ export default function Impact() {
 
           {/* Community Impact */}
           <section className="mb-6">
-            <h2 className="text-sm font-orbitron font-bold text-cosmic-text tracking-wider mb-4 flex items-center gap-2">
+ <h2 className="text-sm font-orbitron font-bold text-cosmic-text mb-4 flex items-center gap-2">
               <Heart size={16} className="text-cosmic-terracotta" />
               COMMUNITY IMPACT
             </h2>
@@ -421,7 +421,7 @@ export default function Impact() {
 
           {/* Personal Growth */}
           <section className="mb-6">
-            <h2 className="text-sm font-orbitron font-bold text-cosmic-text tracking-wider mb-4 flex items-center gap-2">
+ <h2 className="text-sm font-orbitron font-bold text-cosmic-text mb-4 flex items-center gap-2">
               <TrendingUp size={16} className="text-cosmic-gold" />
               PERSONAL GROWTH
             </h2>
@@ -431,13 +431,13 @@ export default function Impact() {
           {/* Growth Timeline */}
           <section className="mb-6">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-sm font-orbitron font-bold text-cosmic-text tracking-wider flex items-center gap-2">
+ <h2 className="text-sm font-orbitron font-bold text-cosmic-text flex items-center gap-2">
                 <Award size={16} className="text-cosmic-gold" />
                 MILESTONES
               </h2>
               <button 
                 onClick={() => navigate("/journey")}
-                className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-cosmic-gold/10 border border-cosmic-gold/20 text-cosmic-gold text-xs font-orbitron tracking-wider hover:bg-cosmic-gold/20 transition-all duration-300"
+ className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-cosmic-gold/10 border border-border text-cosmic-gold text-xs font-orbitron hover:bg-cosmic-gold/20 transition-all duration-300"
               >
                 View All
                 <ChevronRight size={12} />
@@ -448,9 +448,9 @@ export default function Impact() {
 
           {/* Success Principles */}
           <section>
-            <GlassCard className="p-6 bg-gradient-to-br from-cosmic-gold/5 to-cosmic-terracotta/5 border-cosmic-gold/20">
+            <GlassCard className="p-6 bg-cosmic-gold/5 border-border">
               <div className="flex items-start gap-4">
-                <div className="w-12 h-12 rounded-full bg-gradient-to-br from-cosmic-gold to-cosmic-terracotta flex items-center justify-center shrink-0">
+                <div className="w-12 h-12 rounded-full bg-cosmic-gold flex items-center justify-center shrink-0">
                   <Sparkles size={24} className="text-cosmic-space" />
                 </div>
                 <div>
@@ -461,27 +461,27 @@ export default function Impact() {
                     We don't measure success by likes, views, or followers. We measure it by:
                   </p>
                   <ul className="space-y-1.5">
-                    <li className="flex items-center gap-2 text-xs text-cosmic-text/60">
+                    <li className="flex items-center gap-2 text-xs text-muted-foreground">
                       <div className="w-1.5 h-1.5 rounded-full bg-cosmic-gold" />
                       Friendships formed and nurtured
                     </li>
-                    <li className="flex items-center gap-2 text-xs text-cosmic-text/60">
+                    <li className="flex items-center gap-2 text-xs text-muted-foreground">
                       <div className="w-1.5 h-1.5 rounded-full bg-cosmic-gold" />
                       Collaborations started and completed
                     </li>
-                    <li className="flex items-center gap-2 text-xs text-cosmic-text/60">
+                    <li className="flex items-center gap-2 text-xs text-muted-foreground">
                       <div className="w-1.5 h-1.5 rounded-full bg-cosmic-gold" />
                       Members helped and supported
                     </li>
-                    <li className="flex items-center gap-2 text-xs text-cosmic-text/60">
+                    <li className="flex items-center gap-2 text-xs text-muted-foreground">
                       <div className="w-1.5 h-1.5 rounded-full bg-cosmic-gold" />
                       Loneliness reduced through connection
                     </li>
-                    <li className="flex items-center gap-2 text-xs text-cosmic-text/60">
+                    <li className="flex items-center gap-2 text-xs text-muted-foreground">
                       <div className="w-1.5 h-1.5 rounded-full bg-cosmic-gold" />
                       Skills learned and shared
                     </li>
-                    <li className="flex items-center gap-2 text-xs text-cosmic-text/60">
+                    <li className="flex items-center gap-2 text-xs text-muted-foreground">
                       <div className="w-1.5 h-1.5 rounded-full bg-cosmic-gold" />
                       Projects launched and completed
                     </li>

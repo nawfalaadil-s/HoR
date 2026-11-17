@@ -45,9 +45,9 @@ export function ForgotPassword() {
           {/* Back Button */}
           <button 
             onClick={() => navigate("/login")}
-            className="flex items-center gap-2 text-cosmic-text/40 hover:text-cosmic-gold transition-colors mb-6 group"
+            className="flex items-center gap-2 text-muted-foreground hover:text-cosmic-gold transition-colors mb-6 group"
           >
-            <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" /> 
+            <ArrowLeft size={16} className=" transition-transform" />
             Back to Sign In
           </button>
 
@@ -55,21 +55,21 @@ export function ForgotPassword() {
             {/* Header */}
             <div className="text-center mb-6">
               <div className="relative w-16 h-16 mx-auto mb-4">
-                <div className="absolute inset-0 rounded-full bg-cosmic-gold/20 animate-ping" />
-                <div className="absolute inset-0 rounded-full border border-cosmic-gold/30 animate-spin-slow" />
-                <div className="relative w-16 h-16 rounded-full bg-gradient-to-br from-cosmic-terracotta to-cosmic-gold flex items-center justify-center">
+                <div className="absolute inset-0 rounded-full bg-cosmic-gold/20 " />
+                <div className="absolute inset-0 rounded-full border border-border " />
+                <div className="relative w-16 h-16 rounded-full bg-cosmic-terracotta flex items-center justify-center">
                   <Mail size={24} className="text-cosmic-space" />
                 </div>
               </div>
               <h1 className="font-orbitron text-2xl font-bold gradient-text">Reset Password</h1>
-              <p className="text-cosmic-text/50 text-sm mt-2">
+              <p className="text-muted-foreground text-sm mt-2">
                 Enter your email to receive a password reset link
               </p>
             </div>
 
             {/* Success Message */}
             {message && (
-              <div className="mb-4 p-3 rounded-xl bg-cosmic-gold/20 border border-cosmic-gold/30 text-cosmic-gold text-sm flex items-start gap-2">
+              <div className="mb-4 p-3 rounded-xl bg-cosmic-gold/20 border border-border text-cosmic-gold text-sm flex items-start gap-2">
                 <Sparkles size={14} className="mt-0.5" />
                 <span>{message}</span>
               </div>
@@ -78,7 +78,7 @@ export function ForgotPassword() {
             {/* Error Message */}
             {error && (
               <div className="mb-4 p-3 rounded-xl bg-cosmic-terracotta/20 border border-cosmic-terracotta/50 text-cosmic-terracotta text-sm flex items-start gap-2">
-                <span>⚠️</span>
+                <span></span>
                 <span>{error}</span>
               </div>
             )}
@@ -86,11 +86,11 @@ export function ForgotPassword() {
             {/* Form */}
             <form onSubmit={handleResetPassword} className="space-y-5">
               <div>
-                <label htmlFor="forgot-email" className="block font-mono text-[10px] tracking-wider text-cosmic-gold uppercase mb-2">
+                <label htmlFor="forgot-email" className="block font-sans tabular-nums text-sm font-medium text-cosmic-gold mb-2">
                   Email Address
                 </label>
                 <div className="relative">
-                  <Mail size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-cosmic-text/30" aria-hidden="true" />
+                  <Mail size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
                   <input
                     id="forgot-email"
                     type="email"
@@ -124,23 +124,23 @@ export function ForgotPassword() {
             <div className="mt-6 text-center">
               <Link 
                 to="/login" 
-                className="text-cosmic-text/40 hover:text-cosmic-gold text-xs font-mono tracking-wider transition-colors"
+ className="text-muted-foreground hover:text-cosmic-gold text-xs font-sans tabular-nums transition-colors"
               >
                 New Subscriber? Create Account
               </Link>
             </div>
 
             {/* Footer Quote */}
-            <div className="mt-8 pt-6 border-t border-cosmic-gold/10 text-center">
+            <div className="mt-8 pt-6 border-t border-border text-center">
               <div className="flex items-center justify-center gap-1 mb-2">
                 <Shield size={10} className="text-cosmic-gold/40" />
-                <span className="text-cosmic-text/20 text-[8px] font-mono tracking-wider">PRIVACY FIRST</span>
+                <span className="text-muted-foreground text-[11px] font-sans tabular-nums ">PRIVACY FIRST</span>
                 <Shield size={10} className="text-cosmic-gold/40" />
               </div>
-              <p className="text-cosmic-text/30 text-[9px] italic font-mono leading-relaxed">
+              <p className="text-muted-foreground text-[11px] italic font-sans tabular-nums leading-relaxed">
                 "A free press is the guardian of a free people."
               </p>
-              <p className="text-cosmic-text/20 text-[7px] font-mono tracking-wider mt-1">
+ <p className="text-muted-foreground text-[11px] font-sans tabular-nums mt-1">
                 — THE HOUSE OF RAVANA Credo
               </p>
             </div>

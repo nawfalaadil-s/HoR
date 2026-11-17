@@ -24,13 +24,13 @@ export default function CreationForge() {
     <div className="min-h-screen cosmic-bg relative overflow-hidden">
       {/* Energetic animated background */}
       <div className="absolute inset-0">
-        <div className="absolute inset-0 bg-gradient-to-br from-red-500/10 via-orange-500/10 to-red-500/10" />
+        <div className="absolute inset-0 bg-red-500/10" />
         
         {/* Forge sparks */}
         {[...Array(20)].map((_, i) => (
           <motion.div
             key={i}
-            className="absolute w-1 h-1 bg-gradient-to-r from-orange-400 to-red-400 rounded-full"
+            className="absolute w-1 h-1 bg-orange-400 rounded-full"
             initial={{
               x: "50%",
               y: "60%",
@@ -43,7 +43,6 @@ export default function CreationForge() {
             }}
             transition={{
               duration: 1 + Math.random() * 2,
-              repeat: Infinity,
               delay: Math.random() * 2,
             }}
           />
@@ -53,13 +52,12 @@ export default function CreationForge() {
         {[...Array(5)].map((_, i) => (
           <motion.div
             key={i}
-            className="absolute inset-0 bg-gradient-to-t from-orange-500/5 to-transparent"
+            className="absolute inset-0 bg-orange-500/5"
             animate={{
               opacity: [0.3, 0.6, 0.3],
             }}
             transition={{
               duration: 2,
-              repeat: Infinity,
               delay: i * 0.4,
             }}
           />
@@ -77,18 +75,18 @@ export default function CreationForge() {
             animate={{ 
               rotate: [0, 5, -5, 0],
             }}
-            transition={{ duration: 2, repeat: Infinity }}
+            transition={{ duration: 2, }}
             className="inline-block mb-4"
           >
-            <div className="w-28 h-28 rounded-2xl bg-gradient-to-br from-red-500/30 to-orange-500/30 
+            <div className="w-28 h-28 rounded-2xl bg-red-500/30
               border-2 border-red-500/40 flex items-center justify-center
-              shadow-2xl shadow-red-500/30">
+               ">
               <Hammer size={56} className="text-red-300" />
             </div>
           </motion.div>
 
-          <h1 className="text-4xl md:text-6xl font-orbitron font-bold bg-gradient-to-r 
-            from-red-300 via-orange-300 to-red-300 bg-clip-text text-transparent mb-4">
+          <h1 className="text-4xl md:text-6xl font-orbitron font-bold
+               text-cosmic-text  mb-4">
             CREATION FORGE
           </h1>
           
@@ -105,7 +103,7 @@ export default function CreationForge() {
           transition={{ delay: 0.2 }}
           className="mb-8"
         >
-          <div className="relative rounded-3xl bg-gradient-to-br from-red-500/10 to-orange-500/10 
+          <div className="relative rounded-3xl bg-red-500/10
             border-2 border-red-500/30 p-8 overflow-hidden">
             
             <div className="flex items-center justify-between mb-4">
@@ -114,13 +112,13 @@ export default function CreationForge() {
                   animate={{ 
                     scale: [1, 1.2, 1],
                   }}
-                  transition={{ duration: 1, repeat: Infinity }}
+                  transition={{ duration: 1, }}
                 >
                   <Zap size={32} className="text-orange-400" />
                 </motion.div>
                 <div>
                   <h3 className="text-lg font-orbitron font-bold text-cosmic-text">Forge Temperature</h3>
-                  <p className="text-sm text-cosmic-text/60">Creative energy level</p>
+                  <p className="text-sm text-muted-foreground">Creative energy level</p>
                 </div>
               </div>
               
@@ -128,13 +126,13 @@ export default function CreationForge() {
                 <div className="text-3xl font-orbitron font-bold text-orange-400">
                   {Math.round(forgeTemperature)}°
                 </div>
-                <div className="text-xs text-cosmic-text/50">Fahrenheit</div>
+                <div className="text-xs text-muted-foreground">Fahrenheit</div>
               </div>
             </div>
 
-            <div className="mt-4 h-3 bg-cosmic-space/40 rounded-full overflow-hidden">
+            <div className="mt-4 h-3 bg-card rounded-full overflow-hidden">
               <motion.div
-                className="h-full bg-gradient-to-r from-orange-500 to-red-500"
+                className="h-full bg-orange-500"
                 animate={{ width: `${((forgeTemperature - 2000) / 800) * 100}%` }}
                 transition={{ duration: 0.5 }}
               />
@@ -155,7 +153,7 @@ export default function CreationForge() {
               title: "Visual Arts Studio",
               description: "Create stunning visuals and digital artwork",
               projects: 234,
-              color: "from-red-500/20 to-orange-500/20",
+              color: "bg-red-500/20",
               borderColor: "border-red-500/30"
             },
             {
@@ -163,7 +161,7 @@ export default function CreationForge() {
               title: "Code Workshop",
               description: "Build applications and digital experiences",
               projects: 456,
-              color: "from-orange-500/20 to-amber-500/20",
+              color: "bg-orange-500/20",
               borderColor: "border-orange-500/30"
             },
             {
@@ -171,7 +169,7 @@ export default function CreationForge() {
               title: "Sound Laboratory",
               description: "Compose music and audio experiences",
               projects: 123,
-              color: "from-red-500/20 to-pink-500/20",
+              color: "bg-red-500/20",
               borderColor: "border-red-500/30"
             },
             {
@@ -179,7 +177,7 @@ export default function CreationForge() {
               title: "Photo Darkroom",
               description: "Edit and enhance your photographs",
               projects: 567,
-              color: "from-orange-500/20 to-yellow-500/20",
+              color: "bg-orange-500/20",
               borderColor: "border-orange-500/30"
             },
             {
@@ -187,7 +185,7 @@ export default function CreationForge() {
               title: "3D Forge",
               description: "Model and render three-dimensional creations",
               projects: 89,
-              color: "from-red-500/20 to-rose-500/20",
+              color: "bg-red-500/20",
               borderColor: "border-red-500/30"
             },
             {
@@ -195,7 +193,7 @@ export default function CreationForge() {
               title: "Idea Incubator",
               description: "Develop and refine your concepts",
               projects: 345,
-              color: "from-orange-500/20 to-red-500/20",
+              color: "bg-orange-500/20",
               borderColor: "border-orange-500/30"
             }
           ].map((studio, i) => (
@@ -206,23 +204,23 @@ export default function CreationForge() {
               transition={{ delay: 0.5 + i * 0.1 }}
               whileHover={{ scale: 1.03, y: -5 }}
               onClick={() => toast.info(`${studio.title} - Coming soon!`)}
-              className={`relative rounded-2xl bg-gradient-to-br ${studio.color} 
+              className={`relative rounded-2xl ${studio.color}
                 border ${studio.borderColor} p-6 group overflow-hidden cursor-pointer`}
             >
               {/* Shimmer effect */}
               <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent 
+                <div className="absolute inset-0
                   translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000" />
               </div>
 
               <div className="relative z-10">
                 <div className="flex items-start justify-between mb-4">
-                  <div className="w-12 h-12 rounded-xl bg-cosmic-space/30 border border-cosmic-gold/20 
-                    flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <div className="w-12 h-12 rounded-xl bg-card border border-border
+                    flex items-center justify-center  transition-transform">
                     <studio.icon size={24} className="text-cosmic-gold" />
                   </div>
-                  <div className="px-3 py-1 rounded-full bg-cosmic-space/30 border border-cosmic-gold/20 
-                    text-xs text-cosmic-text/60">
+                  <div className="px-3 py-1 rounded-full bg-card border border-border
+                    text-xs text-muted-foreground">
                     {studio.projects} projects
                   </div>
                 </div>
@@ -231,7 +229,7 @@ export default function CreationForge() {
                   {studio.title}
                 </h3>
 
-                <p className="text-sm text-cosmic-text/60 mb-4">
+                <p className="text-sm text-muted-foreground mb-4">
                   {studio.description}
                 </p>
 
@@ -252,10 +250,10 @@ export default function CreationForge() {
           className="mt-12 text-center"
         >
           <div className="inline-flex items-center gap-3 px-6 py-3 rounded-full 
-            bg-cosmic-space/20 border border-cosmic-gold/20">
+            bg-cosmic-space/20 border border-border">
             <motion.div
               animate={{ rotate: 360 }}
-              transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
+              transition={{ duration: 3, ease: "linear" }}
             >
               <Sparkles size={16} className="text-cosmic-gold" />
             </motion.div>

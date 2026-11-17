@@ -41,9 +41,9 @@ function NewCreationsBanner({ count, onRefresh }: { count: number; onRefresh: ()
   return (
     <button
       onClick={onRefresh}
-      className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-gradient-to-r from-cosmic-terracotta/20 to-cosmic-gold/20 border border-cosmic-gold/30 text-cosmic-gold text-sm font-medium animate-slide-down hover:from-cosmic-terracotta/30 hover:to-cosmic-gold/30 transition-all duration-300 group"
+      className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-cosmic-terracotta/20 border border-border text-cosmic-gold text-sm font-medium hover:bg-cosmic-terracotta/30 transition-colors duration-300 group"
     >
-      <Sparkles size={16} className="animate-pulse" />
+      <Sparkles size={16} className="" />
       <span>{count} new {count === 1 ? "creation" : "creations"} — tap to view</span>
       <RefreshCw size={14} className="group-hover:rotate-180 transition-transform duration-500" />
     </button>
@@ -53,7 +53,7 @@ function NewCreationsBanner({ count, onRefresh }: { count: number; onRefresh: ()
 // ─── Feed filter bar ─────────────────────────────────────────────────────────
 function FeedFilterBar({ active, onChange }: { active: FeedFilter; onChange: (f: FeedFilter) => void }) {
   return (
-    <div className="flex gap-1.5 p-1 rounded-2xl bg-cosmic-space/40 border border-cosmic-gold/10 overflow-x-auto no-scrollbar" role="group" aria-label="Feed filter">
+    <div className="flex gap-1.5 p-1 rounded-2xl bg-card border border-border overflow-x-auto no-scrollbar" role="group" aria-label="Feed filter">
       {FILTERS.map((f) => {
         const isActive = f === active;
         return (
@@ -62,10 +62,10 @@ function FeedFilterBar({ active, onChange }: { active: FeedFilter; onChange: (f:
             onClick={() => onChange(f)}
             aria-pressed={isActive}
             className={`
-              flex-1 whitespace-nowrap px-3 py-2 rounded-xl text-xs font-orbitron tracking-wider transition-all duration-300
+ flex-1 whitespace-nowrap px-3 py-2 rounded-xl text-xs font-orbitron transition-all duration-300
               ${isActive
-                ? "bg-gradient-to-r from-cosmic-terracotta/30 to-cosmic-gold/30 text-cosmic-gold border border-cosmic-gold/30 shadow-lg shadow-cosmic-gold/10"
-                : "text-cosmic-text/40 hover:text-cosmic-text/70 border border-transparent"
+                ? "bg-cosmic-terracotta/30 text-cosmic-gold border border-border  "
+                : "text-muted-foreground hover:text-cosmic-text/70 border border-transparent"
               }
             `}
           >
@@ -82,9 +82,9 @@ function FeedSkeleton() {
   return (
     <div className="space-y-5">
       {Array.from({ length: 3 }).map((_, i) => (
-        <div key={i} className="cosmic-card p-5 animate-pulse">
+        <div key={i} className="cosmic-card p-5 ">
           <div className="flex gap-3 mb-4">
-            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-cosmic-terracotta/10 to-cosmic-gold/10 skeleton-shimmer" />
+            <div className="w-10 h-10 rounded-full bg-cosmic-terracotta/10 skeleton-shimmer" />
             <div className="flex-1 space-y-2">
               <div className="h-3 w-28 rounded-full bg-cosmic-text/5 skeleton-shimmer" />
               <div className="h-2 w-20 rounded-full bg-cosmic-text/5 skeleton-shimmer" />
@@ -94,7 +94,7 @@ function FeedSkeleton() {
             <div className="h-3 w-full rounded-full bg-cosmic-text/5 skeleton-shimmer" />
             <div className="h-3 w-3/4 rounded-full bg-cosmic-text/5 skeleton-shimmer" />
           </div>
-          <div className="flex gap-4 pt-2 border-t border-cosmic-gold/5">
+          <div className="flex gap-4 pt-2 border-t border-border">
             <div className="h-3 w-12 rounded-full bg-cosmic-text/5 skeleton-shimmer" />
             <div className="h-3 w-12 rounded-full bg-cosmic-text/5 skeleton-shimmer" />
             <div className="h-3 w-12 rounded-full bg-cosmic-text/5 skeleton-shimmer ml-auto" />
@@ -154,13 +154,13 @@ const FeedEmpty = memo(function FeedEmpty({ filter }: { filter: FeedFilter }) {
   return (
     <div className="cosmic-card p-12 text-center">
       <div className="relative w-24 h-24 mx-auto mb-4">
-        <div className="absolute inset-0 rounded-full bg-gradient-to-br from-cosmic-terracotta/20 to-cosmic-gold/20 animate-pulse" />
+        <div className="absolute inset-0 rounded-full bg-cosmic-terracotta/20 " />
         <span className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-3xl">
           {c.emoji}
         </span>
       </div>
       <h3 className="text-lg font-orbitron font-bold text-cosmic-text mb-2">{c.title}</h3>
-      <p className="text-cosmic-text/60 text-sm font-light tracking-wide mb-6">
+      <p className="text-muted-foreground text-sm font-light tracking-wide mb-6">
         {c.subtitle}
       </p>
       <div className="flex flex-wrap justify-center gap-3">
@@ -168,7 +168,7 @@ const FeedEmpty = memo(function FeedEmpty({ filter }: { filter: FeedFilter }) {
           <button
             key={idx}
             onClick={btn.action}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-cosmic-terracotta to-cosmic-gold text-cosmic-space text-xs font-semibold font-orbitron tracking-wider hover:shadow-lg hover:shadow-cosmic-gold/20 transition-all duration-300"
+ className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-cosmic-terracotta text-cosmic-space text-xs font-semibold font-orbitron transition-all duration-300"
           >
             {btn.label}
           </button>
@@ -190,7 +190,7 @@ const CreationCard = memo(function CreationCard({ post }: { post: Post }) {
     return (
       <div className="cosmic-card p-5 flex items-center gap-3 opacity-60">
         <AlertTriangle size={16} className="text-cosmic-gold shrink-0" />
-        <p className="text-sm text-cosmic-text/60 italic">
+        <p className="text-sm text-muted-foreground italic">
           This creation was removed for violating community guidelines.
         </p>
       </div>
@@ -199,12 +199,12 @@ const CreationCard = memo(function CreationCard({ post }: { post: Post }) {
 
   return (
     <>
-      <article className="cosmic-card p-5 animate-fade-in group transition-all duration-300 hover:transform hover:scale-[1.02] hover:border-cosmic-gold/30">
+      <article className="cosmic-card p-5  group transition-all duration-300 hover:transform  hover:border-border">
         {/* Author */}
         <div className="flex items-center gap-3 mb-4">
           <button 
             onClick={() => navigate(`/profile/${post.user_id}`)}
-            className="w-10 h-10 rounded-full bg-gradient-to-br from-cosmic-terracotta/30 to-cosmic-gold/30 overflow-hidden shrink-0 ring-1 ring-cosmic-gold/20 transition-all duration-300 hover:ring-cosmic-gold/50"
+            className="w-10 h-10 rounded-full bg-cosmic-terracotta/30 overflow-hidden shrink-0 ring-1 ring-cosmic-gold/20 transition-all duration-300 hover:ring-cosmic-gold/50"
             aria-label="View profile"
           >
             {post.profiles?.avatar_url
@@ -224,11 +224,11 @@ const CreationCard = memo(function CreationCard({ post }: { post: Post }) {
               )}
             </p>
             <div className="flex items-center gap-2">
-              <p className="text-xs text-cosmic-text/50 font-mono">
+              <p className="text-xs text-muted-foreground font-sans tabular-nums">
                 @{post.profiles?.username}
               </p>
               <span className="w-1 h-1 rounded-full bg-cosmic-text/30" />
-              <p className="text-xs text-cosmic-text/40">
+              <p className="text-xs text-muted-foreground">
                 {formatRelativeTime(post.created_at)}
               </p>
             </div>
@@ -237,7 +237,7 @@ const CreationCard = memo(function CreationCard({ post }: { post: Post }) {
           <button 
             onClick={() => setReporting(true)}
             aria-label="Report creation"
-            className="p-2 rounded-xl text-cosmic-text/40 hover:text-cosmic-terracotta hover:bg-cosmic-terracotta/10 transition-all duration-300 opacity-0 group-hover:opacity-100"
+            className="p-2 rounded-xl text-muted-foreground hover:text-cosmic-terracotta hover:bg-cosmic-terracotta/10 transition-all duration-300 opacity-0 group-hover:opacity-100"
           >
             <Flag size={14} />
           </button>
@@ -252,48 +252,48 @@ const CreationCard = memo(function CreationCard({ post }: { post: Post }) {
             <img 
               src={post.image_url} 
               alt="" 
-              className="w-full rounded-2xl object-cover max-h-80 border border-cosmic-gold/10 transition-all duration-500 hover:scale-105" 
+              className="w-full rounded-2xl object-cover max-h-80 border border-border transition-all duration-500 "
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-cosmic-space/50 to-transparent pointer-events-none" />
+            <div className="absolute inset-0 bg-cosmic-space/50 pointer-events-none" />
           </div>
         )}
 
         {/* Actions */}
-        <div className="flex items-center gap-2 -mx-1 pt-2 border-t border-cosmic-gold/10">
+        <div className="flex items-center gap-2 -mx-1 pt-2 border-t border-border">
           <button 
             onClick={() => toggleLike()}
             aria-label={liked ? "Unlike" : "Like"}
             className={`flex items-center gap-2 px-3 py-2 rounded-xl text-sm transition-all duration-300
-              ${liked ? "text-cosmic-terracotta bg-cosmic-terracotta/15" : "text-cosmic-text/40 hover:text-cosmic-terracotta hover:bg-cosmic-terracotta/10"}`}>
+              ${liked ? "text-cosmic-terracotta bg-cosmic-terracotta/15" : "text-muted-foreground hover:text-cosmic-terracotta hover:bg-cosmic-terracotta/10"}`}>
             <Heart size={16} className={liked ? "fill-current" : ""} />
             <span>{post.likes_count}</span>
           </button>
 <button 
             aria-label="Comments"
             onClick={() => toast.info("Comments coming soon!")}
-            className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm text-cosmic-text/40 hover:text-cosmic-gold hover:bg-cosmic-gold/10 transition-all duration-300">
+            className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm text-muted-foreground hover:text-cosmic-gold hover:bg-cosmic-gold/10 transition-all duration-300">
             <MessageCircle size={16} />
             <span>{post.comments_count}</span>
           </button>
           <button 
             onClick={() => setReporting(true)}
             aria-label="Report creation"
-            className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm text-cosmic-text/40 hover:text-cosmic-terracotta hover:bg-cosmic-terracotta/10 transition-all duration-300">
+            className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm text-muted-foreground hover:text-cosmic-terracotta hover:bg-cosmic-terracotta/10 transition-all duration-300">
             <Flag size={14} />
           </button>
           <button 
             onClick={() => toggleBookmark()}
             aria-label={bookmarked ? "Remove bookmark" : "Bookmark"}
             className={`ml-auto px-3 py-2 rounded-xl text-sm transition-all duration-300
-              ${bookmarked ? "text-cosmic-gold bg-cosmic-gold/15" : "text-cosmic-text/40 hover:text-cosmic-gold hover:bg-cosmic-gold/10"}`}>
+              ${bookmarked ? "text-cosmic-gold bg-cosmic-gold/15" : "text-muted-foreground hover:text-cosmic-gold hover:bg-cosmic-gold/10"}`}>
             <Bookmark size={16} className={bookmarked ? "fill-current" : ""} />
           </button>
         </div>
 
         {/* Planetary ring decoration */}
         <div className="absolute -top-2 -right-2 w-16 h-16 opacity-0 group-hover:opacity-20 transition-opacity duration-500 pointer-events-none">
-          <div className="absolute inset-0 rounded-full border border-cosmic-gold/30 animate-spin-slow" />
-          <div className="absolute inset-2 rounded-full border border-cosmic-terracotta/20 animate-spin-slower" />
+          <div className="absolute inset-0 rounded-full border border-border " />
+          <div className="absolute inset-2 rounded-full border border-cosmic-terracotta/20 " />
         </div>
       </article>
 
@@ -316,9 +316,9 @@ const CreateCreation = memo(function CreateCreation() {
   }, [content, mutate]);
 
   return (
-    <div className="cosmic-card p-5 transition-all duration-300 hover:border-cosmic-gold/30">
+    <div className="cosmic-card p-5 transition-all duration-300 hover:border-border">
       <div className="flex gap-3">
-        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-cosmic-terracotta/30 to-cosmic-gold/30 shrink-0 overflow-hidden ring-1 ring-cosmic-gold/20">
+        <div className="w-10 h-10 rounded-full bg-cosmic-terracotta/30 shrink-0 overflow-hidden ring-1 ring-cosmic-gold/20">
           {profile?.avatar_url
             ? <img src={profile.avatar_url} className="w-full h-full object-cover" alt="" />
             : <div className="w-full h-full flex items-center justify-center text-cosmic-gold font-bold font-orbitron text-sm">
@@ -333,21 +333,21 @@ const CreateCreation = memo(function CreateCreation() {
             placeholder="What would you like to create today?" 
             rows={3} 
             aria-label="Creation content"
-            className="w-full bg-transparent text-sm resize-none focus:outline-none placeholder:text-cosmic-text/30 text-cosmic-text/80 font-light" 
+            className="w-full bg-transparent text-sm resize-none focus:outline-none placeholder:text-muted-foreground text-cosmic-text/80 font-light"
           />
-          <div className="flex items-center justify-between mt-3 pt-3 border-t border-cosmic-gold/10">
+          <div className="flex items-center justify-between mt-3 pt-3 border-t border-border">
             <button 
               aria-label="Add image"
               onClick={() => window.alert('Image upload coming soon!')}
-              className="text-cosmic-text/40 hover:text-cosmic-gold transition-all duration-300 p-2 rounded-xl hover:bg-cosmic-gold/10">
+              className="text-muted-foreground hover:text-cosmic-gold transition-all duration-300 p-2 rounded-xl hover:bg-cosmic-gold/10">
               <Image size={18} />
             </button>
             <button 
               onClick={submit} 
               disabled={!content.trim() || isPending}
-              className="flex items-center gap-2 px-5 py-2 rounded-full bg-gradient-to-r from-cosmic-terracotta to-cosmic-gold text-cosmic-space text-sm font-semibold disabled:opacity-50 hover:shadow-lg hover:shadow-cosmic-gold/20 transition-all duration-300">
+              className="flex items-center gap-2 px-5 py-2 rounded-full bg-cosmic-terracotta text-cosmic-space text-sm font-semibold disabled:opacity-50   transition-all duration-300">
               <Send size={14} /> 
-              <span className="font-orbitron text-xs tracking-wider">CREATE</span>
+ <span className="font-orbitron text-xs ">CREATE</span>
             </button>
           </div>
         </div>
@@ -365,9 +365,9 @@ function DailyPurposeBanner() {
   if (!dailyPurpose || !user) return null;
 
   return (
-    <div className="cosmic-card p-5 mb-4 bg-gradient-to-br from-cosmic-terracotta/10 to-cosmic-gold/10 border-cosmic-gold/20">
+    <div className="cosmic-card p-5 mb-4 bg-cosmic-terracotta/10 border-border">
       <div className="flex items-start gap-3">
-        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-cosmic-terracotta to-cosmic-gold flex items-center justify-center shrink-0">
+        <div className="w-10 h-10 rounded-full bg-cosmic-terracotta flex items-center justify-center shrink-0">
           <Target size={18} className="text-cosmic-space" />
         </div>
         <div className="flex-1 min-w-0">
@@ -375,7 +375,7 @@ function DailyPurposeBanner() {
           <p className="text-sm text-cosmic-text/80 leading-relaxed mb-2">
             {dailyPurpose.message}
           </p>
-          <p className="text-xs text-cosmic-text/60 italic">
+          <p className="text-xs text-muted-foreground italic">
             {dailyPurpose.suggested_action}
           </p>
         </div>
@@ -401,7 +401,7 @@ function RecommendationsBar() {
       {highPriority.map((rec, idx) => (
         <button
           key={idx}
-          className="flex items-center gap-2 px-4 py-2 rounded-full bg-cosmic-gold/10 border border-cosmic-gold/20 text-xs text-cosmic-gold hover:bg-cosmic-gold/20 transition-all duration-300"
+          className="flex items-center gap-2 px-4 py-2 rounded-full bg-cosmic-gold/10 border border-border text-xs text-cosmic-gold hover:bg-cosmic-gold/20 transition-all duration-300"
         >
           <Lightbulb size={14} />
           <span className="font-medium">{rec.title}</span>
@@ -448,22 +448,22 @@ export default function Home() {
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-3">
               <div className="relative">
-                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-cosmic-terracotta to-cosmic-gold flex items-center justify-center animate-pulse-glow">
+                <div className="w-10 h-10 rounded-full bg-cosmic-terracotta flex items-center justify-center ">
                   <Sparkles size={18} className="text-cosmic-space" />
                 </div>
-                <div className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-cosmic-gold animate-ping-slow" />
+                <div className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-cosmic-gold" />
               </div>
               <div>
-                <h1 className="text-2xl font-bold font-orbitron tracking-wider bg-gradient-to-r from-cosmic-text to-cosmic-gold bg-clip-text text-transparent">
+ <h1 className="text-2xl font-bold font-orbitron text-cosmic-text ">
                   CREATIONS
                 </h1>
-                <p className="text-[10px] text-cosmic-text/40 font-mono tracking-wider">
+                <p className="text-[11px] text-muted-foreground font-sans tabular-nums ">
                   {new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                 </p>
               </div>
             </div>
             {allPosts.length > 0 && (
-              <span className="text-xs text-cosmic-text/30 font-mono">
+              <span className="text-xs text-muted-foreground font-sans tabular-nums">
                 {allPosts.length} creations
               </span>
             )}
@@ -504,9 +504,9 @@ export default function Home() {
             {/* Loading more */}
             {isFetchingNextPage && (
               <div className="flex items-center justify-center py-6">
-                <div className="flex items-center gap-3 px-6 py-3 rounded-2xl bg-cosmic-space/60 border border-cosmic-gold/10">
-                  <div className="w-4 h-4 border-2 border-cosmic-gold border-t-transparent rounded-full animate-spin" />
-                  <span className="text-xs text-cosmic-text/40 font-mono">Loading more...</span>
+                <div className="flex items-center gap-3 px-6 py-3 rounded-2xl bg-cosmic-space/60 border border-border">
+                  <div className="w-4 h-4 border-2 border-border border-t-transparent rounded-full animate-spin" />
+                  <span className="text-xs text-muted-foreground font-sans tabular-nums">Loading more...</span>
                 </div>
               </div>
             )}
@@ -514,9 +514,9 @@ export default function Home() {
             {/* End of feed */}
             {!hasNextPage && allPosts.length > 0 && (
               <div className="text-center py-8">
-                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-cosmic-gold/5 border border-cosmic-gold/10">
+                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-cosmic-gold/5 border border-border">
                   <Compass size={14} className="text-cosmic-gold/40" />
-                  <span className="text-xs text-cosmic-text/30 font-mono">You've reached the edge of the cosmos</span>
+                  <span className="text-xs text-muted-foreground font-sans tabular-nums">You've reached the edge of the cosmos</span>
                 </div>
               </div>
             )}

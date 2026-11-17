@@ -6,15 +6,21 @@
 import { useAuth } from "@/contexts/AuthContext";
 import { useLivingDashboard, useUserSummary, useDailyPurpose } from "@/hooks/useLivingEngine";
 import { useProfile } from "@/hooks";
-import { 
-  Compass, 
-  Heart, 
-  Sparkles, 
-  Trophy, 
+import {
+  Compass,
+  Heart,
+  Sparkles,
+  Trophy,
   Target,
   TrendingUp,
   Users,
-  BookOpen
+  BookOpen,
+  Sun,
+  Smile,
+  Meh,
+  Moon,
+  Cloud,
+  type LucideIcon,
 } from "lucide-react";
 import { MotionWrapper } from "@/components/MotionWrapper";
 
@@ -24,16 +30,16 @@ function JourneyHeader({ summary, profile }: { summary: any; profile: any }) {
   if (!summary) return null;
 
   return (
-    <div className="cosmic-card p-6 mb-6 bg-gradient-to-br from-cosmic-terracotta/10 to-cosmic-gold/10">
+    <div className="cosmic-card p-6 mb-6 bg-cosmic-terracotta/10">
       <div className="flex items-start gap-4 mb-4">
-        <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-cosmic-terracotta to-cosmic-gold flex items-center justify-center shrink-0">
+        <div className="w-16 h-16 rounded-2xl bg-cosmic-terracotta flex items-center justify-center shrink-0">
           <Compass size={32} className="text-cosmic-space" />
         </div>
         <div className="flex-1">
           <h1 className="text-2xl font-orbitron font-bold text-cosmic-text mb-1">
             YOUR JOURNEY
           </h1>
-          <p className="text-sm text-cosmic-text/60 capitalize">
+          <p className="text-sm text-muted-foreground capitalize">
             {summary.path_type?.replace('_', ' ')} Path
           </p>
         </div>
@@ -41,12 +47,12 @@ function JourneyHeader({ summary, profile }: { summary: any; profile: any }) {
 
       {summary.strengths && summary.strengths.length > 0 && (
         <div className="mb-4">
-          <div className="text-xs text-cosmic-text/40 font-mono mb-2">YOUR STRENGTHS</div>
+          <div className="text-xs text-muted-foreground font-sans tabular-nums mb-2">YOUR STRENGTHS</div>
           <div className="flex flex-wrap gap-2">
             {summary.strengths.map((strength: string, idx: number) => (
               <span
                 key={idx}
-                className="px-3 py-1 rounded-full bg-cosmic-gold/10 border border-cosmic-gold/20 text-xs text-cosmic-gold capitalize"
+                className="px-3 py-1 rounded-full bg-cosmic-gold/10 border border-border text-xs text-cosmic-gold capitalize"
               >
                 {strength.replace('_', ' ')}
               </span>
@@ -56,42 +62,42 @@ function JourneyHeader({ summary, profile }: { summary: any; profile: any }) {
       )}
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <div className="p-3 rounded-xl bg-cosmic-space/40 border border-cosmic-gold/10">
+        <div className="p-3 rounded-xl bg-card border border-border">
           <div className="flex items-center gap-2 mb-1">
             <Trophy size={14} className="text-cosmic-gold" />
-            <div className="text-xs text-cosmic-text/40 font-mono">QUESTS</div>
+            <div className="text-xs text-muted-foreground font-sans tabular-nums">QUESTS</div>
           </div>
           <div className="text-lg font-orbitron font-bold text-cosmic-text">
             {summary.completed_quests}/{summary.total_quests}
           </div>
-          <div className="text-xs text-cosmic-text/40">{summary.completion_rate}% completion</div>
+          <div className="text-xs text-muted-foreground">{summary.completion_rate}% completion</div>
         </div>
 
-        <div className="p-3 rounded-xl bg-cosmic-space/40 border border-cosmic-gold/10">
+        <div className="p-3 rounded-xl bg-card border border-border">
           <div className="flex items-center gap-2 mb-1">
             <Users size={14} className="text-cosmic-gold" />
-            <div className="text-xs text-cosmic-text/40 font-mono">FRIENDS</div>
+            <div className="text-xs text-muted-foreground font-sans tabular-nums">FRIENDS</div>
           </div>
           <div className="text-lg font-orbitron font-bold text-cosmic-text">
             {summary.relationships}
           </div>
-          <div className="text-xs text-cosmic-text/40">{summary.close_friends} close</div>
+          <div className="text-xs text-muted-foreground">{summary.close_friends} close</div>
         </div>
 
-        <div className="p-3 rounded-xl bg-cosmic-space/40 border border-cosmic-gold/10">
+        <div className="p-3 rounded-xl bg-card border border-border">
           <div className="flex items-center gap-2 mb-1">
             <BookOpen size={14} className="text-cosmic-gold" />
-            <div className="text-xs text-cosmic-text/40 font-mono">GUILDS</div>
+            <div className="text-xs text-muted-foreground font-sans tabular-nums">GUILDS</div>
           </div>
           <div className="text-lg font-orbitron font-bold text-cosmic-text">
             {summary.guilds}
           </div>
         </div>
 
-        <div className="p-3 rounded-xl bg-cosmic-space/40 border border-cosmic-gold/10">
+        <div className="p-3 rounded-xl bg-card border border-border">
           <div className="flex items-center gap-2 mb-1">
             <Sparkles size={14} className="text-cosmic-gold" />
-            <div className="text-xs text-cosmic-text/40 font-mono">DISCOVERIES</div>
+            <div className="text-xs text-muted-foreground font-sans tabular-nums">DISCOVERIES</div>
           </div>
           <div className="text-lg font-orbitron font-bold text-cosmic-text">
             {summary.discoveries}
@@ -105,36 +111,40 @@ function JourneyHeader({ summary, profile }: { summary: any; profile: any }) {
 function MoodSection({ currentMood }: { currentMood: string | null }) {
   if (!currentMood) return null;
 
-  const moodEmojis: Record<string, string> = {
-    great: "🌟",
-    good: "😊",
-    okay: "😌",
-    low: "🌙",
-    struggling: "💫",
+  const moodIcons: Record<string, LucideIcon> = {
+    great: Sparkles,
+    good: Smile,
+    okay: Meh,
+    low: Moon,
+    struggling: Cloud,
   };
 
   const moodColors: Record<string, string> = {
-    great: "text-green-400",
+    great: "text-cosmic-gold",
     good: "text-cosmic-gold",
-    okay: "text-blue-400",
-    low: "text-purple-400",
+    okay: "text-muted-foreground",
+    low: "text-cosmic-terracotta",
     struggling: "text-cosmic-terracotta",
   };
+
+  const MoodIcon = moodIcons[currentMood] ?? Sun;
 
   return (
     <div className="cosmic-card p-6 mb-6">
       <div className="flex items-center gap-2 mb-4">
         <Heart size={20} className="text-cosmic-gold" />
-        <h2 className="text-lg font-orbitron font-bold text-cosmic-text">CURRENT MOOD</h2>
+        <h2 className="text-lg font-orbitron font-bold text-cosmic-text">Current mood</h2>
       </div>
 
       <div className="flex items-center gap-4">
-        <div className="text-4xl">{moodEmojis[currentMood] || "😊"}</div>
+        <div className="shrink-0">
+          <MoodIcon size={36} className={moodColors[currentMood] ?? "text-cosmic-text"} aria-hidden="true" />
+        </div>
         <div>
           <div className={`text-lg font-semibold capitalize ${moodColors[currentMood] || "text-cosmic-text"}`}>
             {currentMood.replace('_', ' ')}
           </div>
-          <div className="text-xs text-cosmic-text/40">
+          <div className="text-xs text-muted-foreground">
             Your emotional state shapes your journey
           </div>
         </div>
@@ -154,24 +164,24 @@ function KingdomJourneySection({ kingdomDay, kingdomYear }: { kingdomDay: number
       <div className="space-y-4">
         <div>
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs text-cosmic-text/40 font-mono">CURRENT DAY</span>
-            <span className="text-sm text-cosmic-gold font-mono">Day {kingdomDay}</span>
+            <span className="text-xs text-muted-foreground font-sans tabular-nums">CURRENT DAY</span>
+            <span className="text-sm text-cosmic-gold font-sans tabular-nums">Day {kingdomDay}</span>
           </div>
-          <div className="w-full h-2 rounded-full bg-cosmic-space/40 overflow-hidden">
+          <div className="w-full h-2 rounded-full bg-card overflow-hidden">
             <div 
-              className="h-full bg-gradient-to-r from-cosmic-terracotta to-cosmic-gold transition-all duration-500"
+              className="h-full bg-cosmic-terracotta transition-[width] duration-500"
               style={{ width: `${(kingdomDay % 90) / 90 * 100}%` }}
             />
           </div>
-          <div className="text-xs text-cosmic-text/40 mt-1">
+          <div className="text-xs text-muted-foreground mt-1">
             {90 - (kingdomDay % 90)} days until next season
           </div>
         </div>
 
-        <div className="p-4 rounded-xl bg-cosmic-space/40 border border-cosmic-gold/10">
-          <div className="text-xs text-cosmic-text/40 font-mono mb-1">YEAR</div>
+        <div className="p-4 rounded-xl bg-card border border-border">
+          <div className="text-xs text-muted-foreground font-sans tabular-nums mb-1">YEAR</div>
           <div className="text-2xl font-orbitron font-bold text-cosmic-text">{kingdomYear}</div>
-          <div className="text-xs text-cosmic-text/40 mt-1">
+          <div className="text-xs text-muted-foreground mt-1">
             Year {kingdomYear} of the Kingdom
           </div>
         </div>
@@ -200,14 +210,14 @@ export default function Journey() {
         <main className="max-w-4xl mx-auto px-4 py-8 relative z-10">
           {/* Header */}
           <div className="flex items-center gap-3 mb-6">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-cosmic-terracotta to-cosmic-gold flex items-center justify-center">
+            <div className="w-12 h-12 rounded-xl bg-cosmic-terracotta flex items-center justify-center">
               <Compass size={24} className="text-cosmic-space" />
             </div>
             <div>
-              <h1 className="text-3xl font-orbitron font-bold bg-gradient-to-r from-cosmic-text to-cosmic-gold bg-clip-text text-transparent">
+              <h1 className="text-3xl font-orbitron font-bold    text-cosmic-text ">
                 JOURNEY
               </h1>
-              <p className="text-xs text-cosmic-text/40 font-mono">
+              <p className="text-xs text-muted-foreground font-sans tabular-nums">
                 Your path through the kingdom
               </p>
             </div>
@@ -218,9 +228,9 @@ export default function Journey() {
 
           {/* Daily Purpose */}
           {dailyPurpose && (
-            <div className="cosmic-card p-5 mb-6 bg-gradient-to-br from-cosmic-gold/10 to-cosmic-terracotta/10 border-cosmic-gold/20">
+            <div className="cosmic-card p-5 mb-6 bg-cosmic-gold/10 border-border">
               <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-cosmic-gold to-cosmic-terracotta flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-full bg-cosmic-gold flex items-center justify-center shrink-0">
                   <Target size={18} className="text-cosmic-space" />
                 </div>
                 <div className="flex-1 min-w-0">
@@ -228,7 +238,7 @@ export default function Journey() {
                   <p className="text-sm text-cosmic-text/80 leading-relaxed mb-2">
                     {dailyPurpose.message}
                   </p>
-                  <p className="text-xs text-cosmic-text/60 italic">
+                  <p className="text-xs text-muted-foreground italic">
                     {dailyPurpose.suggested_action}
                   </p>
                 </div>

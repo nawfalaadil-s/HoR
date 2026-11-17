@@ -39,7 +39,7 @@ const INFO_CONTENT: Record<string, { title: string; body: string }> = {
   report:        { title: "Report an Issue",   body: "Email: support@houseofravana.app\n\nInclude:\n1. What happened\n2. Username or creation URL\n3. Screenshots if possible\n\nWe respond within 48 hours." },
   terms:         { title: "Terms of Service",  body: "By using House of Ravana you agree to use it lawfully. You own your content. We may suspend accounts violating guidelines." },
   "privacy-policy": { title: "Privacy Policy", body: "We collect only what's needed to run the platform. We never sell your data or show ads. Data is encrypted via Supabase." },
-  about:         { title: "About House of Ravana",      body: "House of Ravana is a privacy-first social platform built in India 🇮🇳.\n\nNo ads. No tracking. No data selling.\n\nFeatures: multilingual support, AI companion Cassie, gamification, and PWA." },
+  about:         { title: "About House of Ravana",      body: "House of Ravana is a privacy-first social platform built in India .\n\nNo ads. No tracking. No data selling.\n\nFeatures: multilingual support, AI companion Cassie, gamification, and PWA." },
 };
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
@@ -149,7 +149,7 @@ function LanguageSection() {
           <button key={l.code} onClick={() => setLang(l.code)}
             className={`w-full flex items-center justify-between px-4 py-3 hover:bg-muted transition-colors text-sm ${lang === l.code ? "text-primary" : ""}`}>
             <span>{l.native}</span>
-            {lang === l.code && <span className="text-primary text-xs">✓ Active</span>}
+            {lang === l.code && <span className="text-primary text-xs"> Active</span>}
           </button>
         ))}
       </div>
@@ -169,7 +169,7 @@ function InfoSection({ title, body }: { title: string; body: string }) {
 function Soon({ title }: { title: string }) {
   return (
     <div className="max-w-lg mx-auto px-4 py-6 text-center">
-      <div className="text-5xl mb-4">🚧</div>
+      <div className="text-5xl mb-4"></div>
       <h1 className="text-xl font-bold mb-2">{title}</h1>
       <p className="text-muted-foreground text-sm">This feature is coming soon!</p>
     </div>

@@ -14,13 +14,13 @@ export default function GuildDistrict() {
     <div className="min-h-screen cosmic-bg relative overflow-hidden">
       {/* Social animated background */}
       <div className="absolute inset-0">
-        <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 via-cyan-500/10 to-blue-500/10" />
+        <div className="absolute inset-0 bg-blue-500/10" />
         
         {/* Connection lines */}
         {[...Array(8)].map((_, i) => (
           <motion.div
             key={i}
-            className="absolute h-px bg-gradient-to-r from-blue-400/30 to-cyan-400/30"
+            className="absolute h-px bg-blue-400/30"
             style={{
               width: "30%",
               left: `${10 + i * 10}%`,
@@ -33,7 +33,6 @@ export default function GuildDistrict() {
             }}
             transition={{
               duration: 3,
-              repeat: Infinity,
               delay: i * 0.3,
             }}
           />
@@ -51,18 +50,18 @@ export default function GuildDistrict() {
             animate={{ 
               scale: [1, 1.1, 1],
             }}
-            transition={{ duration: 2, repeat: Infinity }}
+            transition={{ duration: 2, }}
             className="inline-block mb-4"
           >
-            <div className="w-28 h-28 rounded-2xl bg-gradient-to-br from-blue-500/30 to-cyan-500/30 
+            <div className="w-28 h-28 rounded-2xl bg-blue-500/30
               border-2 border-blue-500/40 flex items-center justify-center
-              shadow-2xl shadow-blue-500/30">
+               ">
               <Users size={56} className="text-blue-300" />
             </div>
           </motion.div>
 
-          <h1 className="text-4xl md:text-6xl font-orbitron font-bold bg-gradient-to-r 
-            from-blue-300 via-cyan-300 to-blue-300 bg-clip-text text-transparent mb-4">
+          <h1 className="text-4xl md:text-6xl font-orbitron font-bold
+               text-cosmic-text  mb-4">
             GUILD DISTRICT
           </h1>
           
@@ -89,7 +88,7 @@ export default function GuildDistrict() {
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: 0.3 + i * 0.1 }}
-              className="relative rounded-2xl bg-gradient-to-br from-blue-500/10 to-cyan-500/10 
+              className="relative rounded-2xl bg-blue-500/10
                 border-2 border-blue-500/30 p-6 text-center overflow-hidden"
             >
               <div className="relative z-10">
@@ -97,7 +96,7 @@ export default function GuildDistrict() {
                 <div className="text-3xl font-orbitron font-bold text-cosmic-text mb-1">
                   {stat.value}
                 </div>
-                <div className="text-sm text-cosmic-text/60">
+                <div className="text-sm text-muted-foreground">
                   {stat.label}
                 </div>
               </div>
@@ -118,7 +117,7 @@ export default function GuildDistrict() {
               title: "Guild Halls",
               description: "Join specialized communities centered around your interests",
               members: "50-500",
-              color: "from-blue-500/20 to-cyan-500/20",
+              color: "bg-blue-500/20",
               borderColor: "border-blue-500/30"
             },
             {
@@ -126,7 +125,7 @@ export default function GuildDistrict() {
               title: "Friend Networks",
               description: "Build your personal network of kingdom connections",
               members: "Unlimited",
-              color: "from-cyan-500/20 to-teal-500/20",
+              color: "bg-cyan-500/20",
               borderColor: "border-cyan-500/30"
             },
             {
@@ -134,7 +133,7 @@ export default function GuildDistrict() {
               title: "Group Chats",
               description: "Real-time conversations with your guild members",
               members: "25-100",
-              color: "from-blue-500/20 to-indigo-500/20",
+              color: "bg-blue-500/20",
               borderColor: "border-blue-500/30"
             },
             {
@@ -142,7 +141,7 @@ export default function GuildDistrict() {
               title: "Collaborative Projects",
               description: "Work together on kingdom-wide initiatives",
               members: "10-50",
-              color: "from-cyan-500/20 to-blue-500/20",
+              color: "bg-cyan-500/20",
               borderColor: "border-cyan-500/30"
             }
           ].map((feature, i) => (
@@ -153,23 +152,23 @@ export default function GuildDistrict() {
               transition={{ delay: 0.5 + i * 0.1 }}
               whileHover={{ scale: 1.02, y: -3 }}
               onClick={() => toast.info(`${feature.title} - Coming soon!`)}
-              className={`relative rounded-2xl bg-gradient-to-br ${feature.color} 
+              className={`relative rounded-2xl ${feature.color}
                 border ${feature.borderColor} p-6 group overflow-hidden cursor-pointer`}
             >
               {/* Shimmer effect */}
               <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent 
+                <div className="absolute inset-0
                   translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000" />
               </div>
 
               <div className="relative z-10">
                 <div className="flex items-start justify-between mb-4">
-                  <div className="w-14 h-14 rounded-xl bg-cosmic-space/30 border border-cosmic-gold/20 
-                    flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <div className="w-14 h-14 rounded-xl bg-card border border-border
+                    flex items-center justify-center  transition-transform">
                     <feature.icon size={28} className="text-cosmic-gold" />
                   </div>
-                  <div className="px-3 py-1 rounded-full bg-cosmic-space/30 border border-cosmic-gold/20 
-                    text-xs text-cosmic-text/60">
+                  <div className="px-3 py-1 rounded-full bg-card border border-border
+                    text-xs text-muted-foreground">
                     {feature.members}
                   </div>
                 </div>
@@ -178,7 +177,7 @@ export default function GuildDistrict() {
                   {feature.title}
                 </h3>
 
-                <p className="text-sm text-cosmic-text/60 mb-4">
+                <p className="text-sm text-muted-foreground mb-4">
                   {feature.description}
                 </p>
 
@@ -198,7 +197,7 @@ export default function GuildDistrict() {
           transition={{ delay: 0.6 }}
           className="mt-8"
         >
-          <div className="rounded-2xl bg-cosmic-space/20 border border-cosmic-gold/10 p-6">
+          <div className="rounded-2xl bg-cosmic-space/20 border border-border p-6">
             <div className="flex items-center gap-3 mb-4">
               <Heart size={20} className="text-cosmic-terracotta" />
               <h3 className="text-lg font-orbitron font-bold text-cosmic-text">
@@ -213,7 +212,7 @@ export default function GuildDistrict() {
                 { user: "Sam", action: "invited", target: "3 friends", time: "8m ago" }
               ].map((activity, i) => (
                 <div key={i} className="flex items-center gap-3 text-sm">
-                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500/20 to-cyan-500/20 
+                  <div className="w-8 h-8 rounded-full bg-blue-500/20
                     border border-blue-500/30 flex items-center justify-center">
                     <Users size={14} className="text-blue-400" />
                   </div>
@@ -222,7 +221,7 @@ export default function GuildDistrict() {
                     {" "}{activity.action}{" "}
                     <span className="text-cosmic-gold">{activity.target}</span>
                   </span>
-                  <span className="text-xs text-cosmic-text/40 ml-auto">{activity.time}</span>
+                  <span className="text-xs text-muted-foreground ml-auto">{activity.time}</span>
                 </div>
               ))}
             </div>

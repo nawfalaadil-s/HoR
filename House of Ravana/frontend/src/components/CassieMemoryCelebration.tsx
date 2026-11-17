@@ -68,7 +68,7 @@ async function loadCelebrationData() {
 
   return (
     <div className="cassie-celebration">
-      <div className="celebration-avatar">✨</div>
+      <div className="celebration-avatar"></div>
       <div className="celebration-content">
         <div className="celebration-header">
           <span className="cassie-name">Cassie</span>
@@ -149,15 +149,15 @@ function generateCelebration(
 function getAnniversaryWish(type: string): string {
   switch (type) {
     case "house_anniversary":
-      return "Another year of growth within these walls. 🎂";
+      return "Another year of growth within these walls.";
     case "guild_anniversary":
-      return "Your guild family celebrates with you. 🏛️";
+      return "Your guild family celebrates with you.";
     case "friendship_anniversary":
-      return "A bond that grows stronger with time. 🤝";
+      return "A bond that grows stronger with time.";
     case "project_anniversary":
-      return "Your creation continues to touch lives. 🌱";
+      return "Your creation continues to touch lives.";
     default:
-      return "A moment worth celebrating. ✨";
+      return "A moment worth celebrating.";
   }
 }
 

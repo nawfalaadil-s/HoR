@@ -21,58 +21,58 @@ function PathSection({ pathType, strengths }: { pathType: string | null; strengt
     helper: {
       title: "Helper",
       description: "You guide and support others on their journey",
-      color: "from-blue-500/20 to-cyan-500/20 border-blue-500/30",
+      color: "bg-blue-500/20",
     },
     creator: {
       title: "Creator",
       description: "You build and innovate, bringing new ideas to life",
-      color: "from-purple-500/20 to-pink-500/20 border-purple-500/30",
+      color: "bg-cosmic-terracotta/20",
     },
     explorer: {
       title: "Explorer",
       description: "You discover and learn, uncovering hidden knowledge",
-      color: "from-green-500/20 to-emerald-500/20 border-green-500/30",
+      color: "bg-green-500/20",
     },
     connector: {
       title: "Connector",
       description: "You build community and bring people together",
-      color: "from-yellow-500/20 to-orange-500/20 border-yellow-500/30",
+      color: "bg-yellow-500/20",
     },
     teacher: {
       title: "Teacher",
       description: "You share knowledge and help others grow",
-      color: "from-cosmic-terracotta/20 to-cosmic-gold/20 border-cosmic-terracotta/30",
+      color: "bg-cosmic-terracotta/20",
     },
     healer: {
       title: "Healer",
       description: "You support and nurture those in need",
-      color: "from-pink-500/20 to-rose-500/20 border-pink-500/30",
+      color: "bg-cosmic-terracotta/20",
     },
     builder: {
       title: "Builder",
       description: "You create lasting impact and infrastructure",
-      color: "from-orange-500/20 to-red-500/20 border-orange-500/30",
+      color: "bg-orange-500/20",
     },
     storyteller: {
       title: "Storyteller",
       description: "You preserve and share wisdom through stories",
-      color: "from-indigo-500/20 to-purple-500/20 border-indigo-500/30",
+      color: "bg-cosmic-terracotta/20",
     },
   };
 
   const pathInfo = pathDescriptions[pathType] || pathDescriptions.helper;
 
   return (
-    <div className="cosmic-card p-6 mb-6 bg-gradient-to-br from-cosmic-terracotta/10 to-cosmic-gold/10">
+    <div className="cosmic-card p-6 mb-6 bg-cosmic-terracotta/10">
       <div className="flex items-start gap-4 mb-4">
-        <div className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${pathInfo.color} border flex items-center justify-center`}>
+        <div className={`w-16 h-16 rounded-2xl ${pathInfo.color} border flex items-center justify-center`}>
           <Compass size={32} className="text-cosmic-gold" />
         </div>
         <div className="flex-1">
           <h1 className="text-2xl font-orbitron font-bold text-cosmic-text mb-1">
             {pathInfo.title.toUpperCase()} PATH
           </h1>
-          <p className="text-sm text-cosmic-text/60">
+          <p className="text-sm text-muted-foreground">
             {pathInfo.description}
           </p>
         </div>
@@ -80,12 +80,12 @@ function PathSection({ pathType, strengths }: { pathType: string | null; strengt
 
       {strengths.length > 0 && (
         <div>
-          <div className="text-xs text-cosmic-text/40 font-mono mb-2">YOUR STRENGTHS</div>
+          <div className="text-xs text-muted-foreground font-sans tabular-nums mb-2">YOUR STRENGTHS</div>
           <div className="flex flex-wrap gap-2">
             {strengths.map((strength, idx) => (
               <span
                 key={idx}
-                className="px-3 py-1 rounded-full bg-cosmic-gold/10 border border-cosmic-gold/20 text-xs text-cosmic-gold capitalize"
+                className="px-3 py-1 rounded-full bg-cosmic-gold/10 border border-border text-xs text-cosmic-gold capitalize"
               >
                 {strength.replace('_', ' ')}
               </span>
@@ -113,7 +113,7 @@ function ExplorationSection({ recommendations }: { recommendations: Array<{ type
         {explorationRecs.map((rec, idx) => (
           <div 
             key={idx}
-            className="p-4 rounded-xl bg-cosmic-space/40 border border-cosmic-gold/10 hover:border-cosmic-gold/30 transition-all duration-300"
+            className="p-4 rounded-xl bg-card border border-border hover:border-border transition-all duration-300"
           >
             <div className="flex items-start gap-3">
               <div className="w-8 h-8 rounded-lg bg-cosmic-gold/10 flex items-center justify-center shrink-0">
@@ -121,7 +121,7 @@ function ExplorationSection({ recommendations }: { recommendations: Array<{ type
               </div>
               <div className="flex-1 min-w-0">
                 <h3 className="text-sm font-semibold text-cosmic-text mb-1">{rec.title}</h3>
-                <p className="text-xs text-cosmic-text/60">{rec.description}</p>
+                <p className="text-xs text-muted-foreground">{rec.description}</p>
               </div>
             </div>
           </div>
@@ -147,7 +147,7 @@ function QuestOpportunities({ recommendations }: { recommendations: Array<{ type
         {questRecs.map((rec, idx) => (
           <div 
             key={idx}
-            className="p-4 rounded-xl bg-cosmic-gold/5 border border-cosmic-gold/10"
+            className="p-4 rounded-xl bg-cosmic-gold/5 border border-border"
           >
             <div className="flex items-start gap-3">
               <div className="w-8 h-8 rounded-lg bg-cosmic-gold/10 flex items-center justify-center shrink-0">
@@ -155,7 +155,7 @@ function QuestOpportunities({ recommendations }: { recommendations: Array<{ type
               </div>
               <div className="flex-1 min-w-0">
                 <h3 className="text-sm font-semibold text-cosmic-text mb-1">{rec.title}</h3>
-                <p className="text-xs text-cosmic-text/60">{rec.description}</p>
+                <p className="text-xs text-muted-foreground">{rec.description}</p>
               </div>
             </div>
           </div>
@@ -182,14 +182,14 @@ export default function Pathfinding() {
         <main className="max-w-4xl mx-auto px-4 py-8 relative z-10">
           {/* Header */}
           <div className="flex items-center gap-3 mb-6">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-cosmic-terracotta to-cosmic-gold flex items-center justify-center">
+            <div className="w-12 h-12 rounded-xl bg-cosmic-terracotta flex items-center justify-center">
               <Map size={24} className="text-cosmic-space" />
             </div>
             <div>
-              <h1 className="text-3xl font-orbitron font-bold bg-gradient-to-r from-cosmic-text to-cosmic-gold bg-clip-text text-transparent">
+              <h1 className="text-3xl font-orbitron font-bold    text-cosmic-text ">
                 PATHFINDING
               </h1>
-              <p className="text-xs text-cosmic-text/40 font-mono">
+              <p className="text-xs text-muted-foreground font-sans tabular-nums">
                 Discover your path in the kingdom
               </p>
             </div>
@@ -212,13 +212,13 @@ export default function Pathfinding() {
           {/* Empty State */}
           {!summary?.path_type && (
             <div className="cosmic-card p-12 text-center">
-              <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-cosmic-terracotta/20 to-cosmic-gold/20 flex items-center justify-center">
+              <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-cosmic-terracotta/20 flex items-center justify-center">
                 <Lock size={32} className="text-cosmic-gold" />
               </div>
               <h3 className="text-lg font-orbitron font-bold text-cosmic-text mb-2">
                 Path not yet chosen
               </h3>
-              <p className="text-sm text-cosmic-text/60 mb-6">
+              <p className="text-sm text-muted-foreground mb-6">
                 Complete your onboarding journey to discover your unique path in the kingdom
               </p>
             </div>

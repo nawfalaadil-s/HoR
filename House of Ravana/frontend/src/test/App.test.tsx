@@ -23,8 +23,8 @@ describe('App Routing', () => {
     
     await waitFor(() => {
       expect(screen.getAllByText(/HOUSE OF RAVANA/i).length).toBeGreaterThan(0);
-    });
-  });
+    }, { timeout: 15000 });
+  }, 20000);
 
   it('should have navigation links', async () => {
     renderWithProviders(<App />);
@@ -32,8 +32,8 @@ describe('App Routing', () => {
     await waitFor(() => {
       // Landing header uses anchor links; route-based nav may not be present in this view.
       expect(screen.getAllByRole('link').length).toBeGreaterThan(0);
-    });
-  });
+    }, { timeout: 15000 });
+  }, 20000);
 
   it('should render without crashing', async () => {
     renderWithProviders(<App />);

@@ -9,18 +9,28 @@ interface GlassButtonProps {
   type?: 'button' | 'submit' | 'reset';
 }
 
-export function GlassButton({ 
-  children, 
-  onClick, 
-  variant = 'primary', 
-  className = '', 
+/**
+ * Flat button primitive.
+ *
+ * One filled primary; secondary is a surface with a structural line.
+ * `gradient` is kept as an alias of `primary` so call sites do not break.
+ * Padding and text size are unchanged.
+ */
+export function GlassButton({
+  children,
+  onClick,
+  variant = 'primary',
+  className = '',
   disabled = false,
-  type = 'button'
+  type = 'button',
 }: GlassButtonProps) {
   const variants = {
-    primary: 'bg-white/5 backdrop-blur-sm border border-cosmic-gold/20 hover:border-cosmic-gold/40 hover:bg-white/10',
-    secondary: 'bg-cosmic-terracotta/20 backdrop-blur-sm border border-cosmic-terracotta/30 hover:bg-cosmic-terracotta/30',
-    gradient: 'bg-gradient-to-r from-cosmic-terracotta/30 to-cosmic-gold/30 backdrop-blur-sm border border-cosmic-gold/30 hover:from-cosmic-terracotta/40 hover:to-cosmic-gold/40',
+    primary:
+      'bg-primary text-primary-foreground border border-primary hover:bg-primary/90 hover:border-primary/90',
+    secondary:
+      'bg-card text-foreground border border-border hover:bg-[hsl(var(--surface-2))] hover:border-[hsl(var(--line-strong))]',
+    gradient:
+      'bg-primary text-primary-foreground border border-primary hover:bg-primary/90 hover:border-primary/90',
   };
 
   return (
@@ -29,14 +39,14 @@ export function GlassButton({
       onClick={onClick}
       disabled={disabled}
       className={`
-        relative overflow-hidden group px-6 py-2.5 rounded-full font-medium text-sm
-        transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]
-        disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100
+        relative px-6 py-2.5 rounded-lg font-medium text-sm
+        transition-colors duration-150
+        focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background
+        disabled:opacity-50 disabled:cursor-not-allowed
         ${variants[variant]}
         ${className}
       `}
     >
-      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000" />
       <span className="relative z-10 flex items-center justify-center gap-2">
         {children}
       </span>

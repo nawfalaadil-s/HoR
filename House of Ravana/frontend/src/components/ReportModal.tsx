@@ -52,9 +52,9 @@ export default function ReportModal({ creationId, userId, commentId, onClose }: 
   }, [reason, description, user, creationId, userId, commentId]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 "
       role="dialog" aria-modal="true" aria-label="Report content">
-      <div className="bg-card border border-border/50 rounded-2xl w-full max-w-md shadow-2xl animate-fade-in">
+      <div className="bg-card border border-border/50 rounded-2xl w-full max-w-md  ">
 
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-border/40">
@@ -86,7 +86,7 @@ export default function ReportModal({ creationId, userId, commentId, onClose }: 
           <form onSubmit={submit} className="px-5 py-4 space-y-4">
             {/* Reason selection */}
             <div>
-              <p className="text-xs font-medium text-muted-foreground mb-2 uppercase tracking-wider">
+ <p className="text-xs font-medium text-muted-foreground mb-2 ">
                 Select a reason
               </p>
               <div className="space-y-1.5">
@@ -112,7 +112,7 @@ export default function ReportModal({ creationId, userId, commentId, onClose }: 
 
             {/* Optional description */}
             <div>
-              <label className="text-xs font-medium text-muted-foreground mb-1.5 block uppercase tracking-wider">
+ <label className="text-xs font-medium text-muted-foreground mb-1.5 block ">
                 Additional details (optional)
               </label>
               <textarea value={description} onChange={e => setDescription(e.target.value)}
@@ -136,7 +136,7 @@ export default function ReportModal({ creationId, userId, commentId, onClose }: 
                 Cancel
               </button>
               <button type="submit" disabled={!reason || busy}
-                className="flex-1 py-2.5 rounded-xl bg-red-500 text-white text-sm font-semibold hover:bg-red-600 disabled:opacity-50 transition-colors">
+                className="flex-1 py-2.5 rounded-xl bg-red-500 text-foreground text-sm font-semibold hover:bg-red-600 disabled:opacity-50 transition-colors">
                 {busy ? "Submitting…" : "Submit Report"}
               </button>
             </div>

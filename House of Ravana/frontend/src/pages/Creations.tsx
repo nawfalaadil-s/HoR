@@ -24,70 +24,70 @@ const CREATION_TYPE_CONFIG: Record<CreationType, {
     label: "Idea",
     description: "Share a spark of inspiration",
     color: "text-yellow-400",
-    bgColor: "from-yellow-500/10 to-yellow-400/10",
+    bgColor: "bg-yellow-500/10",
   },
   story: {
     icon: BookMarked,
     label: "Story",
     description: "Tell a tale worth sharing",
-    color: "text-purple-400",
-    bgColor: "from-purple-500/10 to-purple-400/10",
+    color: "text-cosmic-terracotta",
+    bgColor: "bg-cosmic-terracotta/10",
   },
   art: {
     icon: Palette,
     label: "Art",
     description: "Express yourself visually",
-    color: "text-pink-400",
-    bgColor: "from-pink-500/10 to-pink-400/10",
+    color: "text-cosmic-terracotta",
+    bgColor: "bg-cosmic-terracotta/10",
   },
   music: {
     icon: Music,
     label: "Music",
     description: "Share your melodies and rhythms",
-    color: "text-fuchsia-400",
-    bgColor: "from-fuchsia-500/10 to-fuchsia-400/10",
+    color: "text-cosmic-terracotta",
+    bgColor: "bg-cosmic-terracotta/10",
   },
   lesson: {
     icon: GraduationCap,
     label: "Lesson",
     description: "Share what you've learned",
     color: "text-green-400",
-    bgColor: "from-green-500/10 to-green-400/10",
+    bgColor: "bg-green-500/10",
   },
   project: {
     icon: Hammer,
     label: "Project",
     description: "Build something tangible",
     color: "text-cosmic-gold",
-    bgColor: "from-cosmic-gold/10 to-cosmic-terracotta/10",
+    bgColor: "bg-cosmic-gold/10",
   },
   challenge: {
     icon: Swords,
     label: "Challenge",
     description: "Invite others to grow",
     color: "text-red-400",
-    bgColor: "from-red-500/10 to-red-400/10",
+    bgColor: "bg-red-500/10",
   },
   dream: {
     icon: Star,
     label: "Dream",
     description: "Share your visions and aspirations",
-    color: "text-indigo-400",
-    bgColor: "from-indigo-500/10 to-indigo-400/10",
+    color: "text-cosmic-terracotta",
+    bgColor: "bg-cosmic-terracotta/10",
   },
   journal: {
     icon: BookOpen,
     label: "Journal",
     description: "Reflect on your journey",
     color: "text-blue-400",
-    bgColor: "from-blue-500/10 to-blue-400/10",
+    bgColor: "bg-blue-500/10",
   },
   collaboration_request: {
     icon: Users,
     label: "Collaboration",
     description: "Propose working together",
     color: "text-cyan-400",
-    bgColor: "from-cyan-500/10 to-cyan-400/10",
+    bgColor: "bg-cyan-500/10",
   },
 };
 
@@ -98,9 +98,9 @@ function CreationCard({ creation }: { creation: Creation }) {
   const Icon = config.icon;
 
   return (
-    <GlassCard className="p-5 cursor-pointer hover:border-cosmic-gold/30 transition-all duration-300">
+    <GlassCard className="p-5 cursor-pointer hover:border-border transition-all duration-300">
       <div className="flex items-start gap-4">
-        <div className={`w-12 h-12 rounded-full bg-gradient-to-br ${config.bgColor} flex items-center justify-center shrink-0`}>
+        <div className={`w-12 h-12 rounded-full ${config.bgColor} flex items-center justify-center shrink-0`}>
           <Icon size={20} className={config.color} />
         </div>
         
@@ -108,7 +108,7 @@ function CreationCard({ creation }: { creation: Creation }) {
           <div className="flex items-start justify-between mb-2">
             <div className="flex-1">
               <div className="flex items-center gap-2 mb-1">
-                <span className={`text-[10px] font-orbitron tracking-wider ${config.color} uppercase`}>
+                <span className={`text-[11px] font-sans  ${config.color} `}>
                   {config.label}
                 </span>
               </div>
@@ -129,13 +129,13 @@ function CreationCard({ creation }: { creation: Creation }) {
               <img 
                 src={creation.image_url} 
                 alt="" 
-                className="w-full rounded-xl object-cover max-h-48 border border-cosmic-gold/10"
+                className="w-full rounded-xl object-cover max-h-48 border border-border"
               />
             </div>
           )}
           
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4 text-[10px] text-cosmic-text/40">
+            <div className="flex items-center gap-4 text-[11px] text-muted-foreground">
               <span className="flex items-center gap-1">
                 <Heart size={12} />
                 {creation.likes_count}
@@ -152,7 +152,7 @@ function CreationCard({ creation }: { creation: Creation }) {
               )}
             </div>
             
-            <span className="text-[10px] text-cosmic-text/30 font-mono">
+            <span className="text-[11px] text-muted-foreground font-sans tabular-nums">
               {new Date(creation.created_at).toLocaleDateString('en-US', {
                 month: 'short',
                 day: 'numeric'
@@ -161,17 +161,17 @@ function CreationCard({ creation }: { creation: Creation }) {
           </div>
           
           {creation.profiles && (
-            <div className="flex items-center gap-2 mt-3 pt-3 border-t border-cosmic-gold/10">
-              <div className="w-6 h-6 rounded-full bg-gradient-to-br from-cosmic-terracotta/30 to-cosmic-gold/30 flex items-center justify-center">
+            <div className="flex items-center gap-2 mt-3 pt-3 border-t border-border">
+              <div className="w-6 h-6 rounded-full bg-cosmic-terracotta/30 flex items-center justify-center">
                 {creation.profiles.avatar_url ? (
                   <img src={creation.profiles.avatar_url} className="w-full h-full rounded-full object-cover" alt="" />
                 ) : (
-                  <span className="text-cosmic-gold font-bold font-orbitron text-[10px]">
+                  <span className="text-cosmic-gold font-bold font-sans text-[11px]">
                     {creation.profiles.username[0].toUpperCase()}
                   </span>
                 )}
               </div>
-              <span className="text-xs text-cosmic-text/60">
+              <span className="text-xs text-muted-foreground">
                 {creation.profiles.display_name || creation.profiles.username}
               </span>
             </div>
@@ -201,12 +201,12 @@ function CreateCreationModal({
   };
 
   return (
-    <div className="fixed inset-0 bg-cosmic-space/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 bg-cosmic-space/80  z-50 flex items-center justify-center p-4">
       <GlassCard className="p-6 max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         <h3 className="text-lg font-orbitron font-bold text-cosmic-text mb-2">
           Create New Creation
         </h3>
-        <p className="text-xs text-cosmic-text/60 mb-6">
+        <p className="text-xs text-muted-foreground mb-6">
           Choose a type that best describes what you want to share or create.
         </p>
         
@@ -218,15 +218,15 @@ function CreateCreationModal({
                 <button
                   key={type}
                   onClick={() => setSelectedType(type as CreationType)}
-                  className={`p-4 rounded-xl bg-gradient-to-br ${config.bgColor} border border-cosmic-gold/10 hover:border-cosmic-gold/30 transition-all duration-300 text-left`}
+                  className={`p-4 rounded-xl ${config.bgColor} border border-border hover:border-border transition-all duration-300 text-left`}
                 >
-                  <div className={`w-10 h-10 rounded-full bg-cosmic-space/30 flex items-center justify-center mb-2`}>
+                  <div className={`w-10 h-10 rounded-full bg-card flex items-center justify-center mb-2`}>
                     <Icon size={18} className={config.color} />
                   </div>
                   <h4 className={`text-sm font-semibold ${config.color} mb-1`}>
                     {config.label}
                   </h4>
-                  <p className="text-[10px] text-cosmic-text/60">
+                  <p className="text-[11px] text-muted-foreground">
                     {config.description}
                   </p>
                 </button>
@@ -235,7 +235,7 @@ function CreateCreationModal({
           </div>
         ) : (
           <div className="space-y-4">
-            <div className="flex items-center gap-2 p-3 rounded-xl bg-cosmic-space/30 border border-cosmic-gold/10">
+            <div className="flex items-center gap-2 p-3 rounded-xl bg-card border border-border">
               {(() => {
                 const config = CREATION_TYPE_CONFIG[selectedType];
                 const Icon = config.icon;
@@ -250,14 +250,14 @@ function CreateCreationModal({
               })()}
               <button 
                 onClick={() => setSelectedType(null)}
-                className="ml-auto text-xs text-cosmic-text/40 hover:text-cosmic-text"
+                className="ml-auto text-xs text-muted-foreground hover:text-cosmic-text"
               >
                 Change
               </button>
             </div>
             
             <div>
-              <label className="text-xs text-cosmic-text/60 mb-2 block">
+              <label className="text-xs text-muted-foreground mb-2 block">
                 Title (optional)
               </label>
               <input
@@ -265,12 +265,12 @@ function CreateCreationModal({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Give your creation a name..."
-                className="w-full px-4 py-3 rounded-xl bg-cosmic-space/30 border border-cosmic-gold/10 text-cosmic-text text-sm placeholder:text-cosmic-text/30 focus:outline-none focus:border-cosmic-gold/30"
+                className="w-full px-4 py-3 rounded-xl bg-card border border-border text-cosmic-text text-sm placeholder:text-muted-foreground focus:outline-none focus:border-border"
               />
             </div>
             
             <div>
-              <label className="text-xs text-cosmic-text/60 mb-2 block">
+              <label className="text-xs text-muted-foreground mb-2 block">
                 Content *
               </label>
               <textarea
@@ -278,21 +278,21 @@ function CreateCreationModal({
                 onChange={(e) => setContent(e.target.value)}
                 placeholder="Share your thoughts, ideas, or creations..."
                 rows={8}
-                className="w-full px-4 py-3 rounded-xl bg-cosmic-space/30 border border-cosmic-gold/10 text-cosmic-text text-sm placeholder:text-cosmic-text/30 focus:outline-none focus:border-cosmic-gold/30 resize-none"
+                className="w-full px-4 py-3 rounded-xl bg-card border border-border text-cosmic-text text-sm placeholder:text-muted-foreground focus:outline-none focus:border-border resize-none"
               />
             </div>
             
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setSelectedType(null)}
-                className="flex-1 py-2.5 rounded-xl bg-cosmic-space/30 border border-cosmic-gold/10 text-cosmic-text/60 text-xs font-orbitron tracking-wider hover:border-cosmic-gold/30 transition-all duration-300"
+ className="flex-1 py-2.5 rounded-xl bg-card border border-border text-muted-foreground text-xs font-orbitron hover:border-border transition-all duration-300"
               >
                 Back
               </button>
               <button
                 onClick={handleSubmit}
                 disabled={!content.trim()}
-                className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-cosmic-terracotta to-cosmic-gold text-cosmic-space text-xs font-orbitron tracking-wider hover:shadow-lg hover:shadow-cosmic-gold/20 transition-all duration-300 disabled:opacity-50"
+ className="flex-1 py-2.5 rounded-xl bg-cosmic-terracotta text-cosmic-space text-xs font-orbitron transition-all duration-300 disabled:opacity-50"
               >
                 Create
               </button>
@@ -302,7 +302,7 @@ function CreateCreationModal({
         
         <button 
           onClick={onClose}
-          className="w-full mt-4 py-2.5 rounded-xl bg-cosmic-space/30 border border-cosmic-gold/10 text-cosmic-text/60 text-xs font-orbitron tracking-wider hover:border-cosmic-gold/30 hover:text-cosmic-text transition-all duration-300"
+ className="w-full mt-4 py-2.5 rounded-xl bg-card border border-border text-muted-foreground text-xs font-orbitron hover:border-border hover:text-cosmic-text transition-all duration-300"
         >
           Cancel
         </button>
@@ -367,19 +367,19 @@ export default function Creations() {
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
                 <Sparkles size={20} className="text-cosmic-gold" />
-                <h1 className="text-2xl font-bold font-orbitron tracking-wider bg-gradient-to-r from-cosmic-text to-cosmic-gold bg-clip-text text-transparent">
+ <h1 className="text-2xl font-bold font-orbitron text-cosmic-text ">
                   CREATIONS
                 </h1>
               </div>
               <button 
                 onClick={() => setShowCreateModal(true)}
-                className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-gradient-to-r from-cosmic-terracotta to-cosmic-gold text-cosmic-space text-xs font-orbitron tracking-wider hover:shadow-lg hover:shadow-cosmic-gold/20 transition-all duration-300"
+ className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-cosmic-terracotta text-cosmic-space text-xs font-orbitron transition-all duration-300"
               >
                 <Plus size={14} />
                 Create
               </button>
             </div>
-            <p className="text-xs text-cosmic-text/60">
+            <p className="text-xs text-muted-foreground">
               Every creation has purpose. Share ideas, stories, art, music, lessons, projects, challenges, dreams, journals, and collaboration requests.
             </p>
           </div>
@@ -387,13 +387,13 @@ export default function Creations() {
           {/* Search and Filter */}
           <div className="mb-6 space-y-3">
             <div className="relative">
-              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-cosmic-text/40" />
+              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search creations..."
-                className="w-full pl-10 pr-4 py-3 rounded-xl bg-cosmic-space/30 border border-cosmic-gold/10 text-cosmic-text text-sm placeholder:text-cosmic-text/30 focus:outline-none focus:border-cosmic-gold/30"
+                className="w-full pl-10 pr-4 py-3 rounded-xl bg-card border border-border text-cosmic-text text-sm placeholder:text-muted-foreground focus:outline-none focus:border-border"
               />
             </div>
             
@@ -401,10 +401,10 @@ export default function Creations() {
               <div className="flex gap-2 pb-2">
                 <button
                   onClick={() => setActiveFilter("all")}
-                  className={`px-4 py-2 rounded-xl text-xs font-orbitron tracking-wider whitespace-nowrap transition-all duration-300 ${
+ className={`px-4 py-2 rounded-xl text-xs font-orbitron whitespace-nowrap transition-all duration-300 ${
                     activeFilter === "all"
-                      ? "bg-gradient-to-r from-cosmic-terracotta to-cosmic-gold text-cosmic-space"
-                      : "bg-cosmic-space/30 border border-cosmic-gold/10 text-cosmic-text/60 hover:border-cosmic-gold/30"
+                      ? "bg-cosmic-terracotta text-cosmic-space"
+                      : "bg-card border border-border text-muted-foreground hover:border-border"
                   }`}
                 >
                   All
@@ -416,10 +416,10 @@ export default function Creations() {
                     <button
                       key={type}
                       onClick={() => setActiveFilter(type as CreationType)}
-                      className={`px-4 py-2 rounded-xl text-xs font-orbitron tracking-wider whitespace-nowrap transition-all duration-300 ${
+ className={`px-4 py-2 rounded-xl text-xs font-orbitron whitespace-nowrap transition-all duration-300 ${
                         activeFilter === type
-                          ? `bg-gradient-to-r ${config.bgColor} border ${config.color}`
-                          : "bg-cosmic-space/30 border border-cosmic-gold/10 text-cosmic-text/60 hover:border-cosmic-gold/30"
+                          ? `${config.bgColor} border ${config.color}`
+                          : "bg-card border border-border text-muted-foreground hover:border-border"
                       }`}
                     >
                       {config.label} ({count})
@@ -445,17 +445,17 @@ export default function Creations() {
           {/* Creations Grid */}
           {!isLoading && filteredCreations.length === 0 ? (
             <GlassCard className="p-12 text-center">
-              <Sparkles size={48} className="text-cosmic-text/20 mx-auto mb-4" />
+              <Sparkles size={48} className="text-muted-foreground mx-auto mb-4" />
               <h3 className="text-lg font-orbitron font-bold text-cosmic-text mb-2">
                 No creations yet
               </h3>
-              <p className="text-sm text-cosmic-text/60 mb-6">
+              <p className="text-sm text-muted-foreground mb-6">
                 Start creating something meaningful. Every idea, art, story, or project matters.
               </p>
               <button
                 onClick={() => setShowCreateModal(true)}
                 disabled={isPending}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-cosmic-terracotta to-cosmic-gold text-cosmic-space text-sm font-orbitron tracking-wider hover:shadow-lg hover:shadow-cosmic-gold/20 transition-all duration-300 disabled:opacity-50"
+ className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-cosmic-terracotta text-cosmic-space text-sm font-orbitron transition-all duration-300 disabled:opacity-50"
               >
                 <Plus size={16} />
                 Create Your First

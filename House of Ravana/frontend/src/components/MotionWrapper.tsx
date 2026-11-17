@@ -1,15 +1,12 @@
 import { ReactNode } from "react";
-import { motion } from "framer-motion";
 
-// Simple fade‑in wrapper for any page/component
+/**
+ * Page wrapper kept for call-site compatibility.
+ *
+ * App screens do not perform an entrance: content is present at first paint so
+ * rows and numbers stay in place. Motion in this product is feedback only
+ * (hover, focus, press, loading), which the surrounding components own.
+ */
 export function MotionWrapper({ children }: { children: ReactNode }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35, ease: "easeOut" }}
-    >
-      {children}
-    </motion.div>
-  );
+  return <div>{children}</div>;
 }

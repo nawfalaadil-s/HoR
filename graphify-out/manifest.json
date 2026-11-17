@@ -1,0 +1,1782 @@
+{
+  ".taste-skill/after-login/report.json": {
+    "mtime": 1793100905.0219707,
+    "seen": 1793643216.0734682,
+    "ast_hash": "7bedcb7bcae52148cf89901f0916bd85",
+    "semantic_hash": "7bedcb7bcae52148cf89901f0916bd85",
+    "ast_empty": true
+  },
+  ".taste-skill/before-login/report.json": {
+    "mtime": 1793015616.9690945,
+    "seen": 1793643216.0776083,
+    "ast_hash": "58e334e7798ada1a20bb423878b457a1",
+    "semantic_hash": "58e334e7798ada1a20bb423878b457a1",
+    "ast_empty": true
+  },
+  "House of Ravana/.github/workflows/backend.yml": {
+    "mtime": 1793014027.0836446,
+    "seen": 1793643216.0776353,
+    "ast_hash": "43eef0a108b665c9f3ed0459695777b0",
+    "semantic_hash": "43eef0a108b665c9f3ed0459695777b0"
+  },
+  "House of Ravana/.github/workflows/frontend.yml": {
+    "mtime": 1793014027.0855236,
+    "seen": 1793643216.078609,
+    "ast_hash": "ea28496f53ec6e20b75d630595c8fdb2",
+    "semantic_hash": "ea28496f53ec6e20b75d630595c8fdb2"
+  },
+  "House of Ravana/backend/_repro_500.py": {
+    "mtime": 1793014030.520375,
+    "seen": 1793643216.0792565,
+    "ast_hash": "d4d18abe6b144de75bea482d0ed470a8",
+    "semantic_hash": "d4d18abe6b144de75bea482d0ed470a8"
+  },
+  "House of Ravana/backend/_test_auth_endpoints.py": {
+    "mtime": 1793014030.5273266,
+    "seen": 1793643216.0798423,
+    "ast_hash": "fb8a78462e9b3da84d0270c8624d9f0b",
+    "semantic_hash": "fb8a78462e9b3da84d0270c8624d9f0b"
+  },
+  "House of Ravana/backend/_trace_home.py": {
+    "mtime": 1793014030.5293345,
+    "seen": 1793643216.0804105,
+    "ast_hash": "5a3a57490244696490ff6843ef753d6a",
+    "semantic_hash": "5a3a57490244696490ff6843ef753d6a"
+  },
+  "House of Ravana/backend/cassie/__init__.py": {
+    "mtime": 1793014030.5646992,
+    "seen": 1793643216.0833879,
+    "ast_hash": "f13f556bbd241f370bfd26c1365f8b78",
+    "semantic_hash": "f13f556bbd241f370bfd26c1365f8b78"
+  },
+  "House of Ravana/backend/cassie/auth.py": {
+    "mtime": 1793014030.8615253,
+    "seen": 1793643216.084186,
+    "ast_hash": "a636a3c7778350099c3eb3da7a8ebb54",
+    "semantic_hash": "a636a3c7778350099c3eb3da7a8ebb54"
+  },
+  "House of Ravana/backend/cassie/cassie_orchestrator.py": {
+    "mtime": 1793014030.8645415,
+    "seen": 1793643216.0848253,
+    "ast_hash": "210baea18688ac5909aabd6effe38be6",
+    "semantic_hash": "210baea18688ac5909aabd6effe38be6"
+  },
+  "House of Ravana/backend/cassie/civilization_system.py": {
+    "mtime": 1793014030.8685544,
+    "seen": 1793643216.0867867,
+    "ast_hash": "7fd8aaeb01ec4a3cb66b20c65de8dfc7",
+    "semantic_hash": "7fd8aaeb01ec4a3cb66b20c65de8dfc7"
+  },
+  "House of Ravana/backend/cassie/kingdom_engine_views.py": {
+    "mtime": 1793014030.8729317,
+    "seen": 1793643216.087525,
+    "ast_hash": "95e0db5f65c060f7320e86ad28bc3aa8",
+    "semantic_hash": "95e0db5f65c060f7320e86ad28bc3aa8"
+  },
+  "House of Ravana/backend/cassie/kingdom_pulse_system.py": {
+    "mtime": 1793014030.8770752,
+    "seen": 1793643216.0881047,
+    "ast_hash": "f63361d0613a9fa412531070ddbfbb68",
+    "semantic_hash": "f63361d0613a9fa412531070ddbfbb68"
+  },
+  "House of Ravana/backend/cassie/kingdom_views.py": {
+    "mtime": 1793014030.87908,
+    "seen": 1793643216.088649,
+    "ast_hash": "ce3b7b9d9fd12fab1b0cda1889b15dbc",
+    "semantic_hash": "ce3b7b9d9fd12fab1b0cda1889b15dbc"
+  },
+  "House of Ravana/backend/cassie/legacy_continuation.py": {
+    "mtime": 1793014030.8913891,
+    "seen": 1793643216.0891936,
+    "ast_hash": "04f22da48722c36f6bbbae5664055cbc",
+    "semantic_hash": "04f22da48722c36f6bbbae5664055cbc"
+  },
+  "House of Ravana/backend/cassie/legacy_views.py": {
+    "mtime": 1793014030.8974063,
+    "seen": 1793643216.0927227,
+    "ast_hash": "80c853baf29a74164e2b22567b53016a",
+    "semantic_hash": "80c853baf29a74164e2b22567b53016a"
+  },
+  "House of Ravana/backend/cassie/living_engine_views.py": {
+    "mtime": 1793014030.907683,
+    "seen": 1793643216.0935934,
+    "ast_hash": "6551a4aa9a914c216be1be73146fdf36",
+    "semantic_hash": "6551a4aa9a914c216be1be73146fdf36"
+  },
+  "House of Ravana/backend/cassie/memory_views.py": {
+    "mtime": 1793014030.9116929,
+    "seen": 1793643216.0942852,
+    "ast_hash": "bb164922322e078bc66a48660649a0b7",
+    "semantic_hash": "bb164922322e078bc66a48660649a0b7"
+  },
+  "House of Ravana/backend/cassie/middleware.py": {
+    "mtime": 1793014030.9189909,
+    "seen": 1793643216.0971174,
+    "ast_hash": "b68dd4f7092368444279c62aa78e9c88",
+    "semantic_hash": "b68dd4f7092368444279c62aa78e9c88"
+  },
+  "House of Ravana/backend/cassie/migrations/0001_initial.py": {
+    "mtime": 1793014030.9251623,
+    "seen": 1793643216.0979192,
+    "ast_hash": "11054fa3d47d0667a3524c19593953a2",
+    "semantic_hash": "11054fa3d47d0667a3524c19593953a2"
+  },
+  "House of Ravana/backend/cassie/migrations/0002_kingdom_guild_hiddendiscovery_kingdomachievement_and_more.py": {
+    "mtime": 1793014030.9384873,
+    "seen": 1793643216.0986686,
+    "ast_hash": "c3bb8827e6e22317322c0aec15fc79a8",
+    "semantic_hash": "c3bb8827e6e22317322c0aec15fc79a8"
+  },
+  "House of Ravana/backend/cassie/migrations/0003_supportresource_happinessjourney_burnoutindicator_and_more.py": {
+    "mtime": 1793014030.951495,
+    "seen": 1793643216.101636,
+    "ast_hash": "fc15522bab87ed14b7dff3653be9556e",
+    "semantic_hash": "fc15522bab87ed14b7dff3653be9556e"
+  },
+  "House of Ravana/backend/cassie/migrations/0004_collaborativemission_communityritual_kingdomculture_and_more.py": {
+    "mtime": 1793014030.9593372,
+    "seen": 1793643216.1022713,
+    "ast_hash": "0108ba39299efd50305f7750e8bd4726",
+    "semantic_hash": "0108ba39299efd50305f7750e8bd4726"
+  },
+  "House of Ravana/backend/cassie/migrations/0005_supabaseidentity.py": {
+    "mtime": 1793014030.9689033,
+    "seen": 1793643216.1028428,
+    "ast_hash": "d75d46c35926039c00d3113527707a14",
+    "semantic_hash": "d75d46c35926039c00d3113527707a14"
+  },
+  "House of Ravana/backend/cassie/migrations/0006_legacy_joined_at_default.py": {
+    "mtime": 1793014030.9812303,
+    "seen": 1793643216.1055553,
+    "ast_hash": "01e8fea878ae68732e086595bd9a07a4",
+    "semantic_hash": "01e8fea878ae68732e086595bd9a07a4"
+  },
+  "House of Ravana/backend/cassie/migrations/0007_alter_wisdomteaching_related_teachings.py": {
+    "mtime": 1793014030.9835434,
+    "seen": 1793643216.1061847,
+    "ast_hash": "89ea2fa4826389077710f3367b576a77",
+    "semantic_hash": "89ea2fa4826389077710f3367b576a77"
+  },
+  "House of Ravana/backend/cassie/migrations/__init__.py": {
+    "mtime": 1793014030.9913235,
+    "seen": 1793643216.1067522,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "House of Ravana/backend/cassie/models.py": {
+    "mtime": 1793014031.086442,
+    "seen": 1793643216.1093266,
+    "ast_hash": "be8874084bf310710ea6c86923b1dd23",
+    "semantic_hash": "be8874084bf310710ea6c86923b1dd23"
+  },
+  "House of Ravana/backend/cassie/onboarding_views.py": {
+    "mtime": 1793014031.090451,
+    "seen": 1793643216.110303,
+    "ast_hash": "e1a049f8cec3ba8c01f4e29d632c6756",
+    "semantic_hash": "e1a049f8cec3ba8c01f4e29d632c6756"
+  },
+  "House of Ravana/backend/cassie/real_world_bridge.py": {
+    "mtime": 1793014031.0974784,
+    "seen": 1793643216.1118796,
+    "ast_hash": "179ef38657c8d8891578e0278e8887d3",
+    "semantic_hash": "179ef38657c8d8891578e0278e8887d3"
+  },
+  "House of Ravana/backend/cassie/tests.py": {
+    "mtime": 1793014031.1070974,
+    "seen": 1793643216.1125782,
+    "ast_hash": "77bdceed00dd88111fd3bf40301fd76c",
+    "semantic_hash": "77bdceed00dd88111fd3bf40301fd76c"
+  },
+  "House of Ravana/backend/cassie/unified_living_experience.py": {
+    "mtime": 1793014031.113118,
+    "seen": 1793643216.113137,
+    "ast_hash": "cbc4c05618c3306aadcc201ca3e55359",
+    "semantic_hash": "cbc4c05618c3306aadcc201ca3e55359"
+  },
+  "House of Ravana/backend/cassie/unified_living_experience_views.py": {
+    "mtime": 1793014031.1188202,
+    "seen": 1793643216.1136875,
+    "ast_hash": "67cfde66786b37c2a6d87342088fe617",
+    "semantic_hash": "67cfde66786b37c2a6d87342088fe617"
+  },
+  "House of Ravana/backend/cassie/urls.py": {
+    "mtime": 1793014031.1228313,
+    "seen": 1793643216.115255,
+    "ast_hash": "fd208ab596bd21250d01204a9ae5b19c",
+    "semantic_hash": "fd208ab596bd21250d01204a9ae5b19c"
+  },
+  "House of Ravana/backend/cassie/user_bridge.py": {
+    "mtime": 1793014031.1248384,
+    "seen": 1793643216.115847,
+    "ast_hash": "9e1d255644f25f2e6ad3fa7446ecd9c8",
+    "semantic_hash": "9e1d255644f25f2e6ad3fa7446ecd9c8"
+  },
+  "House of Ravana/backend/cassie/views.py": {
+    "mtime": 1793014031.1336584,
+    "seen": 1793643216.1164527,
+    "ast_hash": "052ebf7944a5336040d54b9f551bca03",
+    "semantic_hash": "052ebf7944a5336040d54b9f551bca03"
+  },
+  "House of Ravana/backend/cassie/wellbeing_views.py": {
+    "mtime": 1793014031.1357949,
+    "seen": 1793643216.1170485,
+    "ast_hash": "9a2c44ca5148b86203fb3703ab83b0de",
+    "semantic_hash": "9a2c44ca5148b86203fb3703ab83b0de"
+  },
+  "House of Ravana/backend/config/__init__.py": {
+    "mtime": 1793014031.1494024,
+    "seen": 1793643216.11812,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "House of Ravana/backend/config/asgi.py": {
+    "mtime": 1793014031.1878178,
+    "seen": 1793643216.1187387,
+    "ast_hash": "3807c5d31b7a41bd7f805099829f115e",
+    "semantic_hash": "3807c5d31b7a41bd7f805099829f115e"
+  },
+  "House of Ravana/backend/config/health_check.py": {
+    "mtime": 1793014031.1898282,
+    "seen": 1793643216.1193585,
+    "ast_hash": "030d1cb70ed6486cc496b85f0990ba3d",
+    "semantic_hash": "030d1cb70ed6486cc496b85f0990ba3d"
+  },
+  "House of Ravana/backend/config/settings.py": {
+    "mtime": 1793014031.1938453,
+    "seen": 1793643216.1203187,
+    "ast_hash": "1709f7ea603f9cd9aa1e39cb115f4dae",
+    "semantic_hash": "1709f7ea603f9cd9aa1e39cb115f4dae"
+  },
+  "House of Ravana/backend/config/urls.py": {
+    "mtime": 1793014031.1978576,
+    "seen": 1793643216.1215677,
+    "ast_hash": "eb11baf396fd757edfd5174aede6cbad",
+    "semantic_hash": "eb11baf396fd757edfd5174aede6cbad"
+  },
+  "House of Ravana/backend/config/wsgi.py": {
+    "mtime": 1793014031.2016504,
+    "seen": 1793643216.122202,
+    "ast_hash": "bddef975d851424a64753d308d1cc90c",
+    "semantic_hash": "bddef975d851424a64753d308d1cc90c"
+  },
+  "House of Ravana/backend/manage.py": {
+    "mtime": 1793014031.2094436,
+    "seen": 1793643216.1228044,
+    "ast_hash": "ec638d7dbe8ddf1d1a20223162c6c11c",
+    "semantic_hash": "ec638d7dbe8ddf1d1a20223162c6c11c"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/SelectBox.js": {
+    "mtime": 1793014031.4083447,
+    "seen": 1793643216.12421,
+    "ast_hash": "2850cd23f8b9decde673507e2622bf71",
+    "semantic_hash": "2850cd23f8b9decde673507e2622bf71"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/SelectFilter2.js": {
+    "mtime": 1793014031.4083447,
+    "seen": 1793643216.125869,
+    "ast_hash": "4b41ab458efbf0c29cbb95bb7ef6ba40",
+    "semantic_hash": "4b41ab458efbf0c29cbb95bb7ef6ba40"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/actions.js": {
+    "mtime": 1793014031.4196112,
+    "seen": 1793643216.1292336,
+    "ast_hash": "823f3c4ca261b73884fc04dfdfd5a943",
+    "semantic_hash": "823f3c4ca261b73884fc04dfdfd5a943"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/admin/DateTimeShortcuts.js": {
+    "mtime": 1793014031.425589,
+    "seen": 1793643216.1300478,
+    "ast_hash": "9d8651603da6ece799a5a4e71a7819d0",
+    "semantic_hash": "9d8651603da6ece799a5a4e71a7819d0"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/admin/RelatedObjectLookups.js": {
+    "mtime": 1793014031.4296038,
+    "seen": 1793643216.1313388,
+    "ast_hash": "260b6a4ad9bb6822940e2f62cb4c0420",
+    "semantic_hash": "260b6a4ad9bb6822940e2f62cb4c0420"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/autocomplete.js": {
+    "mtime": 1793014031.4358575,
+    "seen": 1793643216.132946,
+    "ast_hash": "40ab034229350fb396903af1d0c67683",
+    "semantic_hash": "40ab034229350fb396903af1d0c67683"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/calendar.js": {
+    "mtime": 1793014031.4398673,
+    "seen": 1793643216.1336286,
+    "ast_hash": "563d27632d11bdb81a51b49061724f5d",
+    "semantic_hash": "563d27632d11bdb81a51b49061724f5d"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/cancel.js": {
+    "mtime": 1793014031.4436207,
+    "seen": 1793643216.1342576,
+    "ast_hash": "1228c7fd2a1376673e82977c6f3bc127",
+    "semantic_hash": "1228c7fd2a1376673e82977c6f3bc127"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/change_form.js": {
+    "mtime": 1793014031.448006,
+    "seen": 1793643216.1353776,
+    "ast_hash": "9b0a1db785092e08b19450c16fa735a1",
+    "semantic_hash": "9b0a1db785092e08b19450c16fa735a1"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/core.js": {
+    "mtime": 1793014031.4515004,
+    "seen": 1793643216.136022,
+    "ast_hash": "fffe649db50d0723321fbd331c655add",
+    "semantic_hash": "fffe649db50d0723321fbd331c655add"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/filters.js": {
+    "mtime": 1793014031.4578187,
+    "seen": 1793643216.1366065,
+    "ast_hash": "4b17b1bf569bf6ea09e6e873531441e1",
+    "semantic_hash": "4b17b1bf569bf6ea09e6e873531441e1"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/inlines.js": {
+    "mtime": 1793014031.4578187,
+    "seen": 1793643216.137937,
+    "ast_hash": "ab412991869e354fc71bfc55969db2d3",
+    "semantic_hash": "ab412991869e354fc71bfc55969db2d3"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/jquery.init.js": {
+    "mtime": 1793014031.4671128,
+    "seen": 1793643216.1386964,
+    "ast_hash": "e7255eadcce0acb1701d6364906958f8",
+    "semantic_hash": "e7255eadcce0acb1701d6364906958f8"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/nav_sidebar.js": {
+    "mtime": 1793014031.4732075,
+    "seen": 1793643216.1393623,
+    "ast_hash": "bb40967c30c4b92b37633155ff83529a",
+    "semantic_hash": "bb40967c30c4b92b37633155ff83529a"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/popup_response.js": {
+    "mtime": 1793014031.4769142,
+    "seen": 1793643216.1400247,
+    "ast_hash": "7f9f05a115a36711a7c42c5c0c9adadb",
+    "semantic_hash": "7f9f05a115a36711a7c42c5c0c9adadb"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/prepopulate.js": {
+    "mtime": 1793014031.4810345,
+    "seen": 1793643216.1406605,
+    "ast_hash": "4c552da9c7100050ef1537a54c13efea",
+    "semantic_hash": "4c552da9c7100050ef1537a54c13efea"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/prepopulate_init.js": {
+    "mtime": 1793014031.4876957,
+    "seen": 1793643216.1412535,
+    "ast_hash": "95ff3dc87285b1d684155f9bf78f8425",
+    "semantic_hash": "95ff3dc87285b1d684155f9bf78f8425"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/theme.js": {
+    "mtime": 1793014031.491785,
+    "seen": 1793643216.1519635,
+    "ast_hash": "1663d3f593217c3dc740e500bfa3d7bb",
+    "semantic_hash": "1663d3f593217c3dc740e500bfa3d7bb"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/unusable_password_field.js": {
+    "mtime": 1793014031.4957936,
+    "seen": 1793643216.1526036,
+    "ast_hash": "410ff3c95cf3a6dffe678b58d2a9c243",
+    "semantic_hash": "410ff3c95cf3a6dffe678b58d2a9c243"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/urlify.js": {
+    "mtime": 1793014031.5013607,
+    "seen": 1793643216.1532397,
+    "ast_hash": "c5bc38750345aa0d6e728f19a18974bd",
+    "semantic_hash": "c5bc38750345aa0d6e728f19a18974bd"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/jquery/jquery.js": {
+    "mtime": 1793014031.517022,
+    "seen": 1793643216.1550615,
+    "ast_hash": "c189afb5631e62a12a3497fced34384b",
+    "semantic_hash": "c189afb5631e62a12a3497fced34384b"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/jquery/jquery.min.js": {
+    "mtime": 1793014031.5192292,
+    "seen": 1793643216.1557229,
+    "ast_hash": "c9a1b0aa0167c8a4df724d18d06814a8",
+    "semantic_hash": "c9a1b0aa0167c8a4df724d18d06814a8"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/af.js": {
+    "mtime": 1793014031.5317662,
+    "seen": 1793643216.1577523,
+    "ast_hash": "b03483e1e9e609c305e9a28f2dede4f0",
+    "semantic_hash": "b03483e1e9e609c305e9a28f2dede4f0"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/ar.js": {
+    "mtime": 1793014031.5340338,
+    "seen": 1793643216.1591945,
+    "ast_hash": "8805cb817f58cb87c6cdf4ab903c8bf1",
+    "semantic_hash": "8805cb817f58cb87c6cdf4ab903c8bf1"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/az.js": {
+    "mtime": 1793014031.5372,
+    "seen": 1793643216.1630766,
+    "ast_hash": "6236c7429891e5fdcd0e1476f496af31",
+    "semantic_hash": "6236c7429891e5fdcd0e1476f496af31"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/bg.js": {
+    "mtime": 1793014031.5400124,
+    "seen": 1793643216.1642134,
+    "ast_hash": "2bb639d9db98e694e3ec753394049502",
+    "semantic_hash": "2bb639d9db98e694e3ec753394049502"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/bn.js": {
+    "mtime": 1793014031.5481558,
+    "seen": 1793643216.1675134,
+    "ast_hash": "04e3ad3c557a24034e9102fb264122f8",
+    "semantic_hash": "04e3ad3c557a24034e9102fb264122f8"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/bs.js": {
+    "mtime": 1793014031.5531945,
+    "seen": 1793643216.1682892,
+    "ast_hash": "7dcc0f93e7cb1677a255427a2c78f3e0",
+    "semantic_hash": "7dcc0f93e7cb1677a255427a2c78f3e0"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/ca.js": {
+    "mtime": 1793014031.556214,
+    "seen": 1793643216.1689227,
+    "ast_hash": "2463a58629757e02011a3ca74b5f3f8c",
+    "semantic_hash": "2463a58629757e02011a3ca74b5f3f8c"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/cs.js": {
+    "mtime": 1793014031.5613067,
+    "seen": 1793643216.17298,
+    "ast_hash": "e2d5190024e7e012ef6b19b50c9acd16",
+    "semantic_hash": "e2d5190024e7e012ef6b19b50c9acd16"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/da.js": {
+    "mtime": 1793014031.5658708,
+    "seen": 1793643216.1737154,
+    "ast_hash": "c5b263ee4ba67fb02959fb3143e3d371",
+    "semantic_hash": "c5b263ee4ba67fb02959fb3143e3d371"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/de.js": {
+    "mtime": 1793014031.5719407,
+    "seen": 1793643216.1745899,
+    "ast_hash": "b6d7419dfbb68bd15cb1dd0a4b9e6d72",
+    "semantic_hash": "b6d7419dfbb68bd15cb1dd0a4b9e6d72"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/dsb.js": {
+    "mtime": 1793014031.5739465,
+    "seen": 1793643216.1776202,
+    "ast_hash": "b1ab3ffb70cf1cc66f1e19189c8b4d3b",
+    "semantic_hash": "b1ab3ffb70cf1cc66f1e19189c8b4d3b"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/el.js": {
+    "mtime": 1793014031.5803554,
+    "seen": 1793643216.1833699,
+    "ast_hash": "b9449ec9469cc9176e429e7db853697d",
+    "semantic_hash": "b9449ec9469cc9176e429e7db853697d"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/en.js": {
+    "mtime": 1793014031.5869608,
+    "seen": 1793643216.1839871,
+    "ast_hash": "a736240bea8a9b8163b7a5233de64b84",
+    "semantic_hash": "a736240bea8a9b8163b7a5233de64b84"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/es.js": {
+    "mtime": 1793014031.5897162,
+    "seen": 1793643216.184564,
+    "ast_hash": "3ae888b7b053c0fbafc93cb5909678ee",
+    "semantic_hash": "3ae888b7b053c0fbafc93cb5909678ee"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/et.js": {
+    "mtime": 1793014031.5937362,
+    "seen": 1793643216.1866753,
+    "ast_hash": "2bd9febda7210c905592c96153f784b1",
+    "semantic_hash": "2bd9febda7210c905592c96153f784b1"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/eu.js": {
+    "mtime": 1793014031.5967517,
+    "seen": 1793643216.1873815,
+    "ast_hash": "c43c61d954be19a4b7632f1f2541b69a",
+    "semantic_hash": "c43c61d954be19a4b7632f1f2541b69a"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/fa.js": {
+    "mtime": 1793014031.601952,
+    "seen": 1793643216.1899483,
+    "ast_hash": "142f247c1211c6e7a5aa54f4c6664ab0",
+    "semantic_hash": "142f247c1211c6e7a5aa54f4c6664ab0"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/fi.js": {
+    "mtime": 1793014031.6052356,
+    "seen": 1793643216.1907153,
+    "ast_hash": "c40303e39caf59f8bcdb205a9e79c629",
+    "semantic_hash": "c40303e39caf59f8bcdb205a9e79c629"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/fr.js": {
+    "mtime": 1793014031.6052356,
+    "seen": 1793643216.192291,
+    "ast_hash": "224a5e4b028d5efa77dc2976114ac38d",
+    "semantic_hash": "224a5e4b028d5efa77dc2976114ac38d"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/gl.js": {
+    "mtime": 1793014031.6147566,
+    "seen": 1793643216.1970985,
+    "ast_hash": "0141f0744bab4875d41fa3a22c225640",
+    "semantic_hash": "0141f0744bab4875d41fa3a22c225640"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/he.js": {
+    "mtime": 1793014031.6213784,
+    "seen": 1793643216.201722,
+    "ast_hash": "828f17d170db8a23174560e153394eb2",
+    "semantic_hash": "828f17d170db8a23174560e153394eb2"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/hi.js": {
+    "mtime": 1793014031.6235502,
+    "seen": 1793643216.2025585,
+    "ast_hash": "83ba5a2eeae2760e4c9718b4f6a9d115",
+    "semantic_hash": "83ba5a2eeae2760e4c9718b4f6a9d115"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/hr.js": {
+    "mtime": 1793014031.6298406,
+    "seen": 1793643216.2032475,
+    "ast_hash": "922b85b38959d45b692da243953ef4c5",
+    "semantic_hash": "922b85b38959d45b692da243953ef4c5"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/hsb.js": {
+    "mtime": 1793014031.6337206,
+    "seen": 1793643216.203867,
+    "ast_hash": "ad373a5362d5e3051425d94e6fa18eb9",
+    "semantic_hash": "ad373a5362d5e3051425d94e6fa18eb9"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/hu.js": {
+    "mtime": 1793014031.6382446,
+    "seen": 1793643216.2050734,
+    "ast_hash": "e45c2713756961cfd651d2b8b2621dfa",
+    "semantic_hash": "e45c2713756961cfd651d2b8b2621dfa"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/hy.js": {
+    "mtime": 1793014031.64352,
+    "seen": 1793643216.205796,
+    "ast_hash": "150864ec34130c99a44811196edfc0a4",
+    "semantic_hash": "150864ec34130c99a44811196edfc0a4"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/id.js": {
+    "mtime": 1793014031.6480532,
+    "seen": 1793643216.2064626,
+    "ast_hash": "2e53f749e4d57a68607477104c993339",
+    "semantic_hash": "2e53f749e4d57a68607477104c993339"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/is.js": {
+    "mtime": 1793014031.6560984,
+    "seen": 1793643216.2092235,
+    "ast_hash": "686d32e4d5e61ebc2ed4d07a4b22c985",
+    "semantic_hash": "686d32e4d5e61ebc2ed4d07a4b22c985"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/it.js": {
+    "mtime": 1793014031.660121,
+    "seen": 1793643216.211341,
+    "ast_hash": "1b16e89ede3b971643d5a2702e961afd",
+    "semantic_hash": "1b16e89ede3b971643d5a2702e961afd"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/ja.js": {
+    "mtime": 1793014031.6641414,
+    "seen": 1793643216.2144225,
+    "ast_hash": "b94b9c0e70a385378f74cf7db2744c79",
+    "semantic_hash": "b94b9c0e70a385378f74cf7db2744c79"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/ka.js": {
+    "mtime": 1793014031.6697752,
+    "seen": 1793643216.2150538,
+    "ast_hash": "a81569ec3800db3e9ead1c430dc5952e",
+    "semantic_hash": "a81569ec3800db3e9ead1c430dc5952e"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/km.js": {
+    "mtime": 1793014031.6737869,
+    "seen": 1793643216.2156281,
+    "ast_hash": "53fed178211ebdd1bbeca4917bdc70ab",
+    "semantic_hash": "53fed178211ebdd1bbeca4917bdc70ab"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/ko.js": {
+    "mtime": 1793014031.6778088,
+    "seen": 1793643216.2162404,
+    "ast_hash": "703f3ba62f25f9e875408cee1a08f9d1",
+    "semantic_hash": "703f3ba62f25f9e875408cee1a08f9d1"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/lt.js": {
+    "mtime": 1793014031.683701,
+    "seen": 1793643216.2169137,
+    "ast_hash": "23264ff51adc24286abccede1f7d8ec5",
+    "semantic_hash": "23264ff51adc24286abccede1f7d8ec5"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/lv.js": {
+    "mtime": 1793014031.688316,
+    "seen": 1793643216.217535,
+    "ast_hash": "5e32e41390434e1bd4ff6e9d3da71ded",
+    "semantic_hash": "5e32e41390434e1bd4ff6e9d3da71ded"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/mk.js": {
+    "mtime": 1793014031.694581,
+    "seen": 1793643216.218155,
+    "ast_hash": "465bc25ef379ff6ea031f3cc799e92ca",
+    "semantic_hash": "465bc25ef379ff6ea031f3cc799e92ca"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/ms.js": {
+    "mtime": 1793014031.704975,
+    "seen": 1793643216.2188451,
+    "ast_hash": "3c136724820bc2b8b849c522c95cefe9",
+    "semantic_hash": "3c136724820bc2b8b849c522c95cefe9"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/nb.js": {
+    "mtime": 1793014031.7107363,
+    "seen": 1793643216.2194736,
+    "ast_hash": "e08b1d6c871c0a5fbf537f238d1df8af",
+    "semantic_hash": "e08b1d6c871c0a5fbf537f238d1df8af"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/ne.js": {
+    "mtime": 1793014031.7147465,
+    "seen": 1793643216.2204137,
+    "ast_hash": "a42f5beff9ec7074546f388dcf7fad9d",
+    "semantic_hash": "a42f5beff9ec7074546f388dcf7fad9d"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/nl.js": {
+    "mtime": 1793014031.7220826,
+    "seen": 1793643216.2220423,
+    "ast_hash": "8cbdab7e04f758e37561cf940df9261b",
+    "semantic_hash": "8cbdab7e04f758e37561cf940df9261b"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/pl.js": {
+    "mtime": 1793014031.731117,
+    "seen": 1793643216.222763,
+    "ast_hash": "f4f4faf127a44a48ceb48fbfef87a493",
+    "semantic_hash": "f4f4faf127a44a48ceb48fbfef87a493"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/ps.js": {
+    "mtime": 1793014031.7354412,
+    "seen": 1793643216.2234318,
+    "ast_hash": "c86fab96d81e005bb5974343709db171",
+    "semantic_hash": "c86fab96d81e005bb5974343709db171"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/pt-BR.js": {
+    "mtime": 1793014031.7414644,
+    "seen": 1793643216.2240658,
+    "ast_hash": "68eb3f5252462f43d0416fa77eba074a",
+    "semantic_hash": "68eb3f5252462f43d0416fa77eba074a"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/pt.js": {
+    "mtime": 1793014031.74548,
+    "seen": 1793643216.2264018,
+    "ast_hash": "1fad42b6e5eeec6d3eb88d5a6458fbe5",
+    "semantic_hash": "1fad42b6e5eeec6d3eb88d5a6458fbe5"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/ro.js": {
+    "mtime": 1793014031.750391,
+    "seen": 1793643216.227839,
+    "ast_hash": "086b564db1fcbd42272b6b7084f77b4f",
+    "semantic_hash": "086b564db1fcbd42272b6b7084f77b4f"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/ru.js": {
+    "mtime": 1793014031.7560377,
+    "seen": 1793643216.2290738,
+    "ast_hash": "d32023858d046fb87c568a69065b30b8",
+    "semantic_hash": "d32023858d046fb87c568a69065b30b8"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/sk.js": {
+    "mtime": 1793014031.7580462,
+    "seen": 1793643216.2297165,
+    "ast_hash": "52694b5411f46e283d30c640b5a7ee60",
+    "semantic_hash": "52694b5411f46e283d30c640b5a7ee60"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/sl.js": {
+    "mtime": 1793014031.771557,
+    "seen": 1793643216.2319212,
+    "ast_hash": "8ef1f853317e38b844e94144b7a51ed4",
+    "semantic_hash": "8ef1f853317e38b844e94144b7a51ed4"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/sq.js": {
+    "mtime": 1793014031.7765756,
+    "seen": 1793643216.232594,
+    "ast_hash": "59703b8bbe5642c0c638b69aa474efcd",
+    "semantic_hash": "59703b8bbe5642c0c638b69aa474efcd"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/sr-Cyrl.js": {
+    "mtime": 1793014031.7805882,
+    "seen": 1793643216.2333293,
+    "ast_hash": "5102c929b784c87ad62053b044526d2f",
+    "semantic_hash": "5102c929b784c87ad62053b044526d2f"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/sr.js": {
+    "mtime": 1793014031.7836087,
+    "seen": 1793643216.2351377,
+    "ast_hash": "f16300898acb05e25c9353d1d215dae5",
+    "semantic_hash": "f16300898acb05e25c9353d1d215dae5"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/sv.js": {
+    "mtime": 1793014031.7886715,
+    "seen": 1793643216.2360828,
+    "ast_hash": "3faeff791d680d2d0dd01724c3cb60a2",
+    "semantic_hash": "3faeff791d680d2d0dd01724c3cb60a2"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/th.js": {
+    "mtime": 1793014031.796717,
+    "seen": 1793643216.2368507,
+    "ast_hash": "44c77cd647edf2b6d6c1af9c5d2dd566",
+    "semantic_hash": "44c77cd647edf2b6d6c1af9c5d2dd566"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/tk.js": {
+    "mtime": 1793014031.802443,
+    "seen": 1793643216.2374825,
+    "ast_hash": "3cc937544b8cc25dae0d2bf2ed54823f",
+    "semantic_hash": "3cc937544b8cc25dae0d2bf2ed54823f"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/tr.js": {
+    "mtime": 1793014031.8069594,
+    "seen": 1793643216.238098,
+    "ast_hash": "1dca8ca775f2096176c94e4e646f674a",
+    "semantic_hash": "1dca8ca775f2096176c94e4e646f674a"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/uk.js": {
+    "mtime": 1793014031.8133712,
+    "seen": 1793643216.2401967,
+    "ast_hash": "85ebeaf28923b509e79f9f1ca5ad782f",
+    "semantic_hash": "85ebeaf28923b509e79f9f1ca5ad782f"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/vi.js": {
+    "mtime": 1793014031.819065,
+    "seen": 1793643216.243089,
+    "ast_hash": "cca9e768f3e229b432ea5a635ddbb48e",
+    "semantic_hash": "cca9e768f3e229b432ea5a635ddbb48e"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/zh-CN.js": {
+    "mtime": 1793014031.825104,
+    "seen": 1793643216.2442145,
+    "ast_hash": "d90daee0e141dfbb12874a56489140ca",
+    "semantic_hash": "d90daee0e141dfbb12874a56489140ca"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/i18n/zh-TW.js": {
+    "mtime": 1793014031.8311229,
+    "seen": 1793643216.2454135,
+    "ast_hash": "458105e1f5f2800da3fce4c83292c546",
+    "semantic_hash": "458105e1f5f2800da3fce4c83292c546"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/select2.full.js": {
+    "mtime": 1793014031.8416135,
+    "seen": 1793643216.246439,
+    "ast_hash": "d6ee614f69ff94243e6311f2da3ded56",
+    "semantic_hash": "d6ee614f69ff94243e6311f2da3ded56"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/select2/select2.full.min.js": {
+    "mtime": 1793014031.8496542,
+    "seen": 1793643216.2472103,
+    "ast_hash": "c98e452180e29cc09fed81218358b845",
+    "semantic_hash": "c98e452180e29cc09fed81218358b845"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/xregexp/xregexp.js": {
+    "mtime": 1793014031.86612,
+    "seen": 1793643216.247851,
+    "ast_hash": "a157dc7ac4f434a58ec45cd0bf4f5ead",
+    "semantic_hash": "a157dc7ac4f434a58ec45cd0bf4f5ead"
+  },
+  "House of Ravana/backend/staticfiles/admin/js/vendor/xregexp/xregexp.min.js": {
+    "mtime": 1793014031.8766105,
+    "seen": 1793643216.2532625,
+    "ast_hash": "71bed35197fcaf0e783308794d0321cc",
+    "semantic_hash": "71bed35197fcaf0e783308794d0321cc"
+  },
+  "House of Ravana/backend/test_cassie_live.py": {
+    "mtime": 1793014032.0752385,
+    "seen": 1793643216.2539678,
+    "ast_hash": "eeba235c4c98c67c0984bd46b4beba8d",
+    "semantic_hash": "eeba235c4c98c67c0984bd46b4beba8d"
+  },
+  "House of Ravana/backend/test_deployment.py": {
+    "mtime": 1793014032.0782561,
+    "seen": 1793643216.2564583,
+    "ast_hash": "7330116457b211c23ebad224c9f55f77",
+    "semantic_hash": "7330116457b211c23ebad224c9f55f77"
+  },
+  "House of Ravana/frontend/backup_unused/BackgroundStars.tsx": {
+    "mtime": 1793014032.2397976,
+    "seen": 1793643216.2571876,
+    "ast_hash": "1f3761e2a9cc4522bb009cb8727df7f3",
+    "semantic_hash": "1f3761e2a9cc4522bb009cb8727df7f3"
+  },
+  "House of Ravana/frontend/backup_unused/GlassHero.tsx": {
+    "mtime": 1793014032.2438068,
+    "seen": 1793643216.2577827,
+    "ast_hash": "a0ef1a44377cc0234e49fe49dbc3d01b",
+    "semantic_hash": "a0ef1a44377cc0234e49fe49dbc3d01b"
+  },
+  "House of Ravana/frontend/components.json": {
+    "mtime": 1793014032.2556064,
+    "seen": 1793643216.2588587,
+    "ast_hash": "237367fea9ecc053a2edc802502d67ae",
+    "semantic_hash": "237367fea9ecc053a2edc802502d67ae"
+  },
+  "House of Ravana/frontend/eslint.config.js": {
+    "mtime": 1793014032.2572746,
+    "seen": 1793643216.264651,
+    "ast_hash": "2e2b3cd2d5a1354dbaf312ab0ebaa17e",
+    "semantic_hash": "2e2b3cd2d5a1354dbaf312ab0ebaa17e"
+  },
+  "House of Ravana/frontend/eslint_components.json": {
+    "mtime": 1793014032.2617066,
+    "seen": 1793643216.2654195,
+    "ast_hash": "42627c5a54da3136dcdd82d2c58a6ef5",
+    "semantic_hash": "42627c5a54da3136dcdd82d2c58a6ef5",
+    "ast_empty": true
+  },
+  "House of Ravana/frontend/index-Bi3goWt8.js": {
+    "mtime": 1793014032.302175,
+    "seen": 1793643216.2654338,
+    "ast_hash": "7c3591357fbaf28b6c299d790a0122bc",
+    "semantic_hash": "7c3591357fbaf28b6c299d790a0122bc"
+  },
+  "House of Ravana/frontend/package.json": {
+    "mtime": 1793014032.3162339,
+    "seen": 1793643216.2661443,
+    "ast_hash": "afcbfbf734100990f23842070c8f1a97",
+    "semantic_hash": "afcbfbf734100990f23842070c8f1a97"
+  },
+  "House of Ravana/frontend/postcss.config.js": {
+    "mtime": 1793014032.318777,
+    "seen": 1793643216.2683237,
+    "ast_hash": "0fcd31806cbd6e35ee41fa451bf52f89",
+    "semantic_hash": "0fcd31806cbd6e35ee41fa451bf52f89"
+  },
+  "House of Ravana/frontend/public/tron-cyberpunk/script.js": {
+    "mtime": 1793014032.3907177,
+    "seen": 1793643216.269081,
+    "ast_hash": "c5c1a2ecc87ad04287c75fc84cdbb427",
+    "semantic_hash": "c5c1a2ecc87ad04287c75fc84cdbb427"
+  },
+  "House of Ravana/frontend/real-password-reset-test.mjs": {
+    "mtime": 1793014032.400359,
+    "seen": 1793643216.271015,
+    "ast_hash": "affdf13b728e0bdb36f5c5c3ea92ea27",
+    "semantic_hash": "affdf13b728e0bdb36f5c5c3ea92ea27"
+  },
+  "House of Ravana/frontend/setup.sh": {
+    "mtime": 1793014032.4035568,
+    "seen": 1793643216.2715821,
+    "ast_hash": "16312256db1cccaf9cf48850f27c6b58",
+    "semantic_hash": "16312256db1cccaf9cf48850f27c6b58"
+  },
+  "House of Ravana/frontend/skills-lock.json": {
+    "mtime": 1793014032.4069953,
+    "seen": 1793643216.2733598,
+    "ast_hash": "8f8a5a77d5dd360e9d87fccbca8d2532",
+    "semantic_hash": "8f8a5a77d5dd360e9d87fccbca8d2532",
+    "ast_empty": true
+  },
+  "House of Ravana/frontend/src/App.tsx": {
+    "mtime": 1793015896.7724333,
+    "seen": 1793643216.2733734,
+    "ast_hash": "efe7d9c4a9c4d23639a528b736dbbca1",
+    "semantic_hash": "efe7d9c4a9c4d23639a528b736dbbca1"
+  },
+  "House of Ravana/frontend/src/components/AdaptiveContent.tsx": {
+    "mtime": 1793086509.7021806,
+    "seen": 1793643216.2740877,
+    "ast_hash": "c48b4ee773fc9a1b349eb6e1fdc8e353",
+    "semantic_hash": "c48b4ee773fc9a1b349eb6e1fdc8e353"
+  },
+  "House of Ravana/frontend/src/components/AnimatedGIF.tsx": {
+    "mtime": 1793031080.1099074,
+    "seen": 1793643216.2747214,
+    "ast_hash": "ccf5bc899887442882e7c8d9c9973f3a",
+    "semantic_hash": "ccf5bc899887442882e7c8d9c9973f3a"
+  },
+  "House of Ravana/frontend/src/components/BackgroundElements.tsx": {
+    "mtime": 1793015736.7414472,
+    "seen": 1793643216.279697,
+    "ast_hash": "ee777c84412ae6004307749e5f73f450",
+    "semantic_hash": "ee777c84412ae6004307749e5f73f450"
+  },
+  "House of Ravana/frontend/src/components/CassieBubble.tsx": {
+    "mtime": 1793086510.3282132,
+    "seen": 1793643216.2805965,
+    "ast_hash": "2d97e41329507cd59d0bc64d30e4389b",
+    "semantic_hash": "2d97e41329507cd59d0bc64d30e4389b"
+  },
+  "House of Ravana/frontend/src/components/CassieDigitalGuide.tsx": {
+    "mtime": 1793031367.3355355,
+    "seen": 1793643216.2811985,
+    "ast_hash": "4b8d453f90fa7f7565071a7349862553",
+    "semantic_hash": "4b8d453f90fa7f7565071a7349862553"
+  },
+  "House of Ravana/frontend/src/components/CassieMemoryCelebration.tsx": {
+    "mtime": 1793016588.032096,
+    "seen": 1793643216.281775,
+    "ast_hash": "cdf12ac4be9a01e116469799bdba9243",
+    "semantic_hash": "cdf12ac4be9a01e116469799bdba9243"
+  },
+  "House of Ravana/frontend/src/components/DashboardLayout.tsx": {
+    "mtime": 1793015758.6875806,
+    "seen": 1793643216.2848153,
+    "ast_hash": "25c2690eb501a9ee4c58b8c6d49ff91a",
+    "semantic_hash": "25c2690eb501a9ee4c58b8c6d49ff91a"
+  },
+  "House of Ravana/frontend/src/components/ErrorBoundary.tsx": {
+    "mtime": 1793016588.0439873,
+    "seen": 1793643216.2854555,
+    "ast_hash": "2807a05fb9043e21bfca7daab86d165a",
+    "semantic_hash": "2807a05fb9043e21bfca7daab86d165a"
+  },
+  "House of Ravana/frontend/src/components/FloatingOrbs.tsx": {
+    "mtime": 1793015887.7145593,
+    "seen": 1793643216.286003,
+    "ast_hash": "ef19cdf404fa83d0c08840b727b9cf02",
+    "semantic_hash": "ef19cdf404fa83d0c08840b727b9cf02"
+  },
+  "House of Ravana/frontend/src/components/GhostMode.tsx": {
+    "mtime": 1793016284.6473598,
+    "seen": 1793643216.287241,
+    "ast_hash": "208fd1e244b995f5a34e6275c9b5dff5",
+    "semantic_hash": "208fd1e244b995f5a34e6275c9b5dff5"
+  },
+  "House of Ravana/frontend/src/components/GlassButton.tsx": {
+    "mtime": 1793015736.747445,
+    "seen": 1793643216.2878003,
+    "ast_hash": "c0c7254e48ba82b6a9a3ecc70f037e96",
+    "semantic_hash": "c0c7254e48ba82b6a9a3ecc70f037e96"
+  },
+  "House of Ravana/frontend/src/components/GlassCard.tsx": {
+    "mtime": 1793015736.73944,
+    "seen": 1793643216.2883155,
+    "ast_hash": "a5ccadeabf983b77334e95d195ad2673",
+    "semantic_hash": "a5ccadeabf983b77334e95d195ad2673"
+  },
+  "House of Ravana/frontend/src/components/GlassInput.tsx": {
+    "mtime": 1793015736.7414472,
+    "seen": 1793643216.2925014,
+    "ast_hash": "e7bf9bb1114e41a8fb27a829bca52883",
+    "semantic_hash": "e7bf9bb1114e41a8fb27a829bca52883"
+  },
+  "House of Ravana/frontend/src/components/HappinessEngine.tsx": {
+    "mtime": 1793086510.9517658,
+    "seen": 1793643216.2933416,
+    "ast_hash": "a5cfeb4b490dc5eb147c6c3738b734fa",
+    "semantic_hash": "a5cfeb4b490dc5eb147c6c3738b734fa"
+  },
+  "House of Ravana/frontend/src/components/ImpactDashboard.tsx": {
+    "mtime": 1793016588.0691273,
+    "seen": 1793643216.2940183,
+    "ast_hash": "d1a34aaa56c9c5c8ff6ecc7e578dac90",
+    "semantic_hash": "d1a34aaa56c9c5c8ff6ecc7e578dac90"
+  },
+  "House of Ravana/frontend/src/components/LegacyBook.tsx": {
+    "mtime": 1793016588.0791216,
+    "seen": 1793643216.300162,
+    "ast_hash": "8d7172bfecc0ea6199ca2ce82d649a31",
+    "semantic_hash": "8d7172bfecc0ea6199ca2ce82d649a31"
+  },
+  "House of Ravana/frontend/src/components/LivingKingdom.tsx": {
+    "mtime": 1793086511.3030474,
+    "seen": 1793643216.3007839,
+    "ast_hash": "fb9320c176a61ac86ab2c45118d26bfe",
+    "semantic_hash": "fb9320c176a61ac86ab2c45118d26bfe"
+  },
+  "House of Ravana/frontend/src/components/LivingRelationships.tsx": {
+    "mtime": 1793085377.5417287,
+    "seen": 1793643216.301371,
+    "ast_hash": "914b59df790e5536d8ed69eee8bb23d3",
+    "semantic_hash": "914b59df790e5536d8ed69eee8bb23d3"
+  },
+  "House of Ravana/frontend/src/components/MemoryTimeline.tsx": {
+    "mtime": 1793016588.0924177,
+    "seen": 1793643216.30197,
+    "ast_hash": "26cc291c5829a6554e350b6da5fb154e",
+    "semantic_hash": "26cc291c5829a6554e350b6da5fb154e"
+  },
+  "House of Ravana/frontend/src/components/MotionWrapper.tsx": {
+    "mtime": 1793016179.88502,
+    "seen": 1793643216.3033323,
+    "ast_hash": "ccbcb2b86816883f8baa22d5fd972180",
+    "semantic_hash": "ccbcb2b86816883f8baa22d5fd972180"
+  },
+  "House of Ravana/frontend/src/components/OnboardingFlow.tsx": {
+    "mtime": 1793031530.4436214,
+    "seen": 1793643216.3039858,
+    "ast_hash": "f95b9b992b797b1b5463887d0ea039e7",
+    "semantic_hash": "f95b9b992b797b1b5463887d0ea039e7"
+  },
+  "House of Ravana/frontend/src/components/OnboardingJourney.tsx": {
+    "mtime": 1793016284.6954195,
+    "seen": 1793643216.308479,
+    "ast_hash": "4c3bbee2530d387ae808742ddaa18e3d",
+    "semantic_hash": "4c3bbee2530d387ae808742ddaa18e3d"
+  },
+  "House of Ravana/frontend/src/components/PersonalizedSanctuary.tsx": {
+    "mtime": 1793084892.0407495,
+    "seen": 1793643216.3132274,
+    "ast_hash": "ff493b8d614356ae8855af7b5eeb24c8",
+    "semantic_hash": "ff493b8d614356ae8855af7b5eeb24c8"
+  },
+  "House of Ravana/frontend/src/components/ProtectedRoute.tsx": {
+    "mtime": 1793014032.500751,
+    "seen": 1793643216.3142235,
+    "ast_hash": "5f71f7d870b6574a95c3fd5231c32953",
+    "semantic_hash": "5f71f7d870b6574a95c3fd5231c32953"
+  },
+  "House of Ravana/frontend/src/components/QuestDiscoverySystem.tsx": {
+    "mtime": 1793086511.6335454,
+    "seen": 1793643216.3157587,
+    "ast_hash": "3060899b1f74610fb8250ef8927e5f0c",
+    "semantic_hash": "3060899b1f74610fb8250ef8927e5f0c"
+  },
+  "House of Ravana/frontend/src/components/QuestEngine.tsx": {
+    "mtime": 1793031530.4553785,
+    "seen": 1793643216.318674,
+    "ast_hash": "95fda212cc14c88fd21436e603a281f9",
+    "semantic_hash": "95fda212cc14c88fd21436e603a281f9"
+  },
+  "House of Ravana/frontend/src/components/ReportModal.tsx": {
+    "mtime": 1793016284.7270257,
+    "seen": 1793643216.319347,
+    "ast_hash": "5520092d6e3e59f4dba0f45bbfccb0cd",
+    "semantic_hash": "5520092d6e3e59f4dba0f45bbfccb0cd"
+  },
+  "House of Ravana/frontend/src/components/RouteMetadata.tsx": {
+    "mtime": 1793014032.5107412,
+    "seen": 1793643216.3199816,
+    "ast_hash": "702ec634770edc49fbf44cb05c928fd0",
+    "semantic_hash": "702ec634770edc49fbf44cb05c928fd0"
+  },
+  "House of Ravana/frontend/src/components/ui/sonner.tsx": {
+    "mtime": 1793015896.95805,
+    "seen": 1793643216.3206406,
+    "ast_hash": "bc20a204ae37fb6b9608391a028dc809",
+    "semantic_hash": "bc20a204ae37fb6b9608391a028dc809"
+  },
+  "House of Ravana/frontend/src/components/ui/toast.tsx": {
+    "mtime": 1793015896.9634304,
+    "seen": 1793643216.3212306,
+    "ast_hash": "e3e07e2ae04e7bcc6ba2854e5e88f0bc",
+    "semantic_hash": "e3e07e2ae04e7bcc6ba2854e5e88f0bc"
+  },
+  "House of Ravana/frontend/src/components/ui/toaster.tsx": {
+    "mtime": 1793014032.5188513,
+    "seen": 1793643216.3218074,
+    "ast_hash": "d7431f4afff9b163957953035cba6b74",
+    "semantic_hash": "d7431f4afff9b163957953035cba6b74"
+  },
+  "House of Ravana/frontend/src/components/ui/tooltip.tsx": {
+    "mtime": 1793015896.9732633,
+    "seen": 1793643216.3224044,
+    "ast_hash": "f0d489f31f1f99ba86ceea5e770e7f9b",
+    "semantic_hash": "f0d489f31f1f99ba86ceea5e770e7f9b"
+  },
+  "House of Ravana/frontend/src/contexts/AuthContext.tsx": {
+    "mtime": 1793016588.1357267,
+    "seen": 1793643216.322972,
+    "ast_hash": "28f76237e16902287a6d75bbed3fc340",
+    "semantic_hash": "28f76237e16902287a6d75bbed3fc340"
+  },
+  "House of Ravana/frontend/src/contexts/GuildContext.tsx": {
+    "mtime": 1793014032.5240083,
+    "seen": 1793643216.3235302,
+    "ast_hash": "02ae279a019a29995ca93a7a66b6c03a",
+    "semantic_hash": "02ae279a019a29995ca93a7a66b6c03a"
+  },
+  "House of Ravana/frontend/src/contexts/HappinessContext.tsx": {
+    "mtime": 1793014032.5306752,
+    "seen": 1793643216.3240783,
+    "ast_hash": "38a9e42b65967f1bfc62c6b718235800",
+    "semantic_hash": "38a9e42b65967f1bfc62c6b718235800"
+  },
+  "House of Ravana/frontend/src/contexts/LanguageContext.tsx": {
+    "mtime": 1793014032.533452,
+    "seen": 1793643216.3247073,
+    "ast_hash": "896f7425d9562b4e9987c2033db5281d",
+    "semantic_hash": "896f7425d9562b4e9987c2033db5281d"
+  },
+  "House of Ravana/frontend/src/contexts/ThemeContext.tsx": {
+    "mtime": 1793030824.8223474,
+    "seen": 1793643216.330058,
+    "ast_hash": "8dadba8e6b2fd964d3834c85a289232b",
+    "semantic_hash": "8dadba8e6b2fd964d3834c85a289232b"
+  },
+  "House of Ravana/frontend/src/games/MemoryMatch.tsx": {
+    "mtime": 1793086511.6369572,
+    "seen": 1793643216.3326201,
+    "ast_hash": "cecd73b33a749a695e3d37c498a7bcc8",
+    "semantic_hash": "cecd73b33a749a695e3d37c498a7bcc8"
+  },
+  "House of Ravana/frontend/src/games/SnakeGame.tsx": {
+    "mtime": 1793016588.156856,
+    "seen": 1793643216.334254,
+    "ast_hash": "a8d1b4bdac6460759091f3084bd1c14c",
+    "semantic_hash": "a8d1b4bdac6460759091f3084bd1c14c"
+  },
+  "House of Ravana/frontend/src/games/TriviaGame.tsx": {
+    "mtime": 1793016502.386717,
+    "seen": 1793643216.334892,
+    "ast_hash": "53cb3f316e8475be3165348cc86ce698",
+    "semantic_hash": "53cb3f316e8475be3165348cc86ce698"
+  },
+  "House of Ravana/frontend/src/games/index.ts": {
+    "mtime": 1793014032.5450068,
+    "seen": 1793643216.3355591,
+    "ast_hash": "abaf8611a7e92682db5a0b9777ab7cc1",
+    "semantic_hash": "abaf8611a7e92682db5a0b9777ab7cc1"
+  },
+  "House of Ravana/frontend/src/hooks/index.ts": {
+    "mtime": 1793016502.395647,
+    "seen": 1793643216.3361015,
+    "ast_hash": "b8a84d9fbb647ef0de8458a757b085d0",
+    "semantic_hash": "b8a84d9fbb647ef0de8458a757b085d0"
+  },
+  "House of Ravana/frontend/src/hooks/use-toast.ts": {
+    "mtime": 1793014032.5519266,
+    "seen": 1793643216.3371065,
+    "ast_hash": "6a9a1ebb20f367050c3a11cffbea814a",
+    "semantic_hash": "6a9a1ebb20f367050c3a11cffbea814a"
+  },
+  "House of Ravana/frontend/src/hooks/use-username.ts": {
+    "mtime": 1793014032.5534353,
+    "seen": 1793643216.3376932,
+    "ast_hash": "dd952262a8bf48d8f5a7294f2001965b",
+    "semantic_hash": "dd952262a8bf48d8f5a7294f2001965b"
+  },
+  "House of Ravana/frontend/src/hooks/useLivingEngine.ts": {
+    "mtime": 1793014032.5534353,
+    "seen": 1793643216.3382416,
+    "ast_hash": "ec36ccc780abdedba9c2c3740e16b419",
+    "semantic_hash": "ec36ccc780abdedba9c2c3740e16b419"
+  },
+  "House of Ravana/frontend/src/i18n/en.ts": {
+    "mtime": 1793014032.5534353,
+    "seen": 1793643216.3388107,
+    "ast_hash": "817a9b2ce326fcbad3bedbf86ce778d9",
+    "semantic_hash": "817a9b2ce326fcbad3bedbf86ce778d9"
+  },
+  "House of Ravana/frontend/src/i18n/hi.ts": {
+    "mtime": 1793014032.5637083,
+    "seen": 1793643216.3400443,
+    "ast_hash": "834f60ceca404fbf537a2f02fd765fdb",
+    "semantic_hash": "834f60ceca404fbf537a2f02fd765fdb"
+  },
+  "House of Ravana/frontend/src/integrations/supabase/client.ts": {
+    "mtime": 1793014032.569974,
+    "seen": 1793643216.3406122,
+    "ast_hash": "c7824e96901ce615ea4a62a1396a8008",
+    "semantic_hash": "c7824e96901ce615ea4a62a1396a8008"
+  },
+  "House of Ravana/frontend/src/lib/apiAuth.ts": {
+    "mtime": 1793014032.575746,
+    "seen": 1793643216.3411489,
+    "ast_hash": "d342d49110069b314cd41949f39c0229",
+    "semantic_hash": "d342d49110069b314cd41949f39c0229"
+  },
+  "House of Ravana/frontend/src/lib/memoryApi.ts": {
+    "mtime": 1793014032.5777476,
+    "seen": 1793643216.3455293,
+    "ast_hash": "c0798e37a0074dbde1906d8677afb0a5",
+    "semantic_hash": "c0798e37a0074dbde1906d8677afb0a5"
+  },
+  "House of Ravana/frontend/src/lib/username.test.ts": {
+    "mtime": 1793014032.579747,
+    "seen": 1793643216.3461528,
+    "ast_hash": "75ed81cb934c1a939cc780d3e5ff3bbe",
+    "semantic_hash": "75ed81cb934c1a939cc780d3e5ff3bbe"
+  },
+  "House of Ravana/frontend/src/lib/username.ts": {
+    "mtime": 1793014032.581746,
+    "seen": 1793643216.3467393,
+    "ast_hash": "5f7efcd116807ab68f5ec18c643ea79c",
+    "semantic_hash": "5f7efcd116807ab68f5ec18c643ea79c"
+  },
+  "House of Ravana/frontend/src/lib/utils.ts": {
+    "mtime": 1793014032.5832357,
+    "seen": 1793643216.3481445,
+    "ast_hash": "5d6cfd4dfd6a0089ae6969ca81af3188",
+    "semantic_hash": "5d6cfd4dfd6a0089ae6969ca81af3188"
+  },
+  "House of Ravana/frontend/src/main.tsx": {
+    "mtime": 1793014032.5876517,
+    "seen": 1793643216.3488984,
+    "ast_hash": "1ef438770e96343cc8a80dcfb7c615a3",
+    "semantic_hash": "1ef438770e96343cc8a80dcfb7c615a3"
+  },
+  "House of Ravana/frontend/src/pages/AccessibilitySettings.tsx": {
+    "mtime": 1793015897.0532374,
+    "seen": 1793643216.349572,
+    "ast_hash": "37cb6eb7fe59cc61370e2557b2fcad6a",
+    "semantic_hash": "37cb6eb7fe59cc61370e2557b2fcad6a"
+  },
+  "House of Ravana/frontend/src/pages/Admin.tsx": {
+    "mtime": 1793086511.6409652,
+    "seen": 1793643216.350737,
+    "ast_hash": "43e55bdd7310da91a235ab2eeeae17b9",
+    "semantic_hash": "43e55bdd7310da91a235ab2eeeae17b9"
+  },
+  "House of Ravana/frontend/src/pages/AdminLogin.tsx": {
+    "mtime": 1793643018.379117,
+    "seen": 1793643216.3514318,
+    "ast_hash": "7a5e670c7c01c7038dccda3c046fed35",
+    "semantic_hash": "7a5e670c7c01c7038dccda3c046fed35"
+  },
+  "House of Ravana/frontend/src/pages/CassieGuide.tsx": {
+    "mtime": 1793016284.818561,
+    "seen": 1793643216.3520236,
+    "ast_hash": "fa2d0276991b0f7e923cbfc8ecbd76c5",
+    "semantic_hash": "fa2d0276991b0f7e923cbfc8ecbd76c5"
+  },
+  "House of Ravana/frontend/src/pages/CassiePage.tsx": {
+    "mtime": 1793015897.0945828,
+    "seen": 1793643216.3532982,
+    "ast_hash": "bcf947d1661b7dc554bef15563f3f92e",
+    "semantic_hash": "bcf947d1661b7dc554bef15563f3f92e"
+  },
+  "House of Ravana/frontend/src/pages/CommunityCouncil.tsx": {
+    "mtime": 1793015897.1012383,
+    "seen": 1793643216.354204,
+    "ast_hash": "16dfda6d2bf57f1da01b186c2e0a7337",
+    "semantic_hash": "16dfda6d2bf57f1da01b186c2e0a7337"
+  },
+  "House of Ravana/frontend/src/pages/ContributionEconomy.tsx": {
+    "mtime": 1793015897.1049924,
+    "seen": 1793643216.354773,
+    "ast_hash": "ea6b9316338cff201ae27ac2c05e1ab0",
+    "semantic_hash": "ea6b9316338cff201ae27ac2c05e1ab0"
+  },
+  "House of Ravana/frontend/src/pages/CouncilMessages.tsx": {
+    "mtime": 1793016284.83313,
+    "seen": 1793643216.355302,
+    "ast_hash": "db6d4676c050119a327fcd2c27ef43ec",
+    "semantic_hash": "db6d4676c050119a327fcd2c27ef43ec"
+  },
+  "House of Ravana/frontend/src/pages/Creations.tsx": {
+    "mtime": 1793016284.8403194,
+    "seen": 1793643216.3558168,
+    "ast_hash": "58f78373854ec133c87a9dd22ee84caf",
+    "semantic_hash": "58f78373854ec133c87a9dd22ee84caf"
+  },
+  "House of Ravana/frontend/src/pages/Dashboard.tsx": {
+    "mtime": 1793031530.526457,
+    "seen": 1793643216.356398,
+    "ast_hash": "756365214b68a0e7d6d266f14d971e69",
+    "semantic_hash": "756365214b68a0e7d6d266f14d971e69"
+  },
+  "House of Ravana/frontend/src/pages/Explore.tsx": {
+    "mtime": 1793086511.902067,
+    "seen": 1793643216.3570323,
+    "ast_hash": "f87581b6f771b3050e260f857d95c5a8",
+    "semantic_hash": "f87581b6f771b3050e260f857d95c5a8"
+  },
+  "House of Ravana/frontend/src/pages/FollowersPage.tsx": {
+    "mtime": 1793015897.147246,
+    "seen": 1793643216.357737,
+    "ast_hash": "e4164d22ac0f6c2ed0d6ad9ca9be1753",
+    "semantic_hash": "e4164d22ac0f6c2ed0d6ad9ca9be1753"
+  },
+  "House of Ravana/frontend/src/pages/ForgotPassword.tsx": {
+    "mtime": 1793086511.9048376,
+    "seen": 1793643216.3593588,
+    "ast_hash": "bfa618b0f2abd4287fad60c2d938c105",
+    "semantic_hash": "bfa618b0f2abd4287fad60c2d938c105"
+  },
+  "House of Ravana/frontend/src/pages/FriendRequests.tsx": {
+    "mtime": 1793014032.7006433,
+    "seen": 1793643216.3605523,
+    "ast_hash": "d9148b347e640e4d4dc795e9e29c6736",
+    "semantic_hash": "d9148b347e640e4d4dc795e9e29c6736"
+  },
+  "House of Ravana/frontend/src/pages/GamesPage.tsx": {
+    "mtime": 1793084697.7768903,
+    "seen": 1793643216.361495,
+    "ast_hash": "c8a4709dfe97ae0235d952f0194c1741",
+    "semantic_hash": "c8a4709dfe97ae0235d952f0194c1741"
+  },
+  "House of Ravana/frontend/src/pages/Home.tsx": {
+    "mtime": 1793086512.3333044,
+    "seen": 1793643216.362105,
+    "ast_hash": "dadceff8ada67fd4425c474538f63c1b",
+    "semantic_hash": "dadceff8ada67fd4425c474538f63c1b"
+  },
+  "House of Ravana/frontend/src/pages/Impact.tsx": {
+    "mtime": 1793016284.9051743,
+    "seen": 1793643216.3627422,
+    "ast_hash": "21c52d56eba6883bb07110513f8e866f",
+    "semantic_hash": "21c52d56eba6883bb07110513f8e866f"
+  },
+  "House of Ravana/frontend/src/pages/Index.tsx": {
+    "mtime": 1793084735.3719776,
+    "seen": 1793643216.3633604,
+    "ast_hash": "a4d6f9a2c4db8b17f6d2e2bcc6bf6dc6",
+    "semantic_hash": "a4d6f9a2c4db8b17f6d2e2bcc6bf6dc6"
+  },
+  "House of Ravana/frontend/src/pages/Journey.tsx": {
+    "mtime": 1793084354.483095,
+    "seen": 1793643216.3639998,
+    "ast_hash": "70b2f2a83cd70a3928683e6f8f740992",
+    "semantic_hash": "70b2f2a83cd70a3928683e6f8f740992"
+  },
+  "House of Ravana/frontend/src/pages/JourneyPage.tsx": {
+    "mtime": 1793086512.607205,
+    "seen": 1793643216.3645575,
+    "ast_hash": "6ae440749aefba5eb1ac00ab3e66733c",
+    "semantic_hash": "6ae440749aefba5eb1ac00ab3e66733c"
+  },
+  "House of Ravana/frontend/src/pages/Kingdom.tsx": {
+    "mtime": 1793014032.726774,
+    "seen": 1793643216.3657346,
+    "ast_hash": "844ceade3db307a40a2d4a47b70c3f8f",
+    "semantic_hash": "844ceade3db307a40a2d4a47b70c3f8f"
+  },
+  "House of Ravana/frontend/src/pages/KingdomConsole.tsx": {
+    "mtime": 1793030825.0388112,
+    "seen": 1793643216.3663511,
+    "ast_hash": "48b326297f9438b9cb56f89ccebf8a61",
+    "semantic_hash": "48b326297f9438b9cb56f89ccebf8a61"
+  },
+  "House of Ravana/frontend/src/pages/LivingHome.tsx": {
+    "mtime": 1793016284.972878,
+    "seen": 1793643216.366963,
+    "ast_hash": "c9bd29f021d3141f1baa46d79b907ce2",
+    "semantic_hash": "c9bd29f021d3141f1baa46d79b907ce2"
+  },
+  "House of Ravana/frontend/src/pages/LivingJourney.tsx": {
+    "mtime": 1793031530.5943046,
+    "seen": 1793643216.3679078,
+    "ast_hash": "b39a1c1932a9114239d386260ecb559d",
+    "semantic_hash": "b39a1c1932a9114239d386260ecb559d"
+  },
+  "House of Ravana/frontend/src/pages/Login.tsx": {
+    "mtime": 1793642986.5993576,
+    "seen": 1793643216.368519,
+    "ast_hash": "16fbac27e4472e0e69a546c522ae0541",
+    "semantic_hash": "16fbac27e4472e0e69a546c522ae0541"
+  },
+  "House of Ravana/frontend/src/pages/MessagesPage.tsx": {
+    "mtime": 1793086512.6157634,
+    "seen": 1793643216.3691194,
+    "ast_hash": "1c27887d8a8fa677a3a648d19f83c59d",
+    "semantic_hash": "1c27887d8a8fa677a3a648d19f83c59d"
+  },
+  "House of Ravana/frontend/src/pages/MusicPage.tsx": {
+    "mtime": 1793015897.3856115,
+    "seen": 1793643216.3697019,
+    "ast_hash": "16bdd0ecb8d0221af94c8fb394946a62",
+    "semantic_hash": "16bdd0ecb8d0221af94c8fb394946a62"
+  },
+  "House of Ravana/frontend/src/pages/NotFound.tsx": {
+    "mtime": 1793015897.3905146,
+    "seen": 1793643216.3702457,
+    "ast_hash": "2ebc2900e8b095f2132b2fc81feca8e4",
+    "semantic_hash": "2ebc2900e8b095f2132b2fc81feca8e4"
+  },
+  "House of Ravana/frontend/src/pages/Notifications.tsx": {
+    "mtime": 1793014032.7613454,
+    "seen": 1793643216.3715508,
+    "ast_hash": "064232ff11f64beb58b8d1c6f9d10111",
+    "semantic_hash": "064232ff11f64beb58b8d1c6f9d10111"
+  },
+  "House of Ravana/frontend/src/pages/Pathfinding.tsx": {
+    "mtime": 1793015897.397846,
+    "seen": 1793643216.3722682,
+    "ast_hash": "a26db0583ded8a764bfecb744a1044a5",
+    "semantic_hash": "a26db0583ded8a764bfecb744a1044a5"
+  },
+  "House of Ravana/frontend/src/pages/Profile.tsx": {
+    "mtime": 1793031530.6330037,
+    "seen": 1793643216.372869,
+    "ast_hash": "128d668f52abc5428ec7201d70b76062",
+    "semantic_hash": "128d668f52abc5428ec7201d70b76062"
+  },
+  "House of Ravana/frontend/src/pages/ProfileSettings.tsx": {
+    "mtime": 1793015897.4195118,
+    "seen": 1793643216.3734033,
+    "ast_hash": "58b61718bc453d4db97bb1f6d894a95f",
+    "semantic_hash": "58b61718bc453d4db97bb1f6d894a95f"
+  },
+  "House of Ravana/frontend/src/pages/PublicInfoPage.tsx": {
+    "mtime": 1793016502.6319988,
+    "seen": 1793643216.3739338,
+    "ast_hash": "b9248e1c7d5cd1c9cbf4f7080d4172a7",
+    "semantic_hash": "b9248e1c7d5cd1c9cbf4f7080d4172a7"
+  },
+  "House of Ravana/frontend/src/pages/Quests.tsx": {
+    "mtime": 1793015897.4446852,
+    "seen": 1793643216.378532,
+    "ast_hash": "c08b16932009ce4d711df8d5d113ef8c",
+    "semantic_hash": "c08b16932009ce4d711df8d5d113ef8c"
+  },
+  "House of Ravana/frontend/src/pages/Relationships.tsx": {
+    "mtime": 1793015897.453936,
+    "seen": 1793643216.3798811,
+    "ast_hash": "9e007e95094c121548f72da759d17930",
+    "semantic_hash": "9e007e95094c121548f72da759d17930"
+  },
+  "House of Ravana/frontend/src/pages/ResetPassword.tsx": {
+    "mtime": 1793031299.4693284,
+    "seen": 1793643216.380917,
+    "ast_hash": "0753378254d74a104d9bf0d79ca2db87",
+    "semantic_hash": "0753378254d74a104d9bf0d79ca2db87"
+  },
+  "House of Ravana/frontend/src/pages/SanctuaryExperience.tsx": {
+    "mtime": 1793086512.9596136,
+    "seen": 1793643216.3819637,
+    "ast_hash": "ebca825304c5239106e413b4eaae2bb5",
+    "semantic_hash": "ebca825304c5239106e413b4eaae2bb5"
+  },
+  "House of Ravana/frontend/src/pages/SanctuaryHome.tsx": {
+    "mtime": 1793086512.9641762,
+    "seen": 1793643216.3826716,
+    "ast_hash": "ccbfbad075be42f09d7bf78aaaa429e9",
+    "semantic_hash": "ccbfbad075be42f09d7bf78aaaa429e9"
+  },
+  "House of Ravana/frontend/src/pages/SearchResults.tsx": {
+    "mtime": 1793014032.8062358,
+    "seen": 1793643216.3837404,
+    "ast_hash": "d4cfc834d3004fb46dea6a4092fc7daa",
+    "semantic_hash": "d4cfc834d3004fb46dea6a4092fc7daa"
+  },
+  "House of Ravana/frontend/src/pages/ThemeSelector.tsx": {
+    "mtime": 1793086513.4173422,
+    "seen": 1793643216.3844912,
+    "ast_hash": "223d831220affb01a728ed1a1b621924",
+    "semantic_hash": "223d831220affb01a728ed1a1b621924"
+  },
+  "House of Ravana/frontend/src/pages/TimeWellSpent.tsx": {
+    "mtime": 1793015897.520569,
+    "seen": 1793643216.3871508,
+    "ast_hash": "67294d646d93e65a34dc78f9333c3931",
+    "semantic_hash": "67294d646d93e65a34dc78f9333c3931"
+  },
+  "House of Ravana/frontend/src/pages/UserFlowPage.tsx": {
+    "mtime": 1793016588.4411957,
+    "seen": 1793643216.3878787,
+    "ast_hash": "964d4e01c019573ff597f3871f0766e4",
+    "semantic_hash": "964d4e01c019573ff597f3871f0766e4"
+  },
+  "House of Ravana/frontend/src/pages/UserProfile.tsx": {
+    "mtime": 1793031530.656062,
+    "seen": 1793643216.3886554,
+    "ast_hash": "54fbd285fa9839f5fe8b6c2153140c84",
+    "semantic_hash": "54fbd285fa9839f5fe8b6c2153140c84"
+  },
+  "House of Ravana/frontend/src/pages/guilds/GuildDetailPage.tsx": {
+    "mtime": 1793031164.328858,
+    "seen": 1793643216.391145,
+    "ast_hash": "4bf6a4b7c04db1ca5272eaddc2aa4fb9",
+    "semantic_hash": "4bf6a4b7c04db1ca5272eaddc2aa4fb9"
+  },
+  "House of Ravana/frontend/src/pages/guilds/GuildsPage.tsx": {
+    "mtime": 1793086513.4202933,
+    "seen": 1793643216.3934343,
+    "ast_hash": "e4d0f29aaefe6c0625f287f0cfdfd214",
+    "semantic_hash": "e4d0f29aaefe6c0625f287f0cfdfd214"
+  },
+  "House of Ravana/frontend/src/pages/kingdom/CassiesLibrary.tsx": {
+    "mtime": 1793031530.5655787,
+    "seen": 1793643216.3943372,
+    "ast_hash": "694bf88ea0ff3a2f9e46c8749fbb25c9",
+    "semantic_hash": "694bf88ea0ff3a2f9e46c8749fbb25c9"
+  },
+  "House of Ravana/frontend/src/pages/kingdom/CelebrationSquare.tsx": {
+    "mtime": 1793031530.5655787,
+    "seen": 1793643216.3971782,
+    "ast_hash": "5eb678d1ccda6bf5afce3a30c0071b2b",
+    "semantic_hash": "5eb678d1ccda6bf5afce3a30c0071b2b"
+  },
+  "House of Ravana/frontend/src/pages/kingdom/CreationForge.tsx": {
+    "mtime": 1793031530.5655787,
+    "seen": 1793643216.3981795,
+    "ast_hash": "b8d9486c1a133c2014ff2c24e1ab152e",
+    "semantic_hash": "b8d9486c1a133c2014ff2c24e1ab152e"
+  },
+  "House of Ravana/frontend/src/pages/kingdom/GreatHall.tsx": {
+    "mtime": 1793031367.7905395,
+    "seen": 1793643216.3988478,
+    "ast_hash": "c44ad0bdf340e6b8ff0a6982ff8828cc",
+    "semantic_hash": "c44ad0bdf340e6b8ff0a6982ff8828cc"
+  },
+  "House of Ravana/frontend/src/pages/kingdom/GuildDistrict.tsx": {
+    "mtime": 1793031367.7968504,
+    "seen": 1793643216.3999772,
+    "ast_hash": "0391dde98b326fc80301afa616a05bdc",
+    "semantic_hash": "0391dde98b326fc80301afa616a05bdc"
+  },
+  "House of Ravana/frontend/src/pages/kingdom/JourneyGarden.tsx": {
+    "mtime": 1793031367.8078518,
+    "seen": 1793643216.4006853,
+    "ast_hash": "cebc4c57761e99ea20f740900b2c585f",
+    "semantic_hash": "cebc4c57761e99ea20f740900b2c585f"
+  },
+  "House of Ravana/frontend/src/pages/kingdom/QuestGrounds.tsx": {
+    "mtime": 1793031530.5791137,
+    "seen": 1793643216.401448,
+    "ast_hash": "92c195c6a6f764699e07ada3f0001714",
+    "semantic_hash": "92c195c6a6f764699e07ada3f0001714"
+  },
+  "House of Ravana/frontend/src/pages/kingdom/SanctuaryGate.tsx": {
+    "mtime": 1793031530.5859535,
+    "seen": 1793643216.4020789,
+    "ast_hash": "5b3df62c8928907544d0e6fa79140297",
+    "semantic_hash": "5b3df62c8928907544d0e6fa79140297"
+  },
+  "House of Ravana/frontend/src/pages/locations/CassiesLibrary.tsx": {
+    "mtime": 1793086513.4226131,
+    "seen": 1793643216.4041495,
+    "ast_hash": "f90042f2a9214c340d85e59b2936e973",
+    "semantic_hash": "f90042f2a9214c340d85e59b2936e973"
+  },
+  "House of Ravana/frontend/src/pages/locations/CelebrationSquare.tsx": {
+    "mtime": 1793086513.4255104,
+    "seen": 1793643216.4049437,
+    "ast_hash": "a3732e94c57a358b0c4e3b42c81efeec",
+    "semantic_hash": "a3732e94c57a358b0c4e3b42c81efeec"
+  },
+  "House of Ravana/frontend/src/pages/locations/CreationForge.tsx": {
+    "mtime": 1793086513.7724738,
+    "seen": 1793643216.4055269,
+    "ast_hash": "67688038f85323aa990a8c0689287f51",
+    "semantic_hash": "67688038f85323aa990a8c0689287f51"
+  },
+  "House of Ravana/frontend/src/pages/locations/GreatHall.tsx": {
+    "mtime": 1793086513.774225,
+    "seen": 1793643216.406109,
+    "ast_hash": "eca869e01cdd26c1789cf0bc190b0d6f",
+    "semantic_hash": "eca869e01cdd26c1789cf0bc190b0d6f"
+  },
+  "House of Ravana/frontend/src/pages/locations/GuildDistrict.tsx": {
+    "mtime": 1793086513.7772286,
+    "seen": 1793643216.4066682,
+    "ast_hash": "3c6f1664b799c48c3eb38cd27ea92ad5",
+    "semantic_hash": "3c6f1664b799c48c3eb38cd27ea92ad5"
+  },
+  "House of Ravana/frontend/src/pages/locations/JourneyGarden.tsx": {
+    "mtime": 1793086513.780121,
+    "seen": 1793643216.409453,
+    "ast_hash": "a060529c4c2781f1767e91b36896f1a7",
+    "semantic_hash": "a060529c4c2781f1767e91b36896f1a7"
+  },
+  "House of Ravana/frontend/src/pages/locations/QuestGrounds.tsx": {
+    "mtime": 1793086513.7826385,
+    "seen": 1793643216.4106503,
+    "ast_hash": "0b01e1a44532939c559c89df3c1c4867",
+    "semantic_hash": "0b01e1a44532939c559c89df3c1c4867"
+  },
+  "House of Ravana/frontend/src/pages/locations/SanctuaryGate.tsx": {
+    "mtime": 1793086513.7849383,
+    "seen": 1793643216.4145784,
+    "ast_hash": "94311b4fe6a60a9c4ccf7011184ecd6a",
+    "semantic_hash": "94311b4fe6a60a9c4ccf7011184ecd6a"
+  },
+  "House of Ravana/frontend/src/services/cassieApi.ts": {
+    "mtime": 1793014032.895671,
+    "seen": 1793643216.4153523,
+    "ast_hash": "9eef405c6361ba2c105bfe4a94c19883",
+    "semantic_hash": "9eef405c6361ba2c105bfe4a94c19883"
+  },
+  "House of Ravana/frontend/src/services/kingdomApi.ts": {
+    "mtime": 1793014032.902634,
+    "seen": 1793643216.4159389,
+    "ast_hash": "13419c8a899d503e2028f9a95cf519de",
+    "semantic_hash": "13419c8a899d503e2028f9a95cf519de"
+  },
+  "House of Ravana/frontend/src/services/legacyApi.ts": {
+    "mtime": 1793014032.9069533,
+    "seen": 1793643216.4179578,
+    "ast_hash": "fe7ccde3119b4055bcf03a9c4dd5368b",
+    "semantic_hash": "fe7ccde3119b4055bcf03a9c4dd5368b"
+  },
+  "House of Ravana/frontend/src/services/livingEngine.ts": {
+    "mtime": 1793014032.9099865,
+    "seen": 1793643216.41865,
+    "ast_hash": "87f4f00c774498203793bc444d4bc1d4",
+    "semantic_hash": "87f4f00c774498203793bc444d4bc1d4"
+  },
+  "House of Ravana/frontend/src/services/onboardingApi.ts": {
+    "mtime": 1793085027.9193966,
+    "seen": 1793643216.4192154,
+    "ast_hash": "168748bd9e70dbe274089dc7856c5380",
+    "semantic_hash": "168748bd9e70dbe274089dc7856c5380"
+  },
+  "House of Ravana/frontend/src/services/wellbeingApi.ts": {
+    "mtime": 1793014032.9155295,
+    "seen": 1793643216.4197521,
+    "ast_hash": "d51514542126653f6910d766135998b3",
+    "semantic_hash": "d51514542126653f6910d766135998b3"
+  },
+  "House of Ravana/frontend/src/supabase.ts": {
+    "mtime": 1793014032.9192436,
+    "seen": 1793643216.4202886,
+    "ast_hash": "9ed318649985c5a92367570c435c0503",
+    "semantic_hash": "9ed318649985c5a92367570c435c0503"
+  },
+  "House of Ravana/frontend/src/test/App.test.tsx": {
+    "mtime": 1793087182.4805906,
+    "seen": 1793643216.4208565,
+    "ast_hash": "81a64911c1c476ea1a3e7b7c23a9fe36",
+    "semantic_hash": "81a64911c1c476ea1a3e7b7c23a9fe36"
+  },
+  "House of Ravana/frontend/src/test/onboardingApi.test.ts": {
+    "mtime": 1793085388.8828185,
+    "seen": 1793643216.422791,
+    "ast_hash": "dde800d327e10e5760c2c1c0796c9b1a",
+    "semantic_hash": "dde800d327e10e5760c2c1c0796c9b1a"
+  },
+  "House of Ravana/frontend/src/test/setup.ts": {
+    "mtime": 1793014032.927569,
+    "seen": 1793643216.4237301,
+    "ast_hash": "5b82fd5bc05babba603372b7955bf79f",
+    "semantic_hash": "5b82fd5bc05babba603372b7955bf79f"
+  },
+  "House of Ravana/frontend/src/test/useLike.test.tsx": {
+    "mtime": 1793014032.9301429,
+    "seen": 1793643216.4245272,
+    "ast_hash": "2e79fca7de39f71613901e6457b44044",
+    "semantic_hash": "2e79fca7de39f71613901e6457b44044"
+  },
+  "House of Ravana/frontend/src/types/guilds.ts": {
+    "mtime": 1793014032.9325664,
+    "seen": 1793643216.4272513,
+    "ast_hash": "1c2726cf8539112ab38c93e956b27c12",
+    "semantic_hash": "1c2726cf8539112ab38c93e956b27c12"
+  },
+  "House of Ravana/frontend/src/types/happiness.ts": {
+    "mtime": 1793084133.6869082,
+    "seen": 1793643216.4285345,
+    "ast_hash": "7b9bff9f86a8f42be2b8e2562d7c423b",
+    "semantic_hash": "7b9bff9f86a8f42be2b8e2562d7c423b"
+  },
+  "House of Ravana/frontend/src/types/index.ts": {
+    "mtime": 1793014032.9414787,
+    "seen": 1793643216.4292517,
+    "ast_hash": "504dc00cbaa22e2790b961ef0882e69c",
+    "semantic_hash": "504dc00cbaa22e2790b961ef0882e69c"
+  },
+  "House of Ravana/frontend/src/types/living-engine.ts": {
+    "mtime": 1793014032.9455593,
+    "seen": 1793643216.4298387,
+    "ast_hash": "c759455c48e2206cc6487fed2a2a43c0",
+    "semantic_hash": "c759455c48e2206cc6487fed2a2a43c0"
+  },
+  "House of Ravana/frontend/src/types/wellness.ts": {
+    "mtime": 1793014032.9502156,
+    "seen": 1793643216.430418,
+    "ast_hash": "a701d9691ea7acbe3dfa2e2ddd648dc0",
+    "semantic_hash": "a701d9691ea7acbe3dfa2e2ddd648dc0"
+  },
+  "House of Ravana/frontend/src/vite-env.d.ts": {
+    "mtime": 1793014032.9542172,
+    "seen": 1793643216.4310226,
+    "ast_hash": "dcfe660a3e6a55905ae64884aaec3c65",
+    "semantic_hash": "dcfe660a3e6a55905ae64884aaec3c65"
+  },
+  "House of Ravana/frontend/tailwind.config.ts": {
+    "mtime": 1793014032.9582202,
+    "seen": 1793643216.4316425,
+    "ast_hash": "470f8d57cf0b9ca3bf48822552606229",
+    "semantic_hash": "470f8d57cf0b9ca3bf48822552606229"
+  },
+  "House of Ravana/frontend/test-password-reset.mjs": {
+    "mtime": 1793014032.9622345,
+    "seen": 1793643216.4322658,
+    "ast_hash": "f429e9b1905bca3a2a48f6969cfe6655",
+    "semantic_hash": "f429e9b1905bca3a2a48f6969cfe6655"
+  },
+  "House of Ravana/frontend/tsconfig.app.json": {
+    "mtime": 1793014032.9782586,
+    "seen": 1793643216.4328969,
+    "ast_hash": "43f84039b0a2d3ecdc6926278286930a",
+    "semantic_hash": "43f84039b0a2d3ecdc6926278286930a"
+  },
+  "House of Ravana/frontend/tsconfig.json": {
+    "mtime": 1793014032.9823859,
+    "seen": 1793643216.4335132,
+    "ast_hash": "37674273ef87b104d77289713e69d2c6",
+    "semantic_hash": "37674273ef87b104d77289713e69d2c6"
+  },
+  "House of Ravana/frontend/tsconfig.node.json": {
+    "mtime": 1793014032.9848952,
+    "seen": 1793643216.4340997,
+    "ast_hash": "ad31939193edbaaf47df0e99825904b7",
+    "semantic_hash": "ad31939193edbaaf47df0e99825904b7"
+  },
+  "House of Ravana/frontend/vite.config.ts": {
+    "mtime": 1793014032.992272,
+    "seen": 1793643216.4347043,
+    "ast_hash": "a6c6a6859b96c73a067088b74d3baa2c",
+    "semantic_hash": "a6c6a6859b96c73a067088b74d3baa2c"
+  },
+  "House of Ravana/frontend/vitest.config.ts": {
+    "mtime": 1793014032.9937797,
+    "seen": 1793643216.4353044,
+    "ast_hash": "690ec3388e835a7c73d371b13ca016bd",
+    "semantic_hash": "690ec3388e835a7c73d371b13ca016bd"
+  },
+  "_api_check.py": {
+    "mtime": 1793014036.3073435,
+    "seen": 1793643216.435894,
+    "ast_hash": "0ec86a276cbd408a097db25afa88067a",
+    "semantic_hash": "0ec86a276cbd408a097db25afa88067a"
+  },
+  "_api_probe.py": {
+    "mtime": 1793014036.3104656,
+    "seen": 1793643216.4364982,
+    "ast_hash": "60e7c38678e97f5a1e81f536f42c9bbd",
+    "semantic_hash": "60e7c38678e97f5a1e81f536f42c9bbd"
+  },
+  "_auth_regression.ps1": {
+    "mtime": 1793014036.3162477,
+    "seen": 1793643216.437101,
+    "ast_hash": "faa7e8601707efaadfc7696ed18f1d3d",
+    "semantic_hash": "faa7e8601707efaadfc7696ed18f1d3d"
+  },
+  "_build_check.ps1": {
+    "mtime": 1793014036.3202195,
+    "seen": 1793643216.4378936,
+    "ast_hash": "463c5bcda96a694fbc14f109c02dd2d1",
+    "semantic_hash": "463c5bcda96a694fbc14f109c02dd2d1"
+  },
+  "_live_verify_posts_messaging.py": {
+    "mtime": 1793014036.3764467,
+    "seen": 1793643216.4384983,
+    "ast_hash": "003a673fb3450c746e5c08fb649cd014",
+    "semantic_hash": "003a673fb3450c746e5c08fb649cd014"
+  },
+  "_regression_full.ps1": {
+    "mtime": 1793014036.382182,
+    "seen": 1793643216.4390666,
+    "ast_hash": "67fe4189fed88d6262a3f92062b8e120",
+    "semantic_hash": "67fe4189fed88d6262a3f92062b8e120"
+  },
+  "_regression_test.ps1": {
+    "mtime": 1793014036.3871706,
+    "seen": 1793643216.4396284,
+    "ast_hash": "05b161d32d8ee77f07aaf24e61cce95c",
+    "semantic_hash": "05b161d32d8ee77f07aaf24e61cce95c"
+  },
+  "_run_checks.py": {
+    "mtime": 1793014036.3880923,
+    "seen": 1793643216.4401805,
+    "ast_hash": "543bb2cbff0cc1469bef5517ade19e2b",
+    "semantic_hash": "543bb2cbff0cc1469bef5517ade19e2b"
+  },
+  "cassie_tests.py": {
+    "mtime": 1793014036.4127693,
+    "seen": 1793643216.4407196,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "index-main.js": {
+    "mtime": 1793014036.4294977,
+    "seen": 1793643216.4440153,
+    "ast_hash": "7c3591357fbaf28b6c299d790a0122bc",
+    "semantic_hash": "7c3591357fbaf28b6c299d790a0122bc"
+  },
+  "package.json": {
+    "mtime": 1793014036.4512515,
+    "seen": 1793643216.445195,
+    "ast_hash": "b57efc0d2efb7adb0b5cd71b317af6a9",
+    "semantic_hash": "b57efc0d2efb7adb0b5cd71b317af6a9"
+  },
+  "production_tests.js": {
+    "mtime": 1793014036.458699,
+    "seen": 1793643216.4458492,
+    "ast_hash": "0b286fdb63313bc9fbed3384b9ba0016",
+    "semantic_hash": "0b286fdb63313bc9fbed3384b9ba0016"
+  },
+  "snake_tests.py": {
+    "mtime": 1793014036.4637206,
+    "seen": 1793643216.446419,
+    "ast_hash": "218a8e72442972fd50d3635a14c4c5ba",
+    "semantic_hash": "218a8e72442972fd50d3635a14c4c5ba"
+  }
+}

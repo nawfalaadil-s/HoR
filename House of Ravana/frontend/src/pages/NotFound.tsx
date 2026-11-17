@@ -7,7 +7,7 @@ export default function NotFound() {
     <div className="min-h-screen bg-background flex flex-col items-center justify-center text-center px-6">
       <div className="relative mb-6">
         <div className="text-[8rem] font-bold leading-none gradient-text select-none">404</div>
-        <div className="absolute inset-0 text-[8rem] font-bold leading-none text-primary/5 blur-xl select-none">404</div>
+        <div className="absolute inset-0 text-[8rem] font-bold leading-none text-primary/5  select-none">404</div>
       </div>
       <h1 className="text-2xl font-bold mb-2">Page not found</h1>
       <p className="text-muted-foreground mb-8 max-w-xs">This page doesn't exist or was moved. Let's get you back on track.</p>

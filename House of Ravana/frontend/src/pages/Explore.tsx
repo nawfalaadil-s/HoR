@@ -51,7 +51,7 @@ function OnlineDot({ userId }: { userId: string }) {
     <div className="absolute -bottom-0.5 -right-0.5">
       <div className="relative">
         <div className="w-3 h-3 rounded-full bg-green-500 border-2 border-cosmic-space" />
-        <div className="absolute inset-0 w-3 h-3 rounded-full bg-green-500 animate-ping opacity-75" />
+        <div className="absolute inset-0 w-3 h-3 rounded-full bg-green-500  opacity-75" />
       </div>
     </div>
   );
@@ -76,20 +76,20 @@ function TrendingHashtag({ tag, posts, trend, rank }: { tag: string; posts: stri
         </div>
         <div>
           <div className="flex items-center gap-2">
-            <Hash size={12} className={`transition-all duration-300 ${isHovered ? 'text-cosmic-gold rotate-12' : 'text-cosmic-text/30'}`} />
+            <Hash size={12} className={`transition-all duration-300 ${isHovered ? 'text-cosmic-gold rotate-12' : 'text-muted-foreground'}`} />
             <p className="font-orbitron text-sm font-semibold text-cosmic-text group-hover:text-cosmic-gold transition-colors">
               {tag}
             </p>
           </div>
-          <p className="text-cosmic-text/30 text-[10px] font-mono">{posts} creations</p>
+          <p className="text-muted-foreground text-[11px] font-sans tabular-nums">{posts} creations</p>
         </div>
       </div>
       <div className="flex items-center gap-2">
-        <span className={`text-[10px] font-mono transition-all duration-300 ${trend.startsWith('+') ? 'text-green-400' : 'text-cosmic-terracotta'}`}>
+        <span className={`text-[11px] font-sans tabular-nums transition-all duration-300 ${trend.startsWith('+') ? 'text-green-400' : 'text-cosmic-terracotta'}`}>
           {trend}
         </span>
         {trend.startsWith('+') && <Flame size={10} className="text-orange-400" />}
-        <ChevronRight size={12} className={`text-cosmic-text/20 transition-all duration-300 ${isHovered ? 'translate-x-1 opacity-100' : 'opacity-0'}`} />
+        <ChevronRight size={12} className={`text-muted-foreground transition-all duration-300 ${isHovered ? 'translate-x-1 opacity-100' : 'opacity-0'}`} />
       </div>
     </div>
   );
@@ -110,11 +110,11 @@ function UserCard({ profile, onClick }: { profile: Profile; onClick: () => void 
       onClick={onClick}
     >
       <div className="relative">
-        <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-cosmic-gold/30 transition-all duration-300 group-hover:border-cosmic-gold/60 group-hover:scale-105">
+        <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-border transition-all duration-300 group-hover:border-border ">
           {profile.avatar_url ? (
             <img src={profile.avatar_url} className="w-full h-full object-cover" alt="" />
           ) : (
-            <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-cosmic-terracotta/30 to-cosmic-gold/30">
+            <div className="w-full h-full flex items-center justify-center bg-cosmic-terracotta/30">
               <span className="font-orbitron text-lg font-bold text-cosmic-gold">
                 {profile.username?.[0]?.toUpperCase()}
               </span>
@@ -133,16 +133,16 @@ function UserCard({ profile, onClick }: { profile: Profile; onClick: () => void 
             <Verified size={12} className="text-cosmic-gold" />
           )}
         </div>
-        <p className="text-cosmic-text/40 text-[10px] font-mono">@{profile.username}</p>
+        <p className="text-muted-foreground text-[11px] font-sans tabular-nums">@{profile.username}</p>
         <div className="flex items-center gap-2 mt-1">
-          <span className="text-cosmic-text/30 text-[9px]">{profile.followers_count?.toLocaleString()} followers</span>
-          <span className="text-cosmic-text/20">•</span>
-          <span className="text-cosmic-text/30 text-[9px]">{profile.following_count?.toLocaleString()} following</span>
+          <span className="text-muted-foreground text-[11px]">{profile.followers_count?.toLocaleString()} followers</span>
+          <span className="text-muted-foreground">•</span>
+          <span className="text-muted-foreground text-[11px]">{profile.following_count?.toLocaleString()} following</span>
         </div>
       </div>
       <GlassButton 
         variant="secondary" 
-        className="text-[10px] py-1.5 px-3"
+        className="text-[11px] py-1.5 px-3"
         onClick={() => toggleFollow()}
         disabled={followBusy}
       >
@@ -173,11 +173,11 @@ function CreationCard({ creation, onAuthorClick, onCreationClick }: {
           className="cursor-pointer relative"
           onClick={(e) => { e.stopPropagation(); onAuthorClick(creation.user_id); }}
         >
-          <div className="w-10 h-10 rounded-full overflow-hidden border border-cosmic-gold/30 transition-all duration-300 hover:border-cosmic-gold/60 hover:scale-105">
+          <div className="w-10 h-10 rounded-full overflow-hidden border border-border transition-all duration-300 hover:border-border ">
             {creation.profiles?.avatar_url ? (
               <img src={creation.profiles.avatar_url} className="w-full h-full object-cover" alt="" />
             ) : (
-              <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-cosmic-terracotta/30 to-cosmic-gold/30">
+              <div className="w-full h-full flex items-center justify-center bg-cosmic-terracotta/30">
                 <span className="font-orbitron text-sm font-bold text-cosmic-gold">
                   {creation.profiles?.username?.[0]?.toUpperCase()}
                 </span>
@@ -196,11 +196,11 @@ function CreationCard({ creation, onAuthorClick, onCreationClick }: {
                 <Verified size={10} className="text-cosmic-gold" />
               )}
             </button>
-            <span className="text-cosmic-text/30 text-[10px]">@{(creation.profiles?.username || '').slice(0, 12)}</span>
-            <span className="text-cosmic-text/20">•</span>
-            <span className="text-cosmic-text/30 text-[10px] font-mono">{formatRelativeTime(creation.created_at)}</span>
+            <span className="text-muted-foreground text-[11px]">@{(creation.profiles?.username || '').slice(0, 12)}</span>
+            <span className="text-muted-foreground">•</span>
+            <span className="text-muted-foreground text-[11px] font-sans tabular-nums">{formatRelativeTime(creation.created_at)}</span>
             {(creation.likes_count || 0) > 100 && (
-              <span className="flex items-center gap-1 text-[9px] px-1.5 py-0.5 rounded-full bg-cosmic-gold/10 text-cosmic-gold">
+              <span className="flex items-center gap-1 text-[11px] px-1.5 py-0.5 rounded-full bg-cosmic-gold/10 text-cosmic-gold">
                 <Flame size={8} /> Trending
               </span>
             )}
@@ -208,15 +208,15 @@ function CreationCard({ creation, onAuthorClick, onCreationClick }: {
           <p className={`text-cosmic-text/80 text-sm leading-relaxed transition-colors mb-3 ${isHovered ? 'text-cosmic-text' : ''}`}>
             {creation.content.slice(0, 280)}{creation.content.length > 280 ? "…" : ""}
           </p>
-          <div className="flex items-center gap-4 text-cosmic-text/40">
+          <div className="flex items-center gap-4 text-muted-foreground">
             <button 
-              className={`flex items-center gap-1.5 text-xs transition-all duration-300 hover:scale-110 ${liked ? 'text-cosmic-terracotta' : 'hover:text-cosmic-terracotta'}`}
+              className={`flex items-center gap-1.5 text-xs transition-all duration-300  ${liked ? 'text-cosmic-terracotta' : 'hover:text-cosmic-terracotta'}`}
               onClick={(e) => { e.stopPropagation(); toggleLike(); }}
             >
               <Heart size={14} className={liked ? 'fill-current' : ''} />
               <span>{creation.likes_count || 0}</span>
             </button>
-            <button className="flex items-center gap-1.5 text-xs hover:text-cosmic-gold transition-all duration-300 hover:scale-110">
+            <button className="flex items-center gap-1.5 text-xs hover:text-cosmic-gold transition-all duration-300 ">
               <MessageCircle size={14} />
               <span>{creation.comments_count || 0}</span>
             </button>
@@ -235,10 +235,10 @@ function CategoryPill({ label, active, onClick }: { label: string; active: boole
   return (
     <span
       className={`
-        px-4 py-1.5 rounded-full text-xs font-mono tracking-wider transition-all duration-300 cursor-pointer
+ px-4 py-1.5 rounded-full text-xs font-sans tabular-nums transition-all duration-300 cursor-pointer
         ${active 
-          ? 'bg-gradient-to-r from-cosmic-terracotta/30 to-cosmic-gold/30 text-cosmic-gold border border-cosmic-gold/30' 
-          : 'text-cosmic-text/40 hover:text-cosmic-text/70'
+          ? 'bg-cosmic-terracotta/30 text-cosmic-gold border border-border'
+          : 'text-muted-foreground hover:text-cosmic-text/70'
         }
       `}
       onClick={onClick}
@@ -319,8 +319,8 @@ export default function Explore() {
           <div className="flex items-center justify-between flex-wrap gap-4">
             <div className="flex items-center gap-3">
               <div className="relative">
-                <div className="absolute inset-0 rounded-full bg-cosmic-gold/20 animate-ping" />
-                <div className="relative w-10 h-10 rounded-full bg-gradient-to-br from-cosmic-terracotta to-cosmic-gold flex items-center justify-center">
+                <div className="absolute inset-0 rounded-full bg-cosmic-gold/20 " />
+                <div className="relative w-10 h-10 rounded-full bg-cosmic-terracotta flex items-center justify-center">
                   <Compass size={18} className="text-cosmic-space" />
                 </div>
               </div>
@@ -328,15 +328,15 @@ export default function Explore() {
                 <span className="font-orbitron font-bold text-xl gradient-text">
                   Explore
                 </span>
-                <p className="text-[8px] text-cosmic-text/40 font-mono tracking-wider flex items-center gap-2">
-                  <span className="w-1 h-1 rounded-full bg-cosmic-gold animate-pulse" />
+                <p className="text-[11px] text-muted-foreground font-sans tabular-nums  flex items-center gap-2">
+                  <span className="w-1 h-1 rounded-full bg-cosmic-gold " />
                   DISCOVER NEW CREATIONS
-                  <span className="w-1 h-1 rounded-full bg-cosmic-gold animate-pulse" />
+                  <span className="w-1 h-1 rounded-full bg-cosmic-gold " />
                 </p>
               </div>
             </div>
               <div className="relative w-full sm:w-auto">
-                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-cosmic-text/30" />
+                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                 <input
                   type="text"
                   placeholder="Search..."
@@ -357,9 +357,9 @@ export default function Explore() {
           <aside className="lg:col-span-3 space-y-4">
             {/* Categories */}
             <GlassCard className="p-4">
-              <div className="flex items-center gap-2 mb-3 pb-2 border-b border-cosmic-gold/10">
+              <div className="flex items-center gap-2 mb-3 pb-2 border-b border-border">
                 <Hash size={12} className="text-cosmic-gold" />
-                <span className="font-orbitron text-[9px] tracking-wider text-cosmic-gold uppercase">Categories</span>
+                <span className="font-sans text-[11px]  text-cosmic-gold ">Categories</span>
               </div>
               <div className="flex flex-wrap gap-2">
                 {categories.map((cat) => (
@@ -375,9 +375,9 @@ export default function Explore() {
 
             {/* Trending Hashtags */}
             <GlassCard className="p-4">
-              <div className="flex items-center gap-2 mb-3 pb-2 border-b border-cosmic-gold/10">
+              <div className="flex items-center gap-2 mb-3 pb-2 border-b border-border">
                 <TrendingUp size={12} className="text-cosmic-gold" />
-                <span className="font-orbitron text-[9px] tracking-wider text-cosmic-gold uppercase">Trending Now</span>
+                <span className="font-sans text-[11px]  text-cosmic-gold ">Trending Now</span>
               </div>
               <div className="space-y-1">
                 {trendingHashtags.map((hashtag) => (
@@ -388,24 +388,24 @@ export default function Explore() {
 
             {/* Sort Options */}
             <GlassCard className="p-4">
-              <div className="flex items-center gap-2 mb-3 pb-2 border-b border-cosmic-gold/10">
+              <div className="flex items-center gap-2 mb-3 pb-2 border-b border-border">
                 <Sparkles size={12} className="text-cosmic-gold" />
-                <span className="font-orbitron text-[9px] tracking-wider text-cosmic-gold uppercase">Sort By</span>
+                <span className="font-sans text-[11px]  text-cosmic-gold ">Sort By</span>
               </div>
               <div className="flex gap-2">
                 {[
-                  { value: "trending", label: "🔥 Trending", icon: Flame },
+                  { value: "trending", label: " Trending", icon: Flame },
                   { value: "latest", label: "⏰ Latest", icon: Clock },
-                  { value: "top", label: "⭐ Top", icon: Star },
+                  { value: "top", label: " Top", icon: Star },
                 ].map((option) => (
                   <button
                     key={option.value}
                     onClick={() => setSortBy(option.value as any)}
                     className={`
-                      flex-1 py-2 px-2 rounded-lg text-[10px] font-mono tracking-wider transition-all duration-300
+                      flex-1 py-2 px-2 rounded-lg text-[11px] font-sans tabular-nums  transition-all duration-300
                       ${sortBy === option.value 
-                        ? 'bg-gradient-to-r from-cosmic-terracotta/30 to-cosmic-gold/30 text-cosmic-gold border border-cosmic-gold/30' 
-                        : 'glass-morphism text-cosmic-text/50 hover:text-cosmic-text/70'
+                        ? 'bg-cosmic-terracotta/30 text-cosmic-gold border border-border'
+                        : 'glass-morphism text-muted-foreground hover:text-cosmic-text/70'
                       }
                     `}
                   >
@@ -421,7 +421,7 @@ export default function Explore() {
               <p className="font-orbitron text-sm font-bold text-cosmic-text">
                 {creations?.length || 0}
               </p>
-              <p className="text-cosmic-text/30 text-[9px] font-mono">Creations available</p>
+              <p className="text-muted-foreground text-[11px] font-sans tabular-nums">Creations available</p>
               <div className="mt-2 flex items-center justify-center gap-1">
                 <div className="w-1 h-1 rounded-full bg-cosmic-gold/30" />
                 <div className="w-1 h-1 rounded-full bg-cosmic-gold/30" />
@@ -435,13 +435,13 @@ export default function Explore() {
             {/* Popular Users Section */}
             {profiles && profiles.length > 0 && (
               <GlassCard className="p-4" glow>
-                <div className="flex items-center justify-between mb-3 pb-2 border-b border-cosmic-gold/10">
+                <div className="flex items-center justify-between mb-3 pb-2 border-b border-border">
                   <div className="flex items-center gap-2">
                     <Users size={12} className="text-cosmic-gold" />
-                    <span className="font-orbitron text-[9px] tracking-wider text-cosmic-gold uppercase">Popular Creators</span>
+                    <span className="font-sans text-[11px]  text-cosmic-gold ">Popular Creators</span>
                   </div>
                   <button 
-                    className="text-cosmic-text/30 text-[8px] font-mono hover:text-cosmic-gold transition-colors"
+                    className="text-muted-foreground text-[11px] font-sans tabular-nums hover:text-cosmic-gold transition-colors"
                     onClick={() => toast.info("View all creators - Coming soon!")}
                   >
                     View all
@@ -461,12 +461,12 @@ export default function Explore() {
 
             {/* Creations Feed */}
             <GlassCard className="p-4" glow>
-              <div className="flex items-center gap-2 mb-3 pb-2 border-b border-cosmic-gold/10">
+              <div className="flex items-center gap-2 mb-3 pb-2 border-b border-border">
                 <Compass size={12} className="text-cosmic-gold" />
-                <span className="font-orbitron text-[9px] tracking-wider text-cosmic-gold uppercase">
+                <span className="font-sans text-[11px]  text-cosmic-gold ">
                   {sortBy === "trending" ? "Trending Creations" : sortBy === "latest" ? "Latest Creations" : "Top Creations"}
                 </span>
-                <span className="ml-auto text-cosmic-text/30 text-[8px] font-mono">
+                <span className="ml-auto text-muted-foreground text-[11px] font-sans tabular-nums">
                   {filteredCreations?.length || 0} results
                 </span>
               </div>
@@ -478,16 +478,16 @@ export default function Explore() {
                       <Loader2 size={24} className="text-cosmic-gold animate-spin" />
                     </div>
                   </div>
-                  <p className="text-cosmic-text/50 text-sm font-mono tracking-wider">Discovering creations...</p>
+ <p className="text-muted-foreground text-sm font-sans tabular-nums ">Discovering creations...</p>
                 </div>
               ) : filteredCreations?.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-16">
                   <div className="relative mb-4">
-                    <div className="absolute inset-0 rounded-full bg-cosmic-gold/10 animate-pulse" />
+                    <div className="absolute inset-0 rounded-full bg-cosmic-gold/10 " />
                     <Sparkles size={32} className="text-cosmic-gold/40 relative z-10" />
                   </div>
                   <p className="font-orbitron text-base font-semibold text-cosmic-text/80 mb-2">No creations found</p>
-                  <p className="text-cosmic-text/40 text-xs font-mono">Try adjusting your search or sort options</p>
+                  <p className="text-muted-foreground text-xs font-sans tabular-nums">Try adjusting your search or sort options</p>
                 </div>
               ) : (
                 <div className="space-y-4">
@@ -504,7 +504,7 @@ export default function Explore() {
 
               {/* Load More Button */}
               {filteredCreations && filteredCreations.length > 0 && (
-                <div className="text-center mt-6 pt-4 border-t border-cosmic-gold/10">
+                <div className="text-center mt-6 pt-4 border-t border-border">
                   <GlassButton 
                     variant="secondary" 
                     className="text-xs"
@@ -522,20 +522,20 @@ export default function Explore() {
           <aside className="lg:col-span-3 space-y-4">
             {/* Discovery Tips */}
             <GlassCard className="p-4">
-              <div className="flex items-center gap-2 mb-3 pb-2 border-b border-cosmic-gold/10">
+              <div className="flex items-center gap-2 mb-3 pb-2 border-b border-border">
                 <Star size={12} className="text-cosmic-gold" />
-                <span className="font-orbitron text-[9px] tracking-wider text-cosmic-gold uppercase">Discovery Tips</span>
+                <span className="font-sans text-[11px]  text-cosmic-gold ">Discovery Tips</span>
               </div>
               <div className="space-y-3">
                 {[
                   { icon: Hash, text: "Follow hashtags to see related creations", color: "text-cosmic-terracotta" },
                   { icon: Users, text: "Connect with active community creators", color: "text-cosmic-gold" },
-                  { icon: Heart, text: "Like and comment to boost engagement", color: "text-pink-400" },
-                  { icon: Sparkles, text: "Check trending section daily", color: "text-purple-400" },
+                  { icon: Heart, text: "Like and comment to boost engagement", color: "text-cosmic-terracotta" },
+                  { icon: Sparkles, text: "Check trending section daily", color: "text-cosmic-terracotta" },
                 ].map((tip, idx) => (
                   <div key={idx} className="flex items-start gap-2">
                     <tip.icon size={10} className={`${tip.color} mt-0.5`} />
-                    <p className="text-cosmic-text/50 text-[10px] leading-relaxed">{tip.text}</p>
+                    <p className="text-muted-foreground text-[11px] leading-relaxed">{tip.text}</p>
                   </div>
                 ))}
               </div>
@@ -543,26 +543,26 @@ export default function Explore() {
 
             {/* Community Stats */}
             <GlassCard className="p-4">
-              <div className="flex items-center gap-2 mb-3 pb-2 border-b border-cosmic-gold/10">
+              <div className="flex items-center gap-2 mb-3 pb-2 border-b border-border">
                 <Users size={12} className="text-cosmic-gold" />
-                <span className="font-orbitron text-[9px] tracking-wider text-cosmic-gold uppercase">Community</span>
+                <span className="font-sans text-[11px]  text-cosmic-gold ">Community</span>
               </div>
               <div className="grid grid-cols-2 gap-2 text-center">
                 <div className="p-2 rounded-lg glass-morphism">
                   <p className="font-orbitron text-lg font-bold text-cosmic-gold">10K+</p>
-                  <p className="text-cosmic-text/30 text-[8px] font-mono">Members</p>
+                  <p className="text-muted-foreground text-[11px] font-sans tabular-nums">Members</p>
                 </div>
                 <div className="p-2 rounded-lg glass-morphism">
                   <p className="font-orbitron text-lg font-bold text-cosmic-terracotta">50K+</p>
-                  <p className="text-cosmic-text/30 text-[8px] font-mono">Creations</p>
+                  <p className="text-muted-foreground text-[11px] font-sans tabular-nums">Creations</p>
                 </div>
                 <div className="p-2 rounded-lg glass-morphism">
                   <p className="font-orbitron text-lg font-bold text-green-400">100K+</p>
-                  <p className="text-cosmic-text/30 text-[8px] font-mono">Likes</p>
+                  <p className="text-muted-foreground text-[11px] font-sans tabular-nums">Likes</p>
                 </div>
                 <div className="p-2 rounded-lg glass-morphism">
                   <p className="font-orbitron text-lg font-bold text-blue-400">25K+</p>
-                  <p className="text-cosmic-text/30 text-[8px] font-mono">Comments</p>
+                  <p className="text-muted-foreground text-[11px] font-sans tabular-nums">Comments</p>
                 </div>
               </div>
             </GlassCard>
@@ -570,10 +570,10 @@ export default function Explore() {
             {/* Daily Quote */}
             <GlassCard className="p-4 text-center">
               <Sparkles size={14} className="text-cosmic-gold mx-auto mb-2 opacity-60" />
-              <p className="font-orbitron text-[9px] italic text-cosmic-text/60 leading-relaxed">
+              <p className="font-sans text-[11px] italic text-muted-foreground leading-relaxed">
                 "Explore the unknown, discover the extraordinary."
               </p>
-              <p className="font-mono text-[7px] tracking-wider text-cosmic-gold/40 mt-2">
+ <p className="font-sans tabular-nums text-[11px] text-cosmic-gold/40 mt-2">
                 — Explore Daily
               </p>
             </GlassCard>
@@ -582,14 +582,14 @@ export default function Explore() {
       </div>
 
       {/* Glass Footer */}
-      <footer className="relative z-10 border-t border-cosmic-gold/10 py-5 px-6 mt-8">
+      <footer className="relative z-10 border-t border-border py-5 px-6 mt-8">
         <div className="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-4">
-          <span className="font-mono text-[8px] tracking-wider text-cosmic-text/30 uppercase flex items-center gap-2">
-            <span className="w-1 h-1 rounded-full bg-cosmic-gold animate-pulse" />
+          <span className="font-sans tabular-nums text-[11px]  text-muted-foreground  flex items-center gap-2">
+            <span className="w-1 h-1 rounded-full bg-cosmic-gold " />
             Explore · Create · Connect
-            <span className="w-1 h-1 rounded-full bg-cosmic-gold animate-pulse" />
+            <span className="w-1 h-1 rounded-full bg-cosmic-gold " />
           </span>
-          <span className="font-mono text-[8px] text-cosmic-text/30">
+          <span className="font-sans tabular-nums text-[11px] text-muted-foreground">
             Updated in real-time
           </span>
         </div>

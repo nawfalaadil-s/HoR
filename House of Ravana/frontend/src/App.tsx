@@ -66,9 +66,9 @@ const PageLoader = () => (
   <div className="min-h-screen cosmic-bg flex items-center justify-center">
     <div className="relative">
       <div className="w-16 h-16 rounded-2xl glass-morphism flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-cosmic-gold border-t-transparent rounded-full animate-spin" />
+        <div className="w-8 h-8 border-2 border-border border-t-transparent rounded-full animate-spin" />
       </div>
-      <p className="absolute -bottom-8 left-1/2 -translate-x-1/2 text-cosmic-text/40 text-xs font-mono whitespace-nowrap">
+      <p className="absolute -bottom-8 left-1/2 -translate-x-1/2 text-muted-foreground text-xs font-sans tabular-nums whitespace-nowrap">
         Loading cosmos...
       </p>
     </div>
@@ -209,11 +209,11 @@ const SupabaseConfigError = () => (
       <p className="text-cosmic-text/70 mb-6">
         Your frontend needs Supabase environment variables in <code className="rounded bg-black/20 px-2 py-1">frontend/.env</code>.
       </p>
-      <pre className="whitespace-pre-wrap rounded-xl border border-cosmic-gold/20 bg-black/20 p-4 text-left text-sm text-cosmic-text/80">
+      <pre className="whitespace-pre-wrap rounded-xl border border-border bg-black/20 p-4 text-left text-sm text-cosmic-text/80">
 VITE_SUPABASE_URL=https://YOUR_PROJECT_ID.supabase.co
 VITE_SUPABASE_PUBLISHABLE_KEY=your_anon_key_here
       </pre>
-      <p className="text-cosmic-text/60 mt-4">
+      <p className="text-muted-foreground mt-4">
         Copy <code className="rounded bg-black/20 px-2 py-1">.env.example</code> to <code className="rounded bg-black/20 px-2 py-1">.env</code>, fill in your Supabase project values, then restart the dev server.
       </p>
     </div>

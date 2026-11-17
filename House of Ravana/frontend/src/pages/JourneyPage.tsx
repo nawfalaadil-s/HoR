@@ -48,13 +48,13 @@ function OnlineStatus({ userId }: { userId: string }) {
 
   return (
     <div className="flex items-center gap-1.5">
-      <div className={`relative ${online ? 'animate-pulse' : ''}`}>
+      <div className={`relative ${online ? '' : ''}`}>
         <div className={`w-2.5 h-2.5 rounded-full ${online ? 'bg-green-500' : 'bg-gray-500'}`} />
         {online && (
-          <div className="absolute inset-0 w-2.5 h-2.5 rounded-full bg-green-500 animate-ping opacity-75" />
+          <div className="absolute inset-0 w-2.5 h-2.5 rounded-full bg-green-500  opacity-75" />
         )}
       </div>
-      <span className="text-[10px] font-mono text-cosmic-text/40">
+      <span className="text-[11px] font-sans tabular-nums text-muted-foreground">
         {online ? 'Online' : 'Offline'}
       </span>
     </div>
@@ -76,12 +76,12 @@ function JourneyCreationCard({ creation, onLike, isLiked }: {
     >
       <div className="flex items-start justify-between mb-2">
         <div className="flex items-center gap-2">
-          <span className="text-cosmic-text/30 text-[10px] font-mono">
+          <span className="text-muted-foreground text-[11px] font-sans tabular-nums">
             {formatRelativeTime(creation.created_at)}
           </span>
         </div>
         <button className="opacity-0 group-hover:opacity-100 transition-opacity">
-          <MoreHorizontal size={14} className="text-cosmic-text/30 hover:text-cosmic-gold" />
+          <MoreHorizontal size={14} className="text-muted-foreground hover:text-cosmic-gold" />
         </button>
       </div>
       
@@ -89,19 +89,19 @@ function JourneyCreationCard({ creation, onLike, isLiked }: {
         {creation.content}
       </p>
       
-      <div className="flex items-center gap-4 text-cosmic-text/40">
+      <div className="flex items-center gap-4 text-muted-foreground">
         <button 
           onClick={onLike}
-          className={`flex items-center gap-1.5 text-xs transition-all duration-300 hover:scale-110 ${isLiked ? 'text-cosmic-terracotta' : 'hover:text-cosmic-terracotta'}`}
+          className={`flex items-center gap-1.5 text-xs transition-all duration-300  ${isLiked ? 'text-cosmic-terracotta' : 'hover:text-cosmic-terracotta'}`}
         >
           <Heart size={14} className={isLiked ? 'fill-current' : ''} />
           <span>{(creation.likes_count || 0) + (isLiked ? 1 : 0)}</span>
         </button>
-        <button className="flex items-center gap-1.5 text-xs hover:text-cosmic-gold transition-all duration-300 hover:scale-110">
+        <button className="flex items-center gap-1.5 text-xs hover:text-cosmic-gold transition-all duration-300 ">
           <MessageCircle size={14} />
           <span>{creation.comments_count || 0}</span>
         </button>
-        <button className="flex items-center gap-1.5 text-xs hover:text-cosmic-gold transition-all duration-300 hover:scale-110">
+        <button className="flex items-center gap-1.5 text-xs hover:text-cosmic-gold transition-all duration-300 ">
           <Share2 size={14} />
         </button>
       </div>
@@ -117,11 +117,11 @@ function MilestoneCard({ icon: Icon, label, value, description }: {
   description?: string;
 }) {
   return (
-    <div className="p-4 rounded-xl bg-white/[0.025] border border-cosmic-gold/10 hover:border-cosmic-gold/30 transition-all duration-300">
+    <div className="p-4 rounded-xl bg-card border border-border hover:border-border transition-all duration-300">
       <Icon size={20} className="text-cosmic-gold mb-2" />
       <p className="font-orbitron text-2xl font-bold text-cosmic-text mb-1">{value}</p>
-      <p className="text-[9px] font-mono uppercase tracking-wider text-cosmic-text/40 mb-1">{label}</p>
-      {description && <p className="text-[10px] text-cosmic-text/60">{description}</p>}
+      <p className="text-[11px] font-sans tabular-nums   text-muted-foreground mb-1">{label}</p>
+      {description && <p className="text-[11px] text-muted-foreground">{description}</p>}
     </div>
   );
 }
@@ -136,22 +136,22 @@ function AchievementBadge({ icon: Icon, label, description, unlocked }: {
   return (
     <div className={`p-4 rounded-xl border transition-all duration-300 ${
       unlocked 
-        ? 'bg-gradient-to-br from-cosmic-gold/10 to-cosmic-terracotta/10 border-cosmic-gold/30' 
-        : 'bg-white/[0.02] border-cosmic-gold/10 opacity-50'
+        ? 'bg-cosmic-gold/10 border-border'
+        : 'bg-card border-border opacity-50'
     }`}>
       <div className="flex items-start gap-3">
         <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${
-          unlocked ? 'bg-cosmic-gold/20' : 'bg-white/5'
+          unlocked ? 'bg-cosmic-gold/20' : 'bg-card'
         }`}>
-          <Icon size={24} className={unlocked ? 'text-cosmic-gold' : 'text-cosmic-text/30'} />
+          <Icon size={24} className={unlocked ? 'text-cosmic-gold' : 'text-muted-foreground'} />
         </div>
         <div className="flex-1">
           <h4 className="text-sm font-semibold text-cosmic-text mb-1">{label}</h4>
-          <p className="text-[10px] text-cosmic-text/60 leading-relaxed">{description}</p>
+          <p className="text-[11px] text-muted-foreground leading-relaxed">{description}</p>
           {unlocked && (
             <div className="flex items-center gap-1 mt-2">
               <CheckCircle size={10} className="text-green-400" />
-              <span className="text-[9px] text-green-400 font-mono">Unlocked</span>
+              <span className="text-[11px] text-green-400 font-sans tabular-nums">Unlocked</span>
             </div>
           )}
         </div>
@@ -172,14 +172,14 @@ function LegacyCreationCard({ creation, onLike, isLiked }: {
         <div className="flex-1">
           <div className="flex items-center gap-2 mb-2">
             <BookOpen size={14} className="text-cosmic-gold" />
-            <span className="text-[9px] font-mono text-cosmic-text/40">
+            <span className="text-[11px] font-sans tabular-nums text-muted-foreground">
               {formatRelativeTime(creation.created_at)}
             </span>
           </div>
           <p className="text-sm text-cosmic-text/80 leading-relaxed mb-3">
             {creation.content}
           </p>
-          <div className="flex items-center gap-4 text-cosmic-text/40">
+          <div className="flex items-center gap-4 text-muted-foreground">
             <button 
               onClick={onLike}
               className={`flex items-center gap-1.5 text-xs transition-all ${isLiked ? 'text-cosmic-terracotta' : 'hover:text-cosmic-terracotta'}`}
@@ -305,7 +305,7 @@ export default function JourneyPage() {
       <div className="min-h-screen cosmic-bg flex items-center justify-center">
         <div className="relative">
           <div className="w-16 h-16 rounded-2xl glass-morphism flex items-center justify-center">
-            <div className="w-8 h-8 border-2 border-cosmic-gold border-t-transparent rounded-full animate-spin" />
+            <div className="w-8 h-8 border-2 border-border border-t-transparent rounded-full animate-spin" />
           </div>
         </div>
       </div>
@@ -317,7 +317,7 @@ export default function JourneyPage() {
       <div className="min-h-screen cosmic-bg flex items-center justify-center">
         <div className="relative">
           <div className="w-16 h-16 rounded-2xl glass-morphism flex items-center justify-center">
-            <div className="w-8 h-8 border-2 border-cosmic-gold border-t-transparent rounded-full animate-spin" />
+            <div className="w-8 h-8 border-2 border-border border-t-transparent rounded-full animate-spin" />
           </div>
         </div>
       </div>
@@ -335,8 +335,8 @@ export default function JourneyPage() {
           <div className="flex items-center justify-between flex-wrap gap-4">
             <div className="flex items-center gap-3">
               <div className="relative">
-                <div className="absolute inset-0 rounded-full bg-cosmic-gold/20 animate-ping" />
-                <div className="relative w-10 h-10 rounded-full bg-gradient-to-br from-cosmic-terracotta to-cosmic-gold flex items-center justify-center">
+                <div className="absolute inset-0 rounded-full bg-cosmic-gold/20 " />
+                <div className="relative w-10 h-10 rounded-full bg-cosmic-terracotta flex items-center justify-center">
                   <Sparkles size={18} className="text-cosmic-space" />
                 </div>
               </div>
@@ -344,10 +344,10 @@ export default function JourneyPage() {
                 <span className="font-orbitron font-bold text-xl gradient-text">
                   Journey
                 </span>
-                <p className="text-[8px] text-cosmic-text/40 font-mono tracking-wider flex items-center gap-2">
-                  <span className="w-1 h-1 rounded-full bg-cosmic-gold animate-pulse" />
+                <p className="text-[11px] text-muted-foreground font-sans tabular-nums  flex items-center gap-2">
+                  <span className="w-1 h-1 rounded-full bg-cosmic-gold " />
                   {isOwnProfile ? "Your Path" : `@${profileUser.username}'s Journey`}
-                  <span className="w-1 h-1 rounded-full bg-cosmic-gold animate-pulse" />
+                  <span className="w-1 h-1 rounded-full bg-cosmic-gold " />
                 </p>
               </div>
             </div>
@@ -366,12 +366,12 @@ export default function JourneyPage() {
         
         {/* Cover/Banner Area */}
         <GlassCard className="p-0 overflow-hidden mb-6" glow>
-          <div className="h-44 bg-gradient-to-r from-cosmic-terracotta/20 via-cosmic-gold/20 to-cosmic-terracotta/20 relative overflow-hidden">
+          <div className="h-44 bg-cosmic-terracotta/20 relative overflow-hidden">
             <img src={profileMedia.cover} alt="Earth horizon from space" className="absolute inset-0 h-full w-full object-cover hdr-enhanced" />
-            <div className="absolute inset-0 bg-gradient-to-r from-cosmic-space/80 via-cosmic-space/35 to-cosmic-space/10" />
-            <div className="absolute inset-0 bg-gradient-to-t from-cosmic-space/85 via-transparent to-transparent" />
-            <div className="absolute left-5 top-5 inline-flex items-center gap-2 rounded-full border border-cosmic-gold/20 bg-cosmic-space/45 backdrop-blur-xl px-3 py-1.5 text-[9px] font-mono uppercase tracking-[0.22em] text-cosmic-gold">
-              <span className="h-1.5 w-1.5 rounded-full bg-cosmic-gold animate-pulse" />
+            <div className="absolute inset-0 bg-cosmic-space/80" />
+            <div className="absolute inset-0 bg-cosmic-space/85" />
+            <div className="absolute left-5 top-5 inline-flex items-center gap-2 rounded-full border border-border bg-card  px-3 py-1.5 text-[11px] font-sans tabular-nums   text-cosmic-gold">
+              <span className="h-1.5 w-1.5 rounded-full bg-cosmic-gold " />
               Legacy in Progress
             </div>
           </div>
@@ -380,7 +380,7 @@ export default function JourneyPage() {
           <div className="relative px-6 pb-6">
             <div className="flex flex-col md:flex-row gap-6 -mt-12">
               <div className="relative">
-                <div className="w-28 h-28 rounded-full overflow-hidden border-4 border-cosmic-space bg-gradient-to-br from-cosmic-terracotta/30 to-cosmic-gold/30">
+                <div className="w-28 h-28 rounded-full overflow-hidden border-4 border-cosmic-space bg-cosmic-terracotta/30">
                   {profileUser.avatar_url ? (
                     <img src={profileUser.avatar_url} className="w-full h-full object-cover" alt="" />
                   ) : (
@@ -407,7 +407,7 @@ export default function JourneyPage() {
                       
                       {/* EDITOR BADGE */}
                       {profileUser.is_admin && (
-                        <span className="flex items-center gap-1 px-2 py-1 rounded-full bg-cosmic-terracotta/20 text-cosmic-terracotta text-[9px] font-mono">
+                        <span className="flex items-center gap-1 px-2 py-1 rounded-full bg-cosmic-terracotta/20 text-cosmic-terracotta text-[11px] font-sans tabular-nums">
                           <Shield size={10} />
                           GUIDE
                         </span>
@@ -415,19 +415,19 @@ export default function JourneyPage() {
                       
                       {/* VERIFIED BADGE */}
                       {(profileUser as any).is_verified && (
-                        <span className="flex items-center gap-1 px-2 py-1 rounded-full bg-cosmic-gold/20 text-cosmic-gold border border-cosmic-gold/30 text-[9px] font-mono">
+                        <span className="flex items-center gap-1 px-2 py-1 rounded-full bg-cosmic-gold/20 text-cosmic-gold border border-border text-[11px] font-sans tabular-nums">
                           <Verified size={10} />
                           LEGENDARY
                         </span>
                       )}
                     </div>
-                    <p className="text-cosmic-text/40 text-sm font-mono">@{profileUser.username}</p>
+                    <p className="text-muted-foreground text-sm font-sans tabular-nums">@{profileUser.username}</p>
                     {profileUser.bio && (
                       <p className="text-cosmic-text/70 text-sm mt-2 max-w-md leading-relaxed">
                         {profileUser.bio}
                       </p>
                     )}
-                    <div className="flex items-center gap-3 mt-2 text-cosmic-text/30 text-[10px] font-mono flex-wrap">
+                    <div className="flex items-center gap-3 mt-2 text-muted-foreground text-[11px] font-sans tabular-nums flex-wrap">
                       <span className="flex items-center gap-1">
                         <Calendar size={10} /> Journey began {new Date(profileUser.created_at).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
                       </span>
@@ -452,9 +452,9 @@ export default function JourneyPage() {
 
         {/* Journey Milestones */}
         <GlassCard className="p-6 mb-6" glow>
-          <div className="flex items-center gap-2 mb-4 pb-3 border-b border-cosmic-gold/10">
+          <div className="flex items-center gap-2 mb-4 pb-3 border-b border-border">
             <Trophy size={16} className="text-cosmic-gold" />
-            <span className="font-orbitron text-sm text-cosmic-gold uppercase tracking-wider">Journey Milestones</span>
+ <span className="font-orbitron text-sm text-cosmic-gold ">Journey Milestones</span>
           </div>
           
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -487,9 +487,9 @@ export default function JourneyPage() {
 
         {/* Achievement Vault */}
         <GlassCard className="p-6 mb-6">
-          <div className="flex items-center gap-2 mb-4 pb-3 border-b border-cosmic-gold/10">
+          <div className="flex items-center gap-2 mb-4 pb-3 border-b border-border">
             <Star size={16} className="text-cosmic-gold" />
-            <span className="font-orbitron text-sm text-cosmic-gold uppercase tracking-wider">Achievement Vault</span>
+ <span className="font-orbitron text-sm text-cosmic-gold ">Achievement Vault</span>
           </div>
           
           <div className="grid md:grid-cols-2 gap-3">
@@ -522,27 +522,27 @@ export default function JourneyPage() {
 
         {/* Legacy Creations */}
         <GlassCard className="p-6" glow>
-          <div className="flex items-center justify-between mb-4 pb-2 border-b border-cosmic-gold/10">
+          <div className="flex items-center justify-between mb-4 pb-2 border-b border-border">
             <div className="flex items-center gap-2">
               <BookOpen size={12} className="text-cosmic-gold" />
-              <span className="font-orbitron text-xs tracking-wider text-cosmic-gold uppercase">
+ <span className="font-orbitron text-xs text-cosmic-gold ">
                 {isOwnProfile ? "Your Legacy" : `@${profileUser.username}'s Legacy`}
               </span>
             </div>
-            <span className="text-cosmic-text/30 text-[8px] font-mono">
+            <span className="text-muted-foreground text-[11px] font-sans tabular-nums">
               {creations?.length || 0} creations
             </span>
           </div>
 
           {creationsLoading ? (
             <div className="text-center py-12">
-              <div className="w-8 h-8 border-2 border-cosmic-gold border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-              <p className="text-cosmic-text/40 text-xs italic">Loading legacy...</p>
+              <div className="w-8 h-8 border-2 border-border border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+              <p className="text-muted-foreground text-xs italic">Loading legacy...</p>
             </div>
           ) : !creations || creations.length === 0 ? (
             <div className="text-center py-12">
               <Sparkles size={32} className="text-cosmic-gold/30 mx-auto mb-3" />
-              <p className="font-orbitron text-sm italic text-cosmic-text/40">
+              <p className="font-orbitron text-sm italic text-muted-foreground">
                 {isOwnProfile ? "Your journey awaits its first creation" : `@${profileUser.username}'s journey is just beginning`}
               </p>
               {isOwnProfile && (
@@ -569,9 +569,9 @@ export default function JourneyPage() {
         {isOwnProfile && (
           <div className="mt-4">
             <GlassCard className="p-4">
-              <div className="flex items-center gap-2 mb-3 pb-2 border-b border-cosmic-gold/10">
+              <div className="flex items-center gap-2 mb-3 pb-2 border-b border-border">
                 <Mail size={12} className="text-cosmic-gold" />
-                <span className="font-orbitron text-[9px] tracking-wider text-cosmic-gold uppercase">Continue Your Journey</span>
+                <span className="font-sans text-[11px]  text-cosmic-gold ">Continue Your Journey</span>
               </div>
               <div className="flex flex-wrap gap-3">
                 <GlassButton variant="secondary" onClick={() => navigate("/settings/profile")}>
@@ -593,14 +593,14 @@ export default function JourneyPage() {
       </div>
 
       {/* Footer */}
-      <footer className="relative z-10 border-t border-cosmic-gold/10 py-5 px-6 mt-8">
+      <footer className="relative z-10 border-t border-border py-5 px-6 mt-8">
         <div className="max-w-4xl mx-auto flex flex-wrap justify-between items-center gap-4">
-          <span className="font-mono text-[8px] tracking-wider text-cosmic-text/30 uppercase flex items-center gap-2">
-            <span className="w-1 h-1 rounded-full bg-cosmic-gold animate-pulse" />
+          <span className="font-sans tabular-nums text-[11px]  text-muted-foreground  flex items-center gap-2">
+            <span className="w-1 h-1 rounded-full bg-cosmic-gold " />
             Journey · Legacy · Growth
-            <span className="w-1 h-1 rounded-full bg-cosmic-gold animate-pulse" />
+            <span className="w-1 h-1 rounded-full bg-cosmic-gold " />
           </span>
-          <span className="font-mono text-[8px] text-cosmic-text/30">
+          <span className="font-sans tabular-nums text-[11px] text-muted-foreground">
             {new Date().toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' })}
           </span>
         </div>

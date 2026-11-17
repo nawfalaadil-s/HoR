@@ -33,16 +33,16 @@ function GuildCard({ guild }: { guild: Guild }) {
       exit={{ opacity: 0, scale: 0.95 }}
       whileHover={{ y: -4 }}
       onClick={() => navigate(`/guilds/${guild.slug}`)}
-      className="relative rounded-2xl bg-gradient-to-br from-cosmic-space/40 to-cosmic-space/20
-        border border-cosmic-gold/10 hover:border-cosmic-gold/30 cursor-pointer
+      className="relative rounded-2xl bg-card
+        border border-border hover:border-border cursor-pointer
         transition-all duration-500 overflow-hidden group"
     >
-      <div className="h-1.5 w-full bg-gradient-to-r from-blue-500 to-purple-500" />
+      <div className="h-1.5 w-full bg-blue-500" />
       <div className="p-5">
         <div className="flex items-start justify-between mb-3">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500/20 to-purple-500/20
-              flex items-center justify-center text-2xl shadow-lg">
+            <div className="w-12 h-12 rounded-xl bg-blue-500/20
+              flex items-center justify-center text-2xl ">
               {guild.guild_type_display?.[0] ?? "🏛️"}
             </div>
             <div>
@@ -50,23 +50,23 @@ function GuildCard({ guild }: { guild: Guild }) {
                 {guild.name}
               </h3>
               <div className="flex items-center gap-2 mt-0.5">
-                <span className="text-xs text-cosmic-text/50">{guild.member_count} members</span>
-                <span className="text-cosmic-text/30">·</span>
+                <span className="text-xs text-muted-foreground">{guild.member_count} members</span>
+                <span className="text-muted-foreground">·</span>
                 <span className="text-xs text-green-400">Lv.{guild.level}</span>
               </div>
             </div>
           </div>
           {guild.status !== "active" && (
-            <Lock size={14} className="text-cosmic-text/40 mt-1" />
+            <Lock size={14} className="text-muted-foreground mt-1" />
           )}
         </div>
 
-        <p className="text-xs text-cosmic-text/60 mb-3 line-clamp-2 leading-relaxed">
+        <p className="text-xs text-muted-foreground mb-3 line-clamp-2 leading-relaxed">
           {guild.description}
         </p>
 
-        <div className="flex items-center justify-between pt-2 border-t border-cosmic-gold/10">
-          <div className="flex items-center gap-2 text-xs text-cosmic-text/50">
+        <div className="flex items-center justify-between pt-2 border-t border-border">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <Crown size={12} className="text-cosmic-gold" />
             <span>{guild.founder_username}</span>
           </div>
@@ -75,7 +75,7 @@ function GuildCard({ guild }: { guild: Guild }) {
               <Zap size={12} />
               <span>Lv.{guild.level}</span>
             </div>
-            <ChevronRight size={14} className="text-cosmic-text/30 group-hover:text-cosmic-gold
+            <ChevronRight size={14} className="text-muted-foreground group-hover:text-cosmic-gold
               group-hover:translate-x-1 transition-all" />
           </div>
         </div>
@@ -94,34 +94,33 @@ function FeaturedGuild({ guild }: { guild: Guild }) {
       className="relative rounded-2xl overflow-hidden cursor-pointer group"
       onClick={() => navigate(`/guilds/${guild.slug}`)}
     >
-      <div className="absolute inset-0 bg-gradient-to-br from-blue-500/20 to-purple-500/20" />
-      <div className="absolute inset-0 bg-gradient-to-t from-cosmic-space via-transparent to-transparent" />
+      <div className="absolute inset-0 bg-blue-500/20" />
+      <div className="absolute inset-0 bg-cosmic-space/60" />
       <div className="relative p-8">
         <div className="flex items-center gap-2 mb-2">
           <Sparkles size={16} className="text-cosmic-gold" />
-          <span className="text-xs font-orbitron text-cosmic-gold tracking-wider">FEATURED GUILD</span>
+ <span className="text-xs font-orbitron text-cosmic-gold ">FEATURED GUILD</span>
         </div>
         <div className="flex items-center gap-4">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500/30 to-purple-500/30
-            flex items-center justify-center text-3xl shadow-2xl">
-            🏛️
+          <div className="w-16 h-16 rounded-2xl bg-card border border-border flex items-center justify-center">
+            <Shield size={26} className="text-cosmic-gold" aria-hidden="true" />
           </div>
           <div className="flex-1">
             <h2 className="text-2xl font-orbitron font-bold text-cosmic-text mb-1">{guild.name}</h2>
-            <p className="text-sm text-cosmic-text/60 line-clamp-1">{guild.description}</p>
+            <p className="text-sm text-muted-foreground line-clamp-1">{guild.description}</p>
           </div>
           <div className="hidden md:flex items-center gap-4">
             <div className="text-center">
               <div className="text-lg font-orbitron font-bold text-cosmic-gold">{guild.level}</div>
-              <div className="text-[10px] text-cosmic-text/50">Level</div>
+              <div className="text-[11px] text-muted-foreground">Level</div>
             </div>
             <div className="text-center">
               <div className="text-lg font-orbitron font-bold text-cosmic-text">{guild.member_count}</div>
-              <div className="text-[10px] text-cosmic-text/50">Members</div>
+              <div className="text-[11px] text-muted-foreground">Members</div>
             </div>
             <div className="text-center">
               <div className="text-lg font-orbitron font-bold text-green-400">{guild.guild_quests_completed}</div>
-              <div className="text-[10px] text-cosmic-text/50">Quests</div>
+              <div className="text-[11px] text-muted-foreground">Quests</div>
             </div>
           </div>
         </div>
@@ -158,7 +157,7 @@ export default function GuildsPage() {
     <MotionWrapper>
       <div className="min-h-screen cosmic-bg relative overflow-hidden">
         <div className="absolute inset-0">
-          <div className="absolute inset-0 bg-gradient-to-br from-blue-900/10 via-cosmic-space to-purple-900/10" />
+          <div className="absolute inset-0 bg-background" />
         </div>
 
         <div className="relative z-10 max-w-6xl mx-auto px-4 py-8">
@@ -170,13 +169,13 @@ export default function GuildsPage() {
           >
             <div className="flex items-center justify-center gap-3 mb-3">
               <Shield size={28} className="text-blue-400" />
-              <h1 className="text-3xl md:text-5xl font-orbitron font-bold bg-gradient-to-r
-                from-blue-300 via-purple-200 to-blue-400 bg-clip-text text-transparent">
+              <h1 className="text-3xl md:text-5xl font-orbitron font-bold
+                   text-cosmic-text ">
                 LIVING GUILDS
               </h1>
-              <Shield size={28} className="text-purple-400" />
+              <Shield size={28} className="text-cosmic-terracotta" />
             </div>
-            <p className="text-cosmic-text/60 text-sm max-w-xl mx-auto">
+            <p className="text-muted-foreground text-sm max-w-xl mx-auto">
               Discover thriving communities. Each guild is a living organization with its own culture,
               projects, and traditions.
             </p>
@@ -185,8 +184,8 @@ export default function GuildsPage() {
           {/* Loading / Error */}
           {isLoading && (
             <div className="text-center py-16">
-              <div className="w-8 h-8 border-2 border-cosmic-gold border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-              <p className="text-cosmic-text/40 text-sm">Loading guilds...</p>
+              <div className="w-8 h-8 border-2 border-border border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+              <p className="text-muted-foreground text-sm">Loading guilds...</p>
             </div>
           )}
 
@@ -208,31 +207,31 @@ export default function GuildsPage() {
               >
                 <div className="flex items-center gap-3">
                   <div className="flex-1 relative">
-                    <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-cosmic-text/40" />
+                    <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                     <input
                       type="text"
                       placeholder="Search guilds..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      className="w-full pl-9 pr-4 py-2.5 rounded-xl bg-cosmic-space/30 border border-cosmic-gold/10
-                        text-sm text-cosmic-text placeholder:text-cosmic-text/30
-                        focus:outline-none focus:border-cosmic-gold/30 transition-all"
+                      className="w-full pl-9 pr-4 py-2.5 rounded-xl bg-card border border-border
+                        text-sm text-cosmic-text placeholder:text-muted-foreground
+                        focus:outline-none focus:border-border transition-all"
                     />
                   </div>
                   <button
                     onClick={() => setShowFilters(!showFilters)}
                     className={`p-2.5 rounded-xl border transition-all ${
                       showFilters
-                        ? "bg-cosmic-gold/20 border-cosmic-gold/40 text-cosmic-gold"
-                        : "bg-cosmic-space/30 border-cosmic-gold/10 text-cosmic-text/60 hover:border-cosmic-gold/30"
+                        ? "bg-cosmic-gold/20 border-border text-cosmic-gold"
+                        : "bg-card border-border text-muted-foreground hover:border-border"
                     }`}
                   >
                     <Filter size={18} />
                   </button>
                   <button className="flex items-center gap-2 px-4 py-2.5 rounded-xl
-                    bg-gradient-to-r from-blue-500/20 to-purple-500/20 border border-blue-500/30
-                    text-blue-300 text-sm font-orbitron hover:from-blue-500/30 hover:to-purple-500/30
-                    transition-all">
+                    bg-primary border border-border
+                    text-primary-foreground text-sm font-orbitron hover:bg-primary/90
+                    transition-colors">
                     <Plus size={16} />
                     <span className="hidden sm:inline">Create Guild</span>
                   </button>
@@ -254,8 +253,8 @@ export default function GuildsPage() {
                             className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-orbitron
                               transition-all ${
                               selectedCategory === cat.id
-                                ? "bg-cosmic-gold/20 border border-cosmic-gold/40 text-cosmic-gold"
-                                : "bg-cosmic-space/20 border border-cosmic-gold/10 text-cosmic-text/60 hover:border-cosmic-gold/30"
+                                ? "bg-cosmic-gold/20 border border-border text-cosmic-gold"
+                                : "bg-cosmic-space/20 border border-border text-muted-foreground hover:border-border"
                             }`}
                           >
                             <cat.icon size={14} />
@@ -283,12 +282,12 @@ export default function GuildsPage() {
                   animate={{ opacity: 1 }}
                   className="text-center py-16"
                 >
-                  <div className="w-16 h-16 rounded-2xl bg-cosmic-space/30 border border-cosmic-gold/10
+                  <div className="w-16 h-16 rounded-2xl bg-card border border-border
                     flex items-center justify-center mx-auto mb-4">
-                    <Search size={28} className="text-cosmic-text/30" />
+                    <Search size={28} className="text-muted-foreground" />
                   </div>
                   <h3 className="text-lg font-orbitron font-bold text-cosmic-text mb-2">No guilds found</h3>
-                  <p className="text-sm text-cosmic-text/50">Try adjusting your search or filters</p>
+                  <p className="text-sm text-muted-foreground">Try adjusting your search or filters</p>
                 </motion.div>
               )}
 
@@ -297,24 +296,24 @@ export default function GuildsPage() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.5 }}
-                className="mt-8 p-4 rounded-xl bg-cosmic-space/20 border border-cosmic-gold/10"
+                className="mt-8 p-4 rounded-xl bg-cosmic-space/20 border border-border"
               >
                 <div className="grid grid-cols-3 gap-4 text-center">
                   <div>
                     <div className="text-lg font-orbitron font-bold text-cosmic-gold">{guilds.length}</div>
-                    <div className="text-[10px] text-cosmic-text/50 uppercase tracking-wider">Total Guilds</div>
+                    <div className="text-[11px] text-muted-foreground  ">Total Guilds</div>
                   </div>
                   <div>
                     <div className="text-lg font-orbitron font-bold text-cosmic-text">
                       {guilds.reduce((a, g) => a + g.member_count, 0)}
                     </div>
-                    <div className="text-[10px] text-cosmic-text/50 uppercase tracking-wider">Total Members</div>
+                    <div className="text-[11px] text-muted-foreground  ">Total Members</div>
                   </div>
                   <div>
                     <div className="text-lg font-orbitron font-bold text-green-400">
                       {guilds.reduce((a, g) => a + g.guild_quests_completed, 0)}
                     </div>
-                    <div className="text-[10px] text-cosmic-text/50 uppercase tracking-wider">Quests Done</div>
+                    <div className="text-[11px] text-muted-foreground  ">Quests Done</div>
                   </div>
                 </div>
               </motion.div>

@@ -9,23 +9,35 @@ interface GlassCardProps {
   onClick?: () => void;
 }
 
-export function GlassCard({ children, className = '', hover = true, glow = false, cinematic = false, onClick }: GlassCardProps) {
+/**
+ * Flat panel primitive.
+ *
+ * The public API is unchanged for call-site compatibility. `glow` and
+ * `cinematic` are accepted but no longer add halos, blur or motion: depth is
+ * a flat tone step plus a 1px structural line.
+ */
+export function GlassCard({
+  children,
+  className = '',
+  hover = true,
+  glow = false,
+  cinematic = false,
+  onClick,
+}: GlassCardProps) {
+  void glow;
+  void cinematic;
+
   return (
     <div
       className={`
         relative overflow-hidden rounded-2xl
-        transition-all duration-500
-        ${cinematic 
-          ? 'glass-morphism-cinematic cinematic-lighting depth-of-field' 
-          : 'bg-white/5 backdrop-blur-xl border border-cosmic-gold/10'
-        }
-        ${hover ? 'hover:-translate-y-1 hover:border-cosmic-gold/30' : ''}
-        ${glow ? 'shadow-[0_0_30px_rgba(232,220,196,0.1)]' : ''}
+        bg-card border border-border
+        transition-colors duration-150
+        ${hover ? 'hover:bg-[hsl(var(--surface-2))] hover:border-[hsl(var(--line-strong))]' : ''}
         ${className}
       `}
       onClick={onClick}
     >
-      <div className="absolute inset-0 bg-gradient-to-br from-cosmic-terracotta/5 to-cosmic-gold/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
       {children}
     </div>
   );

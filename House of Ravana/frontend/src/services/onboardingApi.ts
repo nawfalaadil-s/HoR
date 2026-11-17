@@ -331,7 +331,7 @@ export async function updateCompanionMatch(
 
 // ── Relationship API ──────────────────────────────────────────────────────────
 
-export async function getRelationships(userId: number): Promise<Relationship[]> {
+export async function getRelationships(userId: number | string): Promise<Relationship[]> {
   const data = await fetchApi<{ relationships: Relationship[] }>(
     `relationships?user_id=${userId}`
   );

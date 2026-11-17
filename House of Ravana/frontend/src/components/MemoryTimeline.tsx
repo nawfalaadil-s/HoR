@@ -145,7 +145,7 @@ export function MemoryTimeline({ userId, onMemoryClick }: MemoryTimelineProps) {
                 <h3 className="memory-title">{memory.title}</h3>
                 <p className="memory-description">{memory.description}</p>
                 {memory.celebrated && (
-                  <div className="celebrated-badge">✨ Celebrated</div>
+                  <div className="celebrated-badge"> Celebrated</div>
                 )}
               </div>
             </div>

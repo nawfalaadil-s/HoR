@@ -38,7 +38,7 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
   );
 };
 
-// ✅ Custom hook to use theme anywhere
+//  Custom hook to use theme anywhere
 export const useTheme = () => {
   const context = useContext(ThemeContext);
   if (!context) {

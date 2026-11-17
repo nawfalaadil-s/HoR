@@ -172,7 +172,7 @@ export function ImpactDashboard({ userId }: ImpactDashboardProps) {
                 <div className="impact-item-footer">
                   <span className="impact-score">+{impact.impact_score} points</span>
                   {impact.verified && (
-                    <span className="verified-badge">✓ Verified</span>
+                    <span className="verified-badge"> Verified</span>
                   )}
                 </div>
               </div>

@@ -18,38 +18,38 @@ function RelationshipCard({ relationship }: { relationship: { id: string; other_
     acquaintance: "text-gray-400",
     friend: "text-blue-400",
     close_friend: "text-cosmic-gold",
-    trusted: "text-purple-400",
+    trusted: "text-cosmic-terracotta",
     bonded: "text-cosmic-terracotta",
     lifelong: "text-red-400",
   };
 
   return (
-    <div className="p-4 rounded-xl bg-cosmic-space/40 border border-cosmic-gold/10 hover:border-cosmic-gold/30 transition-all duration-300">
+    <div className="p-4 rounded-xl bg-card border border-border hover:border-border transition-all duration-300">
       <div className="flex items-start justify-between mb-3">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-cosmic-terracotta/30 to-cosmic-gold/30 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-full bg-cosmic-terracotta/30 flex items-center justify-center">
             <Users size={18} className="text-cosmic-gold" />
           </div>
           <div>
             <h3 className="text-sm font-semibold text-cosmic-text">
               {relationship.other_username}
             </h3>
-            <p className="text-xs text-cosmic-text/60 capitalize">
+            <p className="text-xs text-muted-foreground capitalize">
               {relationship.relationship_type.replace('_', ' ')}
             </p>
           </div>
         </div>
         <div className="text-right">
-          <div className={`text-xs font-mono capitalize ${trustLevelColors[relationship.trust_level] || 'text-cosmic-text'}`}>
+          <div className={`text-xs font-sans tabular-nums capitalize ${trustLevelColors[relationship.trust_level] || 'text-cosmic-text'}`}>
             {relationship.trust_level.replace('_', ' ')}
           </div>
-          <div className="text-xs text-cosmic-text/40">
+          <div className="text-xs text-muted-foreground">
             {relationship.trust_score}% trust
           </div>
         </div>
       </div>
 
-      <div className="flex items-center gap-4 text-xs text-cosmic-text/40">
+      <div className="flex items-center gap-4 text-xs text-muted-foreground">
         <div className="flex items-center gap-1">
           <Heart size={12} />
           <span>{relationship.total_interactions} interactions</span>
@@ -66,15 +66,15 @@ function RelationshipCard({ relationship }: { relationship: { id: string; other_
 
 function MilestoneCard({ milestone }: { milestone: { id: string; title: string; description: string; occurred_at: string } }) {
   return (
-    <div className="p-4 rounded-xl bg-cosmic-gold/5 border border-cosmic-gold/10">
+    <div className="p-4 rounded-xl bg-cosmic-gold/5 border border-border">
       <div className="flex items-start gap-3">
         <div className="w-8 h-8 rounded-lg bg-cosmic-gold/10 flex items-center justify-center shrink-0">
           <Trophy size={16} className="text-cosmic-gold" />
         </div>
         <div className="flex-1 min-w-0">
           <h3 className="text-sm font-semibold text-cosmic-text mb-1">{milestone.title}</h3>
-          <p className="text-xs text-cosmic-text/60 mb-2">{milestone.description}</p>
-          <div className="text-xs text-cosmic-text/40 font-mono">
+          <p className="text-xs text-muted-foreground mb-2">{milestone.description}</p>
+          <div className="text-xs text-muted-foreground font-sans tabular-nums">
             {new Date(milestone.occurred_at).toLocaleDateString()}
           </div>
         </div>
@@ -98,14 +98,14 @@ export default function Relationships() {
           {/* Header */}
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-cosmic-terracotta to-cosmic-gold flex items-center justify-center">
+              <div className="w-12 h-12 rounded-xl bg-cosmic-terracotta flex items-center justify-center">
                 <Users size={24} className="text-cosmic-space" />
               </div>
               <div>
-                <h1 className="text-3xl font-orbitron font-bold bg-gradient-to-r from-cosmic-text to-cosmic-gold bg-clip-text text-transparent">
+                <h1 className="text-3xl font-orbitron font-bold    text-cosmic-text ">
                   RELATIONSHIPS
                 </h1>
-                <p className="text-xs text-cosmic-text/40 font-mono">
+                <p className="text-xs text-muted-foreground font-sans tabular-nums">
                   Your connections in the kingdom
                 </p>
               </div>
@@ -116,7 +116,7 @@ export default function Relationships() {
                 <div className="text-2xl font-orbitron font-bold text-cosmic-gold">
                   {relationshipUpdates.total_relationships}
                 </div>
-                <div className="text-xs text-cosmic-text/40">connections</div>
+                <div className="text-xs text-muted-foreground">connections</div>
               </div>
             )}
           </div>
@@ -156,13 +156,13 @@ export default function Relationships() {
           {/* Empty State */}
           {(!relationshipUpdates?.relationships || relationshipUpdates.relationships.length === 0) && (
             <div className="cosmic-card p-12 text-center">
-              <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-cosmic-terracotta/20 to-cosmic-gold/20 flex items-center justify-center">
+              <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-cosmic-terracotta/20 flex items-center justify-center">
                 <UserPlus size={32} className="text-cosmic-gold" />
               </div>
               <h3 className="text-lg font-orbitron font-bold text-cosmic-text mb-2">
                 No connections yet
               </h3>
-              <p className="text-sm text-cosmic-text/60 mb-6">
+              <p className="text-sm text-muted-foreground mb-6">
                 Start building relationships by completing quests and exploring the kingdom
               </p>
             </div>

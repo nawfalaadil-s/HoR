@@ -25,7 +25,7 @@ export default function CelebrationSquare() {
     <div className="min-h-screen cosmic-bg relative overflow-hidden">
       {/* Festive animated background */}
       <div className="absolute inset-0">
-        <div className="absolute inset-0 bg-gradient-to-br from-pink-500/10 via-purple-500/10 to-pink-500/10" />
+        <div className="absolute inset-0 bg-cosmic-terracotta/10" />
         
         {/* Confetti particles */}
         {[...Array(25)].map((_, i) => (
@@ -50,7 +50,6 @@ export default function CelebrationSquare() {
             }}
             transition={{
               duration: 6 + Math.random() * 4,
-              repeat: Infinity,
               delay: Math.random() * 3,
             }}
           />
@@ -71,11 +70,10 @@ export default function CelebrationSquare() {
             }}
             transition={{
               duration: 2,
-              repeat: Infinity,
               delay: i * 0.3,
             }}
           >
-            <Sparkles size={20} className="text-pink-400/50" />
+            <Sparkles size={20} className="text-cosmic-terracotta" />
           </motion.div>
         ))}
       </div>
@@ -92,18 +90,18 @@ export default function CelebrationSquare() {
               rotate: [0, 10, -10, 0],
               scale: [1, 1.1, 1],
             }}
-            transition={{ duration: 2, repeat: Infinity }}
+            transition={{ duration: 2, }}
             className="inline-block mb-4"
           >
-            <div className="w-28 h-28 rounded-2xl bg-gradient-to-br from-pink-500/30 to-purple-500/30 
-              border-2 border-pink-500/40 flex items-center justify-center
-              shadow-2xl shadow-pink-500/30">
-              <PartyPopper size={56} className="text-pink-300" />
+            <div className="w-28 h-28 rounded-2xl bg-cosmic-terracotta/30
+              border-2 border-cosmic-terracotta/30 flex items-center justify-center
+               ">
+              <PartyPopper size={56} className="text-cosmic-terracotta" />
             </div>
           </motion.div>
 
-          <h1 className="text-4xl md:text-6xl font-orbitron font-bold bg-gradient-to-r 
-            from-pink-300 via-purple-300 to-pink-300 bg-clip-text text-transparent mb-4">
+          <h1 className="text-4xl md:text-6xl font-orbitron font-bold
+               text-cosmic-text  mb-4">
             CELEBRATION SQUARE
           </h1>
           
@@ -120,8 +118,8 @@ export default function CelebrationSquare() {
           transition={{ delay: 0.2 }}
           className="mb-8"
         >
-          <div className="relative rounded-3xl bg-gradient-to-br from-pink-500/10 to-purple-500/10 
-            border-2 border-pink-500/30 p-6 overflow-hidden">
+          <div className="relative rounded-3xl bg-cosmic-terracotta/10
+            border-2 border-cosmic-terracotta/30 p-6 overflow-hidden">
             
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-4">
@@ -129,27 +127,27 @@ export default function CelebrationSquare() {
                   animate={{ 
                     scale: [1, 1.3, 1],
                   }}
-                  transition={{ duration: 1, repeat: Infinity }}
+                  transition={{ duration: 1, }}
                 >
-                  <Zap size={32} className="text-pink-400" />
+                  <Zap size={32} className="text-cosmic-terracotta" />
                 </motion.div>
                 <div>
                   <h3 className="text-lg font-orbitron font-bold text-cosmic-text">Festival Energy</h3>
-                  <p className="text-sm text-cosmic-text/60">Collective celebration level</p>
+                  <p className="text-sm text-muted-foreground">Collective celebration level</p>
                 </div>
               </div>
               
               <div className="text-right">
-                <div className="text-3xl font-orbitron font-bold text-pink-400">
+                <div className="text-3xl font-orbitron font-bold text-cosmic-terracotta">
                   {Math.round(festivalEnergy)}%
                 </div>
-                <div className="text-xs text-cosmic-text/50">Electric</div>
+                <div className="text-xs text-muted-foreground">Electric</div>
               </div>
             </div>
 
-            <div className="h-3 bg-cosmic-space/40 rounded-full overflow-hidden">
+            <div className="h-3 bg-card rounded-full overflow-hidden">
               <motion.div
-                className="h-full bg-gradient-to-r from-pink-500 to-purple-500"
+                className="h-full bg-cosmic-terracotta"
                 animate={{ width: `${festivalEnergy}%` }}
                 transition={{ duration: 0.5 }}
               />
@@ -170,48 +168,48 @@ export default function CelebrationSquare() {
               title: "Event Plaza",
               description: "Join scheduled celebrations and ceremonies",
               events: 12,
-              color: "from-pink-500/20 to-purple-500/20",
-              borderColor: "border-pink-500/30"
+              color: "bg-cosmic-terracotta/20",
+              borderColor: "border-cosmic-terracotta/30"
             },
             {
               icon: Star,
               title: "Achievement Stage",
               description: "Showcase your accomplishments to the kingdom",
               events: 45,
-              color: "from-purple-500/20 to-indigo-500/20",
-              borderColor: "border-purple-500/30"
+              color: "bg-cosmic-terracotta/20",
+              borderColor: "border-cosmic-terracotta/30"
             },
             {
               icon: Music,
               title: "Festival Grounds",
               description: "Dance, sing, and enjoy live performances",
               events: 8,
-              color: "from-pink-500/20 to-rose-500/20",
-              borderColor: "border-pink-500/30"
+              color: "bg-cosmic-terracotta/20",
+              borderColor: "border-cosmic-terracotta/30"
             },
             {
               icon: Gift,
               title: "Gift Exchange",
               description: "Share tokens of appreciation with friends",
               events: 23,
-              color: "from-purple-500/20 to-pink-500/20",
-              borderColor: "border-purple-500/30"
+              color: "bg-cosmic-terracotta/20",
+              borderColor: "border-cosmic-terracotta/30"
             },
             {
               icon: Heart,
               title: "Gratitude Garden",
               description: "Express thanks and spread positivity",
               events: 67,
-              color: "from-rose-500/20 to-pink-500/20",
-              borderColor: "border-rose-500/30"
+              color: "bg-cosmic-terracotta/20",
+              borderColor: "border-cosmic-terracotta/30"
             },
             {
               icon: PartyPopper,
               title: "Memory Lane",
               description: "Relive past celebrations and milestones",
               events: 34,
-              color: "from-pink-500/20 to-purple-500/20",
-              borderColor: "border-pink-500/30"
+              color: "bg-cosmic-terracotta/20",
+              borderColor: "border-cosmic-terracotta/30"
             }
           ].map((area, i) => (
             <motion.div
@@ -221,23 +219,23 @@ export default function CelebrationSquare() {
               transition={{ delay: 0.5 + i * 0.1 }}
               whileHover={{ scale: 1.03, y: -5 }}
               onClick={() => toast.info(`${area.title} - Coming soon!`)}
-              className={`relative rounded-2xl bg-gradient-to-br ${area.color} 
+              className={`relative rounded-2xl ${area.color}
                 border ${area.borderColor} p-6 group overflow-hidden cursor-pointer`}
             >
               {/* Shimmer effect */}
               <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent 
+                <div className="absolute inset-0
                   translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000" />
               </div>
 
               <div className="relative z-10">
                 <div className="flex items-start justify-between mb-4">
-                  <div className="w-12 h-12 rounded-xl bg-cosmic-space/30 border border-cosmic-gold/20 
-                    flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <div className="w-12 h-12 rounded-xl bg-card border border-border
+                    flex items-center justify-center  transition-transform">
                     <area.icon size={24} className="text-cosmic-gold" />
                   </div>
-                  <div className="px-3 py-1 rounded-full bg-cosmic-space/30 border border-cosmic-gold/20 
-                    text-xs text-cosmic-text/60">
+                  <div className="px-3 py-1 rounded-full bg-card border border-border
+                    text-xs text-muted-foreground">
                     {area.events} events
                   </div>
                 </div>
@@ -246,7 +244,7 @@ export default function CelebrationSquare() {
                   {area.title}
                 </h3>
 
-                <p className="text-sm text-cosmic-text/60 mb-4">
+                <p className="text-sm text-muted-foreground mb-4">
                   {area.description}
                 </p>
 
@@ -266,9 +264,9 @@ export default function CelebrationSquare() {
           transition={{ delay: 0.6 }}
           className="mt-8"
         >
-          <div className="rounded-2xl bg-cosmic-space/20 border border-cosmic-gold/10 p-6">
+          <div className="rounded-2xl bg-cosmic-space/20 border border-border p-6">
             <div className="flex items-center gap-3 mb-4">
-              <PartyPopper size={20} className="text-pink-400" />
+              <PartyPopper size={20} className="text-cosmic-terracotta" />
               <h3 className="text-lg font-orbitron font-bold text-cosmic-text">
                 Live Celebrations
               </h3>
@@ -284,15 +282,15 @@ export default function CelebrationSquare() {
                 <div key={i} className="flex items-center gap-3 text-sm">
                   <motion.div
                     animate={{ rotate: [0, 360] }}
-                    transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
+                    transition={{ duration: 3, ease: "linear" }}
                   >
-                    <PartyPopper size={16} className="text-pink-400" />
+                    <PartyPopper size={16} className="text-cosmic-terracotta" />
                   </motion.div>
                   <span className="text-cosmic-text/80">
                     <span className="font-semibold text-cosmic-text">{celebration.user}</span>
                     {" "}{celebration.celebration}
                   </span>
-                  <span className="text-xs text-cosmic-text/40 ml-auto">{celebration.time}</span>
+                  <span className="text-xs text-muted-foreground ml-auto">{celebration.time}</span>
                 </div>
               ))}
             </div>
@@ -307,13 +305,13 @@ export default function CelebrationSquare() {
           className="mt-12 text-center"
         >
           <div className="inline-flex items-center gap-3 px-6 py-3 rounded-full 
-            bg-cosmic-space/20 border border-cosmic-gold/20">
+            bg-cosmic-space/20 border border-border">
             <motion.div
               animate={{ 
                 scale: [1, 1.2, 1],
                 rotate: [0, 180, 360]
               }}
-              transition={{ duration: 2, repeat: Infinity }}
+              transition={{ duration: 2, }}
             >
               <PartyPopper size={16} className="text-cosmic-gold" />
             </motion.div>

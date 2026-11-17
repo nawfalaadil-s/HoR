@@ -101,7 +101,7 @@ export function LegacyBook({ userId, bookId, bookType = "monthly", onGenerate }:
     return (
       <div className="legacy-book">
         <div className="no-book-state">
-          <div className="book-icon">📚</div>
+          <div className="book-icon"></div>
           <h3>Your Legacy Awaits</h3>
           <p>
             Generate a beautiful book that captures your journey, memories, and impact
@@ -125,12 +125,12 @@ export function LegacyBook({ userId, bookId, bookType = "monthly", onGenerate }:
         <div className="book-cover">
           <div className="book-spine"></div>
           <div className="book-front">
-            <div className="book-ornament">❦</div>
+            <div className="book-ornament"></div>
             <h1 className="book-title">{book.title}</h1>
             <p className="book-period">
               {formatDate(book.period_start)} — {formatDate(book.period_end)}
             </p>
-            <div className="book-ornament">❦</div>
+            <div className="book-ornament"></div>
           </div>
         </div>
 
@@ -187,7 +187,7 @@ export function LegacyBook({ userId, bookId, bookType = "monthly", onGenerate }:
         </div>
 
         <div className="book-footer">
-          <p>Generated with ❤️ by House of Ravana</p>
+          <p>Generated with by House of Ravana</p>
         </div>
       </div>
     </div>

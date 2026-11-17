@@ -36,7 +36,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
       return (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-red-500/30 bg-red-500/5 p-8 text-center">
-          <div className="mb-3 text-3xl">⚠️</div>
+          <div className="mb-3 text-3xl"></div>
           <p className="mb-1 text-sm font-bold text-foreground">
             Something went wrong
           </p>

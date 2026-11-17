@@ -8,10 +8,10 @@ import type { Achievement, Post, Profile, Notification, SearchResult, Leaderboar
 export type FeedFilter = "all" | "trending" | "latest" | "following";
 
 export const FEED_FILTER_LABELS: Record<FeedFilter, string> = {
-  all:       "✨ All",
-  trending:  "🔥 Trending",
+  all:       " All",
+  trending:  " Trending",
   latest:    "⏰ Latest",
-  following: "👥 Following",
+  following: " Following",
 };
 
 // ─── Stale-time constants ────────────────────────────────────────────────────

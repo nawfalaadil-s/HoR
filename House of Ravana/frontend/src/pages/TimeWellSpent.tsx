@@ -166,8 +166,8 @@ export default function TimeWellSpent() {
             onClick={() => setActiveTab("sessions")}
             className={`px-6 py-3 rounded-lg transition-all ${
               activeTab === "sessions"
-                ? "bg-cosmic-gold/20 text-cosmic-gold border border-cosmic-gold/40"
-                : "bg-white/5 text-cosmic-text/70 hover:bg-white/10"
+                ? "bg-cosmic-gold/20 text-cosmic-gold border border-border"
+                : "bg-card text-cosmic-text/70 hover:bg-card"
             }`}
           >
             Usage Sessions
@@ -176,8 +176,8 @@ export default function TimeWellSpent() {
             onClick={() => setActiveTab("reflections")}
             className={`px-6 py-3 rounded-lg transition-all ${
               activeTab === "reflections"
-                ? "bg-cosmic-gold/20 text-cosmic-gold border border-cosmic-gold/40"
-                : "bg-white/5 text-cosmic-text/70 hover:bg-white/10"
+                ? "bg-cosmic-gold/20 text-cosmic-gold border border-border"
+                : "bg-card text-cosmic-text/70 hover:bg-card"
             }`}
           >
             Daily Reflections
@@ -205,7 +205,7 @@ export default function TimeWellSpent() {
                       type="number"
                       value={sessionData.duration_minutes}
                       onChange={(e) => setSessionData({ ...sessionData, duration_minutes: parseInt(e.target.value) || 0 })}
-                      className="w-full px-4 py-2 rounded-lg bg-white/10 border border-cosmic-gold/20 text-cosmic-text"
+                      className="w-full px-4 py-2 rounded-lg bg-card border border-border text-cosmic-text"
                       min="0"
                     />
                   </div>
@@ -232,7 +232,7 @@ export default function TimeWellSpent() {
                         type="number"
                         value={sessionData.break_duration_minutes}
                         onChange={(e) => setSessionData({ ...sessionData, break_duration_minutes: parseInt(e.target.value) || 0 })}
-                        className="w-full px-4 py-2 rounded-lg bg-white/10 border border-cosmic-gold/20 text-cosmic-text"
+                        className="w-full px-4 py-2 rounded-lg bg-card border border-border text-cosmic-text"
                         min="0"
                       />
                     </div>
@@ -246,7 +246,7 @@ export default function TimeWellSpent() {
                       <select
                         value={sessionData.mood_before}
                         onChange={(e) => setSessionData({ ...sessionData, mood_before: e.target.value })}
-                        className="w-full px-4 py-2 rounded-lg bg-white/10 border border-cosmic-gold/20 text-cosmic-text"
+                        className="w-full px-4 py-2 rounded-lg bg-card border border-border text-cosmic-text"
                       >
                         <option value="">Select mood</option>
                         <option value="stressed">Stressed</option>
@@ -264,7 +264,7 @@ export default function TimeWellSpent() {
                       <select
                         value={sessionData.mood_after}
                         onChange={(e) => setSessionData({ ...sessionData, mood_after: e.target.value })}
-                        className="w-full px-4 py-2 rounded-lg bg-white/10 border border-cosmic-gold/20 text-cosmic-text"
+                        className="w-full px-4 py-2 rounded-lg bg-card border border-border text-cosmic-text"
                       >
                         <option value="">Select mood</option>
                         <option value="stressed">Stressed</option>
@@ -283,7 +283,7 @@ export default function TimeWellSpent() {
                     <textarea
                       value={sessionData.reflection}
                       onChange={(e) => setSessionData({ ...sessionData, reflection: e.target.value })}
-                      className="w-full px-4 py-2 rounded-lg bg-white/10 border border-cosmic-gold/20 text-cosmic-text"
+                      className="w-full px-4 py-2 rounded-lg bg-card border border-border text-cosmic-text"
                       rows={3}
                     />
                   </div>
@@ -315,7 +315,7 @@ export default function TimeWellSpent() {
                         </div>
                       )}
                       {session.reflection && (
-                        <div className="text-sm text-cosmic-text/60 mt-2 italic">
+                        <div className="text-sm text-muted-foreground mt-2 italic">
                           "{session.reflection}"
                         </div>
                       )}
@@ -347,7 +347,7 @@ export default function TimeWellSpent() {
                     <textarea
                       value={reflectionData.highlights.join('\n')}
                       onChange={(e) => setReflectionData({ ...reflectionData, highlights: e.target.value.split('\n').filter(h => h.trim()) })}
-                      className="w-full px-4 py-2 rounded-lg bg-white/10 border border-cosmic-gold/20 text-cosmic-text"
+                      className="w-full px-4 py-2 rounded-lg bg-card border border-border text-cosmic-text"
                       rows={3}
                       placeholder="What went well today?"
                     />
@@ -360,7 +360,7 @@ export default function TimeWellSpent() {
                     <textarea
                       value={reflectionData.challenges.join('\n')}
                       onChange={(e) => setReflectionData({ ...reflectionData, challenges: e.target.value.split('\n').filter(c => c.trim()) })}
-                      className="w-full px-4 py-2 rounded-lg bg-white/10 border border-cosmic-gold/20 text-cosmic-text"
+                      className="w-full px-4 py-2 rounded-lg bg-card border border-border text-cosmic-text"
                       rows={3}
                       placeholder="What was difficult?"
                     />
@@ -373,7 +373,7 @@ export default function TimeWellSpent() {
                     <textarea
                       value={reflectionData.gratitude}
                       onChange={(e) => setReflectionData({ ...reflectionData, gratitude: e.target.value })}
-                      className="w-full px-4 py-2 rounded-lg bg-white/10 border border-cosmic-gold/20 text-cosmic-text"
+                      className="w-full px-4 py-2 rounded-lg bg-card border border-border text-cosmic-text"
                       rows={2}
                       placeholder="What are you grateful for?"
                     />
@@ -386,7 +386,7 @@ export default function TimeWellSpent() {
                     <textarea
                       value={reflectionData.lessons_learned}
                       onChange={(e) => setReflectionData({ ...reflectionData, lessons_learned: e.target.value })}
-                      className="w-full px-4 py-2 rounded-lg bg-white/10 border border-cosmic-gold/20 text-cosmic-text"
+                      className="w-full px-4 py-2 rounded-lg bg-card border border-border text-cosmic-text"
                       rows={2}
                       placeholder="What did you learn today?"
                     />
@@ -399,7 +399,7 @@ export default function TimeWellSpent() {
                     <textarea
                       value={reflectionData.tomorrow_intention}
                       onChange={(e) => setReflectionData({ ...reflectionData, tomorrow_intention: e.target.value })}
-                      className="w-full px-4 py-2 rounded-lg bg-white/10 border border-cosmic-gold/20 text-cosmic-text"
+                      className="w-full px-4 py-2 rounded-lg bg-card border border-border text-cosmic-text"
                       rows={2}
                       placeholder="What do you want to focus on tomorrow?"
                     />

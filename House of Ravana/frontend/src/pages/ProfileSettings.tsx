@@ -342,12 +342,12 @@ export default function ProfileSettings() {
 
        {/* Crop Modal */}
        {cropModalOpen && avatarPreview && (
-         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm" onClick={closeCropModal}>
-           <div className="bg-card border border-primary/20 rounded-2xl p-6 max-w-sm w-full shadow-2xl" onClick={e => e.stopPropagation()}>
+         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 " onClick={closeCropModal}>
+           <div className="bg-card border border-primary/20 rounded-2xl p-6 max-w-sm w-full " onClick={e => e.stopPropagation()}>
              <h3 className="font-orbitron text-lg font-bold text-foreground text-center mb-4">Crop Avatar</h3>
 
              <div className="flex justify-center mb-4">
-               <div className="w-32 h-32 rounded-full overflow-hidden border-2 border-primary/30 shadow-lg">
+               <div className="w-32 h-32 rounded-full overflow-hidden border-2 border-primary/30 ">
                  <img src={avatarPreview} alt="Cropped preview" className="w-full h-full object-cover" />
                </div>
              </div>
@@ -368,7 +368,7 @@ export default function ProfileSettings() {
                  type="button"
                  onClick={confirmAvatarUpload}
                  disabled={busy}
-                 className="flex-1 px-4 py-2.5 rounded-xl bg-gradient-to-r from-secondary to-primary text-background text-sm font-semibold hover:opacity-90 disabled:opacity-50 transition-opacity"
+                 className="flex-1 px-4 py-2.5 rounded-xl bg-secondary text-background text-sm font-semibold hover:opacity-90 disabled:opacity-50 transition-opacity"
                >
                  {busy ? 'Uploading...' : 'Set as Avatar'}
                </button>

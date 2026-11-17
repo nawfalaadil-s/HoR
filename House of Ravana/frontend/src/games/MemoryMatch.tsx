@@ -202,7 +202,7 @@ export default function MemoryMatch({ onScoreUpdate }: MemoryMatchProps) {
             className={`aspect-square rounded-xl text-2xl flex items-center justify-center transition-all ${
               card.flipped || card.matched
                 ? "bg-primary/20 border border-primary/30 scale-100"
-                : "bg-muted/30 border border-border/30 hover:bg-muted/50 hover:scale-105"
+                : "bg-muted/30 border border-border/30 hover:bg-muted/50 "
             } ${card.matched ? "opacity-80" : ""}`}
           >
             {card.flipped || card.matched ? card.emoji : "?"}
@@ -211,7 +211,7 @@ export default function MemoryMatch({ onScoreUpdate }: MemoryMatchProps) {
       </div>
 
       <p className="text-center text-xs text-muted-foreground mt-4">
-        Match all pairs to win! 🧠
+        Match all pairs to win!
       </p>
     </div>
   );

@@ -7,7 +7,7 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useKingdomHome } from '@/hooks/useLivingEngine';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, Heart, Compass, Users, Trophy, Home } from 'lucide-react';
+import { Sparkles, Heart, Compass, Users, Trophy, Home, User } from 'lucide-react';
 
 type OnboardingStage = 'welcome' | 'strengths' | 'path' | 'quest' | 'companion' | 'complete';
 
@@ -81,7 +81,7 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
               initial={{ y: -20, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               transition={{ delay: 0.5 }}
-              className="w-24 h-24 mx-auto mb-6 rounded-full bg-gradient-to-br from-cosmic-terracotta to-cosmic-gold flex items-center justify-center animate-pulse-glow"
+              className="w-24 h-24 mx-auto mb-6 rounded-full bg-cosmic-terracotta flex items-center justify-center "
             >
               <Home size={48} className="text-cosmic-space" />
             </motion.div>
@@ -90,7 +90,7 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
               initial={{ y: 20, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               transition={{ delay: 1 }}
-              className="text-4xl md:text-5xl font-orbitron font-bold bg-gradient-to-r from-cosmic-text to-cosmic-gold bg-clip-text text-transparent mb-4"
+              className="text-4xl md:text-5xl font-orbitron font-bold    text-cosmic-text  mb-4"
             >
               Welcome Home, {userName}
             </motion.h1>
@@ -108,13 +108,13 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
               initial={{ y: 20, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               transition={{ delay: 2 }}
-              className="p-6 rounded-xl bg-cosmic-space/40 border border-cosmic-gold/20 mb-6"
+              className="p-6 rounded-xl bg-card border border-border mb-6"
             >
               <p className="text-sm text-cosmic-text/70 italic mb-4">
                 "Long ago, this kingdom was founded on a simple belief: that every person has something unique to give, 
                 and every person deserves to feel they belong. Today, we begin your story."
               </p>
-              <p className="text-xs text-cosmic-text/50">
+              <p className="text-xs text-muted-foreground">
                 — Cassie, Guardian of the Kingdom
               </p>
             </motion.div>
@@ -126,7 +126,7 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
               className="flex items-center justify-center gap-2 text-cosmic-gold"
             >
               <Sparkles size={20} />
-              <span className="text-sm font-mono">Your journey begins now...</span>
+              <span className="text-sm font-sans tabular-nums">Your journey begins now...</span>
               <Sparkles size={20} />
             </motion.div>
           </motion.div>
@@ -142,12 +142,12 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
             className="max-w-2xl w-full cosmic-card p-8 md:p-12"
           >
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-cosmic-terracotta to-cosmic-gold flex items-center justify-center">
+              <div className="w-12 h-12 rounded-xl bg-cosmic-terracotta flex items-center justify-center">
                 <Sparkles size={24} className="text-cosmic-space" />
               </div>
               <div>
                 <h2 className="text-2xl font-orbitron font-bold text-cosmic-text">Discover Your Strengths</h2>
-                <p className="text-sm text-cosmic-text/60">Select all that resonate with you</p>
+                <p className="text-sm text-muted-foreground">Select all that resonate with you</p>
               </div>
             </div>
 
@@ -165,24 +165,24 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
                   onClick={() => handleStrengthSelect(strength.id)}
                   className={`p-4 rounded-xl border-2 transition-all duration-300 text-left ${
                     strengths.includes(strength.id)
-                      ? 'border-cosmic-gold bg-cosmic-gold/10'
-                      : 'border-cosmic-gold/20 hover:border-cosmic-gold/40'
+                      ? 'border-border bg-cosmic-gold/10'
+                      : 'border-border hover:border-border'
                   }`}
                 >
                   <h3 className="font-semibold text-cosmic-text mb-1">{strength.label}</h3>
-                  <p className="text-xs text-cosmic-text/60">{strength.desc}</p>
+                  <p className="text-xs text-muted-foreground">{strength.desc}</p>
                 </button>
               ))}
             </div>
 
             <div className="flex justify-between items-center">
-              <div className="text-sm text-cosmic-text/60">
+              <div className="text-sm text-muted-foreground">
                 {strengths.length} selected
               </div>
               <button
                 onClick={() => setStage('path')}
                 disabled={strengths.length === 0}
-                className="px-6 py-3 rounded-xl bg-gradient-to-r from-cosmic-terracotta to-cosmic-gold text-cosmic-space font-semibold disabled:opacity-50 disabled:cursor-not-allowed hover:shadow-lg transition-all"
+                className="px-6 py-3 rounded-xl bg-cosmic-terracotta text-cosmic-space font-semibold disabled:opacity-50 disabled:cursor-not-allowed  transition-all"
               >
                 Continue
               </button>
@@ -200,12 +200,12 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
             className="max-w-4xl w-full cosmic-card p-8 md:p-12"
           >
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-cosmic-terracotta to-cosmic-gold flex items-center justify-center">
+              <div className="w-12 h-12 rounded-xl bg-cosmic-terracotta flex items-center justify-center">
                 <Compass size={24} className="text-cosmic-space" />
               </div>
               <div>
                 <h2 className="text-2xl font-orbitron font-bold text-cosmic-text">Choose Your Path</h2>
-                <p className="text-sm text-cosmic-text/60">No wrong choice - you can always change</p>
+                <p className="text-sm text-muted-foreground">No wrong choice - you can always change</p>
               </div>
             </div>
 
@@ -236,15 +236,15 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
                 <button
                   key={path.id}
                   onClick={() => handlePathSelect(path.id)}
-                  className={`p-6 rounded-xl border-2 transition-all duration-300 text-left hover:scale-105 ${
+                  className={`p-6 rounded-xl border-2 transition-all duration-300 text-left  ${
                     selectedPath === path.id
-                      ? 'border-cosmic-gold bg-cosmic-gold/10'
-                      : 'border-cosmic-gold/20 hover:border-cosmic-gold/40'
+                      ? 'border-border bg-cosmic-gold/10'
+                      : 'border-border hover:border-border'
                   }`}
                 >
                   <div className="text-4xl mb-3">{path.icon}</div>
                   <h3 className="text-xl font-orbitron font-bold text-cosmic-text mb-2">{path.label}</h3>
-                  <p className="text-sm text-cosmic-text/60 mb-4">{path.desc}</p>
+                  <p className="text-sm text-muted-foreground mb-4">{path.desc}</p>
                   <div className="flex flex-wrap gap-2">
                     {path.traits.map(trait => (
                       <span key={trait} className="text-xs px-2 py-1 rounded-full bg-cosmic-gold/10 text-cosmic-gold">
@@ -260,7 +260,7 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="p-4 rounded-xl bg-cosmic-space/40 border border-cosmic-gold/20 text-center"
+                className="p-4 rounded-xl bg-card border border-border text-center"
               >
                 <p className="text-sm text-cosmic-text/70">
                   {selectedPath === 'creator' && "You'll create things that last, build projects that help others, and leave your mark on the kingdom."}
@@ -282,16 +282,16 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
             className="max-w-2xl w-full cosmic-card p-8 md:p-12"
           >
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-cosmic-terracotta to-cosmic-gold flex items-center justify-center">
+              <div className="w-12 h-12 rounded-xl bg-cosmic-terracotta flex items-center justify-center">
                 <Trophy size={24} className="text-cosmic-space" />
               </div>
               <div>
                 <h2 className="text-2xl font-orbitron font-bold text-cosmic-text">Your First Quest</h2>
-                <p className="text-sm text-cosmic-text/60">A journey begins with a single step</p>
+                <p className="text-sm text-muted-foreground">A journey begins with a single step</p>
               </div>
             </div>
 
-            <div className="p-6 rounded-xl bg-gradient-to-br from-cosmic-terracotta/10 to-cosmic-gold/10 border border-cosmic-gold/20 mb-6">
+            <div className="p-6 rounded-xl bg-cosmic-terracotta/10 border border-border mb-6">
               <h3 className="text-xl font-semibold text-cosmic-text mb-3">
                 {selectedPath === 'creator' && "Create Your First Legacy Seed"}
                 {selectedPath === 'connector' && "Welcome a Fellow Traveler"}
@@ -302,14 +302,14 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
                 {selectedPath === 'connector' && "The kingdom thrives because of people like you. Help someone feel welcome."}
                 {selectedPath === 'explorer' && "There are hidden places in the kingdom that few have seen. One awaits you."}
               </p>
-              <div className="flex items-center gap-4 text-xs text-cosmic-text/60">
+              <div className="flex items-center gap-4 text-xs text-muted-foreground">
                 <span className="px-3 py-1 rounded-full bg-cosmic-gold/10">Easy</span>
                 <span>~10 minutes</span>
                 <span>+50 contribution points</span>
               </div>
             </div>
 
-            <div className="p-4 rounded-xl bg-cosmic-space/40 border border-cosmic-gold/10 mb-6">
+            <div className="p-4 rounded-xl bg-card border border-border mb-6">
               <p className="text-sm text-cosmic-text/70 italic">
                 "This is just the beginning, {userName}. Every great journey starts with a single step. 
                 I'll be here to guide you along the way."
@@ -319,7 +319,7 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
             <div className="flex justify-center">
               <button
                 onClick={handleQuestComplete}
-                className="px-8 py-4 rounded-xl bg-gradient-to-r from-cosmic-terracotta to-cosmic-gold text-cosmic-space font-semibold hover:shadow-lg transition-all"
+                className="px-8 py-4 rounded-xl bg-cosmic-terracotta text-cosmic-space font-semibold  transition-all"
               >
                 Accept Quest
               </button>
@@ -337,23 +337,23 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
             className="max-w-2xl w-full cosmic-card p-8 md:p-12"
           >
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-cosmic-terracotta to-cosmic-gold flex items-center justify-center">
+              <div className="w-12 h-12 rounded-xl bg-cosmic-terracotta flex items-center justify-center">
                 <Users size={24} className="text-cosmic-space" />
               </div>
               <div>
                 <h2 className="text-2xl font-orbitron font-bold text-cosmic-text">A Friend Awaits</h2>
-                <p className="text-sm text-cosmic-text/60">Someone compatible is looking for you</p>
+                <p className="text-sm text-muted-foreground">Someone compatible is looking for you</p>
               </div>
             </div>
 
-            <div className="p-6 rounded-xl bg-cosmic-space/40 border border-cosmic-gold/20 mb-6">
+            <div className="p-6 rounded-xl bg-card border border-border mb-6">
               <div className="flex items-center gap-4 mb-4">
-                <div className="w-16 h-16 rounded-full bg-gradient-to-br from-cosmic-terracotta/20 to-cosmic-gold/20 flex items-center justify-center text-2xl">
-                  👤
+                <div className="w-16 h-16 rounded-full bg-cosmic-terracotta/20 flex items-center justify-center">
+                  <User size={26} className="text-cosmic-terracotta" aria-hidden="true" />
                 </div>
                 <div>
                   <h3 className="text-lg font-semibold text-cosmic-text">Alex</h3>
-                  <p className="text-sm text-cosmic-text/60">New Traveler • Creator Path</p>
+                  <p className="text-sm text-muted-foreground">New Traveler • Creator Path</p>
                   <p className="text-xs text-cosmic-gold mt-1">Shared strengths: Creative, Builder</p>
                 </div>
               </div>
@@ -362,8 +362,8 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
               </p>
             </div>
 
-            <div className="p-4 rounded-xl bg-cosmic-gold/5 border border-cosmic-gold/10 mb-6">
-              <p className="text-xs text-cosmic-text/60 text-center">
+            <div className="p-4 rounded-xl bg-cosmic-gold/5 border border-border mb-6">
+              <p className="text-xs text-muted-foreground text-center">
                 You'll share your first quest and create your first memory together
               </p>
             </div>
@@ -371,13 +371,13 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
             <div className="flex justify-center gap-4">
               <button
                 onClick={() => setStage('complete')}
-                className="px-6 py-3 rounded-xl border-2 border-cosmic-gold/20 text-cosmic-text hover:border-cosmic-gold/40 transition-all"
+                className="px-6 py-3 rounded-xl border-2 border-border text-cosmic-text hover:border-border transition-all"
               >
                 Maybe Later
               </button>
               <button
                 onClick={handleCompanionAccept}
-                className="px-8 py-3 rounded-xl bg-gradient-to-r from-cosmic-terracotta to-cosmic-gold text-cosmic-space font-semibold hover:shadow-lg transition-all"
+                className="px-8 py-3 rounded-xl bg-cosmic-terracotta text-cosmic-space font-semibold  transition-all"
               >
                 Accept Connection
               </button>
@@ -398,7 +398,7 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               transition={{ type: 'spring', delay: 0.5 }}
-              className="w-24 h-24 mx-auto mb-6 rounded-full bg-gradient-to-br from-cosmic-terracotta to-cosmic-gold flex items-center justify-center"
+              className="w-24 h-24 mx-auto mb-6 rounded-full bg-cosmic-terracotta flex items-center justify-center"
             >
               <Heart size={48} className="text-cosmic-space" />
             </motion.div>
@@ -407,7 +407,7 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
               initial={{ y: 20, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               transition={{ delay: 1 }}
-              className="text-3xl font-orbitron font-bold bg-gradient-to-r from-cosmic-text to-cosmic-gold bg-clip-text text-transparent mb-4"
+              className="text-3xl font-orbitron font-bold    text-cosmic-text  mb-4"
             >
               You Belong Here
             </motion.h2>
@@ -425,11 +425,11 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
               initial={{ y: 20, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               transition={{ delay: 2 }}
-              className="p-6 rounded-xl bg-cosmic-space/40 border border-cosmic-gold/20 mb-6"
+              className="p-6 rounded-xl bg-card border border-border mb-6"
             >
               <p className="text-sm text-cosmic-text/70 mb-2">Your first memory has been created:</p>
               <p className="text-cosmic-gold font-semibold">"The Day I Arrived"</p>
-              <p className="text-xs text-cosmic-text/50 mt-2">This moment will be remembered forever</p>
+              <p className="text-xs text-muted-foreground mt-2">This moment will be remembered forever</p>
             </motion.div>
 
             <motion.button
@@ -437,7 +437,7 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
               animate={{ y: 0, opacity: 1 }}
               transition={{ delay: 2.5 }}
               onClick={handleComplete}
-              className="px-8 py-4 rounded-xl bg-gradient-to-r from-cosmic-terracotta to-cosmic-gold text-cosmic-space font-semibold hover:shadow-lg transition-all"
+              className="px-8 py-4 rounded-xl bg-cosmic-terracotta text-cosmic-space font-semibold  transition-all"
             >
               Enter the Kingdom
             </motion.button>

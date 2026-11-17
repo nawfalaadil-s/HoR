@@ -3,8 +3,8 @@ import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   Home, Compass, Bell, MessageCircle, User, Plus,
-  Gamepad2, Users, LogOut, Settings, Crown, Sparkles,
-  Heart, Target, BookOpen, Globe, Trophy, Castle,
+  Gamepad2, Settings, Crown, Sparkles,
+  Heart, BookOpen, Globe, Trophy, LogOut,
 } from "lucide-react";
 
 const NAV = [
@@ -28,10 +28,10 @@ function NavItem({ to, icon: Icon, label }: { to: string; icon: ElementType; lab
       to={to}
       aria-label={label}
       className={({ isActive }) =>
-        `flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-150 group
+        `flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors duration-150 group
          ${isActive
-           ? "bg-primary/15 text-primary border border-primary/25"
-           : "text-muted-foreground hover:bg-muted hover:text-foreground"
+           ? "bg-[hsl(var(--surface-2))] text-foreground"
+           : "text-muted-foreground hover:bg-[hsl(var(--surface-2))] hover:text-foreground"
          }`
       }
     >
@@ -49,10 +49,14 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     <div className="min-h-screen bg-background flex overflow-x-hidden">
       {/* ── Desktop Sidebar ── */}
       <aside aria-label="Main sidebar" className="hidden md:flex flex-col w-16 lg:w-60 min-h-screen border-r border-border/50 px-2 py-4 gap-1 sticky top-0 h-screen overflow-y-auto shrink-0">
-        {/* Logo */}
+        {/* Wordmark */}
         <div className="flex items-center gap-2 px-3 py-2 mb-4">
-          <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-black font-bold text-sm">H</div>
-          <span className="font-bold text-lg hidden lg:block bg-gradient-to-r from-primary to-purple-400 bg-clip-text text-transparent">House of Ravana</span>
+          <div className="w-8 h-8 rounded-lg border border-primary/40 text-primary flex items-center justify-center font-orbitron font-bold text-sm">
+            H
+          </div>
+          <span className="font-bold text-lg hidden lg:block text-foreground">
+            House of Ravana
+          </span>
         </div>
 
         {/* Nav items */}
@@ -65,10 +69,10 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           )}
         </nav>
 
-        {/* Create button */}
+        {/* One filled action */}
         <button
           onClick={() => navigate("/create")}
-          className="flex items-center justify-center gap-2 mx-1 py-2.5 rounded-xl bg-primary text-black font-semibold text-sm hover:bg-primary/90 transition-colors mb-2"
+          className="flex items-center justify-center gap-2 mx-1 py-2.5 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary/90 transition-colors mb-2"
         >
           <Plus size={18} />
           <span className="hidden lg:block">Create</span>
@@ -79,7 +83,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           role="button"
           tabIndex={0}
           aria-label="Profile settings"
-          className="flex items-center gap-2 px-2 py-2 rounded-xl hover:bg-muted cursor-pointer"
+          className="flex items-center gap-2 px-2 py-2 rounded-xl hover:bg-[hsl(var(--surface-2))] cursor-pointer"
           onClick={() => navigate("/settings/profile")}
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') {
@@ -88,10 +92,10 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
             }
           }}
         >
-          <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center overflow-hidden shrink-0">
+          <div className="w-8 h-8 rounded-full bg-[hsl(var(--surface-2))] flex items-center justify-center overflow-hidden shrink-0">
             {profile?.avatar_url
               ? <img src={profile.avatar_url} className="w-full h-full object-cover" alt="" />
-              : <User size={16} className="text-primary" />
+              : <User size={16} className="text-muted-foreground" />
             }
           </div>
           <div className="hidden lg:block overflow-hidden">
@@ -100,7 +104,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           </div>
           <button
             onClick={(e) => { e.stopPropagation(); signOut(); }}
-            className="ml-auto hidden lg:flex p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground"
+            className="ml-auto hidden lg:flex p-1 rounded hover:bg-[hsl(var(--surface-2))] text-muted-foreground hover:text-foreground"
             aria-label="Sign out"
           >
             <LogOut size={14} aria-hidden="true" />
@@ -109,12 +113,12 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       </aside>
 
       {/* ── Main content ── */}
-      <main className="flex-1 min-w-0 pb-20 md:pb-0 px-4 md:px-6 lg:px-8">
+      <main className="flex-1 min-w-0 pb-20 md:pb-0 px-4 md:px-6 lg:px-12 xl:px-16">
         {children}
       </main>
 
       {/* ── Mobile Bottom Nav ── */}
-      <nav aria-label="Mobile navigation" className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-background/95 backdrop-blur border-t border-border/50 safe-area-pb">
+      <nav aria-label="Mobile navigation" className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-background border-t border-border/50 safe-area-pb">
         <div className="flex items-center justify-around px-1 py-1.5 max-w-lg mx-auto">
           {[
             { to: "/home",          icon: Home,         label: "Home" },
@@ -124,18 +128,17 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
             { to: "/profile",       icon: User,         label: "Profile" },
           ].map(({ to, icon: Icon, label, special }) => (
             <NavLink key={to} to={to} className={({ isActive }) =>
-              `relative flex flex-col items-center justify-center gap-0.5 w-14 h-14 rounded-xl transition-all
-               ${special ? "bg-primary text-black shadow-lg shadow-primary/30" : ""}
-               ${!special && isActive ? "text-primary" : !special ? "text-muted-foreground" : ""}`
+              `relative flex flex-col items-center justify-center gap-0.5 w-14 h-14 rounded-xl transition-colors
+               ${!special && isActive ? "text-foreground" : !special ? "text-muted-foreground" : ""}`
             }>
               {special ? (
                 <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center">
-                  <Icon size={20} className="text-black" />
+                  <Icon size={20} className="text-primary-foreground" />
                 </div>
               ) : (
                 <Icon size={20} />
               )}
-              <span className="text-[8px] font-mono tracking-wider leading-none">{label}</span>
+              <span className="text-[11px] font-medium leading-none">{label}</span>
             </NavLink>
           ))}
         </div>

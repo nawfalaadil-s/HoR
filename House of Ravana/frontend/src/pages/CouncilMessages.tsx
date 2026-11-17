@@ -49,8 +49,8 @@ const CATEGORY_CONFIG: Record<Notification["type"], {
   like: {
     icon: Star,
     label: "Recognition",
-    color: "text-purple-400",
-    bgColor: "bg-purple-400/10",
+    color: "text-cosmic-terracotta",
+    bgColor: "bg-cosmic-terracotta/10",
     message: (actor) => `${actor} recognized your creation`,
   },
 };
@@ -88,8 +88,8 @@ export default function CouncilMessages() {
             <div className="flex items-center justify-between flex-wrap gap-4">
               <div className="flex items-center gap-3">
                 <div className="relative">
-                  <div className="absolute inset-0 rounded-full bg-cosmic-gold/20 animate-ping" />
-                  <div className="relative w-10 h-10 rounded-full bg-gradient-to-br from-cosmic-terracotta to-cosmic-gold flex items-center justify-center">
+                  <div className="absolute inset-0 rounded-full bg-cosmic-gold/20 " />
+                  <div className="relative w-10 h-10 rounded-full bg-cosmic-terracotta flex items-center justify-center">
                     <ScrollText size={18} className="text-cosmic-space" />
                   </div>
                 </div>
@@ -97,10 +97,10 @@ export default function CouncilMessages() {
                   <span className="font-orbitron font-bold text-xl gradient-text">
                     Council Messages
                   </span>
-                  <p className="text-[8px] text-cosmic-text/40 font-mono tracking-wider flex items-center gap-2">
-                    <span className="w-1 h-1 rounded-full bg-cosmic-gold animate-pulse" />
+                  <p className="text-[11px] text-muted-foreground font-sans tabular-nums  flex items-center gap-2">
+                    <span className="w-1 h-1 rounded-full bg-cosmic-gold " />
                     GUIDANCE • INVITATIONS • DIALOGUE
-                    <span className="w-1 h-1 rounded-full bg-cosmic-gold animate-pulse" />
+                    <span className="w-1 h-1 rounded-full bg-cosmic-gold " />
                   </p>
                 </div>
               </div>
@@ -108,7 +108,7 @@ export default function CouncilMessages() {
               {unreadCount > 0 && (
                 <button 
                   onClick={markAllRead}
-                  className="flex items-center gap-2 px-4 py-2 rounded-xl bg-cosmic-gold/10 border border-cosmic-gold/20 text-cosmic-gold text-xs font-orbitron tracking-wider hover:bg-cosmic-gold/20 transition-all duration-300"
+ className="flex items-center gap-2 px-4 py-2 rounded-xl bg-cosmic-gold/10 border border-border text-cosmic-gold text-xs font-orbitron hover:bg-cosmic-gold/20 transition-all duration-300"
                 >
                   <CheckCheck size={14} />
                   Mark All as Read
@@ -125,17 +125,17 @@ export default function CouncilMessages() {
             <GlassCard className="p-4 text-center">
               <Sparkles size={16} className="text-cosmic-gold mx-auto mb-2" />
               <p className="font-orbitron text-lg font-bold text-cosmic-text">{unreadCount}</p>
-              <p className="text-[9px] font-mono text-cosmic-text/40 uppercase">Unread</p>
+              <p className="text-[11px] font-sans tabular-nums text-muted-foreground ">Unread</p>
             </GlassCard>
             <GlassCard className="p-4 text-center">
               <Bell size={16} className="text-cosmic-terracotta mx-auto mb-2" />
               <p className="font-orbitron text-lg font-bold text-cosmic-text">{categorizedMessages.length}</p>
-              <p className="text-[9px] font-mono text-cosmic-text/40 uppercase">Total</p>
+              <p className="text-[11px] font-sans tabular-nums text-muted-foreground ">Total</p>
             </GlassCard>
             <GlassCard className="p-4 text-center">
               <CheckCircle size={16} className="text-green-400 mx-auto mb-2" />
               <p className="font-orbitron text-lg font-bold text-cosmic-text">{readMessages.length}</p>
-              <p className="text-[9px] font-mono text-cosmic-text/40 uppercase">Read</p>
+              <p className="text-[11px] font-sans tabular-nums text-muted-foreground ">Read</p>
             </GlassCard>
           </div>
 
@@ -143,8 +143,8 @@ export default function CouncilMessages() {
           {unreadMessages.length > 0 && (
             <div className="mb-6">
               <div className="flex items-center gap-2 mb-3">
-                <div className="w-2 h-2 rounded-full bg-cosmic-gold animate-pulse" />
-                <h2 className="text-xs font-orbitron text-cosmic-gold uppercase tracking-wider">
+                <div className="w-2 h-2 rounded-full bg-cosmic-gold " />
+ <h2 className="text-xs font-orbitron text-cosmic-gold ">
                   Requires Your Attention
                 </h2>
               </div>
@@ -156,7 +156,7 @@ export default function CouncilMessages() {
                     <div
                       key={msg.id}
                       onClick={() => msg.post_id && navigate(`/home`)}
-                      className="p-4 rounded-xl bg-cosmic-gold/5 border border-cosmic-gold/20 cursor-pointer hover:border-cosmic-gold/40 transition-all duration-300"
+                      className="p-4 rounded-xl bg-cosmic-gold/5 border border-border cursor-pointer hover:border-border transition-all duration-300"
                     >
                       <div className="flex items-start gap-3">
                         <div className={`w-10 h-10 rounded-full ${msg.bgColor} flex items-center justify-center shrink-0`}>
@@ -164,11 +164,11 @@ export default function CouncilMessages() {
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-1">
-                            <span className="text-[9px] font-mono text-cosmic-text/40 uppercase tracking-wider">
+                            <span className="text-[11px] font-sans tabular-nums text-muted-foreground  ">
                               {msg.category}
                             </span>
-                            <span className="text-[8px] text-cosmic-text/20">•</span>
-                            <span className="text-[8px] text-cosmic-text/30 font-mono">
+                            <span className="text-[11px] text-muted-foreground">•</span>
+                            <span className="text-[11px] text-muted-foreground font-sans tabular-nums">
                               {formatRelativeTime(msg.created_at)}
                             </span>
                           </div>
@@ -189,7 +189,7 @@ export default function CouncilMessages() {
           {readMessages.length > 0 && (
             <div>
               <div className="flex items-center gap-2 mb-3">
-                <h2 className="text-xs font-orbitron text-cosmic-text/40 uppercase tracking-wider">
+ <h2 className="text-xs font-orbitron text-muted-foreground ">
                   Previous Messages
                 </h2>
               </div>
@@ -201,7 +201,7 @@ export default function CouncilMessages() {
                     <div
                       key={msg.id}
                       onClick={() => msg.post_id && navigate(`/home`)}
-                      className="p-4 rounded-xl bg-white/[0.02] border border-cosmic-gold/5 cursor-pointer hover:border-cosmic-gold/20 hover:bg-cosmic-gold/5 transition-all duration-300"
+                      className="p-4 rounded-xl bg-card border border-border cursor-pointer hover:border-border hover:bg-cosmic-gold/5 transition-all duration-300"
                     >
                       <div className="flex items-start gap-3">
                         <div className={`w-10 h-10 rounded-full ${msg.bgColor} flex items-center justify-center shrink-0 opacity-60`}>
@@ -209,15 +209,15 @@ export default function CouncilMessages() {
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-1">
-                            <span className="text-[9px] font-mono text-cosmic-text/30 uppercase tracking-wider">
+                            <span className="text-[11px] font-sans tabular-nums text-muted-foreground  ">
                               {msg.category}
                             </span>
-                            <span className="text-[8px] text-cosmic-text/20">•</span>
-                            <span className="text-[8px] text-cosmic-text/20 font-mono">
+                            <span className="text-[11px] text-muted-foreground">•</span>
+                            <span className="text-[11px] text-muted-foreground font-sans tabular-nums">
                               {formatRelativeTime(msg.created_at)}
                             </span>
                           </div>
-                          <p className="text-sm text-cosmic-text/50 leading-relaxed">
+                          <p className="text-sm text-muted-foreground leading-relaxed">
                             {msg.message}
                           </p>
                         </div>
@@ -233,10 +233,10 @@ export default function CouncilMessages() {
           {!isLoading && categorizedMessages.length === 0 && (
             <GlassCard className="p-12 text-center">
               <ScrollText size={48} className="text-cosmic-gold/20 mx-auto mb-4" />
-              <h3 className="text-lg font-orbitron text-cosmic-text/60 mb-2">
+              <h3 className="text-lg font-orbitron text-muted-foreground mb-2">
                 No Messages Yet
               </h3>
-              <p className="text-sm text-cosmic-text/40 mb-6">
+              <p className="text-sm text-muted-foreground mb-6">
                 The council will reach out when there are invitations, guidance, or dialogue awaiting you.
               </p>
               <GlassButton variant="secondary" onClick={() => navigate("/home")}>
@@ -249,12 +249,12 @@ export default function CouncilMessages() {
           {isLoading && (
             <div className="space-y-3">
               {Array.from({ length: 5 }).map((_, i) => (
-                <div key={i} className="p-4 rounded-xl bg-white/[0.02] border border-cosmic-gold/5">
+                <div key={i} className="p-4 rounded-xl bg-card border border-border">
                   <div className="flex items-start gap-3">
-                    <div className="w-10 h-10 rounded-full bg-cosmic-gold/10 animate-pulse" />
+                    <div className="w-10 h-10 rounded-full bg-cosmic-gold/10 " />
                     <div className="flex-1 space-y-2">
-                      <div className="h-3 bg-cosmic-gold/10 rounded animate-pulse w-3/4" />
-                      <div className="h-2 bg-cosmic-gold/5 rounded animate-pulse w-1/2" />
+                      <div className="h-3 bg-cosmic-gold/10 rounded  w-3/4" />
+                      <div className="h-2 bg-cosmic-gold/5 rounded  w-1/2" />
                     </div>
                   </div>
                 </div>
@@ -264,12 +264,12 @@ export default function CouncilMessages() {
         </main>
 
         {/* Footer */}
-        <footer className="relative z-10 border-t border-cosmic-gold/10 py-5 px-6 mt-8">
+        <footer className="relative z-10 border-t border-border py-5 px-6 mt-8">
           <div className="max-w-3xl mx-auto flex flex-wrap justify-between items-center gap-4">
-            <span className="font-mono text-[8px] tracking-wider text-cosmic-text/30 uppercase flex items-center gap-2">
-              <span className="w-1 h-1 rounded-full bg-cosmic-gold animate-pulse" />
+            <span className="font-sans tabular-nums text-[11px]  text-muted-foreground  flex items-center gap-2">
+              <span className="w-1 h-1 rounded-full bg-cosmic-gold " />
               Council Messages • Guidance & Invitations
-              <span className="w-1 h-1 rounded-full bg-cosmic-gold animate-pulse" />
+              <span className="w-1 h-1 rounded-full bg-cosmic-gold " />
             </span>
           </div>
         </footer>

@@ -49,13 +49,13 @@ function OnlineStatus({ userId }: { userId: string }) {
 
   return (
     <div className="flex items-center gap-1.5">
-      <div className={`relative ${online ? 'animate-pulse' : ''}`}>
+      <div className={`relative ${online ? '' : ''}`}>
         <div className={`w-2.5 h-2.5 rounded-full ${online ? 'bg-green-500' : 'bg-gray-500'}`} />
         {online && (
-          <div className="absolute inset-0 w-2.5 h-2.5 rounded-full bg-green-500 animate-ping opacity-75" />
+          <div className="absolute inset-0 w-2.5 h-2.5 rounded-full bg-green-500  opacity-75" />
         )}
       </div>
-      <span className="text-[10px] font-mono text-cosmic-text/40">
+      <span className="text-[11px] font-sans tabular-nums text-muted-foreground">
         {online ? 'Online' : 'Offline'}
       </span>
     </div>
@@ -75,12 +75,12 @@ function ProfileCreationCard({ creation, onLike, isLiked }: {
     >
       <div className="flex items-start justify-between mb-2">
         <div className="flex items-center gap-2">
-          <span className="text-cosmic-text/30 text-[10px] font-mono">
+          <span className="text-muted-foreground text-[11px] font-sans tabular-nums">
             {formatRelativeTime(creation.created_at)}
           </span>
         </div>
         <button className="opacity-0 group-hover:opacity-100 transition-opacity">
-          <MoreHorizontal size={14} className="text-cosmic-text/30 hover:text-cosmic-gold" />
+          <MoreHorizontal size={14} className="text-muted-foreground hover:text-cosmic-gold" />
         </button>
       </div>
       
@@ -88,19 +88,19 @@ function ProfileCreationCard({ creation, onLike, isLiked }: {
         {creation.content}
       </p>
       
-      <div className="flex items-center gap-4 text-cosmic-text/40">
+      <div className="flex items-center gap-4 text-muted-foreground">
         <button 
           onClick={onLike}
-          className={`flex items-center gap-1.5 text-xs transition-all duration-300 hover:scale-110 ${isLiked ? 'text-cosmic-terracotta' : 'hover:text-cosmic-terracotta'}`}
+          className={`flex items-center gap-1.5 text-xs transition-all duration-300  ${isLiked ? 'text-cosmic-terracotta' : 'hover:text-cosmic-terracotta'}`}
         >
           <Heart size={14} className={isLiked ? 'fill-current' : ''} />
           <span>{(creation.likes_count || 0) + (isLiked ? 1 : 0)}</span>
         </button>
-        <button className="flex items-center gap-1.5 text-xs hover:text-cosmic-gold transition-all duration-300 hover:scale-110">
+        <button className="flex items-center gap-1.5 text-xs hover:text-cosmic-gold transition-all duration-300 ">
           <MessageCircle size={14} />
           <span>{creation.comments_count || 0}</span>
         </button>
-        <button className="flex items-center gap-1.5 text-xs hover:text-cosmic-gold transition-all duration-300 hover:scale-110">
+        <button className="flex items-center gap-1.5 text-xs hover:text-cosmic-gold transition-all duration-300 ">
           <Share2 size={14} />
         </button>
       </div>
@@ -122,7 +122,7 @@ function StatCard({ label, value, onClick, icon: Icon }: { label: string; value:
     >
       {Icon && <Icon size={14} className="text-cosmic-gold mx-auto mb-1 opacity-60" />}
       <p className="font-orbitron text-xl font-bold text-cosmic-text">{value?.toLocaleString() || 0}</p>
-      <p className="text-cosmic-text/40 text-[9px] font-mono tracking-wider">{label}</p>
+      <p className="text-muted-foreground text-[11px] font-sans tabular-nums ">{label}</p>
     </div>
   );
 }
@@ -130,9 +130,9 @@ function StatCard({ label, value, onClick, icon: Icon }: { label: string; value:
 // ─── Badge Component ─────────────────────────────────────────────────────────
 function Badge({ icon: Icon, label, color, glow }: { icon: React.ComponentType<any>; label: string; color: string; glow?: boolean }) {
   return (
-    <div className={`flex items-center gap-1.5 px-2 py-1 rounded-full ${color} ${glow ? 'animate-pulse-glow' : ''}`}>
+    <div className={`flex items-center gap-1.5 px-2 py-1 rounded-full ${color} ${glow ? '' : ''}`}>
       <Icon size={10} />
-      <span className="text-[8px] font-mono tracking-wider">{label}</span>
+      <span className="text-[11px] font-sans tabular-nums ">{label}</span>
     </div>
   );
 }
@@ -246,7 +246,7 @@ export default function Profile() {
       <div className="min-h-screen cosmic-bg flex items-center justify-center">
         <div className="relative">
           <div className="w-16 h-16 rounded-2xl glass-morphism flex items-center justify-center">
-            <div className="w-8 h-8 border-2 border-cosmic-gold border-t-transparent rounded-full animate-spin" />
+            <div className="w-8 h-8 border-2 border-border border-t-transparent rounded-full animate-spin" />
           </div>
         </div>
       </div>
@@ -264,8 +264,8 @@ export default function Profile() {
           <div className="flex items-center justify-between flex-wrap gap-4">
             <div className="flex items-center gap-3">
               <div className="relative">
-                <div className="absolute inset-0 rounded-full bg-cosmic-gold/20 animate-ping" />
-                <div className="relative w-10 h-10 rounded-full bg-gradient-to-br from-cosmic-terracotta to-cosmic-gold flex items-center justify-center">
+                <div className="absolute inset-0 rounded-full bg-cosmic-gold/20 " />
+                <div className="relative w-10 h-10 rounded-full bg-cosmic-terracotta flex items-center justify-center">
                   <Sparkles size={18} className="text-cosmic-space" />
                 </div>
               </div>
@@ -273,10 +273,10 @@ export default function Profile() {
                 <span className="font-orbitron font-bold text-xl gradient-text">
                   Profile
                 </span>
-                <p className="text-[8px] text-cosmic-text/40 font-mono tracking-wider flex items-center gap-2">
-                  <span className="w-1 h-1 rounded-full bg-cosmic-gold animate-pulse" />
+                <p className="text-[11px] text-muted-foreground font-sans tabular-nums  flex items-center gap-2">
+                  <span className="w-1 h-1 rounded-full bg-cosmic-gold " />
                   {isOwnProfile ? "Your Space" : `@${profileUser.username}`}
-                  <span className="w-1 h-1 rounded-full bg-cosmic-gold animate-pulse" />
+                  <span className="w-1 h-1 rounded-full bg-cosmic-gold " />
                 </p>
               </div>
             </div>
@@ -295,12 +295,12 @@ export default function Profile() {
         
         {/* Cover/Banner Area */}
         <GlassCard className="p-0 overflow-hidden mb-6" glow>
-          <div className="h-44 bg-gradient-to-r from-cosmic-terracotta/20 via-cosmic-gold/20 to-cosmic-terracotta/20 relative overflow-hidden">
+          <div className="h-44 bg-cosmic-terracotta/20 relative overflow-hidden">
             <img src={profileMedia.cover} alt="Earth horizon from space" className="absolute inset-0 h-full w-full object-cover hdr-enhanced" />
-            <div className="absolute inset-0 bg-gradient-to-r from-cosmic-space/80 via-cosmic-space/35 to-cosmic-space/10" />
-            <div className="absolute inset-0 bg-gradient-to-t from-cosmic-space/85 via-transparent to-transparent" />
-            <div className="absolute left-5 top-5 inline-flex items-center gap-2 rounded-full border border-cosmic-gold/20 bg-cosmic-space/45 backdrop-blur-xl px-3 py-1.5 text-[9px] font-mono uppercase tracking-[0.22em] text-cosmic-gold">
-              <span className="h-1.5 w-1.5 rounded-full bg-cosmic-gold animate-pulse" />
+            <div className="absolute inset-0 bg-cosmic-space/80" />
+            <div className="absolute inset-0 bg-cosmic-space/85" />
+            <div className="absolute left-5 top-5 inline-flex items-center gap-2 rounded-full border border-border bg-card  px-3 py-1.5 text-[11px] font-sans tabular-nums   text-cosmic-gold">
+              <span className="h-1.5 w-1.5 rounded-full bg-cosmic-gold " />
               Reputation Signal
             </div>
           </div>
@@ -309,7 +309,7 @@ export default function Profile() {
           <div className="relative px-6 pb-6">
             <div className="flex flex-col md:flex-row gap-6 -mt-12">
               <div className="relative">
-                <div className="w-28 h-28 rounded-full overflow-hidden border-4 border-cosmic-space bg-gradient-to-br from-cosmic-terracotta/30 to-cosmic-gold/30">
+                <div className="w-28 h-28 rounded-full overflow-hidden border-4 border-cosmic-space bg-cosmic-terracotta/30">
                   {profileUser.avatar_url ? (
                     <img src={profileUser.avatar_url} className="w-full h-full object-cover" alt="" />
                   ) : (
@@ -344,18 +344,18 @@ export default function Profile() {
                         <Badge 
                           icon={Verified} 
                           label="VERIFIED" 
-                          color="bg-cosmic-gold/20 text-cosmic-gold border border-cosmic-gold/30"
+                          color="bg-cosmic-gold/20 text-cosmic-gold border border-border"
                           glow={true}
                         />
                       )}
                     </div>
-                    <p className="text-cosmic-text/40 text-sm font-mono">@{profileUser.username}</p>
+                    <p className="text-muted-foreground text-sm font-sans tabular-nums">@{profileUser.username}</p>
                     {profileUser.bio && (
                       <p className="text-cosmic-text/70 text-sm mt-2 max-w-md leading-relaxed">
                         {profileUser.bio}
                       </p>
                     )}
-                    <div className="flex items-center gap-3 mt-2 text-cosmic-text/30 text-[10px] font-mono flex-wrap">
+                    <div className="flex items-center gap-3 mt-2 text-muted-foreground text-[11px] font-sans tabular-nums flex-wrap">
                       <span className="flex items-center gap-1">
                         <Calendar size={10} /> Joined {new Date(profileUser.created_at).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
                       </span>
@@ -402,16 +402,16 @@ export default function Profile() {
             <div className="grid md:grid-cols-[0.9fr_1.1fr]">
               <div className="relative min-h-56">
                 <img src={profileMedia.community} alt="Community collaboration" className="absolute inset-0 h-full w-full object-cover hdr-enhanced" />
-                <div className="absolute inset-0 bg-gradient-to-t from-cosmic-space via-cosmic-space/25 to-transparent" />
+                <div className="absolute inset-0 bg-cosmic-space/60" />
                 <div className="absolute bottom-4 left-4 right-4">
-                  <p className="font-mono text-[9px] uppercase tracking-[0.22em] text-cosmic-gold">Community Highlights</p>
+                  <p className="font-sans tabular-nums text-[11px]   text-cosmic-gold">Community Highlights</p>
                   <p className="font-orbitron text-lg text-cosmic-text mt-1">Trusted presence in high-signal circles</p>
                 </div>
               </div>
               <div className="p-5">
                 <div className="flex items-center gap-2 mb-4">
                   <Trophy size={16} className="text-cosmic-gold" />
-                  <span className="font-orbitron text-sm text-cosmic-gold uppercase tracking-wider">Achievement Vault</span>
+ <span className="font-orbitron text-sm text-cosmic-gold ">Achievement Vault</span>
                 </div>
                 <div className="grid sm:grid-cols-2 gap-3">
                   {[
@@ -420,10 +420,10 @@ export default function Profile() {
                     { label: "Trust Layer", value: profileUser.is_verified ? "Verified" : "Building", icon: Shield },
                     { label: "Network Rank", value: "Rising", icon: Users },
                   ].map(({ label, value, icon: Icon }) => (
-                    <div key={label} className="rounded-2xl border border-cosmic-gold/10 bg-white/[0.025] p-3 transition-all hover:-translate-y-1 hover:border-cosmic-gold/30">
+                    <div key={label} className="rounded-2xl border border-border bg-card p-3 transition-all  hover:border-border">
                       <Icon size={15} className="text-cosmic-gold mb-2" />
                       <p className="font-orbitron text-sm text-cosmic-text">{value}</p>
-                      <p className="text-[9px] font-mono uppercase tracking-wider text-cosmic-text/40">{label}</p>
+                      <p className="text-[11px] font-sans tabular-nums   text-muted-foreground">{label}</p>
                     </div>
                   ))}
                 </div>
@@ -433,18 +433,18 @@ export default function Profile() {
 
           <GlassCard className="p-5" glow>
             <div className="flex items-center gap-3 mb-4">
-              <div className="h-11 w-11 rounded-2xl border border-cosmic-gold/20 bg-cosmic-gold/10 flex items-center justify-center">
+              <div className="h-11 w-11 rounded-2xl border border-border bg-cosmic-gold/10 flex items-center justify-center">
                 <Sparkles size={20} className="text-cosmic-gold" />
               </div>
               <div>
                 <p className="font-orbitron text-base text-cosmic-text">Ravana AI Guide</p>
-                <p className="text-xs text-cosmic-text/45">Personalized momentum and recommendations</p>
+                <p className="text-xs text-muted-foreground">Personalized momentum and recommendations</p>
               </div>
             </div>
-            <AnimatedGIF src={profileMedia.innovationGif} alt="Technology interface animation" className="h-28 mb-4 border border-cosmic-gold/10" cinematic />
+            <AnimatedGIF src={profileMedia.innovationGif} alt="Technology interface animation" className="h-28 mb-4 border border-border" cinematic />
             <div className="space-y-3">
               {["Post a leadership prompt for your followers.", "Join Creator Innovation Lab this week.", "Highlight security and trust topics for stronger authority."].map((item) => (
-                <div key={item} className="flex items-center gap-3 rounded-xl border border-cosmic-gold/10 bg-white/[0.025] p-3">
+                <div key={item} className="flex items-center gap-3 rounded-xl border border-border bg-card p-3">
                   <ChevronRight size={14} className="text-cosmic-gold shrink-0" />
                   <span className="text-xs text-cosmic-text/65">{item}</span>
                 </div>
@@ -455,27 +455,27 @@ export default function Profile() {
 
         {/* Creations Section */}
         <GlassCard className="p-6" glow>
-          <div className="flex items-center justify-between mb-4 pb-2 border-b border-cosmic-gold/10">
+          <div className="flex items-center justify-between mb-4 pb-2 border-b border-border">
             <div className="flex items-center gap-2">
               <Sparkles size={12} className="text-cosmic-gold" />
-              <span className="font-orbitron text-xs tracking-wider text-cosmic-gold uppercase">
+ <span className="font-orbitron text-xs text-cosmic-gold ">
                 {isOwnProfile ? "Your Creations" : `@${profileUser.username}'s Creations`}
               </span>
             </div>
-            <span className="text-cosmic-text/30 text-[8px] font-mono">
+            <span className="text-muted-foreground text-[11px] font-sans tabular-nums">
               {creations?.length || 0} creations
             </span>
           </div>
 
           {creationsLoading ? (
             <div className="text-center py-12">
-              <div className="w-8 h-8 border-2 border-cosmic-gold border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-              <p className="text-cosmic-text/40 text-xs italic">Loading creations...</p>
+              <div className="w-8 h-8 border-2 border-border border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+              <p className="text-muted-foreground text-xs italic">Loading creations...</p>
             </div>
           ) : !creations || creations.length === 0 ? (
             <div className="text-center py-12">
               <Sparkles size={32} className="text-cosmic-gold/30 mx-auto mb-3" />
-              <p className="font-orbitron text-sm italic text-cosmic-text/40">
+              <p className="font-orbitron text-sm italic text-muted-foreground">
                 {isOwnProfile ? "You haven't created anything yet" : `@${profileUser.username} hasn't created anything yet`}
               </p>
               {isOwnProfile && (
@@ -502,9 +502,9 @@ export default function Profile() {
         {isOwnProfile && (
           <div className="mt-4">
             <GlassCard className="p-4">
-              <div className="flex items-center gap-2 mb-3 pb-2 border-b border-cosmic-gold/10">
+              <div className="flex items-center gap-2 mb-3 pb-2 border-b border-border">
                 <Mail size={12} className="text-cosmic-gold" />
-                <span className="font-orbitron text-[9px] tracking-wider text-cosmic-gold uppercase">Connect</span>
+                <span className="font-sans text-[11px]  text-cosmic-gold ">Connect</span>
               </div>
               <div className="flex flex-wrap gap-3">
                 <GlassButton variant="secondary" onClick={() => navigate("/settings/profile")}>
@@ -526,14 +526,14 @@ export default function Profile() {
       </div>
 
       {/* Glass Footer */}
-      <footer className="relative z-10 border-t border-cosmic-gold/10 py-5 px-6 mt-8">
+      <footer className="relative z-10 border-t border-border py-5 px-6 mt-8">
         <div className="max-w-4xl mx-auto flex flex-wrap justify-between items-center gap-4">
-          <span className="font-mono text-[8px] tracking-wider text-cosmic-text/30 uppercase flex items-center gap-2">
-            <span className="w-1 h-1 rounded-full bg-cosmic-gold animate-pulse" />
+          <span className="font-sans tabular-nums text-[11px]  text-muted-foreground  flex items-center gap-2">
+            <span className="w-1 h-1 rounded-full bg-cosmic-gold " />
             Profile · Creations · Connections
-            <span className="w-1 h-1 rounded-full bg-cosmic-gold animate-pulse" />
+            <span className="w-1 h-1 rounded-full bg-cosmic-gold " />
           </span>
-          <span className="font-mono text-[8px] text-cosmic-text/30">
+          <span className="font-sans tabular-nums text-[11px] text-muted-foreground">
             {new Date().toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' })}
           </span>
         </div>

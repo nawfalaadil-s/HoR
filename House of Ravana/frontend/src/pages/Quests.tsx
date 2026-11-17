@@ -41,20 +41,20 @@ function QuestCard({ quest, onComplete }: { quest: QuestSummary; onComplete: () 
   const isCompleted = quest.status === "completed";
 
   return (
-    <div className="p-5 rounded-xl bg-cosmic-space/40 border border-cosmic-gold/10 hover:border-cosmic-gold/30 transition-all duration-300">
+    <div className="p-5 rounded-xl bg-card border border-border hover:border-border transition-all duration-300">
       <div className="flex items-start justify-between mb-3">
         <div className="flex-1 min-w-0">
           <h3 className="text-sm font-semibold text-cosmic-text mb-1">{quest.title}</h3>
-          <p className="text-xs text-cosmic-text/60 line-clamp-2">{quest.description}</p>
+          <p className="text-xs text-muted-foreground line-clamp-2">{quest.description}</p>
         </div>
         <div className="flex items-center gap-2 ml-3">
-          <span className={`px-2 py-1 rounded-full text-xs font-mono bg-${difficultyColor}/10 text-${difficultyColor} border border-${difficultyColor}/20`}>
+          <span className={`px-2 py-1 rounded-full text-xs font-sans tabular-nums bg-${difficultyColor}/10 text-${difficultyColor} border border-${difficultyColor}/20`}>
             {quest.difficulty_display}
           </span>
         </div>
       </div>
 
-      <div className="flex items-center gap-4 mb-3 text-xs text-cosmic-text/40">
+      <div className="flex items-center gap-4 mb-3 text-xs text-muted-foreground">
         <div className="flex items-center gap-1">
           <Trophy size={12} className="text-cosmic-gold" />
           <span>{quest.xp_reward} XP</span>
@@ -70,14 +70,14 @@ function QuestCard({ quest, onComplete }: { quest: QuestSummary; onComplete: () 
       </div>
 
       <div className="flex items-center justify-between">
-        <span className={`px-3 py-1 rounded-full text-xs font-mono bg-${statusColor}/10 text-${statusColor} border border-${statusColor}/20`}>
+        <span className={`px-3 py-1 rounded-full text-xs font-sans tabular-nums bg-${statusColor}/10 text-${statusColor} border border-${statusColor}/20`}>
           {quest.status.replace('_', ' ')}
         </span>
 
         {!isCompleted && (
           <button
             onClick={onComplete}
-            className="flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-cosmic-terracotta to-cosmic-gold text-cosmic-space text-xs font-semibold hover:shadow-lg hover:shadow-cosmic-gold/20 transition-all duration-300"
+            className="flex items-center gap-2 px-4 py-2 rounded-full bg-cosmic-terracotta text-cosmic-space text-xs font-semibold   transition-all duration-300"
           >
             <CheckCircle size={14} />
             <span>COMPLETE</span>
@@ -87,14 +87,14 @@ function QuestCard({ quest, onComplete }: { quest: QuestSummary; onComplete: () 
         {isCompleted && (
           <div className="flex items-center gap-2 text-cosmic-gold">
             <CheckCircle size={16} className="fill-current" />
-            <span className="text-xs font-mono">COMPLETED</span>
+            <span className="text-xs font-sans tabular-nums">COMPLETED</span>
           </div>
         )}
       </div>
 
       {quest.assignment_reason && (
-        <div className="mt-3 pt-3 border-t border-cosmic-gold/10">
-          <p className="text-xs text-cosmic-text/40 italic">
+        <div className="mt-3 pt-3 border-t border-border">
+          <p className="text-xs text-muted-foreground italic">
             {quest.assignment_reason}
           </p>
         </div>
@@ -139,14 +139,14 @@ export default function Quests() {
           {/* Header */}
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-cosmic-terracotta to-cosmic-gold flex items-center justify-center">
+              <div className="w-12 h-12 rounded-xl bg-cosmic-terracotta flex items-center justify-center">
                 <Trophy size={24} className="text-cosmic-space" />
               </div>
               <div>
-                <h1 className="text-3xl font-orbitron font-bold bg-gradient-to-r from-cosmic-text to-cosmic-gold bg-clip-text text-transparent">
+                <h1 className="text-3xl font-orbitron font-bold    text-cosmic-text ">
                   QUESTS
                 </h1>
-                <p className="text-xs text-cosmic-text/40 font-mono">
+                <p className="text-xs text-muted-foreground font-sans tabular-nums">
                   Your adventures in the kingdom
                 </p>
               </div>
@@ -155,10 +155,10 @@ export default function Quests() {
             <button
               onClick={handleGenerate}
               disabled={generateMutation.isPending}
-              className="flex items-center gap-2 px-4 py-2 rounded-full bg-cosmic-gold/10 border border-cosmic-gold/20 text-cosmic-gold hover:bg-cosmic-gold/20 transition-all duration-300 disabled:opacity-50"
+              className="flex items-center gap-2 px-4 py-2 rounded-full bg-cosmic-gold/10 border border-border text-cosmic-gold hover:bg-cosmic-gold/20 transition-all duration-300 disabled:opacity-50"
             >
               <RefreshCw size={16} className={generateMutation.isPending ? "animate-spin" : ""} />
-              <span className="text-xs font-mono">NEW QUEST</span>
+              <span className="text-xs font-sans tabular-nums">NEW QUEST</span>
             </button>
           </div>
 
@@ -168,10 +168,10 @@ export default function Quests() {
               <button
                 key={status}
                 onClick={() => setFilter(status)}
-                className={`px-4 py-2 rounded-full text-xs font-mono transition-all duration-300 ${
+                className={`px-4 py-2 rounded-full text-xs font-sans tabular-nums transition-all duration-300 ${
                   filter === status
-                    ? "bg-gradient-to-r from-cosmic-terracotta/30 to-cosmic-gold/30 text-cosmic-gold border border-cosmic-gold/30"
-                    : "text-cosmic-text/40 hover:text-cosmic-text/70 border border-transparent"
+                    ? "bg-cosmic-terracotta/30 text-cosmic-gold border border-border"
+                    : "text-muted-foreground hover:text-cosmic-text/70 border border-transparent"
                 }`}
               >
                 {status.replace('_', ' ').toUpperCase()}
@@ -185,19 +185,19 @@ export default function Quests() {
               <div className="text-2xl font-orbitron font-bold text-cosmic-text">
                 {quests.filter((q: QuestSummary) => q.status === "available").length}
               </div>
-              <div className="text-xs text-cosmic-text/40">Available</div>
+              <div className="text-xs text-muted-foreground">Available</div>
             </div>
             <div className="cosmic-card p-4 text-center">
               <div className="text-2xl font-orbitron font-bold text-cosmic-gold">
                 {quests.filter((q: QuestSummary) => q.status === "in_progress" || q.status === "active").length}
               </div>
-              <div className="text-xs text-cosmic-text/40">In Progress</div>
+              <div className="text-xs text-muted-foreground">In Progress</div>
             </div>
             <div className="cosmic-card p-4 text-center">
               <div className="text-2xl font-orbitron font-bold text-cosmic-terracotta">
                 {quests.filter((q: QuestSummary) => q.status === "completed").length}
               </div>
-              <div className="text-xs text-cosmic-text/40">Completed</div>
+              <div className="text-xs text-muted-foreground">Completed</div>
             </div>
           </div>
 
@@ -205,7 +205,7 @@ export default function Quests() {
           {isLoading ? (
             <div className="space-y-4">
               {Array.from({ length: 3 }).map((_, i) => (
-                <div key={i} className="cosmic-card p-5 animate-pulse">
+                <div key={i} className="cosmic-card p-5 ">
                   <div className="space-y-3">
                     <div className="h-4 w-3/4 rounded-full bg-cosmic-text/5 skeleton-shimmer" />
                     <div className="h-3 w-full rounded-full bg-cosmic-text/5 skeleton-shimmer" />
@@ -226,18 +226,18 @@ export default function Quests() {
             </div>
           ) : (
             <div className="cosmic-card p-12 text-center">
-              <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-cosmic-terracotta/20 to-cosmic-gold/20 flex items-center justify-center">
+              <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-cosmic-terracotta/20 flex items-center justify-center">
                 <Trophy size={32} className="text-cosmic-gold" />
               </div>
               <h3 className="text-lg font-orbitron font-bold text-cosmic-text mb-2">
                 No quests yet
               </h3>
-              <p className="text-sm text-cosmic-text/60 mb-6">
+              <p className="text-sm text-muted-foreground mb-6">
                 Generate your first quest to begin your adventure
               </p>
               <button
                 onClick={handleGenerate}
-                className="flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-cosmic-terracotta to-cosmic-gold text-cosmic-space text-sm font-semibold hover:shadow-lg hover:shadow-cosmic-gold/20 transition-all duration-300 mx-auto"
+                className="flex items-center gap-2 px-6 py-3 rounded-full bg-cosmic-terracotta text-cosmic-space text-sm font-semibold   transition-all duration-300 mx-auto"
               >
                 <Sparkles size={18} />
                 <span>Generate Quest</span>

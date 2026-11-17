@@ -15,8 +15,8 @@ const CONTENT: Record<string, {
   about: {
     title: "About House of Ravana",
     icon: Sparkles,
-    color: "from-cosmic-terracotta to-cosmic-gold",
-    body: `House of Ravana is a privacy-first social platform built for the modern web. We believe social media should be a place for genuine human connection — without ads, without tracking, and without selling your data.\n\nBuilt with love in India 🇮🇳, House of Ravana supports multilingual communication, PWA installation on all devices, and an AI companion called Cassie to help you make the most of your experience.\n\nOur mission: give people a social space that respects their dignity, privacy, and time.`,
+    color: "bg-cosmic-terracotta",
+    body: `House of Ravana is a privacy-first social platform built for the modern web. We believe social media should be a place for genuine human connection — without ads, without tracking, and without selling your data.\n\nBuilt with love in India , House of Ravana supports multilingual communication, PWA installation on all devices, and an AI companion called Cassie to help you make the most of your experience.\n\nOur mission: give people a social space that respects their dignity, privacy, and time.`,
     sections: [
       { title: "Our Vision", content: "Create a digital public square where everyone can express themselves freely without fear of surveillance or manipulation." },
       { title: "Core Values", content: "Privacy, Transparency, Community, Innovation, and Accessibility for all users worldwide." },
@@ -26,7 +26,7 @@ const CONTENT: Record<string, {
   terms: {
     title: "Terms of Service",
     icon: FileText,
-    color: "from-blue-500 to-cyan-500",
+    color: "bg-blue-500",
     body: `By using House of Ravana, you agree to use the platform responsibly and lawfully. You must be at least 13 years old. You retain ownership of your content. We reserve the right to suspend accounts that violate community guidelines including spam, harassment, or illegal activity.\n\nHouse of Ravana is provided "as is" without warranties. We may update these terms with notice.`,
     sections: [
       { title: "User Responsibilities", content: "Respect other users, don't spam, don't post illegal content, and follow community guidelines." },
@@ -37,7 +37,7 @@ const CONTENT: Record<string, {
   "privacy-policy": {
     title: "Privacy Policy",
     icon: Shield,
-    color: "from-emerald-500 to-teal-500",
+    color: "bg-emerald-500",
     body: `House of Ravana collects only the data needed to operate the platform: your email (for authentication), profile information you provide, and content you post.\n\nWe do not sell your data. We do not run ads. We do not track you across the web.\n\nYour data is stored securely via Supabase (hosted on AWS) and is encrypted at rest and in transit. You can delete your account and all associated data at any time from Settings.`,
     sections: [
       { title: "Data Collection", content: "We only collect essential data: email, profile info, and your posts." },
@@ -48,7 +48,7 @@ const CONTENT: Record<string, {
   help: {
     title: "Help & Support",
     icon: HelpCircle,
-    color: "from-purple-500 to-pink-500",
+    color: "bg-cosmic-terracotta",
     body: `Having trouble? Here are some common questions:\n\n• Can't log in? Try resetting your password from the login page.\n• Want to change your username? Usernames are set on signup — contact support to request a change.\n• How do I delete my account? Go to Settings → Security → Delete Account.\n• How does Cassie AI work? Cassie uses Claude (by Anthropic) to provide helpful responses. Conversations are not stored permanently.\n\nFor more help, use the Report page to contact our team.`,
     sections: [
       { title: "Account Issues", content: "Reset password via login page or contact support for username changes." },
@@ -59,7 +59,7 @@ const CONTENT: Record<string, {
   report: {
     title: "Report an Issue",
     icon: AlertTriangle,
-    color: "from-red-500 to-orange-500",
+    color: "bg-red-500",
     body: `To report a bug, abusive content, or a safety concern:\n\n1. Describe the issue clearly.\n2. Include the username or post URL if applicable.\n3. Send your report to: support@houseofravana.app\n\nWe take all reports seriously and will respond within 48 hours.`,
     sections: [
       { title: "Report Categories", content: "Bug reports, abusive content, safety concerns, and policy violations." },
@@ -80,7 +80,7 @@ function InfoSection({ title, content }: { title: string; content: string }) {
       style={{ borderColor: isHovered ? 'rgba(232, 220, 196, 0.3)' : 'rgba(232, 220, 196, 0.08)' }}
     >
       <h3 className="font-orbitron text-sm font-semibold text-cosmic-text mb-2">{title}</h3>
-      <p className="text-cosmic-text/60 text-xs leading-relaxed">{content}</p>
+      <p className="text-muted-foreground text-xs leading-relaxed">{content}</p>
     </div>
   );
 }
@@ -97,7 +97,7 @@ function StatCard({ icon: Icon, label, value }: { icon: LucideIcon; label: strin
     >
       <Icon size={24} className="text-cosmic-gold mx-auto mb-2 opacity-70" />
       <p className="font-orbitron text-xl font-bold text-cosmic-text">{value}</p>
-      <p className="text-cosmic-text/40 text-[9px] font-mono tracking-wider">{label}</p>
+      <p className="text-muted-foreground text-[11px] font-sans tabular-nums ">{label}</p>
     </div>
   );
 }
@@ -108,7 +108,7 @@ export default function PublicInfoPage({ section }: { section: keyof typeof CONT
     title: "Not Found", 
     body: "Page not found.", 
     icon: AlertTriangle,
-    color: "from-gray-500 to-gray-600",
+    color: "bg-gray-500",
     sections: [] 
   };
   const [isLoaded, setIsLoaded] = useState(false);
@@ -136,8 +136,8 @@ export default function PublicInfoPage({ section }: { section: keyof typeof CONT
           <div className="flex items-center justify-between flex-wrap gap-4">
             <div className="flex items-center gap-3">
               <div className="relative">
-                <div className="absolute inset-0 rounded-full bg-cosmic-gold/20 animate-ping" />
-                <div className="relative w-10 h-10 rounded-full bg-gradient-to-br from-cosmic-terracotta to-cosmic-gold flex items-center justify-center">
+                <div className="absolute inset-0 rounded-full bg-cosmic-gold/20 " />
+                <div className="relative w-10 h-10 rounded-full bg-cosmic-terracotta flex items-center justify-center">
                   <Icon size={18} className="text-cosmic-space" />
                 </div>
               </div>
@@ -145,10 +145,10 @@ export default function PublicInfoPage({ section }: { section: keyof typeof CONT
                 <span className="font-orbitron font-bold text-xl gradient-text">
                   {page.title}
                 </span>
-                <p className="text-[8px] text-cosmic-text/40 font-mono tracking-wider flex items-center gap-2">
-                  <span className="w-1 h-1 rounded-full bg-cosmic-gold animate-pulse" />
+                <p className="text-[11px] text-muted-foreground font-sans tabular-nums  flex items-center gap-2">
+                  <span className="w-1 h-1 rounded-full bg-cosmic-gold " />
                   INFORMATION
-                  <span className="w-1 h-1 rounded-full bg-cosmic-gold animate-pulse" />
+                  <span className="w-1 h-1 rounded-full bg-cosmic-gold " />
                 </p>
               </div>
             </div>
@@ -167,14 +167,14 @@ export default function PublicInfoPage({ section }: { section: keyof typeof CONT
         <div className="text-center mb-8">
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-morphism mb-4">
             <Icon size={12} className="text-cosmic-gold" />
-            <span className="text-[10px] font-mono text-cosmic-text/60 tracking-wider uppercase">
+            <span className="text-[11px] font-sans tabular-nums text-muted-foreground  ">
               {section === "about" ? "Our Story" : section === "terms" ? "Legal" : section === "privacy-policy" ? "Privacy" : section === "help" ? "FAQ" : "Support"}
             </span>
           </div>
           <h1 className="font-orbitron text-3xl md:text-4xl font-bold gradient-text mb-4">
             {page.title}
           </h1>
-          <div className="w-20 h-1 bg-gradient-to-r from-cosmic-terracotta to-cosmic-gold rounded-full mx-auto" />
+          <div className="w-20 h-1 bg-cosmic-terracotta rounded-full mx-auto" />
         </div>
 
         {/* Stats Section (only for About page) */}
@@ -204,7 +204,7 @@ export default function PublicInfoPage({ section }: { section: keyof typeof CONT
           <div className="mb-6">
             <div className="flex items-center gap-2 mb-4">
               <div className="w-1 h-4 rounded-full bg-cosmic-gold" />
-              <h2 className="font-orbitron text-sm tracking-wider text-cosmic-gold uppercase">Additional Information</h2>
+ <h2 className="font-orbitron text-sm text-cosmic-gold ">Additional Information</h2>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               {page.sections.map((section, idx) => (
@@ -219,9 +219,9 @@ export default function PublicInfoPage({ section }: { section: keyof typeof CONT
           <GlassCard className="p-6 text-center" hover>
             <div className="flex items-center justify-center gap-2 mb-3">
               <Sparkles size={16} className="text-cosmic-gold" />
-              <span className="font-orbitron text-xs tracking-wider text-cosmic-gold uppercase">Need More Help?</span>
+ <span className="font-orbitron text-xs text-cosmic-gold ">Need More Help?</span>
             </div>
-            <p className="text-cosmic-text/50 text-sm mb-4">
+            <p className="text-muted-foreground text-sm mb-4">
               Can't find what you're looking for? Reach out to our support team.
             </p>
             <GlassButton variant="gradient" onClick={() => window.location.href = "mailto:support@houseofravana.app"}>
@@ -234,7 +234,7 @@ export default function PublicInfoPage({ section }: { section: keyof typeof CONT
         {/* Last Updated (for Terms and Privacy) */}
         {(section === "terms" || section === "privacy-policy") && (
           <div className="text-center mt-6">
-            <p className="text-cosmic-text/30 text-[9px] font-mono">
+            <p className="text-muted-foreground text-[11px] font-sans tabular-nums">
               Last updated: {new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
             </p>
           </div>
@@ -242,14 +242,14 @@ export default function PublicInfoPage({ section }: { section: keyof typeof CONT
       </div>
 
       {/* Glass Footer */}
-      <footer className="relative z-10 border-t border-cosmic-gold/10 py-5 px-6 mt-8">
+      <footer className="relative z-10 border-t border-border py-5 px-6 mt-8">
         <div className="max-w-4xl mx-auto flex flex-wrap justify-between items-center gap-4">
-          <span className="font-mono text-[8px] tracking-wider text-cosmic-text/30 uppercase flex items-center gap-2">
-            <span className="w-1 h-1 rounded-full bg-cosmic-gold animate-pulse" />
+          <span className="font-sans tabular-nums text-[11px]  text-muted-foreground  flex items-center gap-2">
+            <span className="w-1 h-1 rounded-full bg-cosmic-gold " />
             {page.title}
-            <span className="w-1 h-1 rounded-full bg-cosmic-gold animate-pulse" />
+            <span className="w-1 h-1 rounded-full bg-cosmic-gold " />
           </span>
-          <span className="font-mono text-[8px] text-cosmic-text/30">
+          <span className="font-sans tabular-nums text-[11px] text-muted-foreground">
             © {new Date().getFullYear()} House of Ravana
           </span>
         </div>

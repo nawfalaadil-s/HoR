@@ -91,9 +91,9 @@ if (suggestion.includes("quest")) {
   if (message.type === "user") {
     return (
       <div className="flex justify-end">
-        <div className="max-w-[80%] px-4 py-3 rounded-2xl bg-gradient-to-r from-cosmic-terracotta to-cosmic-gold text-cosmic-space">
+        <div className="max-w-[80%] px-4 py-3 rounded-2xl bg-cosmic-terracotta text-cosmic-space">
           <p className="text-sm">{message.content}</p>
-          <p className="text-[10px] text-cosmic-space/60 mt-1 text-right">
+          <p className="text-[11px] text-cosmic-space/60 mt-1 text-right">
             {message.timestamp.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
           </p>
         </div>
@@ -105,10 +105,10 @@ if (suggestion.includes("quest")) {
     <div className="flex justify-start">
       <div className="max-w-[80%]">
         <div className="flex items-start gap-3">
-          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-cosmic-gold to-cosmic-terracotta flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-full bg-cosmic-gold flex items-center justify-center shrink-0">
             <Sparkles size={16} className="text-cosmic-space" />
           </div>
-          <div className="flex-1 px-4 py-3 rounded-2xl bg-cosmic-space/40 border border-cosmic-gold/20">
+          <div className="flex-1 px-4 py-3 rounded-2xl bg-card border border-border">
             <p
               className={
                 message.isError
@@ -120,21 +120,21 @@ if (suggestion.includes("quest")) {
             </p>
             {message.suggestions && message.suggestions.length > 0 && (
               <div className="space-y-2 mt-3">
-                <p className="text-[10px] text-cosmic-text/60 uppercase tracking-wider">
+                <p className="text-[11px] text-muted-foreground  ">
                   Suggestions:
                 </p>
                 {message.suggestions.map((suggestion, idx) => (
                   <button
                     key={idx}
                     onClick={() => handleSuggestionClick(suggestion)}
-                    className="w-full text-left px-3 py-2 rounded-lg bg-cosmic-gold/10 border border-cosmic-gold/20 text-xs text-cosmic-gold hover:bg-cosmic-gold/20 transition-all duration-300"
+                    className="w-full text-left px-3 py-2 rounded-lg bg-cosmic-gold/10 border border-border text-xs text-cosmic-gold hover:bg-cosmic-gold/20 transition-all duration-300"
                   >
                     {suggestion}
                   </button>
                 ))}
               </div>
             )}
-            <p className="text-[10px] text-cosmic-text/40 mt-2">
+            <p className="text-[11px] text-muted-foreground mt-2">
               {message.timestamp.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
             </p>
           </div>
@@ -159,7 +159,7 @@ function QuickActions({ onAction }: { onAction: (action: string) => void }) {
         <button
           key={action}
           onClick={() => onAction(action)}
-          className="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-cosmic-space/30 border border-cosmic-gold/10 text-cosmic-text/60 hover:border-cosmic-gold/30 hover:text-cosmic-gold transition-all duration-300"
+          className="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-card border border-border text-muted-foreground hover:border-border hover:text-cosmic-gold transition-all duration-300"
         >
           <Icon size={14} />
           <span className="text-xs">{label}</span>
@@ -197,7 +197,7 @@ function JourneyInsights({ journey, activeQuest }: { journey: Journey | null; ac
   if (insights.length === 0) return null;
 
   return (
-    <GlassCard className="p-4 bg-gradient-to-br from-cosmic-gold/5 to-cosmic-terracotta/5 border-cosmic-gold/20">
+    <GlassCard className="p-4 bg-cosmic-gold/5 border-border">
       <div className="flex items-start gap-3">
         <Star size={16} className="text-cosmic-gold shrink-0 mt-0.5" />
         <div>
@@ -352,14 +352,14 @@ export default function CassieGuide() {
           {/* Header */}
           <div className="mb-6">
             <div className="flex items-center gap-2 mb-4">
-              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-cosmic-gold to-cosmic-terracotta flex items-center justify-center">
+              <div className="w-10 h-10 rounded-full bg-cosmic-gold flex items-center justify-center">
                 <Sparkles size={20} className="text-cosmic-space" />
               </div>
               <div>
-                <h1 className="text-2xl font-bold font-orbitron tracking-wider bg-gradient-to-r from-cosmic-text to-cosmic-gold bg-clip-text text-transparent">
+ <h1 className="text-2xl font-bold font-orbitron text-cosmic-text ">
                   CASSIE
                 </h1>
-                <p className="text-[10px] text-cosmic-text/40 font-mono">
+                <p className="text-[11px] text-muted-foreground font-sans tabular-nums">
                   Your trusted guide
                 </p>
               </div>
@@ -379,14 +379,14 @@ export default function CassieGuide() {
                   {isTyping && (
                     <div className="flex justify-start">
                       <div className="flex items-start gap-3">
-                        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-cosmic-gold to-cosmic-terracotta flex items-center justify-center shrink-0">
+                        <div className="w-8 h-8 rounded-full bg-cosmic-gold flex items-center justify-center shrink-0">
                           <Sparkles size={16} className="text-cosmic-space" />
                         </div>
-                        <div className="px-4 py-3 rounded-2xl bg-cosmic-space/40 border border-cosmic-gold/20">
+                        <div className="px-4 py-3 rounded-2xl bg-card border border-border">
                           <div className="flex gap-1">
-                            <div className="w-2 h-2 rounded-full bg-cosmic-gold animate-bounce" style={{ animationDelay: "0ms" }} />
-                            <div className="w-2 h-2 rounded-full bg-cosmic-gold animate-bounce" style={{ animationDelay: "150ms" }} />
-                            <div className="w-2 h-2 rounded-full bg-cosmic-gold animate-bounce" style={{ animationDelay: "300ms" }} />
+                            <div className="w-2 h-2 rounded-full bg-cosmic-gold " style={{ animationDelay: "0ms" }} />
+                            <div className="w-2 h-2 rounded-full bg-cosmic-gold " style={{ animationDelay: "150ms" }} />
+                            <div className="w-2 h-2 rounded-full bg-cosmic-gold " style={{ animationDelay: "300ms" }} />
                           </div>
                         </div>
                       </div>
@@ -397,12 +397,12 @@ export default function CassieGuide() {
                 </div>
 
                 {/* Quick Actions */}
-                <div className="px-4 py-3 border-t border-cosmic-gold/10">
+                <div className="px-4 py-3 border-t border-border">
                   <QuickActions onAction={handleQuickAction} />
                 </div>
 
                 {/* Input */}
-                <div className="p-4 border-t border-cosmic-gold/10">
+                <div className="p-4 border-t border-border">
                   <div className="flex items-center gap-2">
                     <input
                       type="text"
@@ -410,12 +410,12 @@ export default function CassieGuide() {
                       onChange={(e) => setInputValue(e.target.value)}
                       onKeyPress={(e) => e.key === "Enter" && handleSendMessage()}
                       placeholder="Ask Cassie anything..."
-                      className="flex-1 px-4 py-3 rounded-xl bg-cosmic-space/30 border border-cosmic-gold/10 text-cosmic-text text-sm placeholder:text-cosmic-text/30 focus:outline-none focus:border-cosmic-gold/30"
+                      className="flex-1 px-4 py-3 rounded-xl bg-card border border-border text-cosmic-text text-sm placeholder:text-muted-foreground focus:outline-none focus:border-border"
                     />
                     <button
                       onClick={handleSendMessage}
                       disabled={!inputValue.trim()}
-                      className="p-3 rounded-xl bg-gradient-to-r from-cosmic-terracotta to-cosmic-gold text-cosmic-space hover:shadow-lg hover:shadow-cosmic-gold/20 transition-all duration-300 disabled:opacity-50"
+                      className="p-3 rounded-xl bg-cosmic-terracotta text-cosmic-space   transition-all duration-300 disabled:opacity-50"
                     >
                       <Send size={18} />
                     </button>
@@ -431,7 +431,7 @@ export default function CassieGuide() {
 
               {/* Quick Suggestions */}
               <GlassCard className="p-4">
-                <h3 className="text-xs font-orbitron font-bold text-cosmic-text tracking-wider mb-3">
+ <h3 className="text-xs font-orbitron font-bold text-cosmic-text mb-3">
                   SUGGESTED FOR YOU
                 </h3>
                 <div className="space-y-2">
@@ -439,7 +439,7 @@ export default function CassieGuide() {
                     <button
                       key={idx}
                       onClick={() => handleSuggestionClick(suggestion)}
-                      className="w-full text-left px-3 py-2.5 rounded-lg bg-cosmic-space/30 border border-cosmic-gold/10 text-xs text-cosmic-text/70 hover:border-cosmic-gold/30 hover:text-cosmic-gold transition-all duration-300"
+                      className="w-full text-left px-3 py-2.5 rounded-lg bg-card border border-border text-xs text-cosmic-text/70 hover:border-border hover:text-cosmic-gold transition-all duration-300"
                     >
                       {suggestion}
                     </button>
@@ -449,7 +449,7 @@ export default function CassieGuide() {
 
               {/* Cassie's Capabilities */}
               <GlassCard className="p-4">
-                <h3 className="text-xs font-orbitron font-bold text-cosmic-text tracking-wider mb-3">
+ <h3 className="text-xs font-orbitron font-bold text-cosmic-text mb-3">
                   WHAT CASSIE CAN DO
                 </h3>
                 <div className="space-y-2.5">
@@ -457,28 +457,28 @@ export default function CassieGuide() {
                     <Target size={14} className="text-cosmic-gold shrink-0 mt-0.5" />
                     <div>
                       <p className="text-xs font-semibold text-cosmic-text">Quest Guidance</p>
-                      <p className="text-[10px] text-cosmic-text/60">Find and complete quests</p>
+                      <p className="text-[11px] text-muted-foreground">Find and complete quests</p>
                     </div>
                   </div>
                   <div className="flex items-start gap-2.5">
                     <Users size={14} className="text-cosmic-terracotta shrink-0 mt-0.5" />
                     <div>
                       <p className="text-xs font-semibold text-cosmic-text">Connection Helper</p>
-                      <p className="text-[10px] text-cosmic-text/60">Find friends and collaborators</p>
+                      <p className="text-[11px] text-muted-foreground">Find friends and collaborators</p>
                     </div>
                   </div>
                   <div className="flex items-start gap-2.5">
                     <BookOpen size={14} className="text-blue-400 shrink-0 mt-0.5" />
                     <div>
                       <p className="text-xs font-semibold text-cosmic-text">Creation Partner</p>
-                      <p className="text-[10px] text-cosmic-text/60">Brainstorm and plan projects</p>
+                      <p className="text-[11px] text-muted-foreground">Brainstorm and plan projects</p>
                     </div>
                   </div>
                   <div className="flex items-start gap-2.5">
-                    <Heart size={14} className="text-pink-400 shrink-0 mt-0.5" />
+                    <Heart size={14} className="text-cosmic-terracotta shrink-0 mt-0.5" />
                     <div>
                       <p className="text-xs font-semibold text-cosmic-text">Supportive Listener</p>
-                      <p className="text-[10px] text-cosmic-text/60">Always here to help</p>
+                      <p className="text-[11px] text-muted-foreground">Always here to help</p>
                     </div>
                   </div>
                 </div>

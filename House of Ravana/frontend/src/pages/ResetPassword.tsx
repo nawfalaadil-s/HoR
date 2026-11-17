@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
-import { Lock, Shield, Sparkles, Eye, EyeOff } from 'lucide-react';
+import { Lock, Shield, Sparkles, Eye, EyeOff, AlertTriangle } from 'lucide-react';
 import { GlassCard } from '@/components/GlassCard';
 import { GlassButton } from '@/components/GlassButton';
 import { BackgroundStars, FloatingOrbs } from '@/components/BackgroundElements';
@@ -119,8 +119,8 @@ export function ResetPassword() {
         <FloatingOrbs />
         <div className="relative z-10 min-h-screen flex items-center justify-center px-4">
           <GlassCard className="p-8 text-center">
-            <div className="w-10 h-10 border-2 border-cosmic-gold border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-            <p className="text-cosmic-text/50 text-sm">Verifying reset link...</p>
+            <div className="w-10 h-10 border-2 border-border border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+            <p className="text-muted-foreground text-sm">Verifying reset link...</p>
           </GlassCard>
         </div>
       </div>
@@ -135,14 +135,14 @@ export function ResetPassword() {
         <div className="relative z-10 min-h-screen flex items-center justify-center px-4">
           <div className="max-w-md w-full">
             <GlassCard className="p-8 text-center">
-              <div className="text-5xl mb-4">⚠️</div>
+              <div className="text-5xl mb-4"></div>
               <h1 className="font-orbitron text-xl font-bold gradient-text mb-2">Invalid Reset Link</h1>
-              <p className="text-cosmic-text/60 text-sm mb-6">{error || 'Invalid or expired reset link.'}</p>
-              <Link to="/forgot-password" className="inline-block px-5 py-2 rounded-full bg-gradient-to-r from-cosmic-terracotta to-cosmic-gold text-cosmic-space font-semibold text-sm hover:opacity-90 transition-opacity">
+              <p className="text-muted-foreground text-sm mb-6">{error || 'Invalid or expired reset link.'}</p>
+              <Link to="/forgot-password" className="inline-block px-5 py-2 rounded-full bg-cosmic-terracotta text-cosmic-space font-semibold text-sm hover:opacity-90 transition-opacity">
                 Request New Link
               </Link>
               <div className="mt-4">
-                <Link to="/login" className="text-cosmic-text/40 hover:text-cosmic-gold text-xs font-mono tracking-wider transition-colors">
+ <Link to="/login" className="text-muted-foreground hover:text-cosmic-gold text-xs font-sans tabular-nums transition-colors">
                   ← Back to Sign In
                 </Link>
               </div>
@@ -163,43 +163,43 @@ export function ResetPassword() {
             {/* Header */}
             <div className="text-center mb-6">
               <div className="relative w-16 h-16 mx-auto mb-4">
-                <div className="absolute inset-0 rounded-full bg-cosmic-gold/20 animate-ping" />
-                <div className="relative w-16 h-16 rounded-full bg-gradient-to-br from-cosmic-terracotta to-cosmic-gold flex items-center justify-center">
+                <div className="absolute inset-0 rounded-full bg-cosmic-gold/20 " />
+                <div className="relative w-16 h-16 rounded-full bg-cosmic-terracotta flex items-center justify-center">
                   <Lock size={24} className="text-cosmic-space" />
                 </div>
               </div>
               <h1 className="font-orbitron text-2xl font-bold gradient-text">Create New Password</h1>
-              <p className="text-cosmic-text/50 text-sm mt-2">Enter your new password below</p>
+              <p className="text-muted-foreground text-sm mt-2">Enter your new password below</p>
             </div>
 
             {message && (
-              <div className="mb-4 p-3 rounded-xl bg-cosmic-gold/20 border border-cosmic-gold/30 text-cosmic-gold text-sm">
+              <div className="mb-4 p-3 rounded-xl bg-cosmic-gold/20 border border-border text-cosmic-gold text-sm">
                 <Sparkles size={14} className="inline mr-1" />{message}
               </div>
             )}
             {error && (
-              <div className="mb-4 p-3 rounded-xl bg-cosmic-terracotta/20 border border-cosmic-terracotta/50 text-cosmic-terracotta text-sm">
-                ⚠️ {error}
+              <div className="mb-4 p-3 rounded-xl bg-cosmic-terracotta/20 border border-cosmic-terracotta/30 text-cosmic-terracotta text-sm">
+                <AlertTriangle size={14} className="inline mr-1" aria-hidden="true" />{error}
               </div>
             )}
 
             <form onSubmit={handleResetPassword} className="space-y-5">
               <div>
-                <label className="block font-mono text-[10px] tracking-wider text-cosmic-gold uppercase mb-2">New Password</label>
+                <label className="block font-sans tabular-nums text-sm font-medium text-cosmic-gold mb-2">New Password</label>
                 <div className="relative">
                   <input type={showPw ? "text" : "password"} required value={newPassword}
                     onChange={e => setNewPassword(e.target.value)}
                     className="w-full pl-4 pr-12 py-3 rounded-xl glass-input"
                     placeholder="At least 6 characters" autoComplete="new-password" />
                   <button type="button" onClick={() => setShowPw(!showPw)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-cosmic-text/40 hover:text-cosmic-gold transition-colors">
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-cosmic-gold transition-colors">
                     {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
                   </button>
                 </div>
               </div>
 
               <div>
-                <label className="block font-mono text-[10px] tracking-wider text-cosmic-gold uppercase mb-2">Confirm New Password</label>
+                <label className="block font-sans tabular-nums text-sm font-medium text-cosmic-gold mb-2">Confirm New Password</label>
                 <div className="relative">
                   <input type={showPw ? "text" : "password"} required value={confirmPassword}
                     onChange={e => setConfirmPassword(e.target.value)}
@@ -218,13 +218,13 @@ export function ResetPassword() {
               </GlassButton>
             </form>
 
-            <div className="mt-6 pt-6 border-t border-cosmic-gold/10 text-center">
+            <div className="mt-6 pt-6 border-t border-border text-center">
               <div className="flex items-center justify-center gap-1 mb-2">
                 <Shield size={10} className="text-cosmic-gold/40" />
-                <span className="text-cosmic-text/20 text-[8px] font-mono tracking-wider">SECURE CONNECTION</span>
+                <span className="text-muted-foreground text-[11px] font-sans tabular-nums ">SECURE CONNECTION</span>
                 <Shield size={10} className="text-cosmic-gold/40" />
               </div>
-              <Link to="/login" className="text-cosmic-text/40 hover:text-cosmic-gold text-xs font-mono tracking-wider transition-colors">
+ <Link to="/login" className="text-muted-foreground hover:text-cosmic-gold text-xs font-sans tabular-nums transition-colors">
                 ← Back to Sign In
               </Link>
             </div>

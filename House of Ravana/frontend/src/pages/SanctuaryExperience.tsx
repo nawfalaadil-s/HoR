@@ -33,9 +33,9 @@ function WelcomeCard({ profile }: { profile: Profile | null }) {
   });
 
   return (
-    <GlassCard className="p-2.5 bg-gradient-to-br from-cosmic-terracotta/10 to-cosmic-gold/10 border-cosmic-gold/20" glow>
+    <GlassCard className="p-2.5 bg-cosmic-terracotta/10 border-border" glow>
       <div className="flex items-start gap-2">
-        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-cosmic-terracotta to-cosmic-gold flex items-center justify-center shrink-0">
+        <div className="w-8 h-8 rounded-full bg-cosmic-terracotta flex items-center justify-center shrink-0">
           <Sparkles size={14} className="text-cosmic-space" />
         </div>
         <div className="flex-1 min-w-0">
@@ -45,7 +45,7 @@ function WelcomeCard({ profile }: { profile: Profile | null }) {
           <p className="text-sm text-cosmic-text/85 font-light italic leading-relaxed">
             "{randomEncouragement}"
           </p>
-          <p className="text-[10px] text-cosmic-text/40 font-mono mt-0.5">
+          <p className="text-[11px] text-muted-foreground font-sans tabular-nums mt-0.5">
             {new Date().toLocaleDateString('en-US', { 
               weekday: 'long', 
               month: 'long', 
@@ -72,15 +72,15 @@ function DailyPurposeCard({ quests, onQuestClick }: { quests: Quest[]; onQuestCl
   const difficultyColors = {
     easy: "border-green-400/30 bg-green-400/5",
     medium: "border-blue-400/30 bg-blue-400/5",
-    hard: "border-purple-400/30 bg-purple-400/5",
-    epic: "border-cosmic-gold/30 bg-cosmic-gold/5",
+    hard: "border-cosmic-terracotta/30 bg-cosmic-terracotta/5",
+    epic: "border-border bg-cosmic-gold/5",
   };
 
   return (
     <GlassCard className="p-2.5" glow>
-      <div className="flex items-center gap-2 mb-1.5 pb-1.5 border-b border-cosmic-gold/10">
+      <div className="flex items-center gap-2 mb-1.5 pb-1.5 border-b border-border">
         <Target size={14} className="text-cosmic-gold" />
-        <span className="font-orbitron text-xs font-bold text-cosmic-text tracking-wider">
+ <span className="font-orbitron text-xs font-bold text-cosmic-text ">
           TODAY'S PURPOSE
         </span>
       </div>
@@ -90,31 +90,31 @@ function DailyPurposeCard({ quests, onQuestClick }: { quests: Quest[]; onQuestCl
           <div
             key={quest.id}
             onClick={() => onQuestClick(quest.id)}
-            className={`p-2.5 rounded-xl border cursor-pointer transition-all duration-300 hover:scale-[1.01] ${difficultyColors[quest.difficulty] || difficultyColors.easy}`}
+            className={`p-2.5 rounded-xl border cursor-pointer transition-all duration-300  ${difficultyColors[quest.difficulty] || difficultyColors.easy}`}
           >
             <div className="flex items-start justify-between">
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-0.5">
-                  <span className="text-[9px] font-orbitron tracking-wider text-cosmic-gold uppercase">
+                  <span className="text-[11px] font-sans  text-cosmic-gold ">
                     {quest.difficulty}
                   </span>
-                  <span className="text-[9px] text-cosmic-text/40">•</span>
-                  <span className="text-[9px] text-cosmic-text/40 font-mono">+{quest.xp_reward} XP</span>
+                  <span className="text-[11px] text-muted-foreground">•</span>
+                  <span className="text-[11px] text-muted-foreground font-sans tabular-nums">+{quest.xp_reward} XP</span>
                 </div>
                 <h4 className="text-xs font-semibold text-cosmic-text truncate">{quest.title}</h4>
               </div>
-              <ChevronRight size={14} className="text-cosmic-text/30 shrink-0 mt-0.5" />
+              <ChevronRight size={14} className="text-muted-foreground shrink-0 mt-0.5" />
             </div>
             
             {quest.progress > 0 && (
               <div className="flex items-center gap-2 mt-1.5">
-                <div className="flex-1 h-1 bg-cosmic-space/40 rounded-full overflow-hidden">
+                <div className="flex-1 h-1 bg-card rounded-full overflow-hidden">
                   <div 
-                    className="h-full bg-gradient-to-r from-cosmic-terracotta to-cosmic-gold"
+                    className="h-full bg-cosmic-terracotta"
                     style={{ width: `${(quest.progress / quest.max_progress) * 100}%` }}
                   />
                 </div>
-                <span className="text-[10px] text-cosmic-text/40 font-mono">
+                <span className="text-[11px] text-muted-foreground font-sans tabular-nums">
                   {quest.progress}/{quest.max_progress}
                 </span>
               </div>
@@ -125,7 +125,7 @@ function DailyPurposeCard({ quests, onQuestClick }: { quests: Quest[]; onQuestCl
 
       <button 
         onClick={() => navigate("/kingdom/quest-grounds")}
-        className="w-full mt-1.5 flex items-center justify-center gap-2 py-1.5 rounded-xl text-cosmic-text/50 text-[10px] hover:text-cosmic-gold hover:bg-cosmic-gold/5 transition-all"
+        className="w-full mt-1.5 flex items-center justify-center gap-2 py-1.5 rounded-xl text-muted-foreground text-[11px] hover:text-cosmic-gold hover:bg-cosmic-gold/5 transition-all"
       >
         View All Available Quests
         <ArrowRight size={10} />
@@ -144,11 +144,11 @@ function HelpNeededCard({ helpRequests, friends }: { helpRequests: Creation[]; f
     <GlassCard className="p-2.5">
         <div className="flex items-center gap-2 mb-1.5">
           <HandHeart size={14} className="text-cosmic-terracotta" />
-          <h3 className="text-xs font-orbitron font-bold text-cosmic-text tracking-wider">
+ <h3 className="text-xs font-orbitron font-bold text-cosmic-text ">
             LEND A HELPING HAND
           </h3>
         </div>
-        <p className="text-[11px] text-cosmic-text/60 text-center py-1.5">
+        <p className="text-[11px] text-muted-foreground text-center py-1.5">
           No one needs help right now. Check back later to make a difference.
         </p>
       </GlassCard>
@@ -159,7 +159,7 @@ function HelpNeededCard({ helpRequests, friends }: { helpRequests: Creation[]; f
     <GlassCard className="p-2.5" glow>
       <div className="flex items-center gap-2 mb-1.5">
         <HandHeart size={14} className="text-cosmic-terracotta" />
-        <h3 className="text-xs font-orbitron font-bold text-cosmic-text tracking-wider">
+ <h3 className="text-xs font-orbitron font-bold text-cosmic-text ">
           SOMEONE NEEDS YOUR HELP
         </h3>
       </div>
@@ -172,7 +172,7 @@ function HelpNeededCard({ helpRequests, friends }: { helpRequests: Creation[]; f
             className="p-2.5 rounded-xl bg-cosmic-terracotta/5 border border-cosmic-terracotta/10 cursor-pointer hover:border-cosmic-terracotta/30 transition-all duration-300"
           >
             <div className="flex items-start gap-2.5">
-              <div className="w-7 h-7 rounded-full bg-gradient-to-br from-cosmic-terracotta/30 to-cosmic-gold/30 flex items-center justify-center shrink-0">
+              <div className="w-7 h-7 rounded-full bg-cosmic-terracotta/30 flex items-center justify-center shrink-0">
                 {request.profiles?.avatar_url ? (
                   <img src={request.profiles.avatar_url} className="w-full h-full rounded-full object-cover" alt="" />
                 ) : (
@@ -183,7 +183,7 @@ function HelpNeededCard({ helpRequests, friends }: { helpRequests: Creation[]; f
 <p className="text-[11px] font-semibold text-cosmic-text truncate">
                   {request.profiles?.display_name || request.profiles?.username || "Someone"}
                 </p>
-                <p className="text-[11px] text-cosmic-text/60 line-clamp-1">
+                <p className="text-[11px] text-muted-foreground line-clamp-1">
                   {request.content}
                 </p>
               </div>
@@ -194,7 +194,7 @@ function HelpNeededCard({ helpRequests, friends }: { helpRequests: Creation[]; f
         {friends.length > 0 && (
           <button 
             onClick={() => navigate("/relationships")}
-            className="w-full flex items-center justify-center gap-2 py-1.5 rounded-xl bg-cosmic-terracotta/10 border border-cosmic-terracotta/20 text-cosmic-terracotta text-[10px] font-orbitron tracking-wider hover:bg-cosmic-terracotta/20 transition-all duration-300"
+            className="w-full flex items-center justify-center gap-2 py-1.5 rounded-xl bg-cosmic-terracotta/10 border border-cosmic-terracotta/20 text-cosmic-terracotta text-[11px] font-sans  hover:bg-cosmic-terracotta/20 transition-all duration-300"
           >
             <Users size={12} />
             View {friends.length} Friend{friends.length !== 1 ? 's' : ''}
@@ -210,10 +210,10 @@ function ActiveQuestCard({ quest }: { quest: Quest | null }) {
   const [_navigate] = useState(0);
   const navigate = useNavigate();
   const difficultyColors = {
-    easy: "from-green-500/20 to-green-400/20 border-green-400/30",
-    medium: "from-blue-500/20 to-blue-400/20 border-blue-400/30",
-    hard: "from-purple-500/20 to-purple-400/20 border-purple-400/30",
-    epic: "from-cosmic-gold/20 to-cosmic-terracotta/20 border-cosmic-gold/30",
+    easy: "bg-green-500/20",
+    medium: "bg-blue-500/20",
+    hard: "bg-cosmic-terracotta/20",
+    epic: "bg-cosmic-gold/20",
   };
 
   if (!quest) {
@@ -221,11 +221,11 @@ function ActiveQuestCard({ quest }: { quest: Quest | null }) {
     <GlassCard className="p-2.5">
         <div className="flex items-center gap-2 mb-1.5">
           <Trophy size={14} className="text-cosmic-gold" />
-          <h3 className="text-xs font-orbitron font-bold text-cosmic-text tracking-wider">
+ <h3 className="text-xs font-orbitron font-bold text-cosmic-text ">
             ACTIVE QUEST
           </h3>
         </div>
-        <p className="text-[11px] text-cosmic-text/60 text-center py-1.5">
+        <p className="text-[11px] text-muted-foreground text-center py-1.5">
           No active quests. Explore available quests to begin your next adventure.
         </p>
       </GlassCard>
@@ -233,22 +233,22 @@ function ActiveQuestCard({ quest }: { quest: Quest | null }) {
   }
 
   return (
-    <GlassCard className={`p-2.5 bg-gradient-to-br ${difficultyColors[quest.difficulty]}`}>
+    <GlassCard className={`p-2.5 ${difficultyColors[quest.difficulty]}`}>
       <div className="flex items-start justify-between mb-1.5">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
-            <span className="text-[9px] font-orbitron tracking-wider text-cosmic-gold uppercase">
+            <span className="text-[11px] font-sans  text-cosmic-gold ">
               {quest.difficulty}
             </span>
-            <span className="text-[9px] text-cosmic-text/40">•</span>
-            <span className="text-[9px] text-cosmic-text/40 font-mono">
+            <span className="text-[11px] text-muted-foreground">•</span>
+            <span className="text-[11px] text-muted-foreground font-sans tabular-nums">
               +{quest.xp_reward} XP
             </span>
           </div>
           <h4 className="text-xs font-bold text-cosmic-text truncate">
             {quest.title}
           </h4>
-          <p className="text-[11px] text-cosmic-text/60 line-clamp-1">
+          <p className="text-[11px] text-muted-foreground line-clamp-1">
             {quest.description}
           </p>
         </div>
@@ -256,18 +256,18 @@ function ActiveQuestCard({ quest }: { quest: Quest | null }) {
       </div>
       
       <div className="flex items-center gap-2 mb-1.5">
-        <div className="flex-1 h-1 bg-cosmic-space/40 rounded-full overflow-hidden">
+        <div className="flex-1 h-1 bg-card rounded-full overflow-hidden">
           <div 
-            className="h-full bg-gradient-to-r from-cosmic-terracotta to-cosmic-gold"
+            className="h-full bg-cosmic-terracotta"
             style={{ width: `${(quest.progress / quest.max_progress) * 100}%` }}
           />
         </div>
-        <span className="text-[10px] text-cosmic-text/40 font-mono">
+        <span className="text-[11px] text-muted-foreground font-sans tabular-nums">
           {quest.progress}/{quest.max_progress}
         </span>
       </div>
       
-      <button onClick={() => navigate("/kingdom/quest-grounds")} className="w-full flex items-center justify-center gap-2 py-1.5 rounded-xl bg-cosmic-gold/10 border border-cosmic-gold/20 text-cosmic-gold text-[10px] font-orbitron tracking-wider hover:bg-cosmic-gold/20 transition-all duration-300">
+      <button onClick={() => navigate("/kingdom/quest-grounds")} className="w-full flex items-center justify-center gap-2 py-1.5 rounded-xl bg-cosmic-gold/10 border border-border text-cosmic-gold text-[11px] font-sans  hover:bg-cosmic-gold/20 transition-all duration-300">
         View Quest Details
         <ChevronRight size={12} />
       </button>
@@ -284,11 +284,11 @@ function KingdomEventCard({ event }: { event: any }) {
     <GlassCard className="p-2.5">
         <div className="flex items-center gap-2 mb-1.5">
           <Globe size={14} className="text-cosmic-gold" />
-          <h3 className="text-xs font-orbitron font-bold text-cosmic-text tracking-wider">
+ <h3 className="text-xs font-orbitron font-bold text-cosmic-text ">
             KINGDOM EVENT
           </h3>
         </div>
-        <p className="text-[11px] text-cosmic-text/60 text-center py-1.5">
+        <p className="text-[11px] text-muted-foreground text-center py-1.5">
           No active kingdom events. The realm is peaceful... for now.
         </p>
       </GlassCard>
@@ -298,19 +298,19 @@ function KingdomEventCard({ event }: { event: any }) {
   const progress = (event.participants / event.max_participants) * 100;
 
   return (
-    <GlassCard className="p-2.5 bg-gradient-to-br from-cosmic-gold/5 to-cosmic-terracotta/5 border-cosmic-gold/20">
+    <GlassCard className="p-2.5 bg-cosmic-gold/5 border-border">
       <div className="flex items-start justify-between mb-1.5">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
             <Calendar size={12} className="text-cosmic-gold" />
-            <span className="text-[9px] font-orbitron tracking-wider text-cosmic-gold uppercase">
+            <span className="text-[11px] font-sans  text-cosmic-gold ">
               {event.season} Season
             </span>
           </div>
           <h4 className="text-xs font-bold text-cosmic-text truncate">
             {event.title}
           </h4>
-          <p className="text-[11px] text-cosmic-text/60 line-clamp-1">
+          <p className="text-[11px] text-muted-foreground line-clamp-1">
             {event.description}
           </p>
         </div>
@@ -318,13 +318,13 @@ function KingdomEventCard({ event }: { event: any }) {
       </div>
       
       <div className="flex items-center gap-2 mb-1.5">
-        <div className="flex-1 h-1 bg-cosmic-space/40 rounded-full overflow-hidden">
+        <div className="flex-1 h-1 bg-card rounded-full overflow-hidden">
           <div 
-            className="h-full bg-gradient-to-r from-cosmic-gold to-cosmic-terracotta"
+            className="h-full bg-cosmic-gold"
             style={{ width: `${progress}%` }}
           />
         </div>
-        <span className="text-[10px] text-cosmic-text/40 font-mono">
+        <span className="text-[11px] text-muted-foreground font-sans tabular-nums">
           {event.participants}/{event.max_participants}
         </span>
       </div>
@@ -332,11 +332,11 @@ function KingdomEventCard({ event }: { event: any }) {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1">
           <Gift size={10} className="text-cosmic-gold" />
-          <span className="text-[10px] text-cosmic-text/60">
+          <span className="text-[11px] text-muted-foreground">
             {event.rewards?.length || 0} rewards
           </span>
         </div>
-        <button onClick={() => navigate("/kingdom/great-hall")} className="flex items-center gap-1 px-2 py-1 rounded-lg bg-cosmic-gold/10 border border-cosmic-gold/20 text-cosmic-gold text-[10px] font-orbitron tracking-wider hover:bg-cosmic-gold/20 transition-all duration-300">
+        <button onClick={() => navigate("/kingdom/great-hall")} className="flex items-center gap-1 px-2 py-1 rounded-lg bg-cosmic-gold/10 border border-border text-cosmic-gold text-[11px] font-sans  hover:bg-cosmic-gold/20 transition-all duration-300">
           Join Event
           <ArrowRight size={10} />
         </button>
@@ -360,9 +360,9 @@ function CassieGuidanceCard({ message }: { message: string | null }) {
   const [displayMessage] = useState(() => message || defaultMessages[Math.floor(Math.random() * defaultMessages.length)]);
 
   return (
-    <GlassCard className="p-2.5 bg-gradient-to-br from-cosmic-gold/5 to-cosmic-terracotta/5 border-cosmic-gold/20">
+    <GlassCard className="p-2.5 bg-cosmic-gold/5 border-border">
       <div className="flex items-start gap-2">
-        <div className="w-7 h-7 rounded-full bg-gradient-to-br from-cosmic-gold to-cosmic-terracotta flex items-center justify-center shrink-0">
+        <div className="w-7 h-7 rounded-full bg-cosmic-gold flex items-center justify-center shrink-0">
           <Sparkles size={14} className="text-cosmic-space" />
         </div>
         <div className="flex-1 min-w-0">
@@ -374,7 +374,7 @@ function CassieGuidanceCard({ message }: { message: string | null }) {
           </p>
           <button 
             onClick={() => navigate("/cassie")}
-            className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-cosmic-gold/10 border border-cosmic-gold/20 text-cosmic-gold text-[10px] font-orbitron tracking-wider hover:bg-cosmic-gold/20 transition-all duration-300"
+            className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-cosmic-gold/10 border border-border text-cosmic-gold text-[11px] font-sans  hover:bg-cosmic-gold/20 transition-all duration-300"
           >
             <MessageCircle size={10} />
             Chat with Cassie
@@ -395,11 +395,11 @@ function DiscoverPersonCard({ suggestion }: { suggestion: any }) {
     <GlassCard className="p-2.5">
         <div className="flex items-center gap-2 mb-1.5">
           <UserPlus size={14} className="text-cosmic-gold" />
-          <h3 className="text-xs font-orbitron font-bold text-cosmic-text tracking-wider">
+ <h3 className="text-xs font-orbitron font-bold text-cosmic-text ">
             DISCOVER SOMEONE NEW
           </h3>
         </div>
-        <p className="text-[11px] text-cosmic-text/60 text-center py-1.5">
+        <p className="text-[11px] text-muted-foreground text-center py-1.5">
           Check back later for new connections.
         </p>
       </GlassCard>
@@ -410,7 +410,7 @@ function DiscoverPersonCard({ suggestion }: { suggestion: any }) {
     <GlassCard className="p-2.5">
       <div className="flex items-center gap-2 mb-1.5">
         <UserPlus size={14} className="text-cosmic-gold" />
-        <h3 className="text-xs font-orbitron font-bold text-cosmic-text tracking-wider">
+ <h3 className="text-xs font-orbitron font-bold text-cosmic-text ">
           DISCOVER ONE NEW PERSON
         </h3>
       </div>
@@ -418,7 +418,7 @@ function DiscoverPersonCard({ suggestion }: { suggestion: any }) {
       <div className="flex items-start gap-2">
         <div 
           onClick={() => navigate(`/profile/${suggestion.user_id}`)}
-          className="w-10 h-10 rounded-full bg-gradient-to-br from-cosmic-terracotta/30 to-cosmic-gold/30 flex items-center justify-center shrink-0 cursor-pointer hover:ring-2 hover:ring-cosmic-gold/50 transition-all duration-300"
+          className="w-10 h-10 rounded-full bg-cosmic-terracotta/30 flex items-center justify-center shrink-0 cursor-pointer hover:ring-2 hover:ring-cosmic-gold/50 transition-all duration-300"
         >
           {suggestion.avatar_url ? (
             <img src={suggestion.avatar_url} className="w-full h-full rounded-full object-cover" alt="" />
@@ -436,17 +436,17 @@ function DiscoverPersonCard({ suggestion }: { suggestion: any }) {
           >
             {suggestion.display_name || suggestion.username || "Someone"}
           </h4>
-          <p className="text-[10px] text-cosmic-text/40 font-mono">
+          <p className="text-[11px] text-muted-foreground font-sans tabular-nums">
             @{suggestion.username || "unknown"}
           </p>
           {suggestion.bio && (
-            <p className="text-[11px] text-cosmic-text/60 line-clamp-1 mt-0.5">
+            <p className="text-[11px] text-muted-foreground line-clamp-1 mt-0.5">
               {suggestion.bio}
             </p>
           )}
           <button 
             onClick={() => navigate(`/profile/${suggestion.user_id}`)}
-            className="mt-1 flex items-center gap-1.5 px-2 py-1 rounded-lg bg-cosmic-gold/10 border border-cosmic-gold/20 text-cosmic-gold text-[10px] font-orbitron tracking-wider hover:bg-cosmic-gold/20 transition-all duration-300"
+            className="mt-1 flex items-center gap-1.5 px-2 py-1 rounded-lg bg-cosmic-gold/10 border border-border text-cosmic-gold text-[11px] font-sans  hover:bg-cosmic-gold/20 transition-all duration-300"
           >
             View Profile
             <ChevronRight size={10} />
@@ -577,15 +577,15 @@ export default function SanctuaryExperience() {
           <div className="flex items-center justify-between mb-1.5">
             <div className="flex items-center gap-2">
               <div className="relative">
-                <div className="w-7 h-7 rounded-full bg-gradient-to-br from-cosmic-terracotta to-cosmic-gold flex items-center justify-center">
+                <div className="w-7 h-7 rounded-full bg-cosmic-terracotta flex items-center justify-center">
                   <Sparkles size={12} className="text-cosmic-space" />
                 </div>
               </div>
               <div>
-                <h1 className="text-sm font-bold font-orbitron tracking-wider bg-gradient-to-r from-cosmic-text to-cosmic-gold bg-clip-text text-transparent">
+ <h1 className="text-sm font-bold font-orbitron text-cosmic-text ">
                   YOUR SANCTUARY
                 </h1>
-                <p className="text-[9px] text-cosmic-text/40 font-mono tracking-wider">
+                <p className="text-[11px] text-muted-foreground font-sans tabular-nums ">
                   A place to belong, grow, and thrive
                 </p>
               </div>
@@ -610,14 +610,14 @@ export default function SanctuaryExperience() {
             <GlassCard className="p-2.5 md:col-span-2">
               <div className="flex items-center gap-2 mb-1.5">
                 <Smile size={14} className="text-cosmic-gold" />
-                <h3 className="text-xs font-orbitron font-bold text-cosmic-text tracking-wider">
+ <h3 className="text-xs font-orbitron font-bold text-cosmic-text ">
                   HOW ARE YOU TODAY?
                 </h3>
                 {hasActiveMood && (
                   <button
                     onClick={clearMood}
-                    className="ml-auto p-1 rounded-lg bg-cosmic-space/20 border border-cosmic-gold/10 
-                      text-cosmic-text/40 hover:text-cosmic-text/70 transition-all"
+                    className="ml-auto p-1 rounded-lg bg-cosmic-space/20 border border-border
+                      text-muted-foreground hover:text-cosmic-text/70 transition-all"
                     title="Reset"
                   >
                     <RefreshCw size={10} />

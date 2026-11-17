@@ -27,13 +27,13 @@ export default function GreatHall() {
     <div className="min-h-screen cosmic-bg relative overflow-hidden">
       {/* Majestic animated background */}
       <div className="absolute inset-0">
-        <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 via-indigo-500/10 to-purple-500/10" />
+        <div className="absolute inset-0 bg-cosmic-terracotta/10" />
         
         {/* Floating light orbs */}
         {[...Array(12)].map((_, i) => (
           <motion.div
             key={i}
-            className="absolute w-3 h-3 bg-gradient-to-r from-purple-400/40 to-indigo-400/40 rounded-full blur-md"
+            className="absolute w-3 h-3 bg-cosmic-terracotta/40 rounded-full "
             initial={{
               x: Math.random() * 100 + "%",
               y: Math.random() * 100 + "%",
@@ -45,7 +45,6 @@ export default function GreatHall() {
             }}
             transition={{
               duration: 5 + Math.random() * 3,
-              repeat: Infinity,
               delay: Math.random() * 2,
             }}
           />
@@ -55,7 +54,7 @@ export default function GreatHall() {
         {[...Array(6)].map((_, i) => (
           <motion.div
             key={i}
-            className="absolute text-purple-500/10"
+            className="absolute text-cosmic-terracotta"
             style={{
               left: `${10 + i * 15}%`,
               top: `${20 + (i % 3) * 30}%`,
@@ -66,8 +65,7 @@ export default function GreatHall() {
             }}
             transition={{
               duration: 4 + i,
-              repeat: Infinity,
-            }}
+              }}
           >
             <Crown size={40} />
           </motion.div>
@@ -85,18 +83,18 @@ export default function GreatHall() {
             animate={{ 
               y: [0, -10, 0],
             }}
-            transition={{ duration: 3, repeat: Infinity }}
+            transition={{ duration: 3, }}
             className="inline-block mb-4"
           >
-            <div className="w-28 h-28 rounded-2xl bg-gradient-to-br from-purple-500/30 to-indigo-500/30 
-              border-2 border-purple-500/40 flex items-center justify-center
-              shadow-2xl shadow-purple-500/30">
-              <Castle size={56} className="text-purple-300" />
+            <div className="w-28 h-28 rounded-2xl bg-cosmic-terracotta/30
+              border-2 border-cosmic-terracotta/30 flex items-center justify-center
+               ">
+              <Castle size={56} className="text-cosmic-terracotta" />
             </div>
           </motion.div>
 
-          <h1 className="text-4xl md:text-6xl font-orbitron font-bold bg-gradient-to-r 
-            from-purple-300 via-indigo-300 to-purple-300 bg-clip-text text-transparent mb-4">
+          <h1 className="text-4xl md:text-6xl font-orbitron font-bold
+               text-cosmic-text  mb-4">
             GREAT HALL
           </h1>
           
@@ -113,8 +111,8 @@ export default function GreatHall() {
           transition={{ delay: 0.2 }}
           className="mb-8"
         >
-          <div className="relative rounded-3xl bg-gradient-to-br from-purple-500/10 to-indigo-500/10 
-            border-2 border-purple-500/30 p-8 md:p-12 overflow-hidden">
+          <div className="relative rounded-3xl bg-cosmic-terracotta/10
+            border-2 border-cosmic-terracotta/30 p-8 md:p-12 overflow-hidden">
             
             <div className="relative z-10 text-center">
               <motion.div
@@ -124,7 +122,7 @@ export default function GreatHall() {
                 exit={{ opacity: 0, y: -20 }}
                 className="mb-6"
               >
-                <BookOpen size={48} className="text-purple-400 mx-auto mb-4" />
+                <BookOpen size={48} className="text-cosmic-terracotta mx-auto mb-4" />
                 <p className="text-xl md:text-2xl text-cosmic-text/90 font-light italic max-w-3xl mx-auto leading-relaxed">
                   "{wisdomQuotes[currentQuote]}"
                 </p>
@@ -135,7 +133,7 @@ export default function GreatHall() {
                   <div
                     key={i}
                     className={`h-1 rounded-full transition-all duration-300 ${
-                      i === currentQuote ? "w-8 bg-purple-400" : "w-4 bg-purple-400/30"
+                      i === currentQuote ? "w-8 bg-cosmic-terracotta" : "w-4 bg-cosmic-terracotta/30"
                     }`}
                   />
                 ))}
@@ -157,31 +155,31 @@ export default function GreatHall() {
               title: "Story Circles",
               description: "Share your tales in intimate gathering spaces",
               participants: activeStories,
-              color: "from-purple-500/20 to-violet-500/20",
-              borderColor: "border-purple-500/30"
+              color: "bg-cosmic-terracotta/20",
+              borderColor: "border-cosmic-terracotta/30"
             },
             {
               icon: Mic,
               title: "Wisdom Sharing",
               description: "Teach and learn from fellow kingdom members",
               participants: 12,
-              color: "from-indigo-500/20 to-blue-500/20",
-              borderColor: "border-indigo-500/30"
+              color: "bg-cosmic-terracotta/20",
+              borderColor: "border-cosmic-terracotta/30"
             },
             {
               icon: Users,
               title: "Community Gatherings",
               description: "Join scheduled events and celebrations",
               participants: 45,
-              color: "from-violet-500/20 to-purple-500/20",
-              borderColor: "border-violet-500/30"
+              color: "bg-cosmic-terracotta/20",
+              borderColor: "border-cosmic-terracotta/30"
             },
             {
               icon: Trophy,
               title: "Achievement Showcase",
               description: "Display your kingdom accomplishments",
               participants: 8,
-              color: "from-yellow-500/20 to-amber-500/20",
+              color: "bg-yellow-500/20",
               borderColor: "border-yellow-500/30"
             },
             {
@@ -189,7 +187,7 @@ export default function GreatHall() {
               title: "Leadership Council",
               description: "Connect with kingdom leaders and guides",
               participants: 5,
-              color: "from-amber-500/20 to-orange-500/20",
+              color: "bg-amber-500/20",
               borderColor: "border-amber-500/30"
             },
             {
@@ -197,8 +195,8 @@ export default function GreatHall() {
               title: "Hall of Memories",
               description: "Relive cherished moments from your journey",
               participants: 23,
-              color: "from-pink-500/20 to-rose-500/20",
-              borderColor: "border-pink-500/30"
+              color: "bg-cosmic-terracotta/20",
+              borderColor: "border-cosmic-terracotta/30"
             }
           ].map((feature, i) => (
             <motion.div
@@ -208,22 +206,22 @@ export default function GreatHall() {
               transition={{ delay: 0.5 + i * 0.1 }}
               whileHover={{ scale: 1.03, y: -5 }}
               onClick={() => toast.info(`${feature.title} - Coming soon!`)}
-              className={`relative rounded-2xl bg-gradient-to-br ${feature.color} 
+              className={`relative rounded-2xl ${feature.color}
                 border ${feature.borderColor} p-6 group overflow-hidden cursor-pointer`}
             >
               {/* Shimmer effect */}
               <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent 
+                <div className="absolute inset-0
                   translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000" />
               </div>
 
               <div className="relative z-10">
                 <div className="flex items-start justify-between mb-4">
-                  <div className="w-12 h-12 rounded-xl bg-cosmic-space/30 border border-cosmic-gold/20 
-                    flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <div className="w-12 h-12 rounded-xl bg-card border border-border
+                    flex items-center justify-center  transition-transform">
                     <feature.icon size={24} className="text-cosmic-gold" />
                   </div>
-                  <div className="flex items-center gap-1 text-xs text-cosmic-text/50">
+                  <div className="flex items-center gap-1 text-xs text-muted-foreground">
                     <Users size={12} />
                     <span>{feature.participants}</span>
                   </div>
@@ -233,7 +231,7 @@ export default function GreatHall() {
                   {feature.title}
                 </h3>
 
-                <p className="text-sm text-cosmic-text/60 mb-4">
+                <p className="text-sm text-muted-foreground mb-4">
                   {feature.description}
                 </p>
 
@@ -254,10 +252,10 @@ export default function GreatHall() {
           className="mt-12 text-center"
         >
           <div className="inline-flex items-center gap-3 px-6 py-3 rounded-full 
-            bg-cosmic-space/20 border border-cosmic-gold/20">
+            bg-cosmic-space/20 border border-border">
             <motion.div
               animate={{ scale: [1, 1.2, 1] }}
-              transition={{ duration: 2, repeat: Infinity }}
+              transition={{ duration: 2, }}
             >
               <Sparkles size={16} className="text-cosmic-gold" />
             </motion.div>

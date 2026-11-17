@@ -27,11 +27,10 @@ function CreativeParticles() {
           }}
           transition={{
             duration: 4 + Math.random() * 3,
-            repeat: Infinity,
             delay: Math.random() * 2,
           }}
         >
-          <div className="w-2 h-2 rounded-full bg-gradient-to-r from-red-400 to-orange-400 shadow-lg shadow-red-400/50" />
+          <div className="w-2 h-2 rounded-full bg-red-400  " />
         </motion.div>
       ))}
     </div>
@@ -42,18 +41,18 @@ function CreativeParticles() {
 function CreativeStudios() {
   const navigate = useNavigate();
   const studios = [
-    { name: "Artisan Workshop", icon: Palette, projects: 45, color: "from-red-400 to-orange-400" },
-    { name: "Code Forge", icon: Code, projects: 78, color: "from-orange-400 to-amber-400" },
-    { name: "Story Studio", icon: PenTool, projects: 32, color: "from-red-500 to-pink-400" },
+    { name: "Artisan Workshop", icon: Palette, projects: 45, color: "bg-red-400" },
+    { name: "Code Forge", icon: Code, projects: 78, color: "bg-orange-400" },
+    { name: "Story Studio", icon: PenTool, projects: 32, color: "bg-red-500" },
   ];
 
   return (
-    <GlassCard className="p-6 bg-gradient-to-br from-red-500/10 to-orange-500/10 border-red-400/30 relative overflow-hidden">
+    <GlassCard className="p-6 bg-red-500/10 border-red-400/30 relative overflow-hidden">
       <CreativeParticles />
       <div className="relative z-10">
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-red-400 to-orange-400 flex items-center justify-center">
-            <Flame size={20} className="text-white" />
+          <div className="w-10 h-10 rounded-full bg-red-400 flex items-center justify-center">
+            <Flame size={20} className="text-foreground" />
           </div>
           <h3 className="text-lg font-orbitron font-bold text-cosmic-text">Creative Studios</h3>
         </div>
@@ -68,16 +67,16 @@ function CreativeStudios() {
               className="p-4 rounded-xl bg-cosmic-space/20 border border-red-400/20 cursor-pointer hover:border-red-400/40 transition-all duration-300 group"
             >
               <div className="flex items-center gap-4">
-                <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${studio.color} flex items-center justify-center`}>
-                  <studio.icon size={24} className="text-white" />
+                <div className={`w-12 h-12 rounded-xl ${studio.color} flex items-center justify-center`}>
+                  <studio.icon size={24} className="text-foreground" />
                 </div>
                 <div className="flex-1">
                   <h4 className="text-sm font-semibold text-cosmic-text mb-1 group-hover:text-red-300 transition-colors">
                     {studio.name}
                   </h4>
-                  <p className="text-xs text-cosmic-text/60">{studio.projects} active projects</p>
+                  <p className="text-xs text-muted-foreground">{studio.projects} active projects</p>
                 </div>
-                <ChevronRight size={16} className="text-cosmic-text/30 group-hover:text-red-400 group-hover:translate-x-1 transition-all" />
+                <ChevronRight size={16} className="text-muted-foreground group-hover:text-red-400 group-hover:translate-x-1 transition-all" />
               </div>
             </motion.div>
           ))}
@@ -85,7 +84,7 @@ function CreativeStudios() {
 
         <button
           onClick={() => navigate("/create")}
-          className="w-full mt-4 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-400/10 border border-red-400/30 text-red-300 text-xs font-orbitron tracking-wider hover:bg-red-400/20 transition-all duration-300"
+ className="w-full mt-4 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-400/10 border border-red-400/30 text-red-300 text-xs font-orbitron hover:bg-red-400/20 transition-all duration-300"
         >
           Start Creating
           <ChevronRight size={14} />
@@ -114,12 +113,12 @@ function ProjectWorkshops() {
   }, []);
 
   return (
-    <GlassCard className="p-6 bg-gradient-to-br from-orange-500/10 to-red-500/10 border-orange-400/30 relative overflow-hidden">
+    <GlassCard className="p-6 bg-orange-500/10 border-orange-400/30 relative overflow-hidden">
       <CreativeParticles />
       <div className="relative z-10">
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-orange-400 to-red-400 flex items-center justify-center">
-            <Hammer size={20} className="text-white" />
+          <div className="w-10 h-10 rounded-full bg-orange-400 flex items-center justify-center">
+            <Hammer size={20} className="text-foreground" />
           </div>
           <h3 className="text-lg font-orbitron font-bold text-cosmic-text">Project Workshops</h3>
         </div>
@@ -138,18 +137,18 @@ function ProjectWorkshops() {
                   <h4 className="text-sm font-semibold text-cosmic-text mb-1">
                     {projects[activeProject].name}
                   </h4>
-                  <div className="flex items-center gap-2 text-xs text-cosmic-text/60">
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
                     <Users size={12} />
                     {projects[activeProject].contributors} contributors
                   </div>
                 </div>
-                <span className="px-2 py-1 rounded-full bg-orange-400/10 text-[10px] font-orbitron text-orange-300">
+                <span className="px-2 py-1 rounded-full bg-orange-400/10 text-[11px] font-sans text-orange-300">
                   {projects[activeProject].status}
                 </span>
               </div>
-              <div className="h-2 bg-cosmic-space/40 rounded-full overflow-hidden">
+              <div className="h-2 bg-card rounded-full overflow-hidden">
                 <motion.div
-                  className="h-full bg-gradient-to-r from-orange-400 to-red-400"
+                  className="h-full bg-orange-400"
                   initial={{ width: 0 }}
                   animate={{ width: `${projects[activeProject].completion}%` }}
                   transition={{ duration: 0.5 }}
@@ -161,7 +160,7 @@ function ProjectWorkshops() {
 
         <button
           onClick={() => navigate("/creations")}
-          className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-orange-400/10 border border-orange-400/30 text-orange-300 text-xs font-orbitron tracking-wider hover:bg-orange-400/20 transition-all duration-300"
+ className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-orange-400/10 border border-orange-400/30 text-orange-300 text-xs font-orbitron hover:bg-orange-400/20 transition-all duration-300"
         >
           View All Projects
           <ChevronRight size={14} />
@@ -181,12 +180,12 @@ function ArtisanTools() {
   ];
 
   return (
-    <GlassCard className="p-6 bg-gradient-to-br from-red-500/10 to-orange-500/10 border-red-400/30 relative overflow-hidden">
+    <GlassCard className="p-6 bg-red-500/10 border-red-400/30 relative overflow-hidden">
       <CreativeParticles />
       <div className="relative z-10">
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-red-400 to-orange-400 flex items-center justify-center">
-            <Sparkles size={20} className="text-white" />
+          <div className="w-10 h-10 rounded-full bg-red-400 flex items-center justify-center">
+            <Sparkles size={20} className="text-foreground" />
           </div>
           <h3 className="text-lg font-orbitron font-bold text-cosmic-text">Artisan Tools</h3>
         </div>
@@ -202,16 +201,16 @@ function ArtisanTools() {
               className="p-4 rounded-xl bg-cosmic-space/20 border border-red-400/20 cursor-pointer hover:border-red-400/40 transition-all duration-300 group"
             >
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-red-400/20 to-orange-400/20 border border-red-400/30 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                <div className="w-12 h-12 rounded-xl bg-red-400/20 border border-red-400/30 flex items-center justify-center  transition-transform duration-300">
                   <tool.icon size={24} className="text-red-400" />
                 </div>
                 <div className="flex-1">
                   <h4 className="text-sm font-semibold text-cosmic-text mb-1 group-hover:text-red-300 transition-colors">
                     {tool.name}
                   </h4>
-                  <p className="text-xs text-cosmic-text/60">{tool.desc}</p>
+                  <p className="text-xs text-muted-foreground">{tool.desc}</p>
                 </div>
-                <ChevronRight size={16} className="text-cosmic-text/30 group-hover:text-red-400 group-hover:translate-x-1 transition-all" />
+                <ChevronRight size={16} className="text-muted-foreground group-hover:text-red-400 group-hover:translate-x-1 transition-all" />
               </div>
             </motion.div>
           ))}
@@ -227,7 +226,7 @@ export default function CreationForge() {
     <MotionWrapper>
       <div className="min-h-screen cosmic-bg relative overflow-hidden">
         {/* Animated Background */}
-        <div className="absolute inset-0 bg-gradient-to-br from-red-900/20 via-cosmic-space to-orange-900/20" />
+        <div className="absolute inset-0 bg-background" />
         <CreativeParticles />
 
         {/* Main Content */}
@@ -241,21 +240,21 @@ export default function CreationForge() {
             <div className="flex items-center justify-center gap-3 mb-4">
               <motion.div
                 animate={{ rotate: 360 }}
-                transition={{ duration: 16, repeat: Infinity, ease: "linear" }}
+                transition={{ duration: 16, ease: "linear" }}
               >
                 <Hammer size={32} className="text-red-400" />
               </motion.div>
-              <h1 className="text-4xl md:text-5xl font-orbitron font-bold bg-gradient-to-r from-red-300 via-orange-200 to-red-400 bg-clip-text text-transparent">
+              <h1 className="text-4xl md:text-5xl font-orbitron font-bold     text-cosmic-text ">
                 CREATION FORGE
               </h1>
               <motion.div
                 animate={{ rotate: -360 }}
-                transition={{ duration: 16, repeat: Infinity, ease: "linear" }}
+                transition={{ duration: 16, ease: "linear" }}
               >
                 <Hammer size={32} className="text-orange-400" />
               </motion.div>
             </div>
-            <p className="text-cosmic-text/60 text-sm md:text-base max-w-2xl mx-auto">
+            <p className="text-muted-foreground text-sm md:text-base max-w-2xl mx-auto">
               Where ideas transform into reality. Harness the power of creation 
               to build, design, and bring your visions to life.
             </p>
@@ -299,7 +298,7 @@ export default function CreationForge() {
             className="mt-8"
           >
             <GlassCard className="p-6">
-              <h3 className="text-sm font-orbitron font-bold text-cosmic-text tracking-wider mb-4 flex items-center gap-2">
+ <h3 className="text-sm font-orbitron font-bold text-cosmic-text mb-4 flex items-center gap-2">
                 <Star size={16} className="text-red-400" />
                 FORGE FEATURES
               </h3>
@@ -317,7 +316,7 @@ export default function CreationForge() {
                     className="p-4 rounded-xl bg-red-400/5 border border-red-400/20"
                   >
                     <h4 className="text-sm font-semibold text-cosmic-text mb-2">{feature.title}</h4>
-                    <p className="text-xs text-cosmic-text/60">{feature.desc}</p>
+                    <p className="text-xs text-muted-foreground">{feature.desc}</p>
                   </motion.div>
                 ))}
               </div>

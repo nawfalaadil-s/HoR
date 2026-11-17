@@ -187,7 +187,7 @@ export default function TriviaGame({ onScoreUpdate }: TriviaGameProps) {
               disabled={showResult}
               className={`w-full text-left p-3 rounded-xl transition-all ${style}`}
             >
-              <span className="text-xs font-mono mr-2 opacity-50">{String.fromCharCode(65 + i)}.</span>
+              <span className="text-xs font-sans tabular-nums mr-2 opacity-50">{String.fromCharCode(65 + i)}.</span>
               {opt}
             </button>
           );
@@ -197,7 +197,7 @@ export default function TriviaGame({ onScoreUpdate }: TriviaGameProps) {
       {showResult && (
         <div className="mt-4 flex items-center justify-between">
           <span className={`text-sm ${isCorrect ? "text-green-400" : "text-red-400"}`}>
-            {isCorrect ? "✅ Correct!" : "❌ Incorrect"}
+            {isCorrect ? " Correct!" : " Incorrect"}
           </span>
           <button
             onClick={nextQuestion}

@@ -28,11 +28,10 @@ function MysticalParticles() {
           }}
           transition={{
             duration: 5 + Math.random() * 4,
-            repeat: Infinity,
             delay: Math.random() * 3,
           }}
         >
-          <div className="w-2 h-2 rounded-full bg-gradient-to-r from-yellow-400 to-amber-400 shadow-lg shadow-yellow-400/50" />
+          <div className="w-2 h-2 rounded-full bg-yellow-400  " />
         </motion.div>
       ))}
     </div>
@@ -43,17 +42,17 @@ function MysticalParticles() {
 function AncientTomres() {
   const navigate = useNavigate();
   const tomes = [
-    { title: "The Book of Connections", pages: 234, power: "High", color: "from-yellow-400 to-amber-400" },
-    { title: "Wisdom of the Ages", pages: 567, power: "Legendary", color: "from-amber-400 to-orange-400" },
-    { title: "Path of Growth", pages: 189, power: "Medium", color: "from-yellow-500 to-amber-400" },
+    { title: "The Book of Connections", pages: 234, power: "High", color: "bg-yellow-400" },
+    { title: "Wisdom of the Ages", pages: 567, power: "Legendary", color: "bg-amber-400" },
+    { title: "Path of Growth", pages: 189, power: "Medium", color: "bg-yellow-500" },
   ];
 
   return (
-    <GlassCard className="p-6 bg-gradient-to-br from-yellow-500/10 to-amber-500/10 border-yellow-400/30 relative overflow-hidden">
+    <GlassCard className="p-6 bg-yellow-500/10 border-yellow-400/30 relative overflow-hidden">
       <MysticalParticles />
       <div className="relative z-10">
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-yellow-400 to-amber-400 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-full bg-yellow-400 flex items-center justify-center">
             <BookOpen size={20} className="text-cosmic-space" />
           </div>
           <h3 className="text-lg font-orbitron font-bold text-cosmic-text">Ancient Tomes</h3>
@@ -73,14 +72,14 @@ function AncientTomres() {
                   <h4 className="text-sm font-semibold text-cosmic-text mb-1 group-hover:text-yellow-300 transition-colors">
                     {tome.title}
                   </h4>
-                  <div className="flex items-center gap-3 text-xs text-cosmic-text/60">
+                  <div className="flex items-center gap-3 text-xs text-muted-foreground">
                     <span>{tome.pages} pages</span>
-                    <span className={`px-2 py-0.5 rounded-full bg-gradient-to-r ${tome.color} text-cosmic-space text-[10px] font-orbitron`}>
+                    <span className={`px-2 py-0.5 rounded-full ${tome.color} text-cosmic-space text-[11px] font-sans`}>
                       {tome.power}
                     </span>
                   </div>
                 </div>
-                <ChevronRight size={16} className="text-cosmic-text/30 group-hover:text-yellow-400 group-hover:translate-x-1 transition-all" />
+                <ChevronRight size={16} className="text-muted-foreground group-hover:text-yellow-400 group-hover:translate-x-1 transition-all" />
               </div>
             </motion.div>
           ))}
@@ -88,7 +87,7 @@ function AncientTomres() {
 
         <button
           onClick={() => navigate("/cassie-guide")}
-          className="w-full mt-4 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-yellow-400/10 border border-yellow-400/30 text-yellow-300 text-xs font-orbitron tracking-wider hover:bg-yellow-400/20 transition-all duration-300"
+ className="w-full mt-4 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-yellow-400/10 border border-yellow-400/30 text-yellow-300 text-xs font-orbitron hover:bg-yellow-400/20 transition-all duration-300"
         >
           Browse Library
           <ChevronRight size={14} />
@@ -117,11 +116,11 @@ function WisdomOracle() {
   }, []);
 
   return (
-    <GlassCard className="p-6 bg-gradient-to-br from-amber-500/10 to-yellow-500/10 border-amber-400/30 relative overflow-hidden">
+    <GlassCard className="p-6 bg-amber-500/10 border-amber-400/30 relative overflow-hidden">
       <MysticalParticles />
       <div className="relative z-10">
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-amber-400 to-yellow-400 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-full bg-amber-400 flex items-center justify-center">
             <Sparkles size={20} className="text-cosmic-space" />
           </div>
           <h3 className="text-lg font-orbitron font-bold text-cosmic-text">Wisdom Oracle</h3>
@@ -149,7 +148,7 @@ function WisdomOracle() {
 
         <button
           onClick={() => navigate("/cassie")}
-          className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400/10 border border-amber-400/30 text-amber-300 text-xs font-orbitron tracking-wider hover:bg-amber-400/20 transition-all duration-300"
+ className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400/10 border border-amber-400/30 text-amber-300 text-xs font-orbitron hover:bg-amber-400/20 transition-all duration-300"
         >
           Seek Wisdom
           <ChevronRight size={14} />
@@ -169,11 +168,11 @@ function SpellBooks() {
   ];
 
   return (
-    <GlassCard className="p-6 bg-gradient-to-br from-yellow-500/10 to-amber-500/10 border-yellow-400/30 relative overflow-hidden">
+    <GlassCard className="p-6 bg-yellow-500/10 border-yellow-400/30 relative overflow-hidden">
       <MysticalParticles />
       <div className="relative z-10">
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-yellow-400 to-amber-400 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-full bg-yellow-400 flex items-center justify-center">
             <Lightbulb size={20} className="text-cosmic-space" />
           </div>
           <h3 className="text-lg font-orbitron font-bold text-cosmic-text">Spell Books</h3>
@@ -193,12 +192,12 @@ function SpellBooks() {
                   <h4 className="text-sm font-semibold text-cosmic-text mb-1 group-hover:text-yellow-300 transition-colors">
                     {spell.name}
                   </h4>
-                  <p className="text-xs text-cosmic-text/60 mb-2">{spell.effect}</p>
-                  <span className="px-2 py-1 rounded-full bg-yellow-400/10 text-[10px] font-orbitron text-yellow-300">
+                  <p className="text-xs text-muted-foreground mb-2">{spell.effect}</p>
+                  <span className="px-2 py-1 rounded-full bg-yellow-400/10 text-[11px] font-sans text-yellow-300">
                     {spell.level}
                   </span>
                 </div>
-                <Zap size={16} className="text-cosmic-text/30 group-hover:text-yellow-400 transition-colors" />
+                <Zap size={16} className="text-muted-foreground group-hover:text-yellow-400 transition-colors" />
               </div>
             </motion.div>
           ))}
@@ -206,7 +205,7 @@ function SpellBooks() {
 
         <button
           onClick={() => navigate("/cassie-guide")}
-          className="w-full mt-4 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-yellow-400/10 border border-yellow-400/30 text-yellow-300 text-xs font-orbitron tracking-wider hover:bg-yellow-400/20 transition-all duration-300"
+ className="w-full mt-4 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-yellow-400/10 border border-yellow-400/30 text-yellow-300 text-xs font-orbitron hover:bg-yellow-400/20 transition-all duration-300"
         >
           Learn Spells
           <ChevronRight size={14} />
@@ -222,7 +221,7 @@ export default function CassiesLibrary() {
     <MotionWrapper>
       <div className="min-h-screen cosmic-bg relative overflow-hidden">
         {/* Animated Background */}
-        <div className="absolute inset-0 bg-gradient-to-br from-yellow-900/20 via-cosmic-space to-amber-900/20" />
+        <div className="absolute inset-0 bg-background" />
         <MysticalParticles />
 
         {/* Main Content */}
@@ -236,21 +235,21 @@ export default function CassiesLibrary() {
             <div className="flex items-center justify-center gap-3 mb-4">
               <motion.div
                 animate={{ rotate: 360 }}
-                transition={{ duration: 24, repeat: Infinity, ease: "linear" }}
+                transition={{ duration: 24, ease: "linear" }}
               >
                 <BookOpen size={32} className="text-yellow-400" />
               </motion.div>
-              <h1 className="text-4xl md:text-5xl font-orbitron font-bold bg-gradient-to-r from-yellow-300 via-amber-200 to-yellow-400 bg-clip-text text-transparent">
+              <h1 className="text-4xl md:text-5xl font-orbitron font-bold     text-cosmic-text ">
                 CASSIE'S LIBRARY
               </h1>
               <motion.div
                 animate={{ rotate: -360 }}
-                transition={{ duration: 24, repeat: Infinity, ease: "linear" }}
+                transition={{ duration: 24, ease: "linear" }}
               >
                 <BookOpen size={32} className="text-amber-400" />
               </motion.div>
             </div>
-            <p className="text-cosmic-text/60 text-sm md:text-base max-w-2xl mx-auto">
+            <p className="text-muted-foreground text-sm md:text-base max-w-2xl mx-auto">
               Ancient wisdom and magical guidance await. Discover timeless knowledge, 
               seek counsel from the oracle, and learn transformative spells.
             </p>
@@ -294,7 +293,7 @@ export default function CassiesLibrary() {
             className="mt-8"
           >
             <GlassCard className="p-6">
-              <h3 className="text-sm font-orbitron font-bold text-cosmic-text tracking-wider mb-4 flex items-center gap-2">
+ <h3 className="text-sm font-orbitron font-bold text-cosmic-text mb-4 flex items-center gap-2">
                 <Star size={16} className="text-yellow-400" />
                 LIBRARY FEATURES
               </h3>
@@ -312,7 +311,7 @@ export default function CassiesLibrary() {
                     className="p-4 rounded-xl bg-yellow-400/5 border border-yellow-400/20"
                   >
                     <h4 className="text-sm font-semibold text-cosmic-text mb-2">{feature.title}</h4>
-                    <p className="text-xs text-cosmic-text/60">{feature.desc}</p>
+                    <p className="text-xs text-muted-foreground">{feature.desc}</p>
                   </motion.div>
                 ))}
               </div>

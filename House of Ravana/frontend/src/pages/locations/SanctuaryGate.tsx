@@ -30,26 +30,26 @@ export default function SanctuaryGate() {
 
   const timeThemes = {
     dawn: {
-      gradient: "from-orange-300/20 to-pink-300/20",
-      particles: "from-orange-400",
+      gradient: "bg-orange-300/20",
+      particles: "bg-orange-400",
       icon: Sun,
       title: "Dawn Blessings"
     },
     day: {
-      gradient: "from-amber-300/20 to-yellow-300/20",
-      particles: "from-amber-400",
+      gradient: "bg-amber-300/20",
+      particles: "bg-amber-400",
       icon: Sun,
       title: "Daylight Blessings"
     },
     dusk: {
-      gradient: "from-purple-300/20 to-orange-300/20",
-      particles: "from-purple-400",
+      gradient: "bg-cosmic-terracotta/20",
+      particles: "bg-cosmic-terracotta",
       icon: Sparkles,
       title: "Dusk Blessings"
     },
     night: {
-      gradient: "from-indigo-300/20 to-purple-300/20",
-      particles: "from-indigo-400",
+      gradient: "bg-cosmic-terracotta/20",
+      particles: "bg-cosmic-terracotta",
       icon: Sparkles,
       title: "Night Blessings"
     }
@@ -62,13 +62,13 @@ export default function SanctuaryGate() {
     <div className="min-h-screen cosmic-bg relative overflow-hidden">
       {/* Time-based animated background */}
       <div className="absolute inset-0">
-        <div className={`absolute inset-0 bg-gradient-to-br ${theme.gradient} opacity-50`} />
+        <div className={`absolute inset-0 ${theme.gradient} opacity-50`} />
         
         {/* Floating light orbs */}
         {[...Array(15)].map((_, i) => (
           <motion.div
             key={i}
-            className={`absolute w-2 h-2 bg-gradient-to-r ${theme.particles} rounded-full blur-sm`}
+            className={`absolute w-2 h-2 ${theme.particles} rounded-full `}
             initial={{
               x: Math.random() * 100 + "%",
               y: Math.random() * 100 + "%",
@@ -81,7 +81,6 @@ export default function SanctuaryGate() {
             }}
             transition={{
               duration: 4 + Math.random() * 3,
-              repeat: Infinity,
               delay: Math.random() * 2,
             }}
           />
@@ -100,18 +99,18 @@ export default function SanctuaryGate() {
               rotate: [0, 10, -10, 0],
               scale: [1, 1.1, 1]
             }}
-            transition={{ duration: 3, repeat: Infinity }}
+            transition={{ duration: 3, }}
             className="inline-block mb-4"
           >
-            <div className="w-24 h-24 rounded-full bg-gradient-to-br from-amber-500/30 to-orange-500/30 
+            <div className="w-24 h-24 rounded-full bg-amber-500/30
               border-2 border-amber-500/40 flex items-center justify-center
-              shadow-2xl shadow-amber-500/30">
+               ">
               <TimeIcon size={48} className="text-amber-300" />
             </div>
           </motion.div>
 
-          <h1 className="text-4xl md:text-6xl font-orbitron font-bold bg-gradient-to-r 
-            from-amber-300 via-yellow-200 to-orange-300 bg-clip-text text-transparent mb-4">
+          <h1 className="text-4xl md:text-6xl font-orbitron font-bold
+               text-cosmic-text  mb-4">
             SANCTUARY GATE
           </h1>
           
@@ -128,7 +127,7 @@ export default function SanctuaryGate() {
           transition={{ delay: 0.2 }}
           className="mb-8"
         >
-          <div className="relative rounded-3xl bg-gradient-to-br from-amber-500/10 to-orange-500/10 
+          <div className="relative rounded-3xl bg-amber-500/10
             border-2 border-amber-500/30 p-8 md:p-12 overflow-hidden">
             
             {/* Animated rays */}
@@ -136,7 +135,7 @@ export default function SanctuaryGate() {
               {[...Array(8)].map((_, i) => (
                 <motion.div
                   key={i}
-                  className="absolute top-0 left-1/2 w-px h-full bg-gradient-to-b from-amber-400/20 to-transparent"
+                  className="absolute top-0 left-1/2 w-px h-full bg-amber-400/20"
                   style={{ 
                     transform: `rotate(${i * 45}deg)`,
                     transformOrigin: 'top center'
@@ -146,7 +145,6 @@ export default function SanctuaryGate() {
                   }}
                   transition={{
                     duration: 2,
-                    repeat: Infinity,
                     delay: i * 0.2,
                   }}
                 />
@@ -158,7 +156,7 @@ export default function SanctuaryGate() {
                 animate={{ 
                   scale: [1, 1.05, 1],
                 }}
-                transition={{ duration: 2, repeat: Infinity }}
+                transition={{ duration: 2, }}
                 className="inline-block mb-6"
               >
                 <Heart size={48} className="text-amber-400" />
@@ -177,7 +175,7 @@ export default function SanctuaryGate() {
                 "{dailyBlessing}"
               </motion.p>
 
-              <div className="mt-6 flex items-center justify-center gap-4 text-xs text-cosmic-text/50">
+              <div className="mt-6 flex items-center justify-center gap-4 text-xs text-muted-foreground">
                 <span className="flex items-center gap-2">
                   <Calendar size={12} />
                   {new Date().toLocaleDateString('en-US', { 
@@ -205,7 +203,7 @@ export default function SanctuaryGate() {
               title: "Morning Ritual",
               description: "Start your day with intention and purpose",
               action: "Set Daily Intentions",
-              color: "from-amber-500/20 to-yellow-500/20",
+              color: "bg-amber-500/20",
               borderColor: "border-amber-500/30"
             },
             {
@@ -213,16 +211,16 @@ export default function SanctuaryGate() {
               title: "Gratitude Practice",
               description: "Reflect on what brings you joy",
               action: "Express Gratitude",
-              color: "from-rose-500/20 to-pink-500/20",
-              borderColor: "border-rose-500/30"
+              color: "bg-cosmic-terracotta/20",
+              borderColor: "border-cosmic-terracotta/30"
             },
             {
               icon: Sparkles,
               title: "Mindful Entry",
               description: "Enter with presence and awareness",
               action: "Begin Mindfully",
-              color: "from-purple-500/20 to-indigo-500/20",
-              borderColor: "border-purple-500/30"
+              color: "bg-cosmic-terracotta/20",
+              borderColor: "border-cosmic-terracotta/30"
             }
           ].map((ritual, i) => (
             <motion.div
@@ -232,18 +230,18 @@ export default function SanctuaryGate() {
               transition={{ delay: 0.5 + i * 0.1 }}
               whileHover={{ scale: 1.03, y: -5 }}
               onClick={() => toast.success(`${ritual.action} - Coming soon!`)}
-              className={`relative rounded-2xl bg-gradient-to-br ${ritual.color} 
+              className={`relative rounded-2xl ${ritual.color}
                 border ${ritual.borderColor} p-6 group overflow-hidden cursor-pointer`}
             >
               {/* Shimmer effect */}
               <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent 
+                <div className="absolute inset-0
                   translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000" />
               </div>
 
               <div className="relative z-10">
-                <div className="w-12 h-12 rounded-xl bg-cosmic-space/30 border border-cosmic-gold/20 
-                  flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                <div className="w-12 h-12 rounded-xl bg-card border border-border
+                  flex items-center justify-center mb-4  transition-transform">
                   <ritual.icon size={24} className="text-cosmic-gold" />
                 </div>
 
@@ -251,7 +249,7 @@ export default function SanctuaryGate() {
                   {ritual.title}
                 </h3>
 
-                <p className="text-sm text-cosmic-text/60 mb-4">
+                <p className="text-sm text-muted-foreground mb-4">
                   {ritual.description}
                 </p>
 
@@ -272,7 +270,7 @@ export default function SanctuaryGate() {
           className="mt-12 text-center"
         >
           <div className="inline-flex items-center gap-3 px-6 py-3 rounded-full 
-            bg-cosmic-space/20 border border-cosmic-gold/20">
+            bg-cosmic-space/20 border border-border">
             <Zap size={16} className="text-cosmic-gold" />
             <p className="text-sm text-cosmic-text/70">
               You have arrived at the <span className="text-cosmic-gold font-semibold">Sanctuary Gate</span>

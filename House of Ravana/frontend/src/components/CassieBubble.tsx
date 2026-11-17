@@ -21,12 +21,12 @@ export default function CassieBubble() {
     >
       {/* Glow ring */}
       {pulse && (
-        <span className="absolute inset-0 rounded-full bg-primary/30 animate-ping" />
+        <span className="absolute inset-0 rounded-full bg-primary/30 " />
       )}
       <span className="absolute inset-0 rounded-full bg-primary/10 group-hover:bg-primary/20 transition-colors" />
 
       {/* Avatar */}
-      <div className="relative w-14 h-14 md:w-16 md:h-16 rounded-full overflow-hidden border-2 border-primary shadow-lg shadow-primary/30 group-hover:scale-110 transition-transform cinematic-lighting">
+      <div className="relative w-14 h-14 md:w-16 md:h-16 rounded-full overflow-hidden border-2 border-primary    transition-transform cinematic-lighting">
         <AnimatedGIF
           src="https://media.giphy.com/media/l0HlRnQ2ESbR84azy/giphy.gif"
           alt="Cassie"
@@ -36,8 +36,8 @@ export default function CassieBubble() {
       </div>
 
       {/* Tooltip */}
-      <span className="absolute bottom-full right-0 mb-2 px-3 py-1 bg-card border border-border text-foreground text-xs rounded-full whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity shadow-lg pointer-events-none font-mono">
-        Ask Cassie ✨
+      <span className="absolute bottom-full right-0 mb-2 px-3 py-1 bg-card border border-border text-foreground text-xs rounded-full whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity  pointer-events-none font-sans tabular-nums">
+        Ask Cassie
       </span>
     </button>
   );

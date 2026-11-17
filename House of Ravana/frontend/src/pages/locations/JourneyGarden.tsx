@@ -21,13 +21,13 @@ export default function JourneyGarden() {
     <div className="min-h-screen cosmic-bg relative overflow-hidden">
       {/* Peaceful animated background */}
       <div className="absolute inset-0">
-        <div className="absolute inset-0 bg-gradient-to-br from-green-500/10 via-emerald-500/10 to-green-500/10" />
+        <div className="absolute inset-0 bg-green-500/10" />
         
         {/* Floating petals */}
         {[...Array(15)].map((_, i) => (
           <motion.div
             key={i}
-            className="absolute w-2 h-2 bg-gradient-to-r from-green-400 to-emerald-400 rounded-full blur-sm"
+            className="absolute w-2 h-2 bg-green-400 rounded-full "
             initial={{
               x: Math.random() * 100 + "%",
               y: "-10%",
@@ -41,7 +41,6 @@ export default function JourneyGarden() {
             }}
             transition={{
               duration: 8 + Math.random() * 4,
-              repeat: Infinity,
               delay: Math.random() * 3,
             }}
           />
@@ -51,7 +50,7 @@ export default function JourneyGarden() {
         {[...Array(4)].map((_, i) => (
           <motion.div
             key={i}
-            className="absolute top-0 w-32 h-full bg-gradient-to-b from-green-400/10 to-transparent"
+            className="absolute top-0 w-32 h-full bg-green-400/10"
             style={{
               left: `${20 + i * 20}%`,
               transform: `rotate(${i * 5 - 10}deg)`,
@@ -61,7 +60,6 @@ export default function JourneyGarden() {
             }}
             transition={{
               duration: 3,
-              repeat: Infinity,
               delay: i * 0.5,
             }}
           />
@@ -79,18 +77,18 @@ export default function JourneyGarden() {
             animate={{ 
               scale: [1, 1.1, 1],
             }}
-            transition={{ duration: 3, repeat: Infinity }}
+            transition={{ duration: 3, }}
             className="inline-block mb-4"
           >
-            <div className="w-28 h-28 rounded-2xl bg-gradient-to-br from-green-500/30 to-emerald-500/30 
+            <div className="w-28 h-28 rounded-2xl bg-green-500/30
               border-2 border-green-500/40 flex items-center justify-center
-              shadow-2xl shadow-green-500/30">
+               ">
               <Flower size={56} className="text-green-300" />
             </div>
           </motion.div>
 
-          <h1 className="text-4xl md:text-6xl font-orbitron font-bold bg-gradient-to-r 
-            from-green-300 via-emerald-300 to-green-300 bg-clip-text text-transparent mb-4">
+          <h1 className="text-4xl md:text-6xl font-orbitron font-bold
+               text-cosmic-text  mb-4">
             JOURNEY GARDEN
           </h1>
           
@@ -107,7 +105,7 @@ export default function JourneyGarden() {
           transition={{ delay: 0.2 }}
           className="mb-8"
         >
-          <div className="relative rounded-3xl bg-gradient-to-br from-green-500/10 to-emerald-500/10 
+          <div className="relative rounded-3xl bg-green-500/10
             border-2 border-green-500/30 p-8 overflow-hidden">
             
             <div className="flex items-center justify-between mb-6">
@@ -116,13 +114,13 @@ export default function JourneyGarden() {
                   animate={{ 
                     rotate: [0, 10, -10, 0],
                   }}
-                  transition={{ duration: 2, repeat: Infinity }}
+                  transition={{ duration: 2, }}
                 >
                   <Sprout size={32} className="text-green-400" />
                 </motion.div>
                 <div>
                   <h3 className="text-lg font-orbitron font-bold text-cosmic-text">Growth Stage</h3>
-                  <p className="text-sm text-cosmic-text/60">Your journey progress</p>
+                  <p className="text-sm text-muted-foreground">Your journey progress</p>
                 </div>
               </div>
               
@@ -130,7 +128,7 @@ export default function JourneyGarden() {
                 <div className="text-3xl font-orbitron font-bold text-green-400">
                   {growthStage}/5
                 </div>
-                <div className="text-xs text-cosmic-text/50">Current Stage</div>
+                <div className="text-xs text-muted-foreground">Current Stage</div>
               </div>
             </div>
 
@@ -139,11 +137,11 @@ export default function JourneyGarden() {
                 <div key={stage} className="flex items-center">
                   <motion.div
                     animate={stage <= growthStage ? { scale: [1, 1.2, 1] } : {}}
-                    transition={{ duration: 1, repeat: Infinity }}
+                    transition={{ duration: 1, }}
                     className={`w-12 h-12 rounded-full flex items-center justify-center border-2 ${
                       stage <= growthStage
-                        ? "bg-gradient-to-br from-green-500/30 to-emerald-500/30 border-green-400"
-                        : "bg-cosmic-space/30 border-cosmic-gold/20"
+                        ? "bg-green-500/30 border-green-400"
+                        : "bg-card border-border"
                     }`}
                   >
                     {stage <= growthStage ? (
@@ -176,7 +174,7 @@ export default function JourneyGarden() {
               title: "Growth Paths",
               description: "Follow personalized learning journeys",
               progress: 68,
-              color: "from-green-500/20 to-emerald-500/20",
+              color: "bg-green-500/20",
               borderColor: "border-green-500/30"
             },
             {
@@ -184,7 +182,7 @@ export default function JourneyGarden() {
               title: "Milestone Trees",
               description: "Track your achievements and growth",
               progress: 45,
-              color: "from-emerald-500/20 to-teal-500/20",
+              color: "bg-emerald-500/20",
               borderColor: "border-emerald-500/30"
             },
             {
@@ -192,7 +190,7 @@ export default function JourneyGarden() {
               title: "Reflection Ponds",
               description: "Meditate on your experiences",
               progress: 82,
-              color: "from-green-500/20 to-lime-500/20",
+              color: "bg-green-500/20",
               borderColor: "border-green-500/30"
             },
             {
@@ -200,7 +198,7 @@ export default function JourneyGarden() {
               title: "Daily Rituals",
               description: "Build consistent positive habits",
               progress: 91,
-              color: "from-emerald-500/20 to-green-500/20",
+              color: "bg-emerald-500/20",
               borderColor: "border-emerald-500/30"
             },
             {
@@ -208,7 +206,7 @@ export default function JourneyGarden() {
               title: "Wisdom Weather",
               description: "Learn from life's changing seasons",
               progress: 56,
-              color: "from-teal-500/20 to-green-500/20",
+              color: "bg-teal-500/20",
               borderColor: "border-teal-500/30"
             },
             {
@@ -216,7 +214,7 @@ export default function JourneyGarden() {
               title: "Blooming Moments",
               description: "Celebrate your personal victories",
               progress: 73,
-              color: "from-lime-500/20 to-emerald-500/20",
+              color: "bg-lime-500/20",
               borderColor: "border-lime-500/30"
             }
           ].map((feature, i) => (
@@ -227,22 +225,22 @@ export default function JourneyGarden() {
               transition={{ delay: 0.5 + i * 0.1 }}
               whileHover={{ scale: 1.03, y: -5 }}
               onClick={() => toast.info(`${feature.title} - Coming soon!`)}
-              className={`relative rounded-2xl bg-gradient-to-br ${feature.color} 
+              className={`relative rounded-2xl ${feature.color}
                 border ${feature.borderColor} p-6 group overflow-hidden cursor-pointer`}
             >
               {/* Shimmer effect */}
               <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent 
+                <div className="absolute inset-0
                   translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000" />
               </div>
 
               <div className="relative z-10">
                 <div className="flex items-start justify-between mb-4">
-                  <div className="w-12 h-12 rounded-xl bg-cosmic-space/30 border border-cosmic-gold/20 
-                    flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <div className="w-12 h-12 rounded-xl bg-card border border-border
+                    flex items-center justify-center  transition-transform">
                     <feature.icon size={24} className="text-cosmic-gold" />
                   </div>
-                  <div className="text-xs text-cosmic-text/50 font-orbitron">
+                  <div className="text-xs text-muted-foreground font-orbitron">
                     {feature.progress}%
                   </div>
                 </div>
@@ -251,13 +249,13 @@ export default function JourneyGarden() {
                   {feature.title}
                 </h3>
 
-                <p className="text-sm text-cosmic-text/60 mb-4">
+                <p className="text-sm text-muted-foreground mb-4">
                   {feature.description}
                 </p>
 
-                <div className="h-1.5 bg-cosmic-space/40 rounded-full overflow-hidden mb-3">
+                <div className="h-1.5 bg-card rounded-full overflow-hidden mb-3">
                   <motion.div
-                    className="h-full bg-gradient-to-r from-green-400 to-emerald-400"
+                    className="h-full bg-green-400"
                     initial={{ width: 0 }}
                     animate={{ width: `${feature.progress}%` }}
                     transition={{ duration: 1, delay: 0.5 + i * 0.1 }}
@@ -281,10 +279,10 @@ export default function JourneyGarden() {
           className="mt-12 text-center"
         >
           <div className="inline-flex items-center gap-3 px-6 py-3 rounded-full 
-            bg-cosmic-space/20 border border-cosmic-gold/20">
+            bg-cosmic-space/20 border border-border">
             <motion.div
               animate={{ scale: [1, 1.2, 1] }}
-              transition={{ duration: 2, repeat: Infinity }}
+              transition={{ duration: 2, }}
             >
               <Flower size={16} className="text-cosmic-gold" />
             </motion.div>

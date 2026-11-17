@@ -29,15 +29,15 @@ function GuildHallSection({ guild, members }: { guild: Guild; members: GuildMemb
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="relative rounded-2xl bg-gradient-to-br from-blue-500/10 to-purple-500/10 border border-cosmic-gold/20 p-6 overflow-hidden"
+        className="relative rounded-2xl bg-blue-500/10 border border-border p-6 overflow-hidden"
       >
-        <div className="absolute inset-0 bg-gradient-to-t from-cosmic-space/50 to-transparent" />
+        <div className="absolute inset-0 bg-cosmic-space/50" />
         <div className="relative z-10">
           <div className="flex items-center gap-3 mb-3">
-            <span className="text-3xl">🏛️</span>
+            <span className="text-3xl"></span>
             <div>
               <h2 className="text-xl font-orbitron font-bold text-cosmic-text">Welcome to {guild.name}</h2>
-              <p className="text-xs text-cosmic-text/50">{guild.guild_type_display}</p>
+              <p className="text-xs text-muted-foreground">{guild.guild_type_display}</p>
             </div>
           </div>
           <p className="text-sm text-cosmic-text/70 max-w-2xl">{guild.purpose || guild.description}</p>
@@ -48,7 +48,7 @@ function GuildHallSection({ guild, members }: { guild: Guild; members: GuildMemb
         {[
           { label: "Members", value: guild.member_count, sub: `/${guild.max_members}`, icon: Users, color: "text-blue-400" },
           { label: "Guild Level", value: guild.level, sub: `${guild.experience_points.toLocaleString()} XP`, icon: Zap, color: "text-cosmic-gold" },
-          { label: "Quests Done", value: guild.guild_quests_completed, sub: "completed", icon: TrendingUp, color: "text-purple-400" },
+          { label: "Quests Done", value: guild.guild_quests_completed, sub: "completed", icon: TrendingUp, color: "text-cosmic-terracotta" },
           { label: "Projects", value: guild.guild_projects, sub: "active", icon: Activity, color: "text-green-400" },
         ].map((stat, i) => (
           <motion.div
@@ -56,14 +56,14 @@ function GuildHallSection({ guild, members }: { guild: Guild; members: GuildMemb
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 + i * 0.05 }}
-            className="rounded-xl bg-cosmic-space/20 border border-cosmic-gold/10 p-4"
+            className="rounded-xl bg-cosmic-space/20 border border-border p-4"
           >
             <div className="flex items-center gap-2 mb-2">
               <stat.icon size={16} className={stat.color} />
-              <span className="text-[10px] text-cosmic-text/50 uppercase tracking-wider">{stat.label}</span>
+              <span className="text-[11px] text-muted-foreground  ">{stat.label}</span>
             </div>
             <div className="text-2xl font-orbitron font-bold text-cosmic-text">{stat.value}</div>
-            <div className="text-xs text-cosmic-text/40">{stat.sub}</div>
+            <div className="text-xs text-muted-foreground">{stat.sub}</div>
           </motion.div>
         ))}
       </div>
@@ -76,7 +76,7 @@ function GuildHallSection({ guild, members }: { guild: Guild; members: GuildMemb
           </h3>
           <div className="flex flex-wrap gap-2">
             {guild.achievements.map((a: string, i: number) => (
-              <span key={i} className="px-3 py-1 rounded-full bg-cosmic-gold/10 border border-cosmic-gold/20 text-xs text-cosmic-gold">
+              <span key={i} className="px-3 py-1 rounded-full bg-cosmic-gold/10 border border-border text-xs text-cosmic-gold">
                 {a}
               </span>
             ))}
@@ -90,7 +90,7 @@ function GuildHallSection({ guild, members }: { guild: Guild; members: GuildMemb
             <Activity size={14} className="text-green-400" />
             RECENT MEMBERS
           </h3>
-          <div className="rounded-xl bg-cosmic-space/20 border border-cosmic-gold/10 p-4 space-y-3">
+          <div className="rounded-xl bg-cosmic-space/20 border border-border p-4 space-y-3">
             {members.slice(0, 5).map((m) => (
               <div key={m.id} className="flex items-center gap-3">
                 <div className="w-2 h-2 rounded-full bg-green-400" />
@@ -98,7 +98,7 @@ function GuildHallSection({ guild, members }: { guild: Guild; members: GuildMemb
                   <span className="font-semibold text-cosmic-text">{m.username}</span>
                   {" "}joined as {m.role_display}
                 </p>
-                <span className="text-[10px] text-cosmic-text/30">{m.contributions} pts</span>
+                <span className="text-[11px] text-muted-foreground">{m.contributions} pts</span>
               </div>
             ))}
           </div>
@@ -112,7 +112,7 @@ function GuildHallSection({ guild, members }: { guild: Guild; members: GuildMemb
 function CouncilSection({ guild, members }: { guild: Guild; members: GuildMembership[] }) {
   return (
     <div className="space-y-4">
-      <p className="text-xs text-cosmic-text/50 mb-2">{guild.member_count} members total</p>
+      <p className="text-xs text-muted-foreground mb-2">{guild.member_count} members total</p>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {members.map((member, i) => (
           <motion.div
@@ -120,10 +120,10 @@ function CouncilSection({ guild, members }: { guild: Guild; members: GuildMember
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.03 }}
-            className="flex items-center gap-3 p-3 rounded-xl bg-cosmic-space/20 border border-cosmic-gold/10 hover:border-cosmic-gold/30 transition-all"
+            className="flex items-center gap-3 p-3 rounded-xl bg-cosmic-space/20 border border-border hover:border-border transition-all"
           >
             <div className="relative">
-              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500/30 to-purple-500/30 flex items-center justify-center text-sm text-cosmic-text">
+              <div className="w-10 h-10 rounded-full bg-blue-500/30 flex items-center justify-center text-sm text-cosmic-text">
                 {member.username.charAt(0).toUpperCase()}
               </div>
               {member.is_active && (
@@ -135,16 +135,16 @@ function CouncilSection({ guild, members }: { guild: Guild; members: GuildMember
                 <h4 className="text-sm font-semibold text-cosmic-text truncate">{member.username}</h4>
                 {member.role === "leader" && <Crown size={12} className="text-cosmic-gold shrink-0" />}
               </div>
-              <div className="text-xs text-cosmic-text/50">{member.role_display}</div>
+              <div className="text-xs text-muted-foreground">{member.role_display}</div>
             </div>
             <div className="text-right">
               <div className="text-xs font-orbitron text-cosmic-gold">{member.quests_completed} quests</div>
-              <div className="text-[10px] text-cosmic-text/40">{member.contributions} pts</div>
+              <div className="text-[11px] text-muted-foreground">{member.contributions} pts</div>
             </div>
           </motion.div>
         ))}
         {members.length === 0 && (
-          <p className="text-xs text-cosmic-text/40 col-span-2 text-center py-8">No member data available.</p>
+          <p className="text-xs text-muted-foreground col-span-2 text-center py-8">No member data available.</p>
         )}
       </div>
     </div>
@@ -155,7 +155,7 @@ function CouncilSection({ guild, members }: { guild: Guild; members: GuildMember
 function AboutSection({ guild }: { guild: Guild }) {
   return (
     <div className="space-y-6">
-      <div className="rounded-xl bg-cosmic-space/20 border border-cosmic-gold/10 p-6">
+      <div className="rounded-xl bg-cosmic-space/20 border border-border p-6">
         <h3 className="text-lg font-orbitron font-bold text-cosmic-text mb-4">About {guild.name}</h3>
         <p className="text-sm text-cosmic-text/70 leading-relaxed mb-4">{guild.purpose || guild.description}</p>
 
@@ -168,8 +168,8 @@ function AboutSection({ guild }: { guild: Guild }) {
             { label: "Type", value: guild.guild_type_display },
             { label: "Status", value: guild.status_display },
           ].map((stat) => (
-            <div key={stat.label} className="p-3 rounded-lg bg-cosmic-space/20 border border-cosmic-gold/10">
-              <div className="text-[10px] text-cosmic-text/40 uppercase tracking-wider">{stat.label}</div>
+            <div key={stat.label} className="p-3 rounded-lg bg-cosmic-space/20 border border-border">
+              <div className="text-[11px] text-muted-foreground  ">{stat.label}</div>
               <div className="text-sm font-orbitron font-bold text-cosmic-text mt-1">{stat.value}</div>
             </div>
           ))}
@@ -177,10 +177,10 @@ function AboutSection({ guild }: { guild: Guild }) {
 
         {guild.values?.length > 0 && (
           <div>
-            <h4 className="text-xs font-orbitron font-bold text-cosmic-text mb-2 uppercase tracking-wider">Values</h4>
+ <h4 className="text-xs font-orbitron font-bold text-cosmic-text mb-2 ">Values</h4>
             <div className="flex flex-wrap gap-2">
               {guild.values.map((v: string, i: number) => (
-                <span key={i} className="px-2.5 py-1 rounded-full bg-cosmic-space/30 border border-cosmic-gold/10 text-xs text-cosmic-text/60">
+                <span key={i} className="px-2.5 py-1 rounded-full bg-card border border-border text-xs text-muted-foreground">
                   {v}
                 </span>
               ))}
@@ -189,12 +189,12 @@ function AboutSection({ guild }: { guild: Guild }) {
         )}
       </div>
 
-      <div className="rounded-xl bg-gradient-to-br from-blue-500/10 to-purple-500/10 border border-blue-500/30 p-6 text-center">
+      <div className="rounded-xl bg-blue-500/10 border border-blue-500/30 p-6 text-center">
         <h3 className="text-lg font-orbitron font-bold text-cosmic-text mb-2">Join {guild.name}</h3>
-        <p className="text-sm text-cosmic-text/60 mb-4">
+        <p className="text-sm text-muted-foreground mb-4">
           {guild.status === "active" ? "This guild is open to new members." : "Membership by invitation only."}
         </p>
-        <button className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-blue-500 to-purple-500 text-white text-sm font-orbitron hover:opacity-90 transition-all">
+        <button className="px-6 py-2.5 rounded-xl bg-blue-500 text-foreground text-sm font-orbitron hover:opacity-90 transition-all">
           Request to Join
         </button>
       </div>
@@ -224,7 +224,7 @@ export default function GuildDetailPage() {
   if (isLoading) {
     return (
       <div className="min-h-screen cosmic-bg flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-cosmic-gold border-t-transparent rounded-full animate-spin" />
+        <div className="w-8 h-8 border-2 border-border border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -254,7 +254,7 @@ export default function GuildDetailPage() {
     <MotionWrapper>
       <div className="min-h-screen cosmic-bg relative overflow-hidden">
         <div className="absolute inset-0">
-          <div className="absolute inset-0 bg-gradient-to-br from-blue-900/10 via-cosmic-space to-purple-900/10" />
+          <div className="absolute inset-0 bg-background" />
         </div>
 
         <div className="relative z-10 max-w-6xl mx-auto px-4 py-6">
@@ -262,7 +262,7 @@ export default function GuildDetailPage() {
             initial={{ opacity: 0, x: -10 }}
             animate={{ opacity: 1, x: 0 }}
             onClick={() => navigate("/guilds")}
-            className="flex items-center gap-1.5 text-xs text-cosmic-text/50 hover:text-cosmic-gold mb-4 transition-colors"
+            className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-cosmic-gold mb-4 transition-colors"
           >
             <ChevronLeft size={14} /> Back to Guilds
           </motion.button>
@@ -273,35 +273,35 @@ export default function GuildDetailPage() {
             animate={{ opacity: 1, y: 0 }}
             className="relative rounded-2xl overflow-hidden mb-6"
           >
-            <div className="absolute inset-0 bg-gradient-to-br from-blue-500/20 to-purple-500/20" />
-            <div className="absolute inset-0 bg-gradient-to-t from-cosmic-space via-transparent to-transparent" />
+            <div className="absolute inset-0 bg-blue-500/20" />
+            <div className="absolute inset-0 bg-cosmic-space/60" />
             <div className="relative p-6 md:p-8">
               <div className="flex flex-col md:flex-row md:items-center gap-4">
                 <div className="flex items-center gap-4">
-                  <div className="w-16 h-16 md:w-20 md:h-20 rounded-2xl bg-gradient-to-br from-blue-500/30 to-purple-500/30 flex items-center justify-center text-3xl md:text-4xl shadow-2xl">
-                    🏛️
+                  <div className="w-16 h-16 md:w-20 md:h-20 rounded-2xl bg-card border border-border flex items-center justify-center">
+                    <Shield size={28} className="text-cosmic-gold" aria-hidden="true" />
                   </div>
                   <div>
                     <h1 className="text-2xl md:text-3xl font-orbitron font-bold text-cosmic-text">{guild.name}</h1>
                     <div className="flex items-center gap-3 mt-1">
-                      <span className="flex items-center gap-1 text-xs text-cosmic-text/60">
+                      <span className="flex items-center gap-1 text-xs text-muted-foreground">
                         <Users size={14} /> {guild.member_count} members
                       </span>
                       <span className="flex items-center gap-1 text-xs text-cosmic-gold">
                         <Zap size={14} /> Lv.{guild.level}
                       </span>
-                      <span className="text-xs text-cosmic-text/50">{guild.guild_type_display}</span>
+                      <span className="text-xs text-muted-foreground">{guild.guild_type_display}</span>
                     </div>
                   </div>
                 </div>
                 <div className="md:ml-auto flex items-center gap-2">
-                  <button className="px-4 py-2 rounded-xl bg-gradient-to-r from-blue-500 to-purple-500 text-white text-xs font-orbitron hover:opacity-90 transition-all">
+                  <button className="px-4 py-2 rounded-xl bg-blue-500 text-foreground text-xs font-orbitron hover:opacity-90 transition-all">
                     Join Guild
                   </button>
-                  <button className="p-2 rounded-xl bg-cosmic-space/30 border border-cosmic-gold/10 text-cosmic-text/60 hover:border-cosmic-gold/30 transition-all">
+                  <button className="p-2 rounded-xl bg-card border border-border text-muted-foreground hover:border-border transition-all">
                     <Bell size={16} />
                   </button>
-                  <button className="p-2 rounded-xl bg-cosmic-space/30 border border-cosmic-gold/10 text-cosmic-text/60 hover:border-cosmic-gold/30 transition-all">
+                  <button className="p-2 rounded-xl bg-card border border-border text-muted-foreground hover:border-border transition-all">
                     <MoreHorizontal size={16} />
                   </button>
                 </div>
@@ -311,7 +311,7 @@ export default function GuildDetailPage() {
 
           {/* Navigation Tabs */}
           <div className="mb-6 overflow-x-auto">
-            <div className="flex gap-1 min-w-max p-1 rounded-xl bg-cosmic-space/20 border border-cosmic-gold/10">
+            <div className="flex gap-1 min-w-max p-1 rounded-xl bg-cosmic-space/20 border border-border">
               {SECTIONS.map((section) => {
                 const Icon = section.icon;
                 const isActive = activeSection === section.id;
@@ -321,8 +321,8 @@ export default function GuildDetailPage() {
                     onClick={() => setActiveSection(section.id)}
                     className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-orbitron whitespace-nowrap transition-all ${
                       isActive
-                        ? "bg-gradient-to-r from-blue-500/20 to-purple-500/20 border border-blue-500/30 text-cosmic-text"
-                        : "text-cosmic-text/50 hover:text-cosmic-text hover:bg-cosmic-space/20"
+                        ? "bg-blue-500/20 border border-blue-500/30 text-cosmic-text"
+                        : "text-muted-foreground hover:text-cosmic-text hover:bg-cosmic-space/20"
                     }`}
                   >
                     <Icon size={14} />

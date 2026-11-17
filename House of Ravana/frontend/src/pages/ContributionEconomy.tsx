@@ -62,10 +62,10 @@ export default function ContributionEconomy() {
   const getCategoryColor = (category: string) => {
     const colors: Record<string, string> = {
       helping: "text-blue-400",
-      creating: "text-purple-400",
+      creating: "text-cosmic-terracotta",
       teaching: "text-green-400",
       organizing: "text-yellow-400",
-      supporting: "text-pink-400",
+      supporting: "text-cosmic-terracotta",
       innovating: "text-cosmic-gold",
     };
     return colors[category] || "text-cosmic-text/70";
@@ -148,7 +148,7 @@ export default function ContributionEconomy() {
                 <div className="text-sm text-cosmic-text/70">Helping</div>
               </div>
               <div className="text-center">
-                <div className="text-2xl font-bold text-purple-400">{metrics.creating_count}</div>
+                <div className="text-2xl font-bold text-cosmic-terracotta">{metrics.creating_count}</div>
                 <div className="text-sm text-cosmic-text/70">Creating</div>
               </div>
               <div className="text-center">
@@ -160,7 +160,7 @@ export default function ContributionEconomy() {
                 <div className="text-sm text-cosmic-text/70">Organizing</div>
               </div>
               <div className="text-center">
-                <div className="text-2xl font-bold text-pink-400">{metrics.supporting_count}</div>
+                <div className="text-2xl font-bold text-cosmic-terracotta">{metrics.supporting_count}</div>
                 <div className="text-sm text-cosmic-text/70">Supporting</div>
               </div>
               <div className="text-center">
@@ -177,8 +177,8 @@ export default function ContributionEconomy() {
             onClick={() => setActiveTab("contributions")}
             className={`px-6 py-3 rounded-lg transition-all ${
               activeTab === "contributions"
-                ? "bg-cosmic-gold/20 text-cosmic-gold border border-cosmic-gold/40"
-                : "bg-white/5 text-cosmic-text/70 hover:bg-white/10"
+                ? "bg-cosmic-gold/20 text-cosmic-gold border border-border"
+                : "bg-card text-cosmic-text/70 hover:bg-card"
             }`}
           >
             My Contributions
@@ -187,8 +187,8 @@ export default function ContributionEconomy() {
             onClick={() => setActiveTab("skills")}
             className={`px-6 py-3 rounded-lg transition-all ${
               activeTab === "skills"
-                ? "bg-cosmic-gold/20 text-cosmic-gold border border-cosmic-gold/40"
-                : "bg-white/5 text-cosmic-text/70 hover:bg-white/10"
+                ? "bg-cosmic-gold/20 text-cosmic-gold border border-border"
+                : "bg-card text-cosmic-text/70 hover:bg-card"
             }`}
           >
             Skills
@@ -197,8 +197,8 @@ export default function ContributionEconomy() {
             onClick={() => setActiveTab("leaderboard")}
             className={`px-6 py-3 rounded-lg transition-all ${
               activeTab === "leaderboard"
-                ? "bg-cosmic-gold/20 text-cosmic-gold border border-cosmic-gold/40"
-                : "bg-white/5 text-cosmic-text/70 hover:bg-white/10"
+                ? "bg-cosmic-gold/20 text-cosmic-gold border border-border"
+                : "bg-card text-cosmic-text/70 hover:bg-card"
             }`}
           >
             Contribution Types
@@ -222,7 +222,7 @@ export default function ContributionEconomy() {
                       <div className="text-sm text-cosmic-text/70 mb-2">
                         {contribution.description}
                       </div>
-                      <div className="text-sm text-cosmic-text/60">
+                      <div className="text-sm text-muted-foreground">
                         {new Date(contribution.occurred_at).toLocaleDateString()}
                       </div>
                     </div>
@@ -230,7 +230,7 @@ export default function ContributionEconomy() {
                       <div className="text-2xl font-bold text-cosmic-gold">
                         +{contribution.points_earned}
                       </div>
-                      <div className="text-xs text-cosmic-text/60">points</div>
+                      <div className="text-xs text-muted-foreground">points</div>
                     </div>
                   </div>
                 </GlassCard>
@@ -258,7 +258,7 @@ export default function ContributionEconomy() {
                       <div className="text-lg font-semibold text-cosmic-text mb-1">
                         {userSkill.skill_name}
                       </div>
-                      <div className="text-sm text-cosmic-text/60 mb-2">
+                      <div className="text-sm text-muted-foreground mb-2">
                         {userSkill.category}
                       </div>
                       <div className={`text-sm font-semibold ${getDifficultyColor(userSkill.difficulty)}`}>
@@ -269,7 +269,7 @@ export default function ContributionEconomy() {
                       <div className="text-sm text-cosmic-gold capitalize">
                         {userSkill.proficiency_display}
                       </div>
-                      <div className="text-xs text-cosmic-text/60">
+                      <div className="text-xs text-muted-foreground">
                         {userSkill.teaching_sessions} taught
                       </div>
                     </div>
@@ -310,7 +310,7 @@ export default function ContributionEconomy() {
                       <div className="text-2xl font-bold text-cosmic-gold">
                         +{type.base_points}
                       </div>
-                      <div className="text-xs text-cosmic-text/60">base points</div>
+                      <div className="text-xs text-muted-foreground">base points</div>
                     </div>
                   </div>
                 </GlassCard>

@@ -28,11 +28,10 @@ function SocialParticles() {
           }}
           transition={{
             duration: 6 + Math.random() * 4,
-            repeat: Infinity,
             delay: Math.random() * 2,
           }}
         >
-          <div className="w-2 h-2 rounded-full bg-gradient-to-r from-blue-400 to-cyan-400 shadow-lg shadow-blue-400/50" />
+          <div className="w-2 h-2 rounded-full bg-blue-400  " />
         </motion.div>
       ))}
     </div>
@@ -43,18 +42,18 @@ function SocialParticles() {
 function GuildHalls() {
   const navigate = useNavigate();
   const guilds = [
-    { name: "Creative Collective", members: 234, activity: "High", color: "from-blue-400 to-cyan-400" },
-    { name: "Learning Circle", members: 189, activity: "Medium", color: "from-cyan-400 to-teal-400" },
-    { name: "Quest Masters", members: 156, activity: "High", color: "from-blue-500 to-indigo-400" },
+    { name: "Creative Collective", members: 234, activity: "High", color: "bg-blue-400" },
+    { name: "Learning Circle", members: 189, activity: "Medium", color: "bg-cyan-400" },
+    { name: "Quest Masters", members: 156, activity: "High", color: "bg-blue-500" },
   ];
 
   return (
-    <GlassCard className="p-6 bg-gradient-to-br from-blue-500/10 to-cyan-500/10 border-blue-400/30 relative overflow-hidden">
+    <GlassCard className="p-6 bg-blue-500/10 border-blue-400/30 relative overflow-hidden">
       <SocialParticles />
       <div className="relative z-10">
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-400 to-cyan-400 flex items-center justify-center">
-            <Users size={20} className="text-white" />
+          <div className="w-10 h-10 rounded-full bg-blue-400 flex items-center justify-center">
+            <Users size={20} className="text-foreground" />
           </div>
           <h3 className="text-lg font-orbitron font-bold text-cosmic-text">Guild Halls</h3>
         </div>
@@ -73,17 +72,17 @@ function GuildHalls() {
                   <h4 className="text-sm font-semibold text-cosmic-text mb-1 group-hover:text-blue-300 transition-colors">
                     {guild.name}
                   </h4>
-                  <div className="flex items-center gap-3 text-xs text-cosmic-text/60">
+                  <div className="flex items-center gap-3 text-xs text-muted-foreground">
                     <span className="flex items-center gap-1">
                       <Users size={12} />
                       {guild.members} members
                     </span>
-                    <span className={`px-2 py-0.5 rounded-full bg-gradient-to-r ${guild.color} text-cosmic-space text-[10px] font-orbitron`}>
+                    <span className={`px-2 py-0.5 rounded-full ${guild.color} text-cosmic-space text-[11px] font-sans`}>
                       {guild.activity}
                     </span>
                   </div>
                 </div>
-                <ChevronRight size={16} className="text-cosmic-text/30 group-hover:text-blue-400 group-hover:translate-x-1 transition-all" />
+                <ChevronRight size={16} className="text-muted-foreground group-hover:text-blue-400 group-hover:translate-x-1 transition-all" />
               </div>
             </motion.div>
           ))}
@@ -91,7 +90,7 @@ function GuildHalls() {
 
         <button
           onClick={() => navigate("/guilds")}
-          className="w-full mt-4 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-400/10 border border-blue-400/30 text-blue-300 text-xs font-orbitron tracking-wider hover:bg-blue-400/20 transition-all duration-300"
+ className="w-full mt-4 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-400/10 border border-blue-400/30 text-blue-300 text-xs font-orbitron hover:bg-blue-400/20 transition-all duration-300"
         >
           Explore All Guilds
           <ChevronRight size={14} />
@@ -120,12 +119,12 @@ function FriendNetworks() {
   ];
 
   return (
-    <GlassCard className="p-6 bg-gradient-to-br from-cyan-500/10 to-blue-500/10 border-cyan-400/30 relative overflow-hidden">
+    <GlassCard className="p-6 bg-cyan-500/10 border-cyan-400/30 relative overflow-hidden">
       <SocialParticles />
       <div className="relative z-10">
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-cyan-400 to-blue-400 flex items-center justify-center">
-            <Heart size={20} className="text-white" />
+          <div className="w-10 h-10 rounded-full bg-cyan-400 flex items-center justify-center">
+            <Heart size={20} className="text-foreground" />
           </div>
           <h3 className="text-lg font-orbitron font-bold text-cosmic-text">Friend Networks</h3>
         </div>
@@ -136,9 +135,9 @@ function FriendNetworks() {
             <span className="text-xs text-cosmic-text/70">Network Strength</span>
             <span className="text-xs font-orbitron text-cyan-300">{connectionStrength}%</span>
           </div>
-          <div className="h-2 bg-cosmic-space/40 rounded-full overflow-hidden">
+          <div className="h-2 bg-card rounded-full overflow-hidden">
             <motion.div
-              className="h-full bg-gradient-to-r from-cyan-400 to-blue-400"
+              className="h-full bg-cyan-400"
               animate={{ width: `${connectionStrength}%` }}
               transition={{ duration: 0.1 }}
             />
@@ -156,7 +155,7 @@ function FriendNetworks() {
             >
               <div className="flex items-center gap-3">
                 <div className="relative">
-                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-cyan-400/30 to-blue-400/30 flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-full bg-cyan-400/30 flex items-center justify-center">
                     <Users size={16} className="text-cyan-400" />
                   </div>
                   <div className={`absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-cosmic-space ${friend.status === 'online' ? 'bg-green-400' : 'bg-yellow-400'}`} />
@@ -165,7 +164,7 @@ function FriendNetworks() {
                   <h4 className="text-sm font-semibold text-cosmic-text group-hover:text-cyan-300 transition-colors">
                     {friend.name}
                   </h4>
-                  <p className="text-xs text-cosmic-text/60">{friend.mutual} mutual connections</p>
+                  <p className="text-xs text-muted-foreground">{friend.mutual} mutual connections</p>
                 </div>
               </div>
             </motion.div>
@@ -174,7 +173,7 @@ function FriendNetworks() {
 
         <button
           onClick={() => navigate("/friends")}
-          className="w-full mt-4 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-cyan-400/10 border border-cyan-400/30 text-cyan-300 text-xs font-orbitron tracking-wider hover:bg-cyan-400/20 transition-all duration-300"
+ className="w-full mt-4 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-cyan-400/10 border border-cyan-400/30 text-cyan-300 text-xs font-orbitron hover:bg-cyan-400/20 transition-all duration-300"
         >
           View All Friends
           <ChevronRight size={14} />
@@ -193,12 +192,12 @@ function GroupQuests() {
   ];
 
   return (
-    <GlassCard className="p-6 bg-gradient-to-br from-blue-500/10 to-cyan-500/10 border-blue-400/30 relative overflow-hidden">
+    <GlassCard className="p-6 bg-blue-500/10 border-blue-400/30 relative overflow-hidden">
       <SocialParticles />
       <div className="relative z-10">
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-400 to-cyan-400 flex items-center justify-center">
-            <Shield size={20} className="text-white" />
+          <div className="w-10 h-10 rounded-full bg-blue-400 flex items-center justify-center">
+            <Shield size={20} className="text-foreground" />
           </div>
           <h3 className="text-lg font-orbitron font-bold text-cosmic-text">Group Quests</h3>
         </div>
@@ -213,16 +212,16 @@ function GroupQuests() {
               className="p-4 rounded-xl bg-cosmic-space/20 border border-blue-400/20"
             >
               <h4 className="text-sm font-semibold text-cosmic-text mb-2">{quest.title}</h4>
-              <div className="flex items-center justify-between text-xs text-cosmic-text/60 mb-2">
+              <div className="flex items-center justify-between text-xs text-muted-foreground mb-2">
                 <span className="flex items-center gap-1">
                   <Users size={12} />
                   {quest.participants} participants
                 </span>
                 <span className="text-cyan-300">{quest.reward}</span>
               </div>
-              <div className="h-1.5 bg-cosmic-space/40 rounded-full overflow-hidden">
+              <div className="h-1.5 bg-card rounded-full overflow-hidden">
                 <motion.div
-                  className="h-full bg-gradient-to-r from-blue-400 to-cyan-400"
+                  className="h-full bg-blue-400"
                   initial={{ width: 0 }}
                   animate={{ width: `${quest.progress}%` }}
                   transition={{ duration: 1, delay: i * 0.2 }}
@@ -234,7 +233,7 @@ function GroupQuests() {
 
 <button
           onClick={() => navigate("/kingdom/quest-grounds")}
-          className="w-full mt-4 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-400/10 border border-blue-400/30 text-blue-300 text-xs font-orbitron tracking-wider hover:bg-blue-400/20 transition-all duration-300"
+ className="w-full mt-4 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-400/10 border border-blue-400/30 text-blue-300 text-xs font-orbitron hover:bg-blue-400/20 transition-all duration-300"
         >
           Join Group Quest
           <ChevronRight size={14} />
@@ -250,7 +249,7 @@ export default function GuildDistrict() {
     <MotionWrapper>
       <div className="min-h-screen cosmic-bg relative overflow-hidden">
         {/* Animated Background */}
-        <div className="absolute inset-0 bg-gradient-to-br from-blue-900/20 via-cosmic-space to-cyan-900/20" />
+        <div className="absolute inset-0 bg-background" />
         <SocialParticles />
 
         {/* Main Content */}
@@ -264,21 +263,21 @@ export default function GuildDistrict() {
             <div className="flex items-center justify-center gap-3 mb-4">
               <motion.div
                 animate={{ rotate: 360 }}
-                transition={{ duration: 18, repeat: Infinity, ease: "linear" }}
+                transition={{ duration: 18, ease: "linear" }}
               >
                 <Users size={32} className="text-blue-400" />
               </motion.div>
-              <h1 className="text-4xl md:text-5xl font-orbitron font-bold bg-gradient-to-r from-blue-300 via-cyan-200 to-blue-400 bg-clip-text text-transparent">
+              <h1 className="text-4xl md:text-5xl font-orbitron font-bold     text-cosmic-text ">
                 GUILD DISTRICT
               </h1>
               <motion.div
                 animate={{ rotate: -360 }}
-                transition={{ duration: 18, repeat: Infinity, ease: "linear" }}
+                transition={{ duration: 18, ease: "linear" }}
               >
                 <Users size={32} className="text-cyan-400" />
               </motion.div>
             </div>
-            <p className="text-cosmic-text/60 text-sm md:text-base max-w-2xl mx-auto">
+            <p className="text-muted-foreground text-sm md:text-base max-w-2xl mx-auto">
               Where communities and friendships flourish. Connect with like-minded travelers, 
               join guilds, and embark on group adventures together.
             </p>
@@ -322,7 +321,7 @@ export default function GuildDistrict() {
             className="mt-8"
           >
             <GlassCard className="p-6">
-              <h3 className="text-sm font-orbitron font-bold text-cosmic-text tracking-wider mb-4 flex items-center gap-2">
+ <h3 className="text-sm font-orbitron font-bold text-cosmic-text mb-4 flex items-center gap-2">
                 <Star size={16} className="text-blue-400" />
                 DISTRICT FEATURES
               </h3>
@@ -340,7 +339,7 @@ export default function GuildDistrict() {
                     className="p-4 rounded-xl bg-blue-400/5 border border-blue-400/20"
                   >
                     <h4 className="text-sm font-semibold text-cosmic-text mb-2">{feature.title}</h4>
-                    <p className="text-xs text-cosmic-text/60">{feature.desc}</p>
+                    <p className="text-xs text-muted-foreground">{feature.desc}</p>
                   </motion.div>
                 ))}
               </div>

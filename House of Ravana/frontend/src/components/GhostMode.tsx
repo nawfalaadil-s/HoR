@@ -82,7 +82,7 @@ export default function GhostMode() {
   if (isActive) {
     return (
       <MotionWrapper>
-        <div className="fixed inset-0 z-50 bg-cosmic-space/95 backdrop-blur-xl">
+        <div className="fixed inset-0 z-50 bg-cosmic-space/95 ">
           <BackgroundStars />
           <FloatingOrbs />
           
@@ -92,8 +92,8 @@ export default function GhostMode() {
               <div className="flex items-center justify-between mb-6">
                 <div className="flex items-center gap-3">
                   <div className="relative">
-                    <div className="absolute inset-0 rounded-full bg-cosmic-gold/20 animate-ping" />
-                    <div className="relative w-12 h-12 rounded-full bg-gradient-to-br from-cosmic-terracotta to-cosmic-gold flex items-center justify-center">
+                    <div className="absolute inset-0 rounded-full bg-cosmic-gold/20 " />
+                    <div className="relative w-12 h-12 rounded-full bg-cosmic-terracotta flex items-center justify-center">
                       <Moon size={24} className="text-cosmic-space" />
                     </div>
                   </div>
@@ -101,7 +101,7 @@ export default function GhostMode() {
                     <h2 className="text-xl font-orbitron font-bold text-cosmic-text">
                       Ghost Mode Active
                     </h2>
-                    <p className="text-xs text-cosmic-text/40 font-mono">
+                    <p className="text-xs text-muted-foreground font-sans tabular-nums">
                       {formatDuration(duration)} of focused peace
                     </p>
                   </div>
@@ -117,32 +117,32 @@ export default function GhostMode() {
 
               {/* What's Hidden */}
               <div className="mb-6">
-                <h3 className="text-sm font-orbitron text-cosmic-gold uppercase tracking-wider mb-3">
+ <h3 className="text-sm font-orbitron text-cosmic-gold mb-3">
                   What's Hidden
                 </h3>
                 <div className="grid grid-cols-2 gap-2">
                   {settings.hide_social_pressure && (
-                    <div className="flex items-center gap-2 p-2 rounded-lg bg-cosmic-space/30">
-                      <EyeOff size={14} className="text-cosmic-text/40" />
-                      <span className="text-xs text-cosmic-text/60">Social pressure</span>
+                    <div className="flex items-center gap-2 p-2 rounded-lg bg-card">
+                      <EyeOff size={14} className="text-muted-foreground" />
+                      <span className="text-xs text-muted-foreground">Social pressure</span>
                     </div>
                   )}
                   {settings.hide_comparison_metrics && (
-                    <div className="flex items-center gap-2 p-2 rounded-lg bg-cosmic-space/30">
-                      <EyeOff size={14} className="text-cosmic-text/40" />
-                      <span className="text-xs text-cosmic-text/60">Comparison metrics</span>
+                    <div className="flex items-center gap-2 p-2 rounded-lg bg-card">
+                      <EyeOff size={14} className="text-muted-foreground" />
+                      <span className="text-xs text-muted-foreground">Comparison metrics</span>
                     </div>
                   )}
                   {settings.reduce_distractions && (
-                    <div className="flex items-center gap-2 p-2 rounded-lg bg-cosmic-space/30">
-                      <EyeOff size={14} className="text-cosmic-text/40" />
-                      <span className="text-xs text-cosmic-text/60">Distractions</span>
+                    <div className="flex items-center gap-2 p-2 rounded-lg bg-card">
+                      <EyeOff size={14} className="text-muted-foreground" />
+                      <span className="text-xs text-muted-foreground">Distractions</span>
                     </div>
                   )}
                   {settings.silence_non_essential && (
-                    <div className="flex items-center gap-2 p-2 rounded-lg bg-cosmic-space/30">
-                      <EyeOff size={14} className="text-cosmic-text/40" />
-                      <span className="text-xs text-cosmic-text/60">Non-essential updates</span>
+                    <div className="flex items-center gap-2 p-2 rounded-lg bg-card">
+                      <EyeOff size={14} className="text-muted-foreground" />
+                      <span className="text-xs text-muted-foreground">Non-essential updates</span>
                     </div>
                   )}
                 </div>
@@ -150,12 +150,12 @@ export default function GhostMode() {
 
               {/* What's Highlighted */}
               <div className="mb-6">
-                <h3 className="text-sm font-orbitron text-cosmic-gold uppercase tracking-wider mb-3">
+ <h3 className="text-sm font-orbitron text-cosmic-gold mb-3">
                   What's Highlighted
                 </h3>
                 <div className="grid grid-cols-2 gap-2">
                   {settings.highlight_quests && (
-                    <div className="flex items-center gap-2 p-3 rounded-lg bg-cosmic-gold/5 border border-cosmic-gold/20">
+                    <div className="flex items-center gap-2 p-3 rounded-lg bg-cosmic-gold/5 border border-border">
                       <Target size={16} className="text-cosmic-gold" />
                       <span className="text-sm text-cosmic-text">Your quests</span>
                     </div>
@@ -173,8 +173,8 @@ export default function GhostMode() {
                     </div>
                   )}
                   {settings.highlight_journey && (
-                    <div className="flex items-center gap-2 p-3 rounded-lg bg-purple-400/5 border border-purple-400/20">
-                      <BookOpen size={16} className="text-purple-400" />
+                    <div className="flex items-center gap-2 p-3 rounded-lg bg-cosmic-terracotta/5 border border-cosmic-terracotta/30">
+                      <BookOpen size={16} className="text-cosmic-terracotta" />
                       <span className="text-sm text-cosmic-text">Your journey</span>
                     </div>
                   )}
@@ -182,12 +182,12 @@ export default function GhostMode() {
               </div>
 
               {/* Peaceful Message */}
-              <div className="text-center p-6 rounded-xl bg-cosmic-gold/5 border border-cosmic-gold/10">
+              <div className="text-center p-6 rounded-xl bg-cosmic-gold/5 border border-border">
                 <Heart size={32} className="text-cosmic-gold/40 mx-auto mb-3" />
-                <p className="text-sm text-cosmic-text/60 italic mb-2">
+                <p className="text-sm text-muted-foreground italic mb-2">
                   "In peace, we find clarity. In focus, we find purpose."
                 </p>
-                <p className="text-xs text-cosmic-text/40">
+                <p className="text-xs text-muted-foreground">
                   Take your time. Breathe deeply. This is your sanctuary.
                 </p>
               </div>
@@ -234,14 +234,14 @@ export default function GhostMode() {
         <MotionWrapper>
           <GlassCard className="p-4 mb-3 w-80">
             <div className="flex items-center justify-between mb-3">
-              <h3 className="text-sm font-orbitron text-cosmic-gold uppercase tracking-wider">
+ <h3 className="text-sm font-orbitron text-cosmic-gold ">
                 Ghost Mode Settings
               </h3>
               <button
                 onClick={() => setShowSettings(false)}
                 className="p-1 rounded-lg hover:bg-cosmic-gold/10 transition-colors"
               >
-                <X size={16} className="text-cosmic-text/60" />
+                <X size={16} className="text-muted-foreground" />
               </button>
             </div>
 
@@ -259,7 +259,7 @@ export default function GhostMode() {
                     className={`p-1.5 rounded-lg transition-all ${
                       value
                         ? 'bg-cosmic-gold/20 text-cosmic-gold'
-                        : 'bg-cosmic-space/30 text-cosmic-text/40'
+                        : 'bg-card text-muted-foreground'
                     }`}
                   >
                     {value ? <Eye size={14} /> : <EyeOff size={14} />}
@@ -268,8 +268,8 @@ export default function GhostMode() {
               ))}
             </div>
 
-            <div className="mt-3 pt-3 border-t border-cosmic-gold/10">
-              <p className="text-[10px] text-cosmic-text/40 italic">
+            <div className="mt-3 pt-3 border-t border-border">
+              <p className="text-[11px] text-muted-foreground italic">
                 Ghost Mode preserves your quest streaks and helps you focus on what matters.
               </p>
             </div>
@@ -280,7 +280,7 @@ export default function GhostMode() {
       {/* Toggle Button */}
       <button
         onClick={() => setShowSettings(!showSettings)}
-        className="mb-2 w-full flex items-center justify-center gap-2 p-3 rounded-xl bg-cosmic-space/80 border border-cosmic-gold/20 text-cosmic-text/60 hover:text-cosmic-gold hover:border-cosmic-gold/40 transition-all backdrop-blur-xl"
+        className="mb-2 w-full flex items-center justify-center gap-2 p-3 rounded-xl bg-cosmic-space/80 border border-border text-muted-foreground hover:text-cosmic-gold hover:border-border transition-all "
         title="Ghost Mode Settings"
       >
         <Settings size={18} />
@@ -288,7 +288,7 @@ export default function GhostMode() {
 
       <button
         onClick={toggleGhostMode}
-        className="w-full flex items-center justify-center gap-2 p-4 rounded-xl bg-gradient-to-br from-cosmic-terracotta/20 to-cosmic-gold/20 border border-cosmic-gold/30 text-cosmic-gold hover:border-cosmic-gold/50 transition-all backdrop-blur-xl"
+        className="w-full flex items-center justify-center gap-2 p-4 rounded-xl bg-cosmic-terracotta/20 border border-border text-cosmic-gold hover:border-border transition-all "
         title="Enter Ghost Mode"
       >
         <Moon size={20} />

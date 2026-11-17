@@ -44,7 +44,7 @@ export default function FollowersPage() {
       <div className="flex gap-1 p-1 bg-muted rounded-xl mb-5 w-fit">
         {(["followers", "following"] as Tab[]).map(t => (
           <button key={t} onClick={() => setTab(t)}
-            className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-colors capitalize ${tab === t ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>
+            className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-colors capitalize ${tab === t ? "bg-card text-foreground " : "text-muted-foreground hover:text-foreground"}`}>
             {t}
           </button>
         ))}

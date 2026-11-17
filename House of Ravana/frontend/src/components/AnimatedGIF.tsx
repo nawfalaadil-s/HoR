@@ -29,10 +29,10 @@ export function AnimatedGIF({ src, alt, className = '', onLoad, cinematic = fals
       />
       {/* Cinematic overlay for depth and atmosphere */}
       {cinematic && (
-        <div className="absolute inset-0 bg-gradient-to-t from-cosmic-space/40 via-transparent to-transparent pointer-events-none" />
+        <div className="absolute inset-0 bg-cosmic-space/40 pointer-events-none" />
       )}
       {/* Glow overlay for premium cinematic feel */}
-      <div className="absolute inset-0 bg-gradient-to-t from-cosmic-gold/0 to-cosmic-terracotta/0 opacity-0 group-hover:opacity-10 transition-opacity duration-500 pointer-events-none" />
+      <div className="absolute inset-0  opacity-0 group-hover:opacity-10 transition-opacity duration-500 pointer-events-none" />
     </div>
   );
 }

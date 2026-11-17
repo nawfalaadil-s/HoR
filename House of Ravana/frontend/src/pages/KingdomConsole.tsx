@@ -34,10 +34,10 @@ const SEASON_ICONS = {
 };
 
 const SEASON_COLORS = {
-  spring: "from-green-500/20 to-emerald-500/20 border-green-500/30",
-  summer: "from-yellow-500/20 to-orange-500/20 border-yellow-500/30",
-  autumn: "from-orange-500/20 to-red-500/20 border-orange-500/30",
-  winter: "from-blue-500/20 to-cyan-500/20 border-blue-500/30",
+  spring: "bg-green-500/20",
+  summer: "bg-yellow-500/20",
+  autumn: "bg-orange-500/20",
+  winter: "bg-blue-500/20",
 };
 
 // ── Components ────────────────────────────────────────────────────────────────
@@ -47,50 +47,50 @@ function KingdomHeader({ kingdom }: { kingdom: any }) {
   const seasonColor = SEASON_COLORS[kingdom.current_season as keyof typeof SEASON_COLORS] || SEASON_COLORS.spring;
 
   return (
-    <div className="cosmic-card p-6 mb-6 bg-gradient-to-br from-cosmic-terracotta/10 to-cosmic-gold/10">
+    <div className="cosmic-card p-6 mb-6 bg-cosmic-terracotta/10">
       <div className="flex items-start justify-between mb-4">
         <div className="flex items-center gap-4">
-          <div className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${seasonColor} border flex items-center justify-center`}>
+          <div className={`w-16 h-16 rounded-2xl ${seasonColor} border flex items-center justify-center`}>
             <SeasonIcon size={32} className="text-cosmic-gold" />
           </div>
           <div>
             <h1 className="text-2xl font-orbitron font-bold text-cosmic-text mb-1">
               HOUSE OF RAVANA
             </h1>
-            <p className="text-sm text-cosmic-text/60">
+            <p className="text-sm text-muted-foreground">
               Year {kingdom.year_count} • Day {kingdom.day_count}
             </p>
           </div>
         </div>
         <div className="text-right">
-          <div className="text-xs text-cosmic-text/40 font-mono mb-1">WORLD ENERGY</div>
+          <div className="text-xs text-muted-foreground font-sans tabular-nums mb-1">WORLD ENERGY</div>
           <div className="flex items-center gap-2">
-            <div className="w-24 h-2 rounded-full bg-cosmic-space/40 overflow-hidden">
+            <div className="w-24 h-2 rounded-full bg-card overflow-hidden">
               <div 
-                className="h-full bg-gradient-to-r from-cosmic-terracotta to-cosmic-gold transition-all duration-500"
+                className="h-full bg-cosmic-terracotta transition-all duration-500"
                 style={{ width: `${kingdom.world_energy}%` }}
               />
             </div>
-            <span className="text-xs text-cosmic-gold font-mono">{kingdom.world_energy}%</span>
+            <span className="text-xs text-cosmic-gold font-sans tabular-nums">{kingdom.world_energy}%</span>
           </div>
         </div>
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <div className="p-3 rounded-xl bg-cosmic-space/40 border border-cosmic-gold/10">
-          <div className="text-xs text-cosmic-text/40 font-mono mb-1">MEMBERS</div>
+        <div className="p-3 rounded-xl bg-card border border-border">
+          <div className="text-xs text-muted-foreground font-sans tabular-nums mb-1">MEMBERS</div>
           <div className="text-lg font-orbitron font-bold text-cosmic-text">{kingdom.total_members}</div>
         </div>
-        <div className="p-3 rounded-xl bg-cosmic-space/40 border border-cosmic-gold/10">
-          <div className="text-xs text-cosmic-text/40 font-mono mb-1">QUESTS</div>
+        <div className="p-3 rounded-xl bg-card border border-border">
+          <div className="text-xs text-muted-foreground font-sans tabular-nums mb-1">QUESTS</div>
           <div className="text-lg font-orbitron font-bold text-cosmic-text">{kingdom.total_quests_completed}</div>
         </div>
-        <div className="p-3 rounded-xl bg-cosmic-space/40 border border-cosmic-gold/10">
-          <div className="text-xs text-cosmic-text/40 font-mono mb-1">FRIENDSHIPS</div>
+        <div className="p-3 rounded-xl bg-card border border-border">
+          <div className="text-xs text-muted-foreground font-sans tabular-nums mb-1">FRIENDSHIPS</div>
           <div className="text-lg font-orbitron font-bold text-cosmic-text">{kingdom.total_friendships}</div>
         </div>
-        <div className="p-3 rounded-xl bg-cosmic-space/40 border border-cosmic-gold/10">
-          <div className="text-xs text-cosmic-text/40 font-mono mb-1">IMPACT</div>
+        <div className="p-3 rounded-xl bg-card border border-border">
+          <div className="text-xs text-muted-foreground font-sans tabular-nums mb-1">IMPACT</div>
           <div className="text-lg font-orbitron font-bold text-cosmic-gold">{kingdom.total_impact_score}</div>
         </div>
       </div>
@@ -112,14 +112,14 @@ function WorldEventsSection({ events }: { events: any[] }) {
         {events.map((event) => (
           <div 
             key={event.id}
-            className="p-4 rounded-xl bg-cosmic-space/40 border border-cosmic-gold/10 hover:border-cosmic-gold/30 transition-all duration-300"
+            className="p-4 rounded-xl bg-card border border-border hover:border-border transition-all duration-300"
           >
             <div className="flex items-start justify-between mb-2">
               <div>
                 <h3 className="text-sm font-semibold text-cosmic-text mb-1">{event.title}</h3>
-                <p className="text-xs text-cosmic-text/60">{event.description}</p>
+                <p className="text-xs text-muted-foreground">{event.description}</p>
               </div>
-              <span className="px-2 py-1 rounded-full text-xs font-mono bg-cosmic-gold/10 text-cosmic-gold border border-cosmic-gold/20">
+              <span className="px-2 py-1 rounded-full text-xs font-sans tabular-nums bg-cosmic-gold/10 text-cosmic-gold border border-border">
                 {event.status}
               </span>
             </div>
@@ -127,12 +127,12 @@ function WorldEventsSection({ events }: { events: any[] }) {
             {event.completion_percentage > 0 && (
               <div className="mt-3">
                 <div className="flex items-center justify-between mb-1">
-                  <span className="text-xs text-cosmic-text/40">Progress</span>
-                  <span className="text-xs text-cosmic-gold font-mono">{event.completion_percentage}%</span>
+                  <span className="text-xs text-muted-foreground">Progress</span>
+                  <span className="text-xs text-cosmic-gold font-sans tabular-nums">{event.completion_percentage}%</span>
                 </div>
-                <div className="w-full h-1.5 rounded-full bg-cosmic-space/40 overflow-hidden">
+                <div className="w-full h-1.5 rounded-full bg-card overflow-hidden">
                   <div 
-                    className="h-full bg-gradient-to-r from-cosmic-terracotta to-cosmic-gold transition-all duration-500"
+                    className="h-full bg-cosmic-terracotta transition-all duration-500"
                     style={{ width: `${event.completion_percentage}%` }}
                   />
                 </div>
@@ -159,22 +159,22 @@ function WorldStatesSection({ states }: { states: any[] }) {
         {states.map((state) => (
           <div 
             key={state.id}
-            className="p-4 rounded-xl bg-cosmic-space/40 border border-cosmic-gold/10"
+            className="p-4 rounded-xl bg-card border border-border"
           >
             <div className="flex items-start justify-between mb-2">
               <div>
                 <h3 className="text-sm font-semibold text-cosmic-text mb-1">{state.title}</h3>
-                <p className="text-xs text-cosmic-text/60">{state.description}</p>
+                <p className="text-xs text-muted-foreground">{state.description}</p>
               </div>
               {state.is_permanent && (
-                <span className="px-2 py-1 rounded-full text-xs font-mono bg-cosmic-terracotta/10 text-cosmic-terracotta border border-cosmic-terracotta/20">
+                <span className="px-2 py-1 rounded-full text-xs font-sans tabular-nums bg-cosmic-terracotta/10 text-cosmic-terracotta border border-cosmic-terracotta/20">
                   Permanent
                 </span>
               )}
             </div>
             {state.location && (
-              <div className="text-xs text-cosmic-text/40 font-mono mt-2">
-                📍 {state.location}
+              <div className="text-xs text-muted-foreground font-sans tabular-nums mt-2">
+                 {state.location}
               </div>
             )}
           </div>
@@ -204,14 +204,14 @@ function RecommendationsSection({ recommendations }: { recommendations: any[] })
         {kingdomRecs.map((rec, idx) => (
           <div 
             key={idx}
-            className="flex items-start gap-3 p-3 rounded-xl bg-cosmic-gold/5 border border-cosmic-gold/10"
+            className="flex items-start gap-3 p-3 rounded-xl bg-cosmic-gold/5 border border-border"
           >
             <div className="w-8 h-8 rounded-lg bg-cosmic-gold/10 flex items-center justify-center shrink-0">
               <Trophy size={16} className="text-cosmic-gold" />
             </div>
             <div className="flex-1 min-w-0">
               <h3 className="text-sm font-semibold text-cosmic-text mb-1">{rec.title}</h3>
-              <p className="text-xs text-cosmic-text/60">{rec.description}</p>
+              <p className="text-xs text-muted-foreground">{rec.description}</p>
             </div>
           </div>
         ))}
@@ -259,14 +259,14 @@ export default function KingdomConsole() {
           {/* Header */}
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-cosmic-terracotta to-cosmic-gold flex items-center justify-center">
+              <div className="w-12 h-12 rounded-xl bg-cosmic-terracotta flex items-center justify-center">
                 <Globe size={24} className="text-cosmic-space" />
               </div>
               <div>
-                <h1 className="text-3xl font-orbitron font-bold bg-gradient-to-r from-cosmic-text to-cosmic-gold bg-clip-text text-transparent">
+                <h1 className="text-3xl font-orbitron font-bold    text-cosmic-text ">
                   KINGDOM CONSOLE
                 </h1>
-                <p className="text-xs text-cosmic-text/40 font-mono">
+                <p className="text-xs text-muted-foreground font-sans tabular-nums">
                   Living World Dashboard
                 </p>
               </div>
@@ -275,10 +275,10 @@ export default function KingdomConsole() {
             <button
               onClick={handleEvolve}
               disabled={evolveMutation.isPending}
-              className="flex items-center gap-2 px-4 py-2 rounded-full bg-cosmic-gold/10 border border-cosmic-gold/20 text-cosmic-gold hover:bg-cosmic-gold/20 transition-all duration-300 disabled:opacity-50"
+              className="flex items-center gap-2 px-4 py-2 rounded-full bg-cosmic-gold/10 border border-border text-cosmic-gold hover:bg-cosmic-gold/20 transition-all duration-300 disabled:opacity-50"
             >
               <RefreshCw size={16} className={evolveMutation.isPending ? "animate-spin" : ""} />
-              <span className="text-xs font-mono">EVOLVE</span>
+              <span className="text-xs font-sans tabular-nums">EVOLVE</span>
             </button>
           </div>
 
@@ -306,9 +306,9 @@ export default function KingdomConsole() {
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Zap size={16} className="text-cosmic-gold" />
-                  <span className="text-xs text-cosmic-text/60">Evolution System</span>
+                  <span className="text-xs text-muted-foreground">Evolution System</span>
                 </div>
-                <span className="text-xs text-cosmic-gold font-mono">
+                <span className="text-xs text-cosmic-gold font-sans tabular-nums">
                   {evolutionStatus.status.toUpperCase()}
                 </span>
               </div>

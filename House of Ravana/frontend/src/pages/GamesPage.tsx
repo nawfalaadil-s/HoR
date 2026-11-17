@@ -2,19 +2,24 @@ import { useState, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { Gamepad2, Sparkles, Trophy, Zap, Brain, Loader2, AlertCircle } from "lucide-react";
+import { Gamepad2, Sparkles, Trophy, Award, Medal, Zap, Brain, Keyboard, Timer, Loader2, AlertCircle } from "lucide-react";
 import { SnakeGame, MemoryMatch, TriviaGame } from "@/games";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import type { Achievement, LeaderboardEntry } from "@/types";
 
 const RARITY_STYLE: Record<Achievement["rarity"], string> = {
-  common:    "text-gray-400 bg-gray-400/10",
-  rare:      "text-sky-400 bg-sky-400/10",
-  epic:      "text-purple-400 bg-purple-400/10",
-  legendary: "text-yellow-400 bg-yellow-400/10",
+  common:    "text-muted-foreground bg-muted",
+  rare:      "text-cosmic-text/70 bg-muted",
+  epic:      "text-cosmic-terracotta bg-cosmic-terracotta/10",
+  legendary: "text-cosmic-gold bg-cosmic-gold/10",
 };
 
-const MEDALS = ["🥇", "🥈", "🥉"] as const;
+const MEDALS = [Trophy, Award, Medal] as const;
+
+function RankMedal({ rank }: { rank: number }) {
+  const Icon = MEDALS[rank] ?? Trophy;
+  return <Icon size={16} className="text-cosmic-gold" aria-hidden="true" />;
+}
 
 type Tab = "games" | "achievements" | "leaderboard";
 
@@ -69,11 +74,11 @@ export default function GamesPage() {
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
       <button
         onClick={() => setSelectedGame("snake")}
-        className="post-card p-6 text-left hover:border-primary/30 transition-all group"
+        className="post-card p-6 text-left hover:border-primary/30 transition-colors group"
       >
         <div className="flex items-center gap-3 mb-3">
-          <div className="w-12 h-12 rounded-xl bg-green-500/20 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
-            <Zap size={24} className="text-green-400" />
+          <div className="w-12 h-12 rounded-xl bg-cosmic-gold/10 flex items-center justify-center">
+            <Zap size={24} className="text-cosmic-gold" />
           </div>
           <div>
             <h3 className="font-bold text-lg">Snake</h3>
@@ -84,19 +89,19 @@ export default function GamesPage() {
           Eat food, grow your snake, and beat your high score. Avoid walls and yourself!
         </p>
         <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
-          <span>⌨️ Arrow keys / WASD</span>
+          <span className="inline-flex items-center gap-1"><Keyboard size={12} aria-hidden="true" /> Arrow keys / WASD</span>
           <span>·</span>
-          <span>📱 Swipe on mobile</span>
+          <span>Swipe on mobile</span>
         </div>
       </button>
 
       <button
         onClick={() => setSelectedGame("memory")}
-        className="post-card p-6 text-left hover:border-primary/30 transition-all group"
+        className="post-card p-6 text-left hover:border-primary/30 transition-colors group"
       >
         <div className="flex items-center gap-3 mb-3">
-          <div className="w-12 h-12 rounded-xl bg-purple-500/20 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
-            <Sparkles size={24} className="text-purple-400" />
+          <div className="w-12 h-12 rounded-xl bg-cosmic-terracotta/20 flex items-center justify-center">
+            <Sparkles size={24} className="text-cosmic-terracotta" />
           </div>
           <div>
             <h3 className="font-bold text-lg">Memory Match</h3>
@@ -107,19 +112,19 @@ export default function GamesPage() {
           Flip cards and match pairs of emojis. The fewer moves you need, the more points you earn!
         </p>
         <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
-          <span>🧠 8 pairs to match</span>
+          <span>8 pairs to match</span>
           <span>·</span>
-          <span>⏱️ Timer-based scoring</span>
+          <span className="inline-flex items-center gap-1"><Timer size={12} aria-hidden="true" /> Timer-based scoring</span>
         </div>
       </button>
 
       <button
         onClick={() => setSelectedGame("trivia")}
-        className="post-card p-6 text-left hover:border-primary/30 transition-all group sm:col-span-2"
+        className="post-card p-6 text-left hover:border-primary/30 transition-colors group sm:col-span-2"
       >
         <div className="flex items-center gap-3 mb-3">
-          <div className="w-12 h-12 rounded-xl bg-blue-500/20 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
-            <Brain size={24} className="text-blue-400" />
+          <div className="w-12 h-12 rounded-xl bg-cosmic-gold/10 flex items-center justify-center">
+            <Brain size={24} className="text-cosmic-gold" />
           </div>
           <div>
             <h3 className="font-bold text-lg">Trivia</h3>
@@ -130,9 +135,9 @@ export default function GamesPage() {
           Answer questions across science, geography, tech, and House of Ravana lore. Speed bonuses for quick answers!
         </p>
         <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
-          <span>📚 5 random questions</span>
+          <span>5 random questions</span>
           <span>·</span>
-          <span>⚡ Speed bonus: +5 pts if answered in 5s</span>
+          <span>Speed bonus: +5 pts if answered in 5s</span>
         </div>
       </button>
     </div>
@@ -141,8 +146,8 @@ export default function GamesPage() {
   return (
     <div className="max-w-2xl mx-auto px-4 py-6">
       {lastScore && (
-        <div className="fixed top-4 right-4 z-50 animate-fade-in">
-          <div className="bg-primary text-black px-4 py-2 rounded-xl shadow-lg font-bold flex items-center gap-2">
+        <div className="fixed top-4 right-4 z-50 ">
+          <div className="bg-primary text-black px-4 py-2 rounded-xl  font-bold flex items-center gap-2">
             <Trophy size={16} /> +{lastScore} points earned!
           </div>
         </div>
@@ -159,10 +164,10 @@ export default function GamesPage() {
             key={t}
             onClick={() => { setTab(t); setSelectedGame(null); }}
             className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-colors capitalize ${
-              tab === t ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"
+              tab === t ? "bg-card text-foreground " : "text-muted-foreground"
             }`}
           >
-            {t === "games" ? "🎮 Games" : t === "achievements" ? "🏆 Achievements" : "🥇 Leaderboard"}
+            {t === "games" ? "Games" : t === "achievements" ? "Achievements" : "Leaderboard"}
           </button>
         ))}
       </div>
@@ -172,7 +177,7 @@ export default function GamesPage() {
       {tab === "games" && selectedGame === "snake" && (
         <div className="post-card p-4">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="font-bold">🐍 Snake</h3>
+            <h3 className="font-bold"> Snake</h3>
             <button
               onClick={() => setSelectedGame(null)}
               className="text-xs text-muted-foreground hover:text-foreground transition-colors"
@@ -189,7 +194,7 @@ export default function GamesPage() {
       {tab === "games" && selectedGame === "memory" && (
         <div className="post-card p-4">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="font-bold">✨ Memory Match</h3>
+            <h3 className="font-bold"> Memory Match</h3>
             <button
               onClick={() => setSelectedGame(null)}
               className="text-xs text-muted-foreground hover:text-foreground transition-colors"
@@ -206,7 +211,7 @@ export default function GamesPage() {
       {tab === "games" && selectedGame === "trivia" && (
         <div className="post-card p-4">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="font-bold">🧠 Trivia</h3>
+            <h3 className="font-bold"> Trivia</h3>
             <button
               onClick={() => setSelectedGame(null)}
               className="text-xs text-muted-foreground hover:text-foreground transition-colors"
@@ -239,7 +244,7 @@ export default function GamesPage() {
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 stagger">
               {achievements.map(a => (
-                <div key={a.id} className={`post-card p-4 flex items-center gap-3 transition-all ${earnedSet?.has(a.id) ? "border-primary/30" : "opacity-50"}`}>
+                <div key={a.id} className={`post-card p-4 flex items-center gap-3 transition-colors ${earnedSet?.has(a.id) ? "border-primary/30" : "opacity-50"}`}>
                   <div className={`text-2xl w-10 h-10 rounded-xl flex items-center justify-center ${RARITY_STYLE[a.rarity]}`}>
                     {a.icon}
                   </div>
@@ -279,7 +284,7 @@ export default function GamesPage() {
               {leaderboard.map((entry, i) => (
                 <div key={entry.user_id} className={`post-card p-3 flex items-center gap-3 ${i === 0 ? "border-yellow-400/30 bg-yellow-400/5" : ""}`}>
                   <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${i < 3 ? "bg-transparent" : "bg-muted text-muted-foreground"}`}>
-                    {i < 3 ? MEDALS[i] : i + 1}
+                    {i < 3 ? <RankMedal rank={i} /> : i + 1}
                   </div>
                   <div className="w-8 h-8 rounded-full bg-primary/20 overflow-hidden shrink-0">
                     {entry.profiles?.avatar_url

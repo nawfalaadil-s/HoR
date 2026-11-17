@@ -10,10 +10,10 @@ const Toaster = ({ ...props }: ToasterProps) => (
     toastOptions={{
       classNames: {
         toast:
-          "group toast group-[.toaster]:bg-[#1a1b1e] group-[.toaster]:text-[#F7F4EF] group-[.toaster]:border group-[.toaster]:border-cosmic-gold/30 group-[.toaster]:shadow-xl group-[.toaster]:shadow-black/40",
+          "group toast group-[.toaster]:bg-[#1a1b1e] group-[.toaster]:text-[#F7F4EF] group-[.toaster]:border group-[.toaster]:border-border group-[.toaster]: group-[.toaster]:",
         description: "group-[.toast]:text-[#F7F4EF]/70",
         actionButton: "group-[.toast]:bg-cosmic-gold group-[.toast]:text-[#0B0C10]",
-        cancelButton: "group-[.toast]:bg-white/10 group-[.toast]:text-[#F7F4EF]/60",
+        cancelButton: "group-[.toast]:bg-card group-[.toast]:text-[#F7F4EF]/60",
       },
     }}
     {...props}

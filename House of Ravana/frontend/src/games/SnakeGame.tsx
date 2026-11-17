@@ -345,17 +345,17 @@ export default function SnakeGame({ onScoreUpdate }: SnakeGameProps) {
 
         {/* Overlays */}
         {phase === "idle" && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-background/80 backdrop-blur-sm rounded-xl gap-4 p-6 text-center">
-            <div className="text-5xl">🐍</div>
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-background/80  rounded-xl gap-4 p-6 text-center">
+            <div className="text-5xl"></div>
             <h3 className="text-xl font-bold">Snake</h3>
             <p className="text-sm text-muted-foreground max-w-xs">
               Eat food to grow. Avoid walls and yourself!
             </p>
             <ul className="text-xs text-muted-foreground space-y-1">
-              <li>⌨️ Arrow keys / WASD to move</li>
-              <li>📱 Swipe on mobile</li>
+              <li>⌨ Arrow keys / WASD to move</li>
+              <li> Swipe on mobile</li>
               <li>⏸ Space or ESC to pause</li>
-              <li>🍎 +10 pts per food · speed increases every 50</li>
+              <li> +10 pts per food · speed increases every 50</li>
             </ul>
             <button
               onClick={startGame}
@@ -368,7 +368,7 @@ export default function SnakeGame({ onScoreUpdate }: SnakeGameProps) {
         )}
 
         {phase === "paused" && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-background/70 backdrop-blur-sm rounded-xl gap-3">
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-background/70  rounded-xl gap-3">
             <p className="text-2xl font-bold">⏸ Paused</p>
             <button onClick={togglePause} className="px-6 py-2 rounded-xl bg-primary text-black font-bold hover:bg-primary/90 transition-colors flex items-center gap-2">
               <Play size={16} /> Resume
@@ -377,12 +377,12 @@ export default function SnakeGame({ onScoreUpdate }: SnakeGameProps) {
         )}
 
         {phase === "over" && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-background/85 backdrop-blur-sm rounded-xl gap-3 text-center p-6">
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-background/85  rounded-xl gap-3 text-center p-6">
             <Trophy size={40} className="text-yellow-400" />
             <h3 className="text-xl font-bold">Game Over</h3>
             <p className="text-4xl font-bold text-primary">{score}</p>
             <p className="text-sm text-muted-foreground">
-              {score >= highScore && score > 0 ? "🎉 New high score!" : `Best: ${highScore}`}
+              {score >= highScore && score > 0 ? " New high score!" : `Best: ${highScore}`}
             </p>
             {saving && <p className="text-xs text-muted-foreground flex items-center gap-1"><Loader2 size={12} className="animate-spin" /> Saving score...</p>}
             {saveError && <p className="text-xs text-red-400">{saveError}</p>}
