@@ -33,7 +33,7 @@ import { GlassCard } from "@/components/GlassCard";
 
 function Badge({ children }: { children: ReactNode }) {
   return (
-    <span className="inline-flex items-center gap-2 rounded-full border border-border bg-cosmic-gold/10 px-3 py-1.5 text-[11px] font-sans tabular-nums   text-cosmic-gold">
+    <span className="inline-flex items-center gap-2 rounded-full border border-border bg-cosmic-gold/10 px-3 py-2 text-[11px] font-sans tabular-nums   text-cosmic-gold">
       <span className="h-1.5 w-1.5 rounded-full bg-cosmic-gold " />
       {children}
     </span>
@@ -42,7 +42,7 @@ function Badge({ children }: { children: ReactNode }) {
 
 function SectionLabel({ children }: { children: ReactNode }) {
   return (
-    <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-border bg-cosmic-gold/8 px-3 py-1.5 text-[11px] font-sans tabular-nums   text-cosmic-gold">
+    <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-border bg-cosmic-gold/8 px-3 py-2 text-[11px] font-sans tabular-nums   text-cosmic-gold">
       <span className="h-1.5 w-1.5 rounded-full bg-cosmic-gold " />
       {children}
     </p>
@@ -51,7 +51,7 @@ function SectionLabel({ children }: { children: ReactNode }) {
 
 function FeatureChip({ icon: Icon, text }: { icon: ElementType; text: string }) {
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4">
+    <div className="flex items-center gap-3 rounded-2xl border border-border bg-card p-6">
       <Icon size={18} className="text-cosmic-gold shrink-0" />
       <span className="text-sm text-cosmic-text/65">{text}</span>
     </div>
@@ -59,10 +59,11 @@ function FeatureChip({ icon: Icon, text }: { icon: ElementType; text: string }) 
 }
 
 function StatCard({ value, label, sub }: { value: string; label: string; sub: string }) {
+  const loading = value === "...";
   return (
-    <div className="rounded-2xl border border-border bg-card  p-4 text-center group hover:border-border transition-colors">
-      <p className="font-orbitron text-2xl md:text-3xl font-bold gradient-text">{value}</p>
-      <p className="mt-1.5 text-[11px] font-sans tabular-nums   text-muted-foreground">{label}</p>
+    <div className="rounded-2xl border border-border bg-card p-6 text-center group hover:border-border transition-colors">
+      <p className={`font-orbitron text-2xl md:text-3xl font-bold gradient-text ${loading ? "mx-auto w-16 rounded-lg border border-border bg-[hsl(var(--surface-2))] py-1" : ""}`}>{value}</p>
+      <p className="mt-2 text-[11px] font-sans tabular-nums   text-muted-foreground">{label}</p>
       <p className="mt-1 text-[11px] font-sans tabular-nums text-muted-foreground">{sub}</p>
     </div>
   );
@@ -75,11 +76,11 @@ function formatCount(n: number): string {
 
 function ReputationCard({ tier, icon: Icon, score, color }: { tier: string; icon: ElementType; score: string; color: string }) {
   return (
-    <div className="flex items-center gap-4 rounded-2xl border border-border bg-card p-5 hover:border-border transition-colors group">
+    <div className="flex items-center gap-4 rounded-2xl border border-border bg-card p-6 hover:border-border transition-colors group">
       <Icon size={30} className={color} aria-hidden="true" />
       <div>
         <p className={`font-orbitron text-base font-bold ${color}`}>{tier}</p>
-        <p className="text-xs text-muted-foreground mt-0.5">{score}</p>
+        <p className="text-xs text-muted-foreground mt-1">{score}</p>
       </div>
     </div>
   );
@@ -91,7 +92,7 @@ function ContributionCard({ icon: Icon, title, desc, examples }: { icon: Element
       <Icon size={24} className="text-cosmic-gold mb-4 transition-transform duration-300 " />
       <h3 className="font-orbitron text-lg text-cosmic-text mb-2">{title}</h3>
       <p className="text-sm text-muted-foreground mb-4 leading-relaxed">{desc}</p>
-      <div className="space-y-1.5">
+      <div className="space-y-2">
         {examples.map((ex) => (
           <div key={ex} className="flex items-center gap-2 text-xs text-muted-foreground">
             <span className="w-1 h-1 rounded-full bg-cosmic-gold/40" />
@@ -105,13 +106,13 @@ function ContributionCard({ icon: Icon, title, desc, examples }: { icon: Element
 
 function GuildCard({ name, desc, members, icon: Icon }: { name: string; desc: string; members: string; icon: ElementType }) {
   return (
-    <GlassCard className="p-5 group luxury-hover" glow>
+    <GlassCard className="p-6 group luxury-hover" glow>
       <div className="flex items-center gap-3 mb-3">
         <div className="w-10 h-10 rounded-xl bg-cosmic-terracotta/20 flex items-center justify-center">
           <Icon size={20} className="text-cosmic-gold" />
         </div>
         <div>
-          <h3 className="font-orbitron text-sm text-cosmic-text">{name}</h3>
+          <h3 className="font-orbitron text-base text-cosmic-text">{name}</h3>
           <p className="text-[11px] font-sans tabular-nums text-muted-foreground">{members} members</p>
         </div>
       </div>
@@ -142,13 +143,13 @@ function FaqItem({ q, a }: { q: string; a: string }) {
 
 function GameCard({ icon: Icon, name, desc, players }: { icon: ElementType; name: string; desc: string; players: string }) {
   return (
-    <GlassCard className="p-5 group luxury-hover" glow>
+    <GlassCard className="p-6 group luxury-hover" glow>
       <div className="mb-3 flex items-center justify-between">
         <Icon size={30} className="text-cosmic-gold" aria-hidden="true" />
-        <span className="text-[11px] font-sans tabular-nums text-muted-foreground border border-border rounded-full px-2 py-0.5">{players}</span>
+        <span className="text-[11px] font-sans tabular-nums text-muted-foreground border border-border rounded-full px-2 py-1">{players}</span>
       </div>
-      <h3 className="font-orbitron text-base text-cosmic-text">{name}</h3>
-      <p className="mt-1.5 text-sm text-muted-foreground">{desc}</p>
+      <h3 className="font-orbitron text-lg text-cosmic-text">{name}</h3>
+      <p className="mt-2 text-sm text-muted-foreground">{desc}</p>
       <div className="mt-4 flex items-center gap-2 text-cosmic-gold text-xs font-sans tabular-nums">
         <Zap size={12} />
         Play & earn XP
@@ -164,13 +165,13 @@ function AchievementCard({ icon: Icon, name, desc, rarity }: { icon: ElementType
     legendary: "text-cosmic-gold border-border",
   };
   return (
-    <GlassCard className="p-4 flex items-center gap-4 luxury-hover" glow>
+    <GlassCard className="flex items-center gap-4 p-6 luxury-hover" glow>
       <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border bg-card ${rarityStyles[rarity]}`}>
         <Icon size={22} />
       </div>
       <div className="min-w-0">
-        <p className="font-orbitron text-sm text-cosmic-text truncate">{name}</p>
-        <p className="mt-0.5 text-xs text-muted-foreground">{desc}</p>
+        <h3 className="font-orbitron text-lg text-cosmic-text truncate">{name}</h3>
+        <p className="mt-1 text-xs text-muted-foreground">{desc}</p>
         <span className={`mt-1 inline-block text-[11px] font-sans tabular-nums   ${rarityStyles[rarity]}`}>{rarity}</span>
       </div>
     </GlassCard>
@@ -240,6 +241,14 @@ export default function Index() {
     ["FAQ", "#faq"],
   ], []);
 
+  const [activeSection, setActiveSection] = useState(() => window.location.hash || "#vision");
+
+  useEffect(() => {
+    const updateActiveSection = () => setActiveSection(window.location.hash || "#vision");
+    window.addEventListener("hashchange", updateActiveSection);
+    return () => window.removeEventListener("hashchange", updateActiveSection);
+  }, []);
+
   const faqItems = useMemo(() => [
     { q: "What makes House of Ravana different?", a: "House of Ravana is not a social network. It is a reputation platform. Your contributions build permanent, visible reputation. No algorithms, no advertising, no purchased status." },
     { q: "How does the reputation system work?", a: "Every action earns XP — creating, playing games, helping others. XP determines your reputation tier. Achievements unlock at milestones. All visible on your public profile." },
@@ -284,7 +293,7 @@ export default function Index() {
   }), []);
 
   return (
-    <div className="min-h-screen bg-[#0B0C10] overflow-x-hidden text-cosmic-text">
+    <div className="flex min-h-screen flex-col bg-[#0B0C10] overflow-x-hidden text-cosmic-text">
       {/* Ambient background orbs */}
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
         <div className="absolute -top-32 -left-32 h-[600px] w-[600px] rounded-full bg-cosmic-terracotta/8 blur-[120px]" />
@@ -293,11 +302,10 @@ export default function Index() {
       </div>
 
       {/* ── NAV ── */}
-      <header className={`fixed inset-x-0 top-0 z-50 px-4 pt-4 transition-[transform,opacity] duration-700 ${loaded ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0"}`}>
-        <GlassCard className="mx-auto max-w-7xl px-5 py-3" glow>
-          <div className="flex items-center justify-between gap-4">
-            <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="flex items-center gap-3" aria-label="Scroll to top">
-              <span className="relative flex h-10 w-10 items-center justify-center rounded-full bg-cosmic-terracotta">
+      <header className="relative z-50 h-16 w-full border-b border-border">
+        <div className="mx-auto flex h-full w-full max-w-[1200px] items-center justify-between gap-4 px-6">
+            <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="flex h-11 items-center gap-3" aria-label="Scroll to top">
+              <span className="relative flex h-11 w-11 items-center justify-center rounded-full bg-cosmic-terracotta">
                 <span className="absolute inset-0 rounded-full bg-cosmic-gold/20 " />
                 <Crown size={18} className="relative text-[#0B0C10]" />
               </span>
@@ -309,7 +317,9 @@ export default function Index() {
                 <a
                   key={label}
                   href={href}
- className="text-[11px] font-sans tabular-nums text-muted-foreground transition-colors hover:text-cosmic-gold"
+                  aria-current={activeSection === href ? "location" : undefined}
+                  onClick={() => setActiveSection(href)}
+                  className={`text-[11px] font-sans tabular-nums transition-colors duration-150 hover:text-cosmic-gold focus-visible:ring-2 focus-visible:ring-ring/30 ${activeSection === href ? "text-cosmic-gold" : "text-muted-foreground"}`}
                 >
                   {label}
                 </a>
@@ -317,27 +327,26 @@ export default function Index() {
             </nav>
 
             <div className="flex items-center gap-2">
-              <GlassButton variant="secondary" onClick={goJoin} className="hidden sm:inline-flex text-sm">Enter the Kingdom</GlassButton>
-              <GlassButton variant="gradient" onClick={goJoin} className="text-sm font-semibold">
+              <GlassButton variant="secondary" onClick={goJoin} className="hidden h-11 px-6 text-sm sm:inline-flex">Enter the Kingdom</GlassButton>
+              <GlassButton variant="gradient" onClick={goJoin} className="h-11 px-6 text-sm font-semibold">
                 Build Your Legacy <ArrowRight size={14} />
               </GlassButton>
             </div>
           </div>
-        </GlassCard>
       </header>
 
-      <main className="relative z-10">
+      <main className="relative z-10 flex-1">
 
         {/* ── HERO ── */}
-        <section className="relative min-h-screen flex flex-col items-center justify-center px-6 md:px-12 lg:px-16 pt-28 pb-16 text-center overflow-hidden">
+        <section className="relative flex min-h-[calc(100vh-64px)] flex-col items-center justify-center overflow-hidden px-6 py-6 text-center lg:py-12">
           {/* Hero gradient mesh */}
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,rgba(201,122,99,0.18),transparent)]" />
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_50%_40%_at_80%_80%,rgba(232,220,196,0.07),transparent)]" />
 
-          <div className={`relative max-w-6xl mx-auto transition-[transform,opacity] duration-700 ${loaded ? "translate-y-0 opacity-100" : "translate-y-10 opacity-0"}`}>
+          <div className={`relative mx-auto w-full max-w-[1200px] transition-[transform,opacity] duration-700 ${loaded ? "translate-y-0 opacity-100" : "translate-y-10 opacity-0"}`}>
             <Badge>A reputation civilization, not a social network</Badge>
 
-            <h1 className="mt-6 font-orbitron text-5xl md:text-7xl xl:text-[88px] font-bold leading-[0.95] tracking-tight">
+            <h1 className="mt-6 font-orbitron text-5xl md:text-7xl xl:text-[88px] font-bold tracking-tight">
               <span className="gradient-text">Your Legacy</span>
               <br />
               <span className="gradient-text">Begins Here</span>
@@ -347,22 +356,22 @@ export default function Index() {
               Create. Compete. Curate. Climb.
             </p>
 
-            <p className="mx-auto mt-5 max-w-2xl text-base md:text-lg leading-relaxed text-muted-foreground">
+            <p className="mx-auto mt-6 max-w-2xl text-base md:text-lg leading-relaxed text-muted-foreground">
               House of Ravana is a digital kingdom where every contribution builds permanent reputation.
               No algorithms. No ads. No data sold. Just the honest signal of what you create and how you participate.
             </p>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
-              <GlassButton variant="gradient" onClick={goJoin} className="px-8 py-3 text-base font-semibold">
+              <GlassButton variant="gradient" onClick={goJoin} className="h-11 px-6 text-base font-semibold">
                 <Crown size={16} />
                 Enter the Kingdom — Free
               </GlassButton>
-              <GlassButton variant="secondary" onClick={() => document.getElementById("vision")?.scrollIntoView({ behavior: "smooth" })} className="px-8 py-3 text-base">
+              <GlassButton variant="secondary" onClick={() => document.getElementById("vision")?.scrollIntoView({ behavior: "smooth" })} className="h-11 px-6 text-base">
                 Understand the Vision
               </GlassButton>
             </div>
 
-            <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
               <StatCard
                 value={statsLoading ? "..." : memberCount !== null ? formatCount(memberCount) : "10K+"}
                 label="Citizens"
@@ -389,14 +398,14 @@ export default function Index() {
             </div>
 
             {/* ── Feed preview: blurred sneak peek ── */}
-            <div className="mt-12 mx-auto max-w-2xl">
+            <div className="mt-6 mx-auto max-w-2xl">
               <div className="relative rounded-2xl overflow-hidden border border-border ">
                 <div className="absolute inset-0 bg-[#0B0C10] z-10 pointer-events-none" />
                 <div className=" select-none scale-[0.98] origin-top">
                   <div className="bg-[#0B0C10] p-4 space-y-4">
                     <div className="flex items-center gap-3">
                       <div className="w-8 h-8 rounded-full bg-cosmic-terracotta/50" />
-                      <div className="flex-1 space-y-1.5">
+                      <div className="flex-1 space-y-2">
                         <div className="h-3 w-1/3 rounded bg-card" />
                         <div className="h-2 w-1/4 rounded bg-card" />
                       </div>
@@ -413,7 +422,7 @@ export default function Index() {
                   <div className="bg-[#0B0C10]/95 border-t border-border p-4 space-y-4">
                     <div className="flex items-center gap-3">
                       <div className="w-8 h-8 rounded-full bg-cosmic-terracotta/40" />
-                      <div className="flex-1 space-y-1.5">
+                      <div className="flex-1 space-y-2">
                         <div className="h-3 w-1/4 rounded bg-card" />
                         <div className="h-2 w-1/5 rounded bg-card" />
                       </div>
@@ -438,9 +447,9 @@ export default function Index() {
         </section>
 
         {/* ── VISION ── */}
-        <section id="vision" className="px-6 md:px-12 lg:px-16 py-20">
-          <div className="mx-auto max-w-7xl">
-            <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
+        <section id="vision" className="px-6 py-6 lg:py-12">
+          <div className="mx-auto max-w-[1200px]">
+            <div className="grid gap-6 lg:grid-cols-2 lg:items-center">
               <div>
                 <SectionLabel>The Problem</SectionLabel>
                 <h2 className="font-orbitron text-3xl md:text-5xl font-bold text-cosmic-text">
@@ -476,9 +485,9 @@ export default function Index() {
         </section>
 
         {/* ── GAMES ── */}
-        <section id="games" className="px-6 md:px-12 lg:px-16 py-20">
-          <div className="mx-auto max-w-7xl">
-            <div className="mb-10">
+        <section id="games" className="px-6 py-6 lg:py-12">
+          <div className="mx-auto max-w-[1200px]">
+            <div className="mb-8">
               <SectionLabel>Games</SectionLabel>
               <h2 className="font-orbitron text-3xl md:text-5xl font-bold text-cosmic-text">Play & Earn XP</h2>
               <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground">
@@ -491,7 +500,7 @@ export default function Index() {
               <GameCard icon={Layers} name="Memory Match" desc="Flip cards, beat the clock, and unlock rare badge tiers with perfect rounds." players={`${statsLoading ? "..." : gamesPlayed !== null ? `${formatCount(gamesPlayed)} played` : "3.1K playing"}`} />
             </div>
             <div className="mt-8 flex justify-center">
-                <GlassButton variant="gradient" onClick={goJoin} className="px-8 py-3 font-semibold">
+                <GlassButton variant="gradient" onClick={goJoin} className="h-11 px-6 font-semibold">
                   <Gamepad2 size={16} />
                   Play Now — It's Free
                 </GlassButton>
@@ -500,9 +509,9 @@ export default function Index() {
         </section>
 
         {/* ── ACHIEVEMENTS ── */}
-        <section id="achievements" className="px-6 md:px-12 lg:px-16 py-20">
-          <div className="mx-auto max-w-7xl">
-            <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
+        <section id="achievements" className="px-6 py-6 lg:py-12">
+          <div className="mx-auto max-w-[1200px]">
+            <div className="grid gap-6 lg:grid-cols-2 lg:items-center">
               <div>
                 <SectionLabel>Achievements & Rewards</SectionLabel>
                 <h2 className="font-orbitron text-3xl md:text-5xl font-bold text-cosmic-text">Every action earns something.</h2>
@@ -528,9 +537,9 @@ export default function Index() {
         </section>
 
         {/* ── LEADERBOARD ── */}
-        <section id="leaderboard" className="px-6 md:px-12 lg:px-16 py-20">
-          <div className="mx-auto max-w-7xl">
-            <div className="grid gap-12 lg:grid-cols-[1fr_1.2fr] lg:items-center">
+        <section id="leaderboard" className="px-6 py-6 lg:py-12">
+          <div className="mx-auto max-w-[1200px]">
+            <div className="grid gap-6 lg:grid-cols-[1fr_1.2fr] lg:items-center">
               <div>
                 <SectionLabel>Leaderboards</SectionLabel>
                 <h2 className="font-orbitron text-3xl md:text-5xl font-bold text-cosmic-text">Compete. Climb. Dominate.</h2>
@@ -543,16 +552,16 @@ export default function Index() {
                   <FeatureChip icon={Users} text="Friend leaderboards to compete with your circle" />
                 </div>
                 <div className="mt-6">
-                  <GlassButton variant="gradient" onClick={goJoin} className="px-8 py-3 font-semibold">
+                  <GlassButton variant="gradient" onClick={goJoin} className="h-11 px-6 font-semibold">
                     See Full Leaderboard <ArrowRight size={14} />
                   </GlassButton>
                 </div>
               </div>
 
-              <GlassCard className="p-5" glow>
+              <GlassCard className="p-6" glow>
                 <div className="mb-4 flex items-center justify-between">
-                  <p className="font-orbitron text-sm text-cosmic-text"> Top Players This Week</p>
-                  <span className="text-[11px] font-sans tabular-nums text-muted-foreground border border-border rounded-full px-2 py-0.5">Live</span>
+                  <h3 className="font-orbitron text-base text-cosmic-text"> Top Players This Week</h3>
+                  <span className="text-[11px] font-sans tabular-nums text-muted-foreground border border-border rounded-full px-2 py-1">Live</span>
                 </div>
                 <div className="space-y-1">
                   <LeaderRow rank={1} name="Arjun Sharma" score="4,820 XP" avatar="‍" />
@@ -563,7 +572,7 @@ export default function Index() {
                   <LeaderRow rank={6} name="Aditi Rao" score="2,880 XP" avatar="‍" />
                 </div>
                 <div className="mt-4 rounded-xl bg-cosmic-gold/5 border border-border p-3 text-center">
-                  <p className="text-xs text-muted-foreground">Your rank: <span className="font-orbitron text-cosmic-gold">#--</span> · <button type="button" onClick={goJoin} className="text-cosmic-gold hover:underline">Join to compete</button></p>
+                  <p className="text-xs text-muted-foreground">Your rank: <span className="font-orbitron text-cosmic-gold">#--</span> · <button type="button" onClick={goJoin} className="inline-flex min-h-11 items-center text-cosmic-gold hover:underline">Join to compete</button></p>
                 </div>
               </GlassCard>
             </div>
@@ -571,9 +580,9 @@ export default function Index() {
         </section>
 
         {/* ── HOW REPUTATION WORKS ── */}
-        <section id="reputation" className="px-6 md:px-12 lg:px-16 py-20">
-          <div className="mx-auto max-w-7xl">
-            <div className="mb-12 text-center">
+        <section id="reputation" className="px-6 py-6 lg:py-12">
+          <div className="mx-auto max-w-[1200px]">
+            <div className="mb-6 text-center">
               <SectionLabel>Reputation System</SectionLabel>
               <h2 className="font-orbitron text-3xl md:text-5xl font-bold text-cosmic-text">
                 Every action earns something. Every contribution is visible.
@@ -584,7 +593,7 @@ export default function Index() {
               </p>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 mb-12">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 mb-6">
               <ReputationCard tier="Mythic Luminary" icon={Sparkles} score="5,000+ XP — the highest honour" color="text-cosmic-gold" />
               <ReputationCard tier="Royal Architect" icon={Crown} score="1,800+ XP — builders of the kingdom" color="text-cosmic-terracotta" />
               <ReputationCard tier="Trusted Vanguard" icon={Shield} score="650+ XP — proven contributors" color="text-cosmic-gold/80" />
@@ -598,8 +607,8 @@ export default function Index() {
               <ContributionCard icon={Medal} title="Achievements" desc="Unlock badges across all categories. Rare and legendary badges display prominently on your profile." examples={["Earn your first badge", "Complete an achievement set", "Unlock a legendary badge"]} />
             </div>
 
-            <div className="mt-10 text-center">
-              <GlassButton variant="gradient" onClick={goJoin} className="px-8 py-3 font-semibold">
+            <div className="mt-6 text-center">
+              <GlassButton variant="gradient" onClick={goJoin} className="h-11 px-6 font-semibold">
                 Start Building Your Reputation <ArrowRight size={14} />
               </GlassButton>
             </div>
@@ -607,9 +616,9 @@ export default function Index() {
         </section>
 
         {/* ── GUILDS ── */}
-        <section id="guilds" className="px-6 md:px-12 lg:px-16 py-20">
-          <div className="mx-auto max-w-7xl">
-            <div className="mb-10">
+        <section id="guilds" className="px-6 py-6 lg:py-12">
+          <div className="mx-auto max-w-[1200px]">
+            <div className="mb-8">
               <SectionLabel>Guilds</SectionLabel>
               <h2 className="font-orbitron text-3xl md:text-5xl font-bold text-cosmic-text">Find your circle. Build together.</h2>
               <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground">
@@ -622,8 +631,8 @@ export default function Index() {
               <GuildCard name="Strategists' Keep" desc="Analysts, thinkers, debaters." members="120" icon={Shield} />
               <GuildCard name="Wayfarers' Lodge" desc="Help onboard new citizens." members="310" icon={Compass} />
             </div>
-            <div className="mt-10 text-center">
-              <GlassButton variant="gradient" onClick={goJoin} className="px-8 py-3 font-semibold">
+            <div className="mt-6 text-center">
+              <GlassButton variant="gradient" onClick={goJoin} className="h-11 px-6 font-semibold">
                 <Users size={16} /> Join a Guild — Free
               </GlassButton>
             </div>
@@ -631,11 +640,11 @@ export default function Index() {
         </section>
 
         {/* ── THE AI ── */}
-        <section id="ai" className="px-6 md:px-12 lg:px-16 py-20">
-          <div className="mx-auto max-w-7xl">
-            <GlassCard className="p-8 md:p-12 overflow-hidden relative" glow>
+        <section id="ai" className="px-6 py-6 lg:py-12">
+          <div className="mx-auto max-w-[1200px]">
+            <GlassCard className="relative overflow-hidden p-6" glow>
               <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_50%_at_0%_50%,rgba(232,220,196,0.08),transparent)]" />
-              <div className="relative grid gap-10 lg:grid-cols-2 lg:items-center">
+              <div className="relative grid gap-6 lg:grid-cols-2 lg:items-center">
                 <div>
                   <SectionLabel>The Court Chronicler</SectionLabel>
                   <h2 className="font-orbitron text-3xl md:text-4xl font-bold text-cosmic-text">Cassie — Your Guide Through the Kingdom</h2>
@@ -661,17 +670,17 @@ export default function Index() {
                       <Sparkles size={20} className="text-cosmic-space" />
                     </div>
                     <div>
-                      <p className="font-orbitron text-base text-cosmic-text">Cassie</p>
+                      <h3 className="font-orbitron text-base text-cosmic-text">Cassie</h3>
                       <p className="text-xs text-muted-foreground">Court Chronicler · Always present</p>
                     </div>
                   </div>
                   <div className="space-y-4">
-                    <div className="rounded-xl bg-cosmic-gold/10 border border-border p-4">
+                    <div className="rounded-lg border border-border bg-cosmic-gold/10 p-6">
                       <p className="text-sm text-cosmic-text/70 leading-relaxed">
                         "Welcome to the kingdom, correspondent. You have 3 unread missives, your Snake score is within striking distance of the top 10, and the Innovators' Atelier has a new challenge. Shall I brief you?"
                       </p>
                     </div>
-                    <div className="rounded-xl bg-card border border-border p-4">
+                    <div className="rounded-lg border border-border bg-card p-6">
                       <div className="flex items-center gap-2 mb-2">
                         <span className="w-1.5 h-1.5 rounded-full bg-cosmic-gold " />
                         <span className="text-[11px] font-sans tabular-nums   text-cosmic-gold">Reputation Snapshot</span>
@@ -695,9 +704,9 @@ export default function Index() {
         </section>
 
         {/* ── PRIVACY ── */}
-        <section className="px-6 md:px-12 lg:px-16 py-20">
-          <div className="mx-auto max-w-7xl">
-            <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
+        <section className="px-6 py-6 lg:py-12">
+          <div className="mx-auto max-w-[1200px]">
+            <div className="grid gap-6 lg:grid-cols-2 lg:items-center">
               <div>
                 <SectionLabel>Privacy Is Infrastructure</SectionLabel>
                 <h2 className="font-orbitron text-3xl md:text-5xl font-bold text-cosmic-text">A kingdom that treats your data like a crown jewel.</h2>
@@ -713,10 +722,10 @@ export default function Index() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 {privacyStats.map((s) => (
-                  <div key={s.label} className="rounded-2xl border border-border bg-card p-4 text-center hover:border-border transition-colors">
+                  <div key={s.label} className="rounded-2xl border border-border bg-card p-6 text-center hover:border-border transition-colors">
                     <p className="font-orbitron text-2xl font-bold gradient-text">{s.value}</p>
                     <p className="mt-1 text-xs font-semibold text-cosmic-text/70">{s.label}</p>
-                    <p className="mt-0.5 text-[11px] text-muted-foreground">{s.sub}</p>
+                    <p className="mt-1 text-[11px] text-muted-foreground">{s.sub}</p>
                   </div>
                 ))}
               </div>
@@ -725,24 +734,24 @@ export default function Index() {
         </section>
 
         {/* ── SOCIAL PROOF ── */}
-        <section className="px-6 md:px-12 lg:px-16 py-20">
-          <div className="mx-auto max-w-7xl">
-            <div className="mb-10 text-center">
+        <section className="px-6 py-6 lg:py-12">
+          <div className="mx-auto max-w-[1200px]">
+            <div className="mb-8 text-center">
               <SectionLabel>Voices from the Kingdom</SectionLabel>
               <h2 className="font-orbitron text-3xl md:text-4xl font-bold text-cosmic-text">What citizens are saying</h2>
             </div>
             <div className="grid gap-4 md:grid-cols-3">
               {testimonials.map((t) => (
                 <GlassCard key={t.name} className="p-6 luxury-hover" glow>
-                  <div className="mb-3 flex gap-0.5">
+                  <div className="mb-3 flex gap-1">
                     {Array.from({ length: t.stars }).map((_, i) => (
                       <Star key={i} size={13} className="fill-cosmic-gold text-cosmic-gold" />
                     ))}
                   </div>
                   <p className="text-sm leading-relaxed text-cosmic-text/65">"{t.quote}"</p>
-                  <div className="mt-5 border-t border-border pt-4">
+                  <div className="mt-6 border-t border-border pt-4">
                     <p className="font-orbitron text-sm text-cosmic-text">{t.name}</p>
-                    <p className="mt-0.5 text-xs text-cosmic-text/38">{t.role}</p>
+                    <p className="mt-1 text-xs text-cosmic-text/38">{t.role}</p>
                   </div>
                 </GlassCard>
               ))}
@@ -751,19 +760,19 @@ export default function Index() {
         </section>
 
         {/* ── FINAL CTA ── */}
-        <section className="px-6 md:px-12 lg:px-16 py-20">
+        <section className="px-6 py-6 lg:py-12">
           <div className="mx-auto max-w-3xl">
-            <GlassCard className="p-10 md:p-16 text-center overflow-hidden relative" glow>
+            <GlassCard className="relative overflow-hidden p-6 text-center" glow>
               <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_0%,rgba(201,122,99,0.15),transparent)]" />
               <div className="relative">
-                <Crown size={40} className="mx-auto mb-5 text-cosmic-gold " />
+                <Crown size={40} className="mx-auto mb-6 text-cosmic-gold " />
                 <h2 className="font-orbitron text-2xl md:text-4xl font-bold text-cosmic-text">Ready to build your legacy?</h2>
                 <p className="mt-4 max-w-md mx-auto text-base text-muted-foreground">
                   Join free. Contribute across content, games, and community. Earn permanent reputation.
                   No ads. No data sold. Just your legacy.
                 </p>
                 <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
-                  <GlassButton variant="gradient" onClick={goJoin} className="px-10 py-3.5 text-base font-semibold">
+                  <GlassButton variant="gradient" onClick={goJoin} className="h-11 px-6 text-base font-semibold">
                     <Crown size={16} /> Enter the Kingdom — Free <ArrowRight size={16} />
                   </GlassButton>
                 </div>
@@ -774,13 +783,13 @@ export default function Index() {
         </section>
 
         {/* ── FAQ ── */}
-        <section id="faq" className="px-6 md:px-12 lg:px-16 py-20">
+        <section id="faq" className="px-6 py-6 lg:py-12">
           <div className="mx-auto max-w-3xl">
-            <div className="mb-10 text-center">
+            <div className="mb-8 text-center">
               <SectionLabel>FAQ</SectionLabel>
               <h2 className="font-orbitron text-3xl md:text-4xl font-bold text-cosmic-text">Common questions</h2>
             </div>
-            <GlassCard className="p-6 md:p-8" glow>
+            <GlassCard className="p-6" glow>
               {faqItems.map((item) => (
                 <FaqItem key={item.q} q={item.q} a={item.a} />
               ))}
@@ -791,9 +800,9 @@ export default function Index() {
       </main>
 
       {/* ── FOOTER ── */}
-      <footer className="relative border-t border-border/8 px-4 py-12">
-        <div className="mx-auto max-w-7xl">
-          <div className="grid gap-8 md:grid-cols-[2fr_1fr_1fr_1fr]">
+      <footer className="relative w-full border-t border-border py-6 safe-area-pb">
+        <div className="mx-auto w-full max-w-[1200px] px-6">
+          <div className="grid gap-6 md:grid-cols-[2fr_1fr_1fr_1fr]">
             <div>
               <div className="flex items-center gap-2 mb-3">
                 <Crown size={18} className="text-cosmic-gold" />
@@ -821,7 +830,7 @@ export default function Index() {
               ))}
             </div>
           </div>
-          <div className="mt-10 flex flex-col gap-2 border-t border-border/8 pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-6 flex flex-col gap-2 border-t border-border/8 pt-6 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-[11px] font-sans tabular-nums   text-cosmic-text/22">© {year} House of Ravana. Legacy over vanity.</p>
             <div className="flex gap-4">
               {["Privacy", "Terms", "Cookies"].map((l) => (
@@ -833,7 +842,7 @@ export default function Index() {
                     else if (l === "Terms") window.location.href = "/terms";
                     else window.location.href = "/privacy-policy";
                   }}
-                  className="text-[11px] font-sans tabular-nums   text-cosmic-text/22 hover:text-cosmic-gold transition-colors"
+                  className="inline-flex min-h-11 items-center text-[11px] font-sans tabular-nums   text-cosmic-text/22 hover:text-cosmic-gold transition-colors duration-150"
                 >
                   {l}
                 </button>

@@ -67,7 +67,7 @@ function TabButton({ active, onClick, children }: { active: boolean; onClick: ()
       aria-pressed={active}
       onClick={onClick}
       className={`
-        px-3 sm:px-5 py-2.5 font-sans tabular-nums text-sm transition-colors duration-300 shrink-0
+        flex h-11 items-center px-4 sm:px-6 font-sans tabular-nums text-sm transition-colors duration-150 shrink-0
         ${active 
           ? 'bg-cosmic-terracotta/30 text-cosmic-gold border-b-2 border-cosmic-gold'
           : 'text-muted-foreground hover:text-cosmic-text/70 border-b-2 border-transparent'
@@ -81,7 +81,7 @@ function TabButton({ active, onClick, children }: { active: boolean; onClick: ()
 
 function BenefitCard({ icon: Icon, head, body }: { icon: LucideIcon; head: string; body: string }) {
   return (
-    <div className="mb-5">
+    <div className="mb-6">
       <div className="flex items-center gap-2 mb-2">
         <Icon size={16} className="text-muted-foreground" aria-hidden="true" />
         <p className="font-orbitron text-sm font-semibold text-cosmic-text">{head}</p>
@@ -323,67 +323,60 @@ export default function Login() {
       <FloatingOrbs />
 
       {/* Header */}
-      <header className="relative z-20 mx-3 sm:mx-4 lg:mx-6 mt-3 sm:mt-4">
-        <GlassCard className="px-3 sm:px-5 py-2">
-          <div className="flex items-center justify-between flex-wrap gap-2 sm:gap-4">
-            <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
-              <div className="w-8 sm:w-10 h-8 sm:h-10 rounded-full bg-cosmic-terracotta flex items-center justify-center shrink-0">
-                <Sparkles size={14} className="sm:hidden text-cosmic-space" aria-hidden="true" />
-                <Sparkles size={18} className="hidden sm:block text-cosmic-space" aria-hidden="true" />
-              </div>
-              <div className="min-w-0">
-                <span className="font-orbitron font-bold text-sm sm:text-xl gradient-text truncate block">
-                  HOUSE OF RAVANA
-                </span>
-                <p className="text-xs text-muted-foreground font-sans tabular-nums truncate">Social · Community · Privacy · Est. 2024</p>
-              </div>
+      <header className="relative z-20 h-16 w-full border-b border-border">
+        <div className="mx-auto flex h-full w-full max-w-[1200px] items-center justify-between gap-4 px-6">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-full bg-cosmic-terracotta flex items-center justify-center shrink-0">
+              <Sparkles size={18} className="text-cosmic-space" aria-hidden="true" />
             </div>
-            <div className="hidden sm:flex items-center gap-2 shrink-0">
-              <span className="font-sans tabular-nums text-xs text-muted-foreground">{today}</span>
+            <div className="min-w-0">
+              <span className="font-orbitron font-bold text-sm sm:text-xl gradient-text truncate block">
+                HOUSE OF RAVANA
+              </span>
+              <p className="text-xs text-muted-foreground font-sans tabular-nums truncate">Social · Community · Privacy · Est. 2024</p>
             </div>
           </div>
-        </GlassCard>
+          <span className="hidden sm:inline font-sans tabular-nums text-xs text-muted-foreground shrink-0">{today}</span>
+        </div>
       </header>
 
       {/* Main Content */}
-      <div className="relative z-10 max-w-6xl mx-auto px-6 md:px-12 lg:px-16 py-4 sm:py-6 lg:py-10 flex-1">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6">
+      <div className="relative z-10 w-full max-w-[1200px] mx-auto px-6 py-6 lg:py-12 flex-1">
+        <div className="grid grid-cols-1 items-stretch gap-6 min-[900px]:grid-cols-12">
 
           {/* LEFT COLUMN - Benefits (desktop only) */}
-          <aside className="hidden lg:block lg:col-span-5">
-            <div className="sticky top-24">
-              <GlassCard className="p-5">
-                <h2 className="font-orbitron text-base font-bold text-cosmic-text mb-4">
-                  Subscriber benefits
-                </h2>
-                
-                {BENEFITS.map((benefit) => (
-                  <BenefitCard key={benefit.head} {...benefit} />
-                ))}
-                
-                {/* Cassie Widget */}
-                <div className="mt-4 p-3 rounded-xl glass-morphism border border-border">
-                  <div className="flex items-center gap-2 mb-2">
-                    <div className="w-8 h-8 rounded-full bg-cosmic-terracotta/30 flex items-center justify-center">
-                      <Sparkles size={14} className="text-cosmic-gold" aria-hidden="true" />
-                    </div>
-                    <p className="font-orbitron text-sm font-semibold text-cosmic-text">Cassie</p>
-                    <span className="ml-auto w-2 h-2 rounded-full bg-cosmic-gold" aria-hidden="true" />
+          <aside className="order-2 min-[900px]:order-1 min-[900px]:col-span-5">
+            <GlassCard className="flex h-full flex-col p-6">
+              <h2 className="font-orbitron text-lg font-bold text-cosmic-text mb-4">
+                Subscriber benefits
+              </h2>
+
+              {BENEFITS.map((benefit) => (
+                <BenefitCard key={benefit.head} {...benefit} />
+              ))}
+
+              {/* Cassie Widget */}
+              <div className="mt-auto p-6 rounded-lg glass-morphism border border-border">
+                <div className="flex items-center gap-2 mb-2">
+                  <div className="w-8 h-8 rounded-full bg-cosmic-terracotta/30 flex items-center justify-center">
+                    <Sparkles size={14} className="text-cosmic-gold" aria-hidden="true" />
                   </div>
-                  <p className="text-muted-foreground text-sm leading-relaxed">
-                    "Your AI companion is on duty — available from your dashboard at all times."
-                  </p>
+                  <p className="font-orbitron text-sm font-semibold text-cosmic-text">Cassie</p>
+                  <span className="ml-auto w-2 h-2 rounded-full bg-cosmic-gold" aria-hidden="true" />
                 </div>
-              </GlassCard>
-            </div>
+                <p className="text-muted-foreground text-sm leading-relaxed">
+                  "Your AI companion is on duty — available from your dashboard at all times."
+                </p>
+              </div>
+            </GlassCard>
           </aside>
 
           {/* RIGHT COLUMN - Auth Form */}
-          <main className="lg:col-span-7">
-            <GlassCard className="p-4 sm:p-5 md:p-6 relative overflow-hidden" glow>
-              <div className="relative z-10">
+          <main className="order-1 min-w-0 min-[900px]:order-2 min-[900px]:col-span-7">
+            <GlassCard className="relative flex h-full flex-col overflow-hidden p-6" glow>
+              <div className="relative z-10 flex flex-1 flex-col">
                 {/* Tab Navigation */}
-                <div className="flex justify-start sm:justify-center border-b border-border mb-5 overflow-x-auto -mx-1 px-1 no-scrollbar">
+                <div className="flex justify-start sm:justify-center border-b border-border mb-4 overflow-x-auto -mx-1 px-1 no-scrollbar">
                   <div className="flex shrink-0">
                     <TabButton active={mode === "login"} onClick={() => switchMode("login")}>Sign In</TabButton>
                     <TabButton active={mode === "signup"} onClick={() => switchMode("signup")}>New Subscriber</TabButton>
@@ -391,13 +384,13 @@ export default function Login() {
                   </div>
                 </div>
 
-                <div className="text-center mb-4 sm:mb-5">
+                <div className="text-center mb-4">
                   <h1 className="font-orbitron text-xl sm:text-2xl md:text-3xl font-bold gradient-text px-2">
                     {mode === "login" && "Welcome Back, Reader"}
                     {mode === "signup" && "Begin Your Subscription"}
                     {mode === "forgot" && "Recover Your Credentials"}
                   </h1>
-                  <p className="text-muted-foreground text-sm italic mt-1.5 sm:mt-2 px-2">
+                  <p className="text-muted-foreground text-sm italic mt-2 px-2">
                     {mode === "login" && "Enter your credentials to access the full edition."}
                     {mode === "signup" && "Register to receive your personal edition of The HOUSE OF RAVANA."}
                     {mode === "forgot" && "Provide your address and we shall dispatch a recovery notice."}
@@ -405,21 +398,21 @@ export default function Login() {
                 </div>
 
                 {error && (
-                  <div className="mb-4 sm:mb-6 p-3 rounded-xl bg-cosmic-terracotta/20 border border-cosmic-terracotta/40 text-cosmic-terracotta text-sm flex items-start gap-2">
-                    <AlertTriangle size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
+                  <div className="mb-4 p-3 rounded-lg bg-cosmic-terracotta/20 border border-cosmic-terracotta/40 text-cosmic-terracotta text-sm flex items-start gap-2">
+                    <AlertTriangle size={16} className="shrink-0 mt-1" aria-hidden="true" />
                     <span>{error}</span>
                   </div>
                 )}
 
                 {success && (
-                  <div className="mb-4 sm:mb-6 p-3 rounded-xl bg-cosmic-gold/20 border border-border text-cosmic-gold text-sm flex items-start gap-2">
-                    <CheckCircle2 size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
+                  <div className="mb-4 p-3 rounded-lg bg-cosmic-gold/20 border border-border text-cosmic-gold text-sm flex items-start gap-2">
+                    <CheckCircle2 size={16} className="shrink-0 mt-1" aria-hidden="true" />
                     <span>{success}</span>
                   </div>
                 )}
 
                 {linkExpired && (
-                  <div className="mb-4 sm:mb-6 p-4 sm:p-5 rounded-xl bg-cosmic-terracotta/10 border border-cosmic-terracotta/20 text-center">
+                  <div className="mb-4 p-6 rounded-lg bg-cosmic-terracotta/10 border border-cosmic-terracotta/20 text-center">
                     <div className="w-10 sm:w-12 h-10 sm:h-12 rounded-full bg-cosmic-terracotta/20 flex items-center justify-center mx-auto mb-3">
                       <Shield size={18} className="text-cosmic-terracotta" aria-hidden="true" />
                     </div>
@@ -432,7 +425,7 @@ export default function Login() {
                         type="button"
                         onClick={handleRequestNewLink}
                         disabled={busy || resendCooldown > 0}
-                        className="w-full px-4 py-2.5 rounded-xl border border-border bg-card hover:bg-card hover:border-border transition-colors duration-300 disabled:opacity-50 text-sm font-medium text-cosmic-text/80"
+                        className="flex h-11 w-full items-center justify-center rounded-lg border border-border bg-card hover:bg-card hover:border-border transition-colors duration-150 disabled:opacity-50 text-sm font-medium text-cosmic-text/80"
                       >
                         {resendCooldown > 0
                           ? `Resend in ${resendCooldown}s`
@@ -443,7 +436,7 @@ export default function Login() {
                       <button
                         type="button"
                         onClick={() => switchMode("login")}
-                        className="w-full px-4 py-2.5 rounded-xl text-sm font-sans tabular-nums text-muted-foreground hover:text-cosmic-gold transition-colors"
+                        className="flex h-11 w-full items-center justify-center rounded-lg text-sm font-sans tabular-nums text-muted-foreground hover:text-cosmic-gold transition-colors"
                       >
                         ← Back to Login
                       </button>
@@ -452,7 +445,7 @@ export default function Login() {
                 )}
 
                 {confirmationEmail && !error && !linkExpired && (
-                  <div className="mb-4 sm:mb-6 p-4 sm:p-5 rounded-xl bg-cosmic-gold/10 border border-border text-center">
+                  <div className="mb-4 p-6 rounded-lg bg-cosmic-gold/10 border border-border text-center">
                     <div className="w-10 sm:w-12 h-10 sm:h-12 rounded-full bg-cosmic-gold/20 flex items-center justify-center mx-auto mb-3">
                       <Mail size={18} className="text-cosmic-gold" />
                     </div>
@@ -468,7 +461,7 @@ export default function Login() {
                         type="button"
                         onClick={handleResend}
                         disabled={busy || resendCooldown > 0}
-                        className="w-full px-4 py-2.5 rounded-xl border border-border bg-card hover:bg-card hover:border-border transition-colors duration-300 disabled:opacity-50 text-sm font-medium text-cosmic-text/80"
+                        className="flex h-11 w-full items-center justify-center rounded-lg border border-border bg-card hover:bg-card hover:border-border transition-colors duration-150 disabled:opacity-50 text-sm font-medium text-cosmic-text/80"
                       >
                         {resendCooldown > 0
                           ? `Resend in ${resendCooldown}s`
@@ -479,7 +472,7 @@ export default function Login() {
                       <button
                         type="button"
                         onClick={() => switchMode("login")}
-                        className="w-full px-4 py-2.5 rounded-xl text-sm font-sans tabular-nums text-muted-foreground hover:text-cosmic-gold transition-colors"
+                        className="flex h-11 w-full items-center justify-center rounded-lg text-sm font-sans tabular-nums text-muted-foreground hover:text-cosmic-gold transition-colors"
                       >
                         ← Back to Login
                       </button>
@@ -487,7 +480,7 @@ export default function Login() {
                   </div>
                 )}
 
-                <form onSubmit={handle} className="space-y-4 sm:space-y-5">
+                <form onSubmit={handle} className="space-y-4">
                   {mode === "signup" && (
                     <div>
                       <label htmlFor="signup-username" className="block font-sans tabular-nums text-sm font-medium text-cosmic-gold mb-2">
@@ -500,7 +493,7 @@ export default function Login() {
                           type="text"
                           value={username}
                           onChange={handleUsernameChange}
-                          className={`w-full pl-10 pr-4 py-3 rounded-xl glass-input ${usernameError ? 'border-cosmic-terracotta/50' : ''}`}
+                          className={`w-full pl-12 pr-4 rounded-lg glass-input auth-control ${usernameError ? 'border-cosmic-terracotta/50' : ''}`}
                           placeholder="your_pen_name"
                           required
                           minLength={3}
@@ -530,7 +523,7 @@ export default function Login() {
                         autoComplete="email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        className="w-full pl-10 pr-4 py-3 rounded-xl glass-input"
+                        className="w-full pl-12 pr-4 rounded-lg glass-input auth-control"
                         placeholder="reader@example.com"
                         required
                       />
@@ -550,7 +543,7 @@ export default function Login() {
                           autoComplete={mode === "signup" ? "new-password" : "current-password"}
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
-                          className="w-full pl-10 pr-12 py-3 rounded-xl glass-input"
+                          className="w-full pl-12 pr-12 rounded-lg glass-input auth-control"
                           placeholder="••••••••"
                           required
                           minLength={8}
@@ -559,7 +552,7 @@ export default function Login() {
                           type="button"
                           onClick={() => setShowPw(!showPw)}
                           aria-label={showPw ? "Hide password" : "Show password"}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-muted-foreground hover:text-cosmic-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 rounded-md transition-colors"
+                          className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 hover:text-cosmic-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                         >
                           {showPw ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
                         </button>
@@ -572,7 +565,7 @@ export default function Login() {
                       type="button"
                       onClick={handleGoogle}
                       disabled={busy}
-                      className="flex items-center justify-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-2.5 rounded-xl border border-border bg-card hover:bg-card hover:border-border transition-colors duration-300 disabled:opacity-50 min-h-[44px]"
+                      className="flex h-11 items-center justify-center gap-2 rounded-lg border border-border bg-card px-3 hover:bg-card hover:border-border transition-colors duration-150 disabled:opacity-50"
                     >
                       <svg viewBox="0 0 24 24" className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" aria-hidden="true">
                         <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4" />
@@ -586,7 +579,7 @@ export default function Login() {
                       type="button"
                       onClick={handleApple}
                       disabled={busy}
-                      className="flex items-center justify-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-2.5 rounded-xl border border-border bg-card hover:bg-card hover:border-border transition-colors duration-300 disabled:opacity-50 min-h-[44px]"
+                      className="flex h-11 items-center justify-center gap-2 rounded-lg border border-border bg-card px-3 hover:bg-card hover:border-border transition-colors duration-150 disabled:opacity-50"
                     >
                       <svg viewBox="0 0 24 24" className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" fill="currentColor" aria-hidden="true">
                         <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/>
@@ -595,7 +588,7 @@ export default function Login() {
                     </button>
                   </div>
 
-                  <div className="relative my-4 sm:my-5">
+                  <div className="relative my-4">
                     <div className="absolute inset-0 flex items-center">
                       <div className="w-full border-t border-border" />
                     </div>
@@ -608,7 +601,7 @@ export default function Login() {
                     type="submit" 
                     variant="gradient" 
                     disabled={busy}
-                    className="w-full min-h-[48px]"
+                    className="h-11 w-full"
                   >
                     {busy ? (
                       <div className="flex items-center justify-center gap-2">
@@ -626,11 +619,11 @@ export default function Login() {
                   </GlassButton>
                 </form>
 
-                <div className="mt-5 sm:mt-6 text-center">
+                <div className="mt-6 text-center">
                   {mode !== "forgot" && (
                     <button 
                       onClick={() => switchMode("forgot")}
- className="text-muted-foreground hover:text-cosmic-gold text-sm font-sans tabular-nums transition-colors duration-300 "
+ className="inline-flex min-h-11 items-center text-muted-foreground hover:text-cosmic-gold text-sm font-sans tabular-nums transition-colors duration-150"
                     >
                       Lost your credentials?
                     </button>
@@ -638,7 +631,7 @@ export default function Login() {
                   {mode === "forgot" && (
                     <button 
                       onClick={() => switchMode("login")}
- className="text-muted-foreground hover:text-cosmic-gold text-sm font-sans tabular-nums transition-colors duration-300 flex items-center gap-1 mx-auto"
+ className="inline-flex min-h-11 items-center gap-1 mx-auto text-muted-foreground hover:text-cosmic-gold text-sm font-sans tabular-nums transition-colors duration-150"
                     >
                       ← Return to sign in
                     </button>
@@ -650,9 +643,9 @@ export default function Login() {
         </div>
       </div>
 
-      {/* Glass Footer */}
-      <footer className="relative z-10 border-t border-border py-3 sm:py-4 mt-4 sm:mt-6 safe-area-pb">
-        <div className="w-full max-w-6xl mx-auto px-6 md:px-12 lg:px-16 flex flex-col sm:flex-row flex-wrap justify-between items-center gap-2 sm:gap-3">
+      {/* Footer */}
+      <footer className="relative z-10 w-full border-t border-border py-4 safe-area-pb">
+        <div className="mx-auto flex w-full max-w-[1200px] flex-col px-6 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
           <div className="flex flex-wrap justify-center gap-2 sm:gap-4">
             {FOOT_LINKS.map(({ label, href }) => (
               <a
@@ -664,7 +657,7 @@ export default function Login() {
               </a>
             ))}
           </div>
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="flex items-center gap-2 sm:gap-2">
             <span className="text-xs text-muted-foreground" aria-hidden="true">·</span>
             <span className="text-xs text-muted-foreground whitespace-nowrap">
               Made in India

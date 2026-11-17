@@ -174,7 +174,7 @@
   body {
     background-color: hsl(var(--background));
     color: hsl(var(--foreground));
-    line-height: 1.55;
+    line-height: 1.5;
     min-height: 100dvh;
     overflow-x: hidden;
     width: 100%;
@@ -254,6 +254,16 @@
 }
 
 @layer utilities {
+  /* One heading rhythm across the four target pages. */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    line-height: 1.2 !important;
+  }
+
   /* Kept as a class for compatibility; it is now solid ink, not a gradient. */
   .gradient-text {
     color: hsl(var(--foreground));

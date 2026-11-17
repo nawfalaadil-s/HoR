@@ -1,4 +1,4 @@
-import { useState, useCallback, useDeferredValue, useEffect } from "react";
+import { useState, useCallback, useDeferredValue, useEffect, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -47,6 +47,14 @@ function useCountUp(target: number) {
   return val || target;
 }
 
+function AdminState({ children, tone = "muted" }: { children: ReactNode; tone?: "muted" | "error" }) {
+  return (
+    <div className={`p-6 text-center text-sm ${tone === "error" ? "text-cosmic-terracotta" : "text-muted-foreground"}`}>
+      {children}
+    </div>
+  );
+}
+
 const adminMedia = {
   command:
     "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1500&q=85",
@@ -71,7 +79,7 @@ function MiniBarChart({ data, tone = "gold" }: { data: number[]; tone?: "gold" |
     <div className="flex h-28 items-end gap-2">
       {data.length === 0 ? (
         <div className="flex-1 rounded-full bg-card flex items-center justify-center">
-          <span className="text-[11px] font-sans tabular-nums text-muted-foreground ">No Data</span>
+          <AdminState>No Data</AdminState>
         </div>
       ) : data.map((value, index) => (
         <div key={`${value}-${index}`} className="flex-1 rounded-full bg-card overflow-hidden">
@@ -87,8 +95,8 @@ function MiniBarChart({ data, tone = "gold" }: { data: number[]; tone?: "gold" |
 
 function RingMetric({ value, label, icon: Icon }: { value: number; label: string; icon: any }) {
   return (
-    <div className="rounded-2xl border border-border bg-card p-4">
-      <div className="flex items-center gap-3">
+    <div className="rounded-2xl border border-border bg-card p-6">
+      <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center">
         <div
           className="h-16 w-16 rounded-full grid place-items-center"
           style={{
@@ -310,13 +318,13 @@ const createPage = usePagination();
         <button
           onClick={onPrev}
           disabled={page === 0}
-          className="px-3 py-1 text-[11px] font-sans tabular-nums rounded border border-border text-muted-foreground hover:text-cosmic-gold disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+          className="inline-flex h-11 items-center justify-center rounded-lg border border-border px-4 text-[11px] font-sans tabular-nums text-muted-foreground transition-colors duration-150 hover:text-cosmic-gold disabled:cursor-not-allowed disabled:opacity-30"
         >
           ← Prev
         </button>
         <button
           onClick={onNext}
-          className="px-3 py-1 text-[11px] font-sans tabular-nums rounded border border-border text-muted-foreground hover:text-cosmic-gold transition-colors"
+          className="inline-flex h-11 items-center justify-center rounded-lg border border-border px-4 text-[11px] font-sans tabular-nums text-muted-foreground transition-colors duration-150 hover:text-cosmic-gold"
         >
           Next →
         </button>
@@ -326,38 +334,41 @@ const createPage = usePagination();
 
   return (
     <MotionWrapper>
-      <div className="min-h-screen cosmic-bg overflow-hidden">
+      <div className="flex min-h-screen flex-col overflow-x-hidden cosmic-bg">
         <BackgroundStars />
         <FloatingOrbs />
 
-        <div className="relative z-10 max-w-7xl mx-auto px-6 py-8">
-          <GlassCard className="p-0 overflow-hidden mb-6 luxury-hover" cinematic glow>
+        <header className="relative z-20 h-16 w-full border-b border-border">
+          <div className="mx-auto flex h-full w-full max-w-[1200px] items-center justify-between gap-4 px-6">
+            <div className="inline-flex min-w-0 items-center gap-2 rounded-full border border-border bg-card px-3 py-2 text-[11px] font-sans tabular-nums text-cosmic-gold">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-300" />
+              <span className="truncate">Real-time Executive Command</span>
+            </div>
+            <div className="flex shrink-0 items-center gap-3">
+              <Link to="/home" className="hidden h-11 items-center text-xs font-sans tabular-nums text-muted-foreground transition-colors duration-150 hover:text-cosmic-gold sm:inline-flex">
+                ← Back to App
+              </Link>
+              <span className="hidden font-sans tabular-nums text-xs text-muted-foreground tracking-wide sm:inline">{today}</span>
+              <button
+                onClick={handleUserRefresh}
+                className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-card transition-colors duration-150 hover:border-line-strong"
+                aria-label="Refresh"
+              >
+                <RefreshCw size={15} className="mx-auto text-cosmic-gold" />
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <main className="relative z-10 w-full flex-1">
+          <div className="mx-auto w-full max-w-[1200px] px-6 py-6 lg:py-12">
+          <GlassCard className="mb-6 overflow-hidden p-0" cinematic glow>
             <div className="relative min-h-[300px] sm:min-h-[360px] lg:min-h-[390px]">
               <img src={adminMedia.command} alt="Technology command center hardware" className="absolute inset-0 h-full w-full object-cover hdr-enhanced" />
               <div className="absolute inset-0 bg-cosmic-space/60" />
               <div className="absolute inset-0 bg-cosmic-space/60" />
-              <div className="relative p-6 lg:p-9 min-h-[300px] sm:min-h-[360px] lg:min-h-[390px] flex flex-col justify-between gap-8">
-                <div className="flex items-center justify-between gap-4 flex-wrap">
-                  <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card  px-3 py-1.5 text-[11px] font-sans tabular-nums   text-cosmic-gold">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-300 " />
-                    Real-time Executive Command
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <Link to="/home" className="text-xs font-sans tabular-nums text-muted-foreground hover:text-cosmic-gold transition-colors mr-2">
-                      ← Back to App
-                    </Link>
-                    <span className="font-sans tabular-nums text-xs text-muted-foreground tracking-wide">{today}</span>
-                    <button
-                      onClick={handleUserRefresh}
-                      className="h-10 w-10 rounded-full border border-border bg-card  hover:border-border/45 transition-all"
-                      aria-label="Refresh"
-                    >
-                      <RefreshCw size={15} className="mx-auto text-cosmic-gold" />
-                    </button>
-                  </div>
-                </div>
-
-                <div className="grid lg:grid-cols-[1fr_360px] gap-6 items-end">
+              <div className="relative flex min-h-[300px] flex-col justify-end gap-6 p-6 sm:min-h-[360px] lg:min-h-[390px]">
+                <div className="grid items-end gap-6 lg:grid-cols-[1fr_360px]">
                   <div>
                     <div className="flex items-center gap-3 mb-4">
                       <Sparkles className="text-cosmic-gold " size={22} />
@@ -373,7 +384,7 @@ const createPage = usePagination();
                     </p>
                   </div>
 
-                  <div className="rounded-2xl border border-border bg-card  p-5">
+                  <div className="rounded-2xl border border-border bg-card p-6">
                     <div className="flex items-center justify-between">
                       <div>
                         <p className="font-sans tabular-nums text-[11px]   text-muted-foreground">Live Signals</p>
@@ -399,7 +410,7 @@ const createPage = usePagination();
               { label: "Unread Notifs", val: liveNotifications, icon: ScrollText, delta: "Live" },
               { label: "Pending Reports", val: liveReports, icon: AlertTriangle, delta: liveReports > 0 ? "Review" : "Clear" },
             ].map(({ label, val, icon: Icon, delta }) => (
-              <GlassCard key={label} className="p-5 group luxury-hover" glow>
+              <GlassCard key={label} className="p-6 group luxury-hover" glow>
                 <div className="flex items-start justify-between gap-3">
                   <Icon size={22} className="text-cosmic-gold opacity-80  transition-transform" />
                   <span className="rounded-full border border-border bg-cosmic-gold/10 px-2 py-1 text-[11px] font-sans tabular-nums text-cosmic-gold">
@@ -417,15 +428,15 @@ const createPage = usePagination();
           </div>
 
           <div className="grid xl:grid-cols-[1.2fr_0.8fr] gap-6 mb-8">
-            <GlassCard className="p-5 sm:p-6" glow>
-              <div className="flex items-center justify-between mb-5">
+            <GlassCard className="p-6" glow>
+              <div className="flex items-center justify-between mb-6">
                 <div>
                   <p className="font-sans tabular-nums text-[11px]   text-cosmic-gold">Growth Intelligence</p>
                   <h2 className="font-orbitron text-xl text-cosmic-text mt-1">User growth, activity, engagement</h2>
                 </div>
                 <BarChart3 className="text-cosmic-gold" />
               </div>
-              <div className="grid md:grid-cols-3 gap-5">
+              <div className="grid gap-6 md:grid-cols-3">
                 <div>
  <p className="mb-3 text-xs font-sans tabular-nums text-muted-foreground">User Growth</p>
                   <MiniBarChart data={growthSeries} />
@@ -441,8 +452,8 @@ const createPage = usePagination();
               </div>
             </GlassCard>
 
-            <GlassCard className="p-5 sm:p-6" glow>
-              <div className="flex items-center justify-between mb-5">
+            <GlassCard className="p-6" glow>
+              <div className="flex items-center justify-between mb-6">
                 <div>
                   <p className="font-sans tabular-nums text-[11px]   text-cosmic-gold">Platform Posture</p>
                   <h2 className="font-orbitron text-xl text-cosmic-text mt-1">Security and trust pulse</h2>
@@ -463,7 +474,7 @@ const createPage = usePagination();
                 <img src={adminMedia.community} alt="Professional community collaboration" className="h-full w-full object-cover hdr-enhanced" />
                 <div className="absolute inset-0 bg-cosmic-space/60" />
               </div>
-              <div className="p-5">
+              <div className="p-6">
                 <p className="font-sans tabular-nums text-[11px]   text-cosmic-gold">Community Management</p>
                 <p className="mt-2 text-sm text-cosmic-text/65">Segment power users, identify rising creators, and keep conversations warm without losing professional trust.</p>
               </div>
@@ -474,13 +485,13 @@ const createPage = usePagination();
                 <img src={adminMedia.security} alt="Secure data center infrastructure" className="h-full w-full object-cover hdr-enhanced" />
                 <div className="absolute inset-0 bg-cosmic-space/60" />
               </div>
-              <div className="p-5">
+              <div className="p-6">
                 <p className="font-sans tabular-nums text-[11px]   text-cosmic-gold">Security Monitoring</p>
                 <p className="mt-2 text-sm text-cosmic-text/65">Audit identity risk, moderation pressure, and suspicious spikes with accountable logs below.</p>
               </div>
             </GlassCard>
 
-            <GlassCard className="p-5" glow>
+            <GlassCard className="p-6" glow>
               <div className="flex items-center gap-3 mb-4">
                 <div className="h-11 w-11 rounded-2xl border border-border bg-cosmic-gold/10 flex items-center justify-center">
                   <Bot size={20} className="text-cosmic-gold" />
@@ -498,7 +509,7 @@ const createPage = usePagination();
                   { icon: Eye, text: "Monitor notification volume for engagement fatigue." },
                 ].map(({ icon: Icon, text }) => (
                   <div key={text} className="flex gap-3 rounded-xl border border-border bg-card p-3">
-                    <Icon size={15} className="mt-0.5 text-cosmic-gold shrink-0" />
+                    <Icon size={15} className="mt-1 text-cosmic-gold shrink-0" />
                     <p className="text-xs leading-relaxed text-cosmic-text/65">{text}</p>
                   </div>
                 ))}
@@ -531,7 +542,7 @@ const createPage = usePagination();
                 <button
                   key={t}
                   onClick={() => handleTabChange(t)}
- className={`px-4 py-2 text-xs font-sans tabular-nums transition-all rounded-t-lg
+ className={`flex h-11 items-center px-4 text-xs font-sans tabular-nums transition-colors duration-150 rounded-t-lg
                     ${tab === t 
                       ? 'bg-cosmic-gold/10 text-cosmic-gold border-b-2 border-border'
                       : 'text-muted-foreground hover:text-cosmic-text/70'
@@ -539,7 +550,7 @@ const createPage = usePagination();
                 >
                   {t === "moderation_log" ? "Mod Log" : t}
                   {t === "reports" && (stats?.pendingReports ?? 0) > 0 && (
-                    <span className="ml-2 px-1.5 py-0.5 rounded-full bg-cosmic-terracotta/30 text-cosmic-terracotta text-[11px]">
+                    <span className="ml-2 px-2 py-1 rounded-full bg-cosmic-terracotta/30 text-cosmic-terracotta text-[11px]">
                       {stats!.pendingReports}
                     </span>
                   )}
@@ -551,7 +562,7 @@ const createPage = usePagination();
                     value={searchInput}
                     onChange={e => { setSearch(e.target.value); userPage.reset(); resetTimer(); }}
                     placeholder="Search correspondents..."
-                    className="px-3 py-1.5 rounded-lg bg-card border border-border text-cosmic-text text-sm focus:outline-none focus:border-border transition-colors w-48"
+                    className="h-11 w-48 rounded-lg border border-border bg-card px-3 text-sm text-cosmic-text transition-colors duration-150 focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/30"
                   />
                 </div>
               )}
@@ -561,7 +572,7 @@ const createPage = usePagination();
                     <button
                       key={s}
                       onClick={() => { setReportFilter(s); resetTimer(); }}
- className={`px-3 py-1 text-xs font-sans tabular-nums rounded transition-all
+ className={`inline-flex h-11 items-center justify-center rounded-lg px-3 text-xs font-sans tabular-nums transition-colors duration-150
                         ${reportFilter === s 
                           ? 'bg-cosmic-gold/20 text-cosmic-gold' 
                           : 'text-muted-foreground hover:text-muted-foreground'
@@ -579,17 +590,17 @@ const createPage = usePagination();
           {tab === "correspondents" && (
             <div className="cosmic-card p-0">
               {usersLoading ? (
-                <div className="py-8 text-center text-muted-foreground">Loading correspondents...</div>
+                <AdminState>Loading correspondents...</AdminState>
               ) : usersError ? (
-                <div className="py-8 text-center text-cosmic-terracotta">Failed to load correspondents.</div>
+                <AdminState tone="error">Failed to load correspondents.</AdminState>
               ) : users?.length === 0 ? (
-                <div className="py-8 text-center text-muted-foreground">No correspondents found.</div>
+                <AdminState>No correspondents found.</AdminState>
               ) : (
                 <>
                   {/* Mobile card view */}
                   <div className="divide-y divide-cosmic-gold/10 md:hidden">
                     {users?.map((u) => (
-                      <div key={u.user_id} className="p-4 space-y-3">
+                      <div key={u.user_id} className="p-6 space-y-3">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-3">
                             <div className="w-10 h-10 rounded-full overflow-hidden border border-border bg-cosmic-terracotta/20 flex items-center justify-center shrink-0">
@@ -635,7 +646,7 @@ const createPage = usePagination();
                             u.user_id !== user?.id ? (
                               <button
                                 onClick={() => setConfirmAction({ type: 'ban', targetId: u.user_id, targetName: u.username })}
-                                className="text-sm px-4 py-2 rounded-lg border border-cosmic-terracotta/50 text-cosmic-terracotta hover:bg-cosmic-terracotta/10 transition-all min-h-[44px] flex items-center justify-center"
+                                className="inline-flex h-11 items-center justify-center rounded-lg border border-cosmic-terracotta/50 px-4 text-sm text-cosmic-terracotta transition-colors duration-150 hover:bg-cosmic-terracotta/10"
                               >
                                 Ban User
                               </button>
@@ -645,7 +656,7 @@ const createPage = usePagination();
                           ) : (
                             <button
                               onClick={() => unbanUser.mutate(u.user_id)}
-                              className="text-sm px-4 py-2 rounded-lg border border-green-500/50 text-green-500 hover:bg-green-500/10 transition-all min-h-[44px] flex items-center justify-center"
+                              className="inline-flex h-11 items-center justify-center rounded-lg border border-green-500/50 px-4 text-sm text-green-500 transition-colors duration-150 hover:bg-green-500/10"
                             >
                               Unban User
                             </button>
@@ -713,7 +724,7 @@ const createPage = usePagination();
                                 u.user_id !== user?.id ? (
                                   <button
                                     onClick={() => setConfirmAction({ type: 'ban', targetId: u.user_id, targetName: u.username })}
-                                    className="text-xs px-3 py-1 rounded border border-cosmic-terracotta/50 text-cosmic-terracotta hover:bg-cosmic-terracotta/10 transition-all"
+                                    className="inline-flex h-11 items-center justify-center rounded-lg border border-cosmic-terracotta/50 px-3 text-xs text-cosmic-terracotta transition-colors duration-150 hover:bg-cosmic-terracotta/10"
                                   >
                                     Ban
                                   </button>
@@ -723,7 +734,7 @@ const createPage = usePagination();
                               ) : (
                                 <button
                                   onClick={() => unbanUser.mutate(u.user_id)}
-                                  className="text-xs px-3 py-1 rounded border border-green-500/50 text-green-500 hover:bg-green-500/10 transition-all"
+                                  className="inline-flex h-11 items-center justify-center rounded-lg border border-green-500/50 px-3 text-xs text-green-500 transition-colors duration-150 hover:bg-green-500/10"
                                 >
                                   Unban
                                 </button>
@@ -744,17 +755,17 @@ const createPage = usePagination();
           {tab === "dispatches" && (
             <div className="cosmic-card p-0">
               {postsLoading ? (
-                <div className="py-8 text-center text-muted-foreground">Loading creations...</div>
+                <AdminState>Loading creations...</AdminState>
               ) : postsError ? (
-                <div className="py-8 text-center text-cosmic-terracotta">Failed to load creations.</div>
+                <AdminState tone="error">Failed to load creations.</AdminState>
               ) : posts?.length === 0 ? (
-                <div className="py-8 text-center text-muted-foreground">No creations found.</div>
+                <AdminState>No creations found.</AdminState>
               ) : (
                 <>
                   {/* Mobile card view */}
                   <div className="divide-y divide-cosmic-gold/10 md:hidden">
                     {posts?.map((p) => (
-                      <div key={p.id} className="p-4 space-y-3">
+                      <div key={p.id} className="p-6 space-y-3">
                         <div className="flex items-center justify-between">
                           <div>
                             <p className="font-orbitron text-sm text-cosmic-text">@{p.profiles?.username}</p>
@@ -780,7 +791,7 @@ const createPage = usePagination();
                           {!p.is_removed ? (
                             <button
                               onClick={() => setConfirmAction({ type: 'remove', targetId: p.id })}
-                              className="text-sm px-4 py-2 rounded-lg border border-cosmic-terracotta/50 text-cosmic-terracotta hover:bg-cosmic-terracotta/10 transition-all min-h-[44px] flex items-center justify-center"
+                              className="inline-flex h-11 items-center justify-center rounded-lg border border-cosmic-terracotta/50 px-4 text-sm text-cosmic-terracotta transition-colors duration-150 hover:bg-cosmic-terracotta/10"
                             >
                               Remove Creation
                             </button>
@@ -815,7 +826,7 @@ const createPage = usePagination();
                             <td className="py-3 px-4 font-sans tabular-nums text-xs text-muted-foreground whitespace-nowrap">{new Date(p.created_at).toLocaleDateString("en-IN")}</td>
                             <td className="py-3 px-4 whitespace-nowrap">
                               {!p.is_removed ? (
-                                <button onClick={() => setConfirmAction({ type: 'remove', targetId: p.id })} className="text-xs px-3 py-1 rounded border border-cosmic-terracotta/50 text-cosmic-terracotta hover:bg-cosmic-terracotta/10 transition-all">Remove</button>
+                                <button onClick={() => setConfirmAction({ type: 'remove', targetId: p.id })} className="inline-flex h-11 items-center justify-center rounded-lg border border-cosmic-terracotta/50 px-3 text-xs text-cosmic-terracotta transition-colors duration-150 hover:bg-cosmic-terracotta/10">Remove</button>
                               ) : <span className="text-xs text-muted-foreground">Removed</span>}
                             </td>
                           </tr>
@@ -833,19 +844,21 @@ const createPage = usePagination();
           {tab === "reports" && (
             <div className="cosmic-card p-0">
               {!reports?.length ? (
-                <div className="py-16 text-center">
-                  <ShieldCheck size={40} className="text-cosmic-gold mx-auto mb-3 opacity-50" />
-                  <p className="font-orbitron text-lg italic text-muted-foreground">No {reportFilter} reports.</p>
-                </div>
+                <AdminState>
+                  <div className="space-y-3">
+                    <ShieldCheck size={40} className="mx-auto text-cosmic-gold opacity-50" />
+                    <p className="font-orbitron text-lg italic text-muted-foreground">No {reportFilter} reports.</p>
+                  </div>
+                </AdminState>
               ) : (
                 <>
                   {/* Mobile card view */}
                   <div className="divide-y divide-cosmic-gold/10 md:hidden">
                     {reports?.map((r) => (
-                      <div key={r.id} className="p-4 space-y-3">
+                      <div key={r.id} className="p-6 space-y-3">
                         <div className="flex items-center justify-between">
                           <p className="font-sans tabular-nums text-xs text-muted-foreground">@{r.reporter?.username}</p>
-                          <span className={`text-[11px] px-2 py-0.5 rounded border ${REPORT_STATUS_STYLE[r.status]}`}>{r.status}</span>
+                          <span className={`text-[11px] px-2 py-1 rounded border ${REPORT_STATUS_STYLE[r.status]}`}>{r.status}</span>
                         </div>
                         <div className="text-sm text-muted-foreground">
                           {r.reported_post_id && <span>Creation: "{(r.post?.content ?? '').slice(0,60)}…"</span>}
@@ -853,22 +866,22 @@ const createPage = usePagination();
                           {r.reported_comment_id && <span>Comment</span>}
                         </div>
                         <div className="flex flex-wrap gap-1">
-                          <span className="text-[11px] font-sans tabular-nums text-muted-foreground bg-card px-2 py-0.5 rounded">{r.reason.replace(/_/g, " ")}</span>
+                          <span className="text-[11px] font-sans tabular-nums text-muted-foreground bg-card px-2 py-1 rounded">{r.reason.replace(/_/g, " ")}</span>
                           <span className="text-xs text-muted-foreground ml-1">{r.description || <span className="italic opacity-50">None</span>}</span>
                         </div>
                         <div className="flex flex-wrap gap-2 pt-1">
                           {r.status === "pending" && (
                             <>
-                              <button onClick={() => updateReport.mutate({ id: r.id, status: "reviewing" })} className="text-xs px-2 py-1 rounded border border-border text-muted-foreground hover:bg-cosmic-gold/10 transition-all">Review</button>
-                              <button onClick={() => updateReport.mutate({ id: r.id, status: "actioned" })} className="text-xs px-2 py-1 rounded border border-cosmic-terracotta/50 text-cosmic-terracotta hover:bg-cosmic-terracotta/10 transition-all">Action</button>
-                              <button onClick={() => updateReport.mutate({ id: r.id, status: "dismissed" })} className="text-xs px-2 py-1 rounded border border-cosmic-text/20 text-muted-foreground hover:bg-cosmic-gold/10 transition-all">Dismiss</button>
+                              <button onClick={() => updateReport.mutate({ id: r.id, status: "reviewing" })} className="inline-flex h-11 items-center justify-center rounded-lg border border-border px-3 text-xs text-muted-foreground transition-colors duration-150 hover:bg-cosmic-gold/10">Review</button>
+                              <button onClick={() => updateReport.mutate({ id: r.id, status: "actioned" })} className="inline-flex h-11 items-center justify-center rounded-lg border border-cosmic-terracotta/50 px-3 text-xs text-cosmic-terracotta transition-colors duration-150 hover:bg-cosmic-terracotta/10">Action</button>
+                              <button onClick={() => updateReport.mutate({ id: r.id, status: "dismissed" })} className="inline-flex h-11 items-center justify-center rounded-lg border border-cosmic-text/20 px-3 text-xs text-muted-foreground transition-colors duration-150 hover:bg-cosmic-gold/10">Dismiss</button>
                             </>
                           )}
                           {r.reported_user_id && !r.user?.is_banned && r.status === "reviewing" && (
-                            <button onClick={() => setConfirmAction({ type: 'ban', targetId: r.reported_user_id!, targetName: r.user?.username })} className="text-xs px-2 py-1 rounded bg-cosmic-terracotta/20 text-cosmic-terracotta border border-cosmic-terracotta/30">Ban User</button>
+                            <button onClick={() => setConfirmAction({ type: 'ban', targetId: r.reported_user_id!, targetName: r.user?.username })} className="inline-flex h-11 items-center justify-center rounded-lg bg-cosmic-terracotta/20 px-3 text-xs text-cosmic-terracotta transition-colors duration-150 hover:bg-cosmic-terracotta/30">Ban User</button>
                           )}
                           {r.reported_post_id && r.status === "reviewing" && (
-                            <button onClick={() => setConfirmAction({ type: 'remove', targetId: r.reported_post_id! })} className="text-xs px-2 py-1 rounded bg-cosmic-terracotta/20 text-cosmic-terracotta border border-cosmic-terracotta/30">Remove Creation</button>
+                            <button onClick={() => setConfirmAction({ type: 'remove', targetId: r.reported_post_id! })} className="inline-flex h-11 items-center justify-center rounded-lg bg-cosmic-terracotta/20 px-3 text-xs text-cosmic-terracotta transition-colors duration-150 hover:bg-cosmic-terracotta/30">Remove Creation</button>
                           )}
                         </div>
                       </div>
@@ -886,9 +899,9 @@ const createPage = usePagination();
                       </thead>
                       <tbody>
                         {reportsLoading ? (
-                          <tr><td colSpan={6} className="py-8 text-center text-muted-foreground">Loading reports...</td></tr>
+                          <tr><td colSpan={6}><AdminState>Loading reports...</AdminState></td></tr>
                         ) : reportsError ? (
-                          <tr><td colSpan={6} className="py-8 text-center text-cosmic-terracotta">Failed to load reports.</td></tr>
+                          <tr><td colSpan={6}><AdminState tone="error">Failed to load reports.</AdminState></td></tr>
                         ) : reports?.map((r) => (
                           <tr key={r.id} className="border-b border-border hover:bg-cosmic-gold/5 transition-colors">
                             <td className="py-3 px-4 font-sans tabular-nums text-xs text-muted-foreground whitespace-nowrap">@{r.reporter?.username}</td>
@@ -904,16 +917,16 @@ const createPage = usePagination();
                               <div className="flex gap-2 flex-wrap">
                                 {r.status === "pending" && (
                                   <>
-                                    <button onClick={() => updateReport.mutate({ id: r.id, status: "reviewing" })} className="text-xs px-2 py-1 rounded border border-border text-muted-foreground hover:bg-cosmic-gold/10 transition-all">Review</button>
-                                    <button onClick={() => updateReport.mutate({ id: r.id, status: "actioned" })} className="text-xs px-2 py-1 rounded border border-cosmic-terracotta/50 text-cosmic-terracotta hover:bg-cosmic-terracotta/10 transition-all">Action</button>
-                                    <button onClick={() => updateReport.mutate({ id: r.id, status: "dismissed" })} className="text-xs px-2 py-1 rounded border border-cosmic-text/20 text-muted-foreground hover:bg-cosmic-gold/10 transition-all">Dismiss</button>
+                                    <button onClick={() => updateReport.mutate({ id: r.id, status: "reviewing" })} className="inline-flex h-11 items-center justify-center rounded-lg border border-border px-3 text-xs text-muted-foreground transition-colors duration-150 hover:bg-cosmic-gold/10">Review</button>
+                                    <button onClick={() => updateReport.mutate({ id: r.id, status: "actioned" })} className="inline-flex h-11 items-center justify-center rounded-lg border border-cosmic-terracotta/50 px-3 text-xs text-cosmic-terracotta transition-colors duration-150 hover:bg-cosmic-terracotta/10">Action</button>
+                                    <button onClick={() => updateReport.mutate({ id: r.id, status: "dismissed" })} className="inline-flex h-11 items-center justify-center rounded-lg border border-cosmic-text/20 px-3 text-xs text-muted-foreground transition-colors duration-150 hover:bg-cosmic-gold/10">Dismiss</button>
                                   </>
                                 )}
                                 {r.reported_user_id && !r.user?.is_banned && r.status === "reviewing" && (
-                                  <button onClick={() => setConfirmAction({ type: 'ban', targetId: r.reported_user_id!, targetName: r.user?.username })} className="text-xs px-2 py-1 rounded bg-cosmic-terracotta/20 text-cosmic-terracotta border border-cosmic-terracotta/30">Ban User</button>
+                                  <button onClick={() => setConfirmAction({ type: 'ban', targetId: r.reported_user_id!, targetName: r.user?.username })} className="inline-flex h-11 items-center justify-center rounded-lg bg-cosmic-terracotta/20 px-3 text-xs text-cosmic-terracotta transition-colors duration-150 hover:bg-cosmic-terracotta/30">Ban User</button>
                                 )}
                                 {r.reported_post_id && r.status === "reviewing" && (
-                                  <button onClick={() => setConfirmAction({ type: 'remove', targetId: r.reported_post_id! })} className="text-xs px-2 py-1 rounded bg-cosmic-terracotta/20 text-cosmic-terracotta border border-cosmic-terracotta/30">Remove Creation</button>
+                                  <button onClick={() => setConfirmAction({ type: 'remove', targetId: r.reported_post_id! })} className="inline-flex h-11 items-center justify-center rounded-lg bg-cosmic-terracotta/20 px-3 text-xs text-cosmic-terracotta transition-colors duration-150 hover:bg-cosmic-terracotta/30">Remove Creation</button>
                                 )}
                               </div>
                             </td>
@@ -931,18 +944,18 @@ const createPage = usePagination();
           {tab === "moderation_log" && (
             <div className="cosmic-card p-0">
               {!modLog?.length ? (
-                <div className="py-16 text-center">
+                <AdminState>
                   <p className="font-orbitron text-lg italic text-muted-foreground">No moderation actions recorded yet.</p>
-                </div>
+                </AdminState>
               ) : (
                 <>
                   {/* Mobile card view */}
                   <div className="divide-y divide-cosmic-gold/10 md:hidden">
                     {modLog?.map((entry) => (
-                      <div key={entry.id} className="p-4 space-y-2">
+                      <div key={entry.id} className="p-6 space-y-2">
                         <div className="flex items-center justify-between">
                           <span className="font-sans tabular-nums text-[11px] text-muted-foreground">{new Date(entry.created_at).toLocaleString("en-IN", { dateStyle: "short", timeStyle: "short" })}</span>
-                          <span className={`text-[11px] px-2 py-0.5 rounded ${entry.action.includes("ban") ? "bg-cosmic-terracotta/20 text-cosmic-terracotta" : entry.action.includes("remove") ? "bg-orange-500/20 text-orange-400" : "bg-green-500/20 text-green-400"}`}>
+                          <span className={`text-[11px] px-2 py-1 rounded ${entry.action.includes("ban") ? "bg-cosmic-terracotta/20 text-cosmic-terracotta" : entry.action.includes("remove") ? "bg-orange-500/20 text-orange-400" : "bg-green-500/20 text-green-400"}`}>
                             {entry.action.replace(/_/g, " ")}
                           </span>
                         </div>
@@ -970,9 +983,9 @@ const createPage = usePagination();
                       </thead>
                       <tbody>
                         {modLogLoading ? (
-                          <tr><td colSpan={5} className="py-8 text-center text-muted-foreground">Loading moderation log...</td></tr>
+                          <tr><td colSpan={5}><AdminState>Loading moderation log...</AdminState></td></tr>
                         ) : modLogError ? (
-                          <tr><td colSpan={5} className="py-8 text-center text-cosmic-terracotta">Failed to load moderation log.</td></tr>
+                          <tr><td colSpan={5}><AdminState tone="error">Failed to load moderation log.</AdminState></td></tr>
                         ) : modLog?.map((entry) => (
                           <tr key={entry.id} className="border-b border-border hover:bg-cosmic-gold/5 transition-colors">
                             <td className="py-3 px-4 font-sans tabular-nums text-xs text-muted-foreground whitespace-nowrap">{new Date(entry.created_at).toLocaleString("en-IN", { dateStyle: "short", timeStyle: "short" })}</td>
@@ -1042,16 +1055,19 @@ const createPage = usePagination();
             </div>
           )}
 
-          {/* Footer */}
-          <div className="mt-8 pt-4 border-t border-border flex flex-wrap justify-between items-center gap-4">
-            <span className="font-sans tabular-nums text-[11px]  text-muted-foreground ">
+          </div>
+        </main>
+
+        <footer className="relative z-10 w-full border-t border-border py-4 safe-area-pb">
+          <div className="mx-auto flex w-full max-w-[1200px] flex-wrap items-center justify-between gap-4 px-6">
+            <span className="font-sans tabular-nums text-[11px] text-muted-foreground">
               HOUSE OF RAVANA · Editorial Office · Moderation Active
             </span>
             <span className="font-orbitron text-xs italic text-muted-foreground">
               {stats?.users ?? "-"} correspondents · {stats?.pendingReports ?? "-"} pending reports
             </span>
           </div>
-        </div>
+        </footer>
       </div>
 
       {/* Confirmation Modal */}
@@ -1069,7 +1085,7 @@ const createPage = usePagination();
               value={confirmReason}
               onChange={e => setConfirmReason(e.target.value)}
               placeholder="Enter reason..."
-              className="w-full px-4 py-2 rounded-lg bg-card border border-border text-cosmic-text focus:outline-none focus:border-border mb-6"
+              className="mb-6 h-11 w-full rounded-lg border border-border bg-card px-4 text-sm text-cosmic-text transition-colors duration-150 focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/30"
               autoFocus
             />
             <div className="flex justify-end gap-3">
@@ -1078,7 +1094,7 @@ const createPage = usePagination();
                   setConfirmAction(null);
                   setConfirmReason("");
                 }}
-                className="px-4 py-2 rounded-lg text-muted-foreground hover:bg-card transition-colors"
+                className="inline-flex h-11 items-center justify-center rounded-lg px-4 text-sm text-muted-foreground transition-colors duration-150 hover:bg-card focus-visible:ring-2 focus-visible:ring-ring/30"
               >
                 Cancel
               </button>
@@ -1092,7 +1108,7 @@ const createPage = usePagination();
                   setConfirmAction(null);
                   setConfirmReason("");
                 }}
-                className="px-4 py-2 rounded-lg bg-cosmic-terracotta/20 text-cosmic-terracotta border border-cosmic-terracotta/30 hover:bg-cosmic-terracotta/30 transition-colors"
+                className="inline-flex h-11 items-center justify-center rounded-lg border border-cosmic-terracotta/30 bg-cosmic-terracotta/20 px-4 text-sm text-cosmic-terracotta transition-colors duration-150 hover:bg-cosmic-terracotta/30 focus-visible:ring-2 focus-visible:ring-ring/30"
               >
                 Confirm
               </button>
@@ -1123,13 +1139,13 @@ const createPage = usePagination();
             <div className="flex justify-end gap-3">
               <button
                 onClick={forceLogout}
-                className="px-4 py-2 rounded-lg text-muted-foreground hover:bg-card transition-colors text-sm"
+                className="inline-flex h-11 items-center justify-center rounded-lg px-4 text-sm text-muted-foreground transition-colors duration-150 hover:bg-card focus-visible:ring-2 focus-visible:ring-ring/30"
               >
                 Log Out
               </button>
               <button
                 onClick={resetTimer}
-                className="px-4 py-2 rounded-lg bg-cosmic-gold/20 text-cosmic-gold border border-border hover:bg-cosmic-gold/30 transition-colors text-sm"
+                className="inline-flex h-11 items-center justify-center rounded-lg border border-border bg-cosmic-gold/20 px-4 text-sm text-cosmic-gold transition-colors duration-150 hover:bg-cosmic-gold/30 focus-visible:ring-2 focus-visible:ring-ring/30"
               >
                 Stay Logged In
               </button>

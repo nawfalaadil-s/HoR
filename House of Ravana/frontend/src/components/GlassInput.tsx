@@ -24,7 +24,7 @@ export const GlassInput = forwardRef<HTMLInputElement, GlassInputProps>(
         <input
           ref={ref}
           className={`
-            w-full px-4 py-3 rounded-[10px]
+            w-full px-4 py-3 rounded-lg
             bg-[hsl(var(--surface-3))]
             border border-border
             text-foreground placeholder:text-muted-foreground

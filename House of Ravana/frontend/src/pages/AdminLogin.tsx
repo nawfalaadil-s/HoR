@@ -124,23 +124,23 @@ export default function AdminLogin() {
         <div className="absolute bottom-0 right-0 w-96 h-96 bg-cosmic-gold/3 rounded-full  " style={{ animationDelay: '3s' }} />
       </div>
 
-      {/* Glass Header */}
-      <header className="relative z-10 cosmic-card mx-3 sm:mx-4 lg:mx-6 mt-3 sm:mt-4 px-4 sm:px-6 py-2 sm:py-3 ">
-        <div className="flex items-center justify-between flex-wrap gap-4">
+      {/* Header */}
+      <header className="relative z-10 h-16 w-full border-b border-border">
+        <div className="mx-auto flex h-full w-full max-w-[1200px] items-center justify-between gap-4 px-6">
           <div className="flex items-center gap-3">
             <div className="relative">
               {/* Animated logo ring */}
               <div className="absolute inset-0 rounded-full border border-border " />
               <div className="absolute -inset-1 rounded-full border border-cosmic-terracotta/20 " />
-              <div className="relative w-12 h-12 rounded-full bg-cosmic-terracotta/30  flex items-center justify-center">
+              <div className="relative h-10 w-10 rounded-full bg-cosmic-terracotta/30  flex items-center justify-center">
                 <Sparkles size={20} className="text-cosmic-gold" />
               </div>
             </div>
             <div>
- <span className="font-orbitron font-bold text-xl text-cosmic-text ">
+ <span className="block max-w-[180px] truncate font-orbitron font-bold text-sm text-cosmic-text sm:max-w-none sm:text-xl">
                 █HOUSE OF RAVANA
               </span>
-              <p className="text-[11px] text-muted-foreground font-sans tabular-nums  flex items-center gap-2">
+              <p className="hidden text-[11px] text-muted-foreground font-sans tabular-nums  items-center gap-2 sm:flex">
                 <span className="w-1 h-1 rounded-full bg-cosmic-gold " />
                 EDITORIAL PORTAL
                 <span className="w-1 h-1 rounded-full bg-cosmic-gold " />
@@ -149,7 +149,7 @@ export default function AdminLogin() {
           </div>
           <button 
             onClick={() => navigate("/")}
-            className="group relative px-6 py-2 rounded-full glass-morphism border border-border text-cosmic-text text-sm font-medium   transition-all duration-300 overflow-hidden"
+            className="group relative hidden h-11 items-center rounded-lg border border-border bg-card px-6 text-sm font-medium text-cosmic-text transition-colors duration-150 sm:flex"
           >
             <span className="relative z-10 flex items-center gap-2">
               ← RETURN TO HOUSE OF RAVANA
@@ -159,12 +159,12 @@ export default function AdminLogin() {
         </div>
       </header>
 
-      {/* Main Content - Glass Three Column Layout */}
-      <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-12 lg:px-16 py-4 sm:py-6 lg:py-10 flex-1">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+      {/* Main Content */}
+      <div className="relative z-10 w-full max-w-[1200px] mx-auto px-6 py-6 lg:py-12 flex-1">
+        <div className="grid grid-cols-1 items-stretch gap-6 min-[900px]:grid-cols-12">
           
           {/* LEFT COLUMN - Glass Card */}
-          <aside className="md:col-span-3">
+          <aside className="order-2 min-[900px]:order-1 min-[900px]:col-span-3">
             <div className="cosmic-card p-6 h-full ">
               <div className="border-b border-border pb-3 mb-4">
  <span className="font-orbitron text-xs text-cosmic-gold flex items-center gap-2">
@@ -180,7 +180,7 @@ export default function AdminLogin() {
                   <div key={i} className="group">
                     <div className="flex items-center gap-2 mb-2">
                       <item.icon size={14} className="text-cosmic-gold/70 group-hover:text-cosmic-gold transition-colors" />
-                      <h3 className="font-orbitron text-sm font-semibold text-cosmic-text group-hover:text-cosmic-gold transition-colors">
+                      <h3 className="font-orbitron text-lg font-semibold text-cosmic-text transition-colors group-hover:text-cosmic-gold">
                         {item.title}
                       </h3>
                     </div>
@@ -202,26 +202,23 @@ export default function AdminLogin() {
           </aside>
 
           {/* CENTER COLUMN - Main Glass Form Card */}
-          <main className="md:col-span-6">
-            <div className="cosmic-card p-8  relative overflow-hidden">
+          <main className="order-1 min-[900px]:order-2 min-[900px]:col-span-6">
+            <div className="cosmic-card relative overflow-hidden p-6">
               {/* Glass reflection effect */}
               <div className="absolute -top-40 -right-40 w-80 h-80 bg-cosmic-gold/5 rounded-full " />
               <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-cosmic-terracotta/5 rounded-full " />
               
               <div className="relative z-10">
-                <div className="text-center mb-6">
+                <div className="mb-4 flex flex-col items-center text-center">
                   <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-morphism border border-border mb-4">
                     <span className="w-2 h-2 rounded-full bg-cosmic-gold " />
  <span className="text-xs font-sans tabular-nums text-cosmic-text/70 ">Editor Access</span>
                     <Star size={10} className="text-cosmic-gold" />
                   </div>
-                </div>
-
-                <div className="text-center mb-8">
-                  <div className="relative w-20 h-20 mx-auto mb-4">
+                  <div className="relative mx-auto mb-4 h-20 w-20">
                     <div className="absolute inset-0 rounded-full bg-cosmic-terracotta/20 " />
                     <div className="absolute inset-0 rounded-full border border-border " />
-                    <div className="relative w-20 h-20 rounded-full glass-morphism flex items-center justify-center">
+                    <div className="relative flex h-20 w-20 items-center justify-center rounded-full glass-morphism">
                       <Lock size={28} className="text-cosmic-gold" />
                     </div>
                   </div>
@@ -240,7 +237,7 @@ export default function AdminLogin() {
                   </div>
                 )}
 
-                <form onSubmit={handle} className="space-y-5">
+                <form onSubmit={handle} className="space-y-4">
                   <div className="group">
                     <label htmlFor="admin-email" className="block font-sans tabular-nums text-sm font-medium text-cosmic-gold mb-2">
                       Email address
@@ -255,7 +252,7 @@ export default function AdminLogin() {
                         value={email}
                         onChange={e => setEmail(e.target.value.trim())}
                         required
-                        className="w-full pl-10 pr-4 py-3 rounded-xl glass-input"
+                        className="w-full pl-12 pr-4 rounded-lg glass-input auth-control"
                       />
                     </div>
                   </div>
@@ -275,13 +272,13 @@ export default function AdminLogin() {
                         onChange={e => setPassword(e.target.value)} 
                         required 
                         minLength={8}
-                        className="w-full pl-10 pr-12 py-3 rounded-xl glass-input"
+                        className="w-full pl-12 pr-12 rounded-lg glass-input auth-control"
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
                         aria-label={showPassword ? "Hide password" : "Show password"}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-muted-foreground hover:text-cosmic-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 rounded-md transition-colors"
+                        className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 hover:text-cosmic-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                       >
                         {showPassword ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
                       </button>
@@ -290,7 +287,7 @@ export default function AdminLogin() {
                       <button
                         type="button"
                         onClick={() => navigate("/forgot-password")}
-                        className="text-[11px] font-sans tabular-nums text-muted-foreground hover:text-cosmic-gold transition-colors  "
+                        className="inline-flex min-h-11 items-center text-[11px] font-sans tabular-nums text-muted-foreground transition-colors duration-150 hover:text-cosmic-gold"
                       >
                         Forgot Password?
                       </button>
@@ -303,7 +300,7 @@ export default function AdminLogin() {
                       <label className="font-sans tabular-nums text-[11px]  text-cosmic-gold ">
                         Two-Factor Authentication
                       </label>
-                      <span className="text-[11px] font-sans tabular-nums text-muted-foreground bg-card px-2 py-0.5 rounded border border-border">Pending Setup</span>
+                      <span className="text-[11px] font-sans tabular-nums text-muted-foreground bg-card px-2 py-1 rounded border border-border">Pending Setup</span>
                     </div>
                     <p className="text-[11px] text-muted-foreground italic mb-3">
                       Secure your account with an authenticator app.
@@ -311,7 +308,7 @@ export default function AdminLogin() {
                     <button
                       type="button"
                       disabled
-                      className="w-full py-2 rounded-lg border border-border text-muted-foreground text-xs cursor-not-allowed"
+                      className="h-11 w-full rounded-lg border border-border text-xs text-muted-foreground transition-colors duration-150 cursor-not-allowed"
                     >
                       Enable 2FA (Coming Soon)
                     </button>
@@ -320,9 +317,9 @@ export default function AdminLogin() {
                   <button 
                     type="submit" 
                     disabled={busy}
-                    className="group w-full py-3 rounded-xl bg-cosmic-terracotta text-cosmic-space font-semibold   transition-all duration-300  disabled:opacity-50 disabled:cursor-not-allowed disabled: relative overflow-hidden"
+                    className="group relative h-11 w-full overflow-hidden rounded-lg bg-cosmic-terracotta text-sm font-semibold text-cosmic-space transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    <div className="absolute inset-0  translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000" />
+                    <div className="absolute inset-0  translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-150" />
                     {busy ? (
                       <span className="flex items-center justify-center gap-2 relative z-10">
                         <div className="w-4 h-4 border-2 border-cosmic-space border-t-transparent rounded-full animate-spin" />
@@ -340,7 +337,7 @@ export default function AdminLogin() {
                 <div className="mt-6 text-center">
                   <button 
                     onClick={() => navigate("/")}
- className="text-muted-foreground hover:text-cosmic-gold text-xs font-sans tabular-nums transition-all duration-300 "
+ className="inline-flex min-h-11 items-center text-muted-foreground hover:text-cosmic-gold text-xs font-sans tabular-nums transition-colors duration-150"
                   >
                     ← Return to HOUSE OF RAVANA
                   </button>
@@ -350,7 +347,7 @@ export default function AdminLogin() {
           </main>
 
           {/* RIGHT COLUMN - Glass Newsroom Card */}
-          <aside className="md:col-span-3">
+          <aside className="order-3 min-[900px]:order-3 min-[900px]:col-span-3">
             <div className="cosmic-card p-6 h-full ">
               <div className="border-b border-border pb-3 mb-4">
  <span className="font-orbitron text-xs text-cosmic-gold flex items-center gap-2">
@@ -384,7 +381,7 @@ export default function AdminLogin() {
                 </div>
                 
                 {/* Glass quote card */}
-                <div className="mt-4 p-4 cosmic-card text-center relative overflow-hidden">
+                <div className="mt-4 p-6 cosmic-card text-center relative overflow-hidden">
                   <div className="absolute -top-10 -right-10 w-20 h-20 bg-cosmic-gold/5 rounded-full " />
                   <div className="relative z-10">
                     <Sparkles size={16} className="text-cosmic-gold mx-auto mb-2 opacity-60" />
@@ -407,9 +404,9 @@ export default function AdminLogin() {
         </div>
       </div>
 
-      {/* Glass Footer */}
-      <footer className="relative z-10 border-t border-border py-3 sm:py-4 mt-4 sm:mt-6 ">
-        <div className="w-full max-w-7xl mx-auto px-6 md:px-12 lg:px-16 flex flex-wrap justify-between items-center gap-4">
+      {/* Footer */}
+      <footer className="relative z-10 w-full border-t border-border py-4 safe-area-pb">
+        <div className="mx-auto flex w-full max-w-[1200px] flex-wrap items-center justify-between gap-4 px-6">
           <span className="font-sans tabular-nums text-[11px]  text-muted-foreground  flex items-center gap-2">
             <span className="w-1 h-1 rounded-full bg-cosmic-gold " />
             The House of Ravana · Vol. I · Privacy-First · Made in India
