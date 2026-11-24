@@ -324,8 +324,12 @@ def auth_refresh(request):
 @csrf_exempt
 @require_http_methods(["POST"])
 def auth_logout(request):
-    refresh_token = request.COOKIES.get("refresh_token")
-    if refresh_token:
+    body = _get_request_payload(request)
+    refresh_tokens = {
+        token for token in (body.get("refresh_token"), request.COOKIES.get("refresh_token"))
+        if isinstance(token, str) and token
+    }
+    for refresh_token in refresh_tokens:
         JWTManager.revoke_refresh_token(refresh_token)
     logout(request)
     response = JsonResponse({"success": True})

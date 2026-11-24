@@ -21,6 +21,24 @@ interface CassieMessage {
   isError?: boolean;
 }
 
+const SESSION_STORAGE_KEY = "cassie_session_id";
+
+function getOrCreateSessionId(): string {
+  const createId = () =>
+    typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+      ? crypto.randomUUID()
+      : `session-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  try {
+    const stored = localStorage.getItem(SESSION_STORAGE_KEY);
+    if (stored) return stored;
+    const id = createId();
+    localStorage.setItem(SESSION_STORAGE_KEY, id);
+    return id;
+  } catch {
+    return createId();
+  }
+}
+
 // ─── Contextual Suggestions ───────────────────────────────────────────────────
 function getContextualSuggestions(journey: Journey | null, hasActiveQuest: boolean): string[] {
   const suggestions: string[] = [];
@@ -215,11 +233,7 @@ export default function CassieGuide() {
   const navigate = useNavigate();
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  const sessionIdRef = useRef<string>(
-    typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
-      ? crypto.randomUUID()
-      : `session-${Date.now()}-${Math.random().toString(16).slice(2)}`
-  );
+  const sessionIdRef = useRef<string>(getOrCreateSessionId());
 
   const [messages, setMessages] = useState<CassieMessage[]>([
     {

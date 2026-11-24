@@ -210,6 +210,8 @@ class JWTManager:
 def authenticate_bearer_token(token: str) -> Optional[tuple[User, Dict[str, Any]]]:
     payload = JWTManager.validate_token(token)
     if payload:
+        if payload.get("type") != "access":
+            return None
         try:
             return User.objects.get(id=payload["user_id"]), payload
         except User.DoesNotExist:

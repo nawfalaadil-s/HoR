@@ -15,7 +15,7 @@ from django.views.decorators.http import require_http_methods
 from django.contrib.auth.models import User
 from django.db.models import Sum, Q
 
-from .auth import authenticate_api
+from .auth import InputSanitizer, authenticate_api
 
 
 from .models import (
@@ -168,8 +168,8 @@ def memories(request):
     if request.method == "GET":
         user_id = request.GET.get("user_id")
         memory_type = request.GET.get("memory_type")
-        limit = int(request.GET.get("limit", 50))
-        offset = int(request.GET.get("offset", 0))
+        limit = InputSanitizer.sanitize_integer(request.GET.get("limit", 50), min_val=1, max_val=100) or 50
+        offset = InputSanitizer.sanitize_integer(request.GET.get("offset", 0), min_val=0, max_val=100000) or 0
 
         if not user_id:
             return JsonResponse({"error": "user_id is required"}, status=400)
@@ -481,8 +481,8 @@ def impacts(request):
     if request.method == "GET":
         user_id = request.GET.get("user_id")
         category = request.GET.get("category")
-        limit = int(request.GET.get("limit", 50))
-        offset = int(request.GET.get("offset", 0))
+        limit = InputSanitizer.sanitize_integer(request.GET.get("limit", 50), min_val=1, max_val=100) or 50
+        offset = InputSanitizer.sanitize_integer(request.GET.get("offset", 0), min_val=0, max_val=100000) or 0
 
         if not user_id:
             return JsonResponse({"error": "user_id is required"}, status=400)
@@ -703,8 +703,8 @@ def milestones(request):
     if request.method == "GET":
         user_id = request.GET.get("user_id")
         milestone_type = request.GET.get("milestone_type")
-        limit = int(request.GET.get("limit", 50))
-        offset = int(request.GET.get("offset", 0))
+        limit = InputSanitizer.sanitize_integer(request.GET.get("limit", 50), min_val=1, max_val=100) or 50
+        offset = InputSanitizer.sanitize_integer(request.GET.get("offset", 0), min_val=0, max_val=100000) or 0
 
         if not user_id:
             return JsonResponse({"error": "user_id is required"}, status=400)
@@ -777,8 +777,8 @@ def conversations(request):
     """Get all meaningful conversations for a user or create a new one."""
     if request.method == "GET":
         user_id = request.GET.get("user_id")
-        limit = int(request.GET.get("limit", 50))
-        offset = int(request.GET.get("offset", 0))
+        limit = InputSanitizer.sanitize_integer(request.GET.get("limit", 50), min_val=1, max_val=100) or 50
+        offset = InputSanitizer.sanitize_integer(request.GET.get("offset", 0), min_val=0, max_val=100000) or 0
 
         if not user_id:
             return JsonResponse({"error": "user_id is required"}, status=400)
@@ -900,8 +900,8 @@ def usage_sessions(request):
     """Get usage sessions for a user or create a new session."""
     if request.method == "GET":
         user_id = request.GET.get("user_id")
-        limit = int(request.GET.get("limit", 30))
-        offset = int(request.GET.get("offset", 0))
+        limit = InputSanitizer.sanitize_integer(request.GET.get("limit", 30), min_val=1, max_val=100) or 30
+        offset = InputSanitizer.sanitize_integer(request.GET.get("offset", 0), min_val=0, max_val=100000) or 0
 
         if not user_id:
             return JsonResponse({"error": "user_id is required"}, status=400)
@@ -992,8 +992,8 @@ def daily_reflections(request):
     """Get daily reflections for a user or create a new one."""
     if request.method == "GET":
         user_id = request.GET.get("user_id")
-        limit = int(request.GET.get("limit", 30))
-        offset = int(request.GET.get("offset", 0))
+        limit = InputSanitizer.sanitize_integer(request.GET.get("limit", 30), min_val=1, max_val=100) or 30
+        offset = InputSanitizer.sanitize_integer(request.GET.get("offset", 0), min_val=0, max_val=100000) or 0
 
         if not user_id:
             return JsonResponse({"error": "user_id is required"}, status=400)
@@ -1328,8 +1328,8 @@ def contributions(request):
     if request.method == "GET":
         user_id = request.GET.get("user_id")
         category = request.GET.get("category")
-        limit = int(request.GET.get("limit", 50))
-        offset = int(request.GET.get("offset", 0))
+        limit = InputSanitizer.sanitize_integer(request.GET.get("limit", 50), min_val=1, max_val=100) or 50
+        offset = InputSanitizer.sanitize_integer(request.GET.get("offset", 0), min_val=0, max_val=100000) or 0
 
         if not user_id:
             return JsonResponse({"error": "user_id is required"}, status=400)

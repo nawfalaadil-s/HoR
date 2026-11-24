@@ -40,6 +40,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [loading, setLoading] = useState(isSupabaseConfigured);
   const [isOnline, setIsOnline] = useState(false);
   const presenceChannelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
+  const presenceCleanupRef = useRef<(() => void) | null>(null);
   const isInitialLoad = useRef(true);
   const queryClient = useQueryClient();
 
@@ -75,6 +76,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const signOut = useCallback(async (): Promise<void> => {
     await queryClient.clear();
     
+    presenceCleanupRef.current?.();
+    presenceCleanupRef.current = null;
+
     const current = presenceChannelRef.current;
     if (current) {
       current.untrack();
@@ -158,6 +162,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   // Setup online presence
   const setupPresence = useCallback(async (userId: string) => {
+    presenceCleanupRef.current?.();
+    presenceCleanupRef.current = null;
+
     const prev = presenceChannelRef.current;
     if (prev) {
       await prev.untrack();
@@ -200,10 +207,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }, 30000);
 
     presenceChannelRef.current = channel;
-    
-    return () => {
+
+    const stopHeartbeat = () => {
       clearInterval(heartbeat);
     };
+    presenceCleanupRef.current = stopHeartbeat;
+
+    return stopHeartbeat;
   }, []);
 
   useEffect(() => {
@@ -218,12 +228,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     // Helper to clear session state
     const clearSessionState = async () => {
+      presenceCleanupRef.current?.();
+      presenceCleanupRef.current = null;
+
       const current = presenceChannelRef.current;
       if (current) {
         current.untrack();
         supabase.removeChannel(current);
       }
       presenceChannelRef.current = null;
+      syncDjangoApiToken(null);
       setUser(null);
       setSession(null);
       setProfile(null);
@@ -310,6 +324,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           await setupPresence(session.user.id);
         } else {
           setProfile(null);
+          presenceCleanupRef.current?.();
+          presenceCleanupRef.current = null;
+
           const current = presenceChannelRef.current;
           if (current) {
             await current.untrack();
@@ -325,6 +342,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return () => {
       subscription.unsubscribe();
       if (sessionCheckInterval) clearInterval(sessionCheckInterval);
+      presenceCleanupRef.current?.();
+      presenceCleanupRef.current = null;
+
       const current = presenceChannelRef.current;
       if (current) {
         current.untrack();

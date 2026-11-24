@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import { MotionWrapper } from "@/components/MotionWrapper";
 import { GlassCard } from "@/components/GlassCard";
-import { useCreateCreation, useFeedCreations } from "@/hooks";
+import { parseCreationContent, useCreateCreation, useFeedCreations } from "@/hooks";
 import type { Creation, CreationType } from "@/types";
 
 // ─── Creation Type Configuration ─────────────────────────────────────────────
@@ -319,22 +319,25 @@ export default function Creations() {
   const { data: feedCreations = [], isLoading, error } = useFeedCreations();
   const { mutate: createCreation, isPending } = useCreateCreation();
 
-  const creations: Creation[] = (feedCreations ?? []).map((post) => ({
-    id: post.id,
-    user_id: post.user_id,
-    type: "idea" as CreationType,
-    title: null,
-    content: post.content,
-    image_url: post.image_url,
-    status: post.is_draft ? "draft" : "published",
-    is_public: !post.is_draft,
-    likes_count: post.likes_count,
-    comments_count: post.comments_count,
-    collaborations_count: 0,
-    created_at: post.created_at,
-    updated_at: post.updated_at,
-    profiles: post.profiles,
-  }));
+  const creations: Creation[] = (feedCreations ?? []).map((post) => {
+    const parsed = parseCreationContent(post.content);
+    return {
+      id: post.id,
+      user_id: post.user_id,
+      type: parsed.type,
+      title: parsed.title,
+      content: parsed.content,
+      image_url: post.image_url,
+      status: post.is_draft ? "draft" : "published",
+      is_public: !post.is_draft,
+      likes_count: post.likes_count,
+      comments_count: post.comments_count,
+      collaborations_count: 0,
+      created_at: post.created_at,
+      updated_at: post.updated_at,
+      profiles: post.profiles,
+    };
+  });
 
   const filteredCreations = creations.filter((creation) => {
     const matchesType = activeFilter === "all" || creation.type === activeFilter;
@@ -345,10 +348,10 @@ export default function Creations() {
   });
 
   const handleCreateCreation = (data: { type: CreationType; title: string; content: string }) => {
-    const content = [data.title, data.content].filter(Boolean).join("\n\n").trim();
+    const content = data.content.trim();
     if (!content) return;
 
-    createCreation({ content });
+    createCreation({ content, type: data.type, title: data.title });
     setShowCreateModal(false);
   };
 

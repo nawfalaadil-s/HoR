@@ -2,7 +2,8 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { useQuery, useMutation, useQueryClient, useInfiniteQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import type { Achievement, Post, Profile, Notification, SearchResult, LeaderboardEntry, Report, ModerationLog } from "@/types";
+import type { Achievement, Post, Profile, Notification, SearchResult, LeaderboardEntry, Report, ModerationLog, CreationType } from "@/types";
+import { CREATION_TYPES } from "@/types";
 
 // ─── FEED FILTER TYPES ───────────────────────────────────────────────────────
 export type FeedFilter = "all" | "trending" | "latest" | "following";
@@ -26,6 +27,19 @@ const PAGE_SIZE = 10;
 type RealtimePostInsert = Partial<Pick<Post, "user_id" | "is_draft">>;
 type UserAchievementRow = { achievement: Achievement | null };
 type LeaderboardRow = Pick<LeaderboardEntry, "user_id" | "points" | "profiles">;
+
+export function buildCreationContent(content: string, type: CreationType, title: string): string {
+  const fallbackTitle = content.trim().split("\n")[0].slice(0, 80) || "Untitled creation";
+  return `[${type}] ${title.trim() || fallbackTitle}\n${content}`;
+}
+
+export function parseCreationContent(raw: string): { type: CreationType; title: string | null; content: string } {
+  const match = /^\[([a-z_]+)\] ([^\n]*)\n([\s\S]*)$/.exec(raw);
+  if (match && CREATION_TYPES.includes(match[1] as CreationType)) {
+    return { type: match[1] as CreationType, title: match[2] || null, content: match[3] };
+  }
+  return { type: "idea", title: null, content: raw };
+}
 
 // ─── PROFILE ─────────────────────────────────────────────────────────────────
 export function useProfile(userId?: string) {
@@ -387,16 +401,21 @@ export function useCreateCreation() {
       content,
       image_url,
       is_draft,
+      type,
+      title,
     }: {
       content: string;
       image_url?: string;
       is_draft?: boolean;
+      type?: CreationType;
+      title?: string;
     }): Promise<Post> => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("Not authenticated");
+      const creationContent = type ? buildCreationContent(content, type, title ?? "") : content;
       const { data, error } = await supabase
         .from("posts")
-        .insert({ user_id: user.id, content, image_url, is_draft: is_draft ?? false })
+        .insert({ user_id: user.id, content: creationContent, image_url, is_draft: is_draft ?? false })
         .select()
         .single();
       if (error) throw error;
@@ -706,7 +725,7 @@ export function useAdminAnalytics() {
       const toSeries = (rows: { created_at: string }[] = []) => {
         const counts = labels.map((label) => rows.filter((row) => row.created_at.slice(0, 10) === label).length);
         const max = Math.max(1, ...counts);
-        return counts.map((count) => Math.max(4, Math.round((count / max) * 100)));
+        return counts.map((count) => Math.round((count / max) * 100));
       };
 
       const activityRows = [...(posts.data ?? []), ...(likes.data ?? []), ...(comments.data ?? [])];

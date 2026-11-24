@@ -139,7 +139,7 @@ export default function TimeWellSpent() {
               <div className="text-3xl font-bold text-cosmic-gold mb-1">
                 {Math.floor(totalMinutes / 60)}h {totalMinutes % 60}m
               </div>
-              <div className="text-sm text-cosmic-text/70">Total Time</div>
+              <div className="text-sm text-cosmic-text/70">Last 30 Sessions</div>
             </div>
           </GlassCard>
           <GlassCard>

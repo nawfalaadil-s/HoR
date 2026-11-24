@@ -69,11 +69,12 @@ export default function TriviaGame({ onScoreUpdate }: TriviaGameProps) {
     setSaving(true);
     setSaveError(null);
     try {
-      await supabase.rpc("award_game_xp", {
+      const { error } = await supabase.rpc("award_game_xp", {
         p_user_id:   user.id,
         p_game_name: "trivia",
         p_score:     finalScore,
       });
+      if (error) throw error;
       onScoreUpdate(finalScore);
     } catch (err: unknown) {
       console.error("Failed to save score:", err);

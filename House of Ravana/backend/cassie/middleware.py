@@ -231,6 +231,9 @@ class AuthenticationMiddleware(MiddlewareMixin):
     """Validates JWT bearer tokens and attaches authenticated users to requests."""
 
     def process_request(self, request: HttpRequest) -> Optional[HttpResponse]:
+        if not request.path.startswith("/api/cassie/"):
+            return None
+
         if request.path.startswith("/api/cassie/health") or request.path.startswith("/api/cassie/auth/"):
             return None
 

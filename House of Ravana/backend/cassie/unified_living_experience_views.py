@@ -264,7 +264,7 @@ class UnifiedLivingExperience:
         
         # Check for active quests
         if self.context.get("quests", {}).get("active_count", 0) > 0:
-            path = self.context.get("path", {}).get("path_name", "member")
+            path = (self.context.get("path") or {}).get("path_name", "member")
             return {
                 "message": f"Continue your journey as a {path}. The kingdom grows because of you.",
                 "suggested_action": "Focus on your active quests, help a friend, or contribute to the community.",

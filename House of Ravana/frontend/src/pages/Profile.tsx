@@ -38,12 +38,17 @@ function OnlineStatus({ userId }: { userId: string }) {
       setOnline(!!state[userId]);
     };
 
-    channel.on('presence', { event: 'sync' }, handlePresenceSync);
-    channel.subscribe();
+    if (channel.state !== 'joined' && channel.state !== 'joining') {
+      channel.on('presence', { event: 'sync' }, handlePresenceSync);
+      channel.subscribe();
+    } else {
+      handlePresenceSync();
+    }
 
     return () => {
-      channel.untrack();
-      supabase.removeChannel(channel);
+      channel.bindings.presence = (channel.bindings.presence || []).filter(
+        (binding) => binding.callback !== handlePresenceSync
+      );
     };
   }, [userId]);
 

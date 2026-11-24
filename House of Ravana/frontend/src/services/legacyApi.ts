@@ -342,7 +342,7 @@ export interface LegacyPassing {
 // ── Helper Functions ──────────────────────────────────────────────────────────
 
 async function fetchApi<T>(endpoint: string, options?: RequestInit): Promise<T> {
-  const url = `${API_BASE}/api/cassie/${endpoint}`;
+  const url = `${API_BASE}/${endpoint}`;
 
   const response = await fetch(url, buildApiRequestInit(options));
 

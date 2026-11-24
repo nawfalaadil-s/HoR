@@ -29,8 +29,8 @@ def test_django_import():
         django.setup()
         from django.conf import settings
         assert settings.SECRET_KEY, "SECRET_KEY empty"
-        assert 'django.db.backends.sqlite3' in settings.DATABASES['default']['ENGINE']
-        return True, "Django OK"
+        assert 'django.db.backends.postgresql' in settings.DATABASES['default']['ENGINE']
+        return True, "Django OK (PostgreSQL)"
     except Exception as e:
         return False, str(e)
 
@@ -64,10 +64,10 @@ def test_cassie_api_unavailable():
             data = json.loads(resp.read())
             return False, f"Expected 503, got {resp.status}: {data}"
     except urllib.error.HTTPError as e:
+        body = e.read().decode()
         if e.code == 503:
             return True, "Cassie returns 503 when API not configured (expected)"
-        body = e.read().decode()
-        return True, f"HTTP {e.code}: {body}"
+        return False, f"Expected 503, got HTTP {e.code}: {body}"
     except Exception as e:
         return True, f"Cannot reach server (expected without server running): {e}"
 

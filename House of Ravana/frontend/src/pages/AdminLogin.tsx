@@ -42,10 +42,10 @@ export default function AdminLogin() {
   const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
-    if (!authLoading && user && profile?.is_admin) {
+    if (!authLoading && user && (profile?.is_admin || profile?.is_moderator)) {
       navigate("/admin", { replace: true });
     }
-  }, [user, profile?.is_admin, authLoading, navigate]);
+  }, [user, profile?.is_admin, profile?.is_moderator, authLoading, navigate]);
 
   const handle = useCallback(async (e: FormEvent) => {
     e.preventDefault();

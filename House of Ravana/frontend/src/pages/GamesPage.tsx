@@ -1,5 +1,5 @@
 import { useState, useCallback } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Gamepad2, Sparkles, Trophy, Award, Medal, Zap, Brain, Keyboard, Timer, Loader2, AlertCircle } from "lucide-react";
@@ -24,6 +24,7 @@ function RankMedal({ rank }: { rank: number }) {
 type Tab = "games" | "achievements" | "leaderboard";
 
 export default function GamesPage() {
+  const queryClient = useQueryClient();
   const { user } = useAuth();
   const [tab, setTab] = useState<Tab>("games");
   const [selectedGame, setSelectedGame] = useState<"snake" | "memory" | "trivia" | null>(null);
@@ -67,8 +68,9 @@ export default function GamesPage() {
 
   const handleScoreUpdate = useCallback((points: number) => {
     setLastScore(points);
+    queryClient.invalidateQueries({ queryKey: ["leaderboard"] });
     setTimeout(() => setLastScore(null), 3000);
-  }, []);
+  }, [queryClient]);
 
   const GameSelector = () => (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -137,7 +139,7 @@ export default function GamesPage() {
         <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
           <span>5 random questions</span>
           <span>·</span>
-          <span>Speed bonus: +5 pts if answered in 5s</span>
+          <span>Speed bonus: up to +5 pts for instant answers, less for slower ones</span>
         </div>
       </button>
     </div>

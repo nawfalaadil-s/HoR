@@ -95,11 +95,12 @@ export default function MemoryMatch({ onScoreUpdate }: MemoryMatchProps) {
     setSaveError(null);
     const points = Math.max(10, 100 - finalMoves * 2 - time);
     try {
-      await supabase.rpc("award_game_xp", {
+      const { error } = await supabase.rpc("award_game_xp", {
         p_user_id:   user.id,
         p_game_name: "memory",
         p_score:     points,
       });
+      if (error) throw error;
       onScoreUpdate(points);
     } catch (err: unknown) {
       console.error("Failed to save score:", err);

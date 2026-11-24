@@ -54,7 +54,7 @@ House of Ravana/
 
 1. Create a project at `https://app.supabase.com`.
 2. Open the Supabase SQL Editor and run the migrations in `backend/supabase/migrations/` in the exact order listed in `00_run_order.md`.
-   - There are 25 numbered migrations, from `01_profiles.sql` through `25_rls_corrections.sql`.
+   - There are 26 numbered migrations, from `01_profiles.sql` through `26_logic_corrections.sql`.
    - After the XP migrations, apply `fix_trigger_like_xp.sql` (safe to re-run).
 3. Check the deployment status table in `00_run_order.md` before deploying; it records migrations that were present in the repository but not yet verified or applied live.
 4. In **Database → Replication**, enable realtime for:

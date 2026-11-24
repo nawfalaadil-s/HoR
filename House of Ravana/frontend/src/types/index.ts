@@ -197,6 +197,11 @@ export type CreationType =
   | "journal"
   | "collaboration_request";
 
+export const CREATION_TYPES: readonly CreationType[] = [
+  "idea", "story", "art", "music", "lesson",
+  "project", "challenge", "dream", "journal", "collaboration_request",
+];
+
 export type QuestDifficulty = "easy" | "medium" | "hard" | "epic";
 
 export interface Relationship {

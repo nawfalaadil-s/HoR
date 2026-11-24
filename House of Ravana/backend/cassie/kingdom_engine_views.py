@@ -1121,48 +1121,47 @@ def contribution_leaderboard(request, user_id: str):
     if not user:
         return JsonResponse({"error": "User not found"}, status=404)
     
-    try:
-        from .models import ContributionMetric
-        
-        # Get top contributors by reputation level
-        top_contributors = ContributionMetric.objects.all().order_by("-total_points")[:20]
-        
-        leaderboard = []
-        for metric in top_contributors:
-            leaderboard.append({
-                "user_id": metric.user.id,
-                "username": metric.user.username,
-                "reputation_level": metric.get_reputation_level_display(),
-                "total_contributions": metric.total_contributions,
-                "total_points": metric.total_points,
-                "helping_count": metric.helping_count,
-                "creating_count": metric.creating_count,
-                "teaching_count": metric.teaching_count,
-                "is_current_user": metric.user == user,
-            })
-        
-        # Get user's rank
-        user_metric = ContributionMetric.objects.get(user=user)
-        user_rank = list(ContributionMetric.objects.filter(
+    from .models import ContributionMetric
+
+    top_contributors = ContributionMetric.objects.all().order_by("-total_points")[:20]
+
+    leaderboard = []
+    for metric in top_contributors:
+        leaderboard.append({
+            "user_id": metric.user.id,
+            "username": metric.user.username,
+            "reputation_level": metric.get_reputation_level_display(),
+            "total_contributions": metric.total_contributions,
+            "total_points": metric.total_points,
+            "helping_count": metric.helping_count,
+            "creating_count": metric.creating_count,
+            "teaching_count": metric.teaching_count,
+            "is_current_user": metric.user == user,
+        })
+
+    user_metric = ContributionMetric.objects.filter(user=user).first()
+    if user_metric:
+        user_rank = ContributionMetric.objects.filter(
             total_points__gt=user_metric.total_points
-        )).__len__() + 1
-        
-        return JsonResponse({
-            "leaderboard": leaderboard,
-            "user_rank": user_rank,
-            "user_contributions": {
-                "reputation_level": user_metric.get_reputation_level_display(),
-                "total_contributions": user_metric.total_contributions,
-                "total_points": user_metric.total_points,
-            },
-        })
-    except Exception as e:
-        logger.warning(f"Error loading contribution leaderboard: {e}")
-        return JsonResponse({
-            "leaderboard": [],
-            "user_rank": 0,
-            "user_contributions": {},
-        })
+        ).count() + 1
+        user_contributions = {
+            "reputation_level": user_metric.get_reputation_level_display(),
+            "total_contributions": user_metric.total_contributions,
+            "total_points": user_metric.total_points,
+        }
+    else:
+        user_rank = 0
+        user_contributions = {
+            "reputation_level": "Helper",
+            "total_contributions": 0,
+            "total_points": 0,
+        }
+
+    return JsonResponse({
+        "leaderboard": leaderboard,
+        "user_rank": user_rank,
+        "user_contributions": user_contributions,
+    })
 
 
 # ── Legacy Passing System ──────────────────────────────────────────────────────

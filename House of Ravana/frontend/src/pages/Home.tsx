@@ -5,7 +5,7 @@ import { useLivingDashboard, useDailyPurpose, useRecommendations } from "@/hooks
 import type { FeedFilter } from "@/hooks";
 import { formatRelativeTime } from "@/lib/utils";
 import { Heart, MessageCircle, Bookmark, Image, Send, Flag, AlertTriangle, Sparkles, Star, RefreshCw, Compass, Target, Lightbulb } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import ReportModal from "@/components/ReportModal";
 import { MotionWrapper } from "@/components/MotionWrapper";
@@ -199,7 +199,7 @@ const CreationCard = memo(function CreationCard({ post }: { post: Post }) {
 
   return (
     <>
-      <article className="cosmic-card p-5  group transition-all duration-300 hover:transform  hover:border-border">
+      <article id={`post-${post.id}`} className="cosmic-card p-5  group transition-all duration-300 hover:transform  hover:border-border">
         {/* Author */}
         <div className="flex items-center gap-3 mb-4">
           <button 
@@ -413,6 +413,7 @@ function RecommendationsBar() {
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 export default function Home() {
+  const location = useLocation();
   const [filter, setFilter] = useState<FeedFilter>("all");
   const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage, refetch } = useFeedCreationsInfinite(filter);
   const { count: newCreationsCount, reset: resetNewCreations } = useFeedNewCreationsCount();
@@ -433,6 +434,12 @@ export default function Home() {
   const handleFilterChange = useCallback((f: FeedFilter) => {
     setFilter(f);
   }, []);
+
+  useEffect(() => {
+    const postId = new URLSearchParams(location.search).get("post");
+    if (!postId || isLoading) return;
+    document.getElementById(`post-${postId}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [location.search, isLoading, allPosts.length]);
 
   return (
     <MotionWrapper>

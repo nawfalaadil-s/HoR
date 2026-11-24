@@ -139,7 +139,8 @@ export default function SnakeGame({ onScoreUpdate }: SnakeGameProps) {
         p_user_id:   user.id,
         p_game_name: "snake",
         p_score:     finalScore,
-      }).then(() => {
+      }).then(({ error }) => {
+        if (error) throw error;
         onScoreUpdate(finalScore);
         setSaving(false);
       }).catch((err: unknown) => {

@@ -14,6 +14,8 @@ from django.views.decorators.http import require_http_methods
 from django.contrib.auth.models import User
 from django.db.models import Count, Q
 
+from .auth import InputSanitizer
+
 from .models import (
     MoodCheck,
     BurnoutIndicator,
@@ -242,8 +244,8 @@ def mood_checks(request):
     """Get mood checks for a user or create a new one."""
     if request.method == "GET":
         user_id = request.GET.get("user_id")
-        limit = int(request.GET.get("limit", 30))
-        offset = int(request.GET.get("offset", 0))
+        limit = InputSanitizer.sanitize_integer(request.GET.get("limit", 30), min_val=1, max_val=100) or 30
+        offset = InputSanitizer.sanitize_integer(request.GET.get("offset", 0), min_val=0, max_val=100000) or 0
 
         if not user_id:
             return JsonResponse({"error": "user_id is required"}, status=400)
@@ -480,8 +482,8 @@ def support_interactions(request):
     if request.method == "GET":
         user_id = request.GET.get("user_id")
         support_type = request.GET.get("support_type")
-        limit = int(request.GET.get("limit", 30))
-        offset = int(request.GET.get("offset", 0))
+        limit = InputSanitizer.sanitize_integer(request.GET.get("limit", 30), min_val=1, max_val=100) or 30
+        offset = InputSanitizer.sanitize_integer(request.GET.get("offset", 0), min_val=0, max_val=100000) or 0
 
         if not user_id:
             return JsonResponse({"error": "user_id is required"}, status=400)
@@ -548,8 +550,8 @@ def happiness_metrics(request):
     if request.method == "GET":
         user_id = request.GET.get("user_id")
         indicator = request.GET.get("indicator")
-        limit = int(request.GET.get("limit", 30))
-        offset = int(request.GET.get("offset", 0))
+        limit = InputSanitizer.sanitize_integer(request.GET.get("limit", 30), min_val=1, max_val=100) or 30
+        offset = InputSanitizer.sanitize_integer(request.GET.get("offset", 0), min_val=0, max_val=100000) or 0
 
         if not user_id:
             return JsonResponse({"error": "user_id is required"}, status=400)
@@ -628,8 +630,8 @@ def wellbeing_checks(request):
     if request.method == "GET":
         user_id = request.GET.get("user_id")
         check_type = request.GET.get("check_type")
-        limit = int(request.GET.get("limit", 30))
-        offset = int(request.GET.get("offset", 0))
+        limit = InputSanitizer.sanitize_integer(request.GET.get("limit", 30), min_val=1, max_val=100) or 30
+        offset = InputSanitizer.sanitize_integer(request.GET.get("offset", 0), min_val=0, max_val=100000) or 0
 
         if not user_id:
             return JsonResponse({"error": "user_id is required"}, status=400)

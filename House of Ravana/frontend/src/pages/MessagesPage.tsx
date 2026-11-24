@@ -22,11 +22,16 @@ function useOnlineStatus(userId: string) {
       const state = channel.presenceState();
       setIsOnline(!!state[userId]);
     };
-    channel.on('presence', { event: 'sync' }, handlePresenceSync);
-    channel.subscribe();
+    if (channel.state !== 'joined' && channel.state !== 'joining') {
+      channel.on('presence', { event: 'sync' }, handlePresenceSync);
+      channel.subscribe();
+    } else {
+      handlePresenceSync();
+    }
     return () => {
-      channel.untrack();
-      supabase.removeChannel(channel);
+      channel.bindings.presence = (channel.bindings.presence || []).filter(
+        (binding) => binding.callback !== handlePresenceSync
+      );
     };
   }, [userId]);
 
@@ -193,6 +198,23 @@ export default function MessagesPage() {
     enabled: !!activeConv,
   });
 
+  const { data: latestMessages } = useQuery({
+    queryKey: ["latest-messages", user?.id, conversations],
+    staleTime: 10_000,
+    queryFn: async () => {
+      const conversationIds = (conversations ?? []).map((conv) => conv.conversation_id);
+      if (!conversationIds.length) return [];
+      const { data, error } = await supabase
+        .from("messages")
+        .select("conversation_id, content, created_at")
+        .in("conversation_id", conversationIds)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data || [];
+    },
+    enabled: !!conversations?.length,
+  });
+
   // Fetch other participants for each conversation
   useEffect(() => {
     const fetchOtherParticipants = async () => {
@@ -291,6 +313,21 @@ export default function MessagesPage() {
   const activeOtherParticipant = activeConv ? otherParticipants[activeConv] : null;
   const isActiveOnline = useOnlineStatus(activeOtherParticipant?.user_id || '');
 
+  const latestMessageByConversation: Record<string, string> = {};
+  for (const message of latestMessages ?? []) {
+    if (latestMessageByConversation[message.conversation_id] === undefined) {
+      latestMessageByConversation[message.conversation_id] = message.content || '';
+    }
+  }
+
+  const search = searchQuery.trim().toLowerCase();
+  const filteredConversations = conversations?.filter((conv) => {
+    if (!search) return true;
+    const participant = otherParticipants[conv.conversation_id];
+    const name = `${participant?.display_name || ''} ${participant?.username || ''}`.toLowerCase();
+    return name.includes(search) || (latestMessageByConversation[conv.conversation_id] || '').includes(search);
+  });
+
   if (convsLoading) {
     return (
       <div className="min-h-screen cosmic-bg flex items-center justify-center">
@@ -361,7 +398,7 @@ export default function MessagesPage() {
             
             {/* Conversations List */}
             <div className="flex-1 overflow-y-auto">
-              {conversations?.map((conv) => (
+              {filteredConversations?.map((conv) => (
                 <ConversationItem
                   key={conv.conversation_id}
                   conversation={conv.conversations}

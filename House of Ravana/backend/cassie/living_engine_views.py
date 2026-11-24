@@ -518,13 +518,17 @@ def update_quest_progress(request, quest_id: str):
     
     # Update status
     if "status" in body:
-        quest.status = body["status"]
-        
-        if body["status"] == "in_progress" and not quest.started_at:
+        status = body["status"]
+        valid_statuses = {choice[0] for choice in UserQuest.QUEST_STATUS}
+        if status not in valid_statuses:
+            return JsonResponse({"error": "Invalid status", "valid_statuses": sorted(valid_statuses)}, status=400)
+        if status == "completed":
+            return JsonResponse({"error": "Use the quest completion endpoint to complete a quest"}, status=400)
+
+        quest.status = status
+
+        if status == "in_progress" and not quest.started_at:
             quest.started_at = datetime.now()
-        
-        if body["status"] == "completed":
-            quest.completed_at = datetime.now()
     
     # Update objectives progress
     if "objectives_progress" in body:

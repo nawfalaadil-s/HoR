@@ -14,7 +14,7 @@ from django.views.decorators.http import require_http_methods
 from django.contrib.auth.models import User
 from django.db.models import Count, Q
 
-from .auth import authenticate_api
+from .auth import InputSanitizer, authenticate_api
 
 from .models import (
     LegacyProject,
@@ -1235,8 +1235,8 @@ def member_legacy(request, user_id):
 @require_http_methods(["GET"])
 def legacy_leaderboard(request):
     """Get legacy leaderboard."""
-    limit = int(request.GET.get("limit", 50))
-    offset = int(request.GET.get("offset", 0))
+    limit = InputSanitizer.sanitize_integer(request.GET.get("limit", 50), min_val=1, max_val=100) or 50
+    offset = InputSanitizer.sanitize_integer(request.GET.get("offset", 0), min_val=0, max_val=100000) or 0
 
     legacies = MemberLegacy.objects.all().order_by("-total_impact_score")[offset:offset + limit]
     data = [_serialize_member_legacy(l) for l in legacies]
