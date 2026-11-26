@@ -4,10 +4,10 @@ The kingdom extends beyond the screen into real-world actions and impact.
 """
 
 import logging
-from datetime import datetime, timedelta
-from typing import Any, Dict, List, Optional
+from datetime import datetime
+from typing import Any, Dict, List
 from django.contrib.auth.models import User
-from django.db.models import Q, Count, Sum
+from django.db.models import Sum
 
 from .models import (
     RealWorldImpact,

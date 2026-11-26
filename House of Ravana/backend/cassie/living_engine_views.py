@@ -6,15 +6,13 @@ Generates personalized quests, evolves the kingdom, and creates unique experienc
 import json
 import logging
 import random
-import uuid
 from datetime import datetime, timedelta
-from typing import Any
 
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 from django.contrib.auth.models import User
-from django.db.models import Count, Q, Sum
+from django.db.models import Q
 
 from .models import (
     # Core models

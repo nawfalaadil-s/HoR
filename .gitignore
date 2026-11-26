@@ -1,28 +1,53 @@
-# -------------------------
-# Environment files and local secrets
-# Keep .env.example templates trackable
-# -------------------------
-
-# Root-level environment files
-/.env
-/.env.local
-/.env.*.local
-
-# Nested environment files (backend/, frontend/, etc.)
+# Environment files
+.env
+.env.*
 **/.env
-**/.env.local
-**/.env.*.local
-
-# Actual application layout in this repository
-/House of Ravana/backend/.env
-/House of Ravana/backend/.env.local
-/House of Ravana/backend/.env.*.local
-
-# Repo-root backend layout (alternate/future checkout layout)
-/backend/.env
-/backend/.env.local
-/backend/.env.*.local
-
-# Environment templates must remain trackable
+**/.env.*
 !**/.env.example
 !**/.env.*.example
+
+# Frontend
+node_modules/
+dist/
+build/
+coverage/
+.vite/
+frontend/.codex-*
+frontend/.codex*/
+frontend/Crashpad/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+staticfiles/
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.bak
+*.orig
+*.swp
+
+# Local databases
+*.sqlite3
+*.sqlite3-journal
+*.db
+
+# Operating system
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editor
+.vscode/
+.idea/

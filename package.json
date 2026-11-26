@@ -4,8 +4,10 @@
   "version": "1.0.0",
   "scripts": {
     "install:all": "cd \"House of Ravana/frontend\" && npm install",
-    "build": "cd \"House of Ravana/frontend\" && npm run build",
     "dev": "cd \"House of Ravana/frontend\" && npm run dev",
-    "lint": "cd \"House of Ravana/frontend\" && npm run lint"
+    "build": "cd \"House of Ravana/frontend\" && npm run build",
+    "lint": "cd \"House of Ravana/frontend\" && npm run lint",
+    "typecheck": "cd \"House of Ravana/frontend\" && npm exec tsc -- --noEmit",
+    "test": "cd \"House of Ravana/frontend\" && npm test"
   }
 }

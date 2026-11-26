@@ -6,8 +6,7 @@ completing their first quest, and meeting compatible companions.
 
 import json
 import logging
-import uuid
-from datetime import datetime, timedelta
+from datetime import datetime
 
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt

@@ -1,0 +1,111 @@
+name: Backend CI
+
+on:
+  push:
+    branches: [ main, develop ]
+    paths:
+      - 'House of Ravana/backend/**'
+      - '.github/workflows/backend.yml'
+  pull_request:
+    branches: [ main, develop ]
+    paths:
+      - 'House of Ravana/backend/**'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: House of Ravana/backend
+
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_DB: houseofravana_test
+          POSTGRES_USER: ravana
+          POSTGRES_PASSWORD: ci-test-password
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: House of Ravana/backend/requirements.txt
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+
+      - name: Django system check
+        run: python manage.py check
+        env:
+          DJANGO_SECRET_KEY: ci-test-secret-key-not-for-production
+          DJANGO_DEBUG: 'False'
+          POSTGRES_DB: houseofravana_test
+          POSTGRES_USER: ravana
+          POSTGRES_PASSWORD: ci-test-password
+          POSTGRES_HOST: 127.0.0.1
+          POSTGRES_PORT: '5432'
+
+      - name: Check migrations
+        run: python manage.py migrate --check || python manage.py migrate
+        env:
+          DJANGO_SECRET_KEY: ci-test-secret-key-not-for-production
+          DJANGO_DEBUG: 'False'
+          POSTGRES_DB: houseofravana_test
+          POSTGRES_USER: ravana
+          POSTGRES_PASSWORD: ci-test-password
+          POSTGRES_HOST: 127.0.0.1
+          POSTGRES_PORT: '5432'
+
+      - name: Run tests
+        run: python manage.py test cassie --verbosity=2
+        env:
+          DJANGO_SECRET_KEY: ci-test-secret-key-not-for-production
+          DJANGO_DEBUG: 'False'
+          POSTGRES_DB: houseofravana_test
+          POSTGRES_USER: ravana
+          POSTGRES_PASSWORD: ci-test-password
+          POSTGRES_HOST: 127.0.0.1
+          POSTGRES_PORT: '5432'
+
+      - name: Run linting
+        run: |
+          pip install flake8
+          flake8 cassie config --count --select=E9,F63,F7,F82 --show-source --statistics
+          flake8 cassie config --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
+
+  security:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: House of Ravana/backend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run security check
+        run: |
+          pip install bandit
+          bandit -r cassie config -ll
+
+      - name: Check for secrets
+        run: |
+          if grep -rn "sk-proj-" cassie/ config/; then echo "Found OpenAI key"; exit 1; fi
+          if grep -rn "sb_secret_" cassie/ config/; then echo "Found Supabase secret key"; exit 1; fi

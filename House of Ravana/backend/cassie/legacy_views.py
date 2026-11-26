@@ -5,14 +5,13 @@ Handles legacy projects, wisdom teachings, rituals, traditions, and community cu
 
 import json
 import logging
-import uuid
-from datetime import datetime, timedelta
+from datetime import datetime
 
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 from django.contrib.auth.models import User
-from django.db.models import Count, Q
+from django.db.models import Q
 
 from .auth import InputSanitizer, authenticate_api
 

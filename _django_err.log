@@ -1,3 +1,0 @@
-[12/Sep/2026 20:15:44] "GET /api/cassie/health HTTP/1.1" 200 483
-[12/Sep/2026 20:15:44] "GET /api/cassie/health/ready HTTP/1.1" 200 19
-[12/Sep/2026 20:15:44] "GET /api/cassie/health/alive HTTP/1.1" 200 19

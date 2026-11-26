@@ -11,7 +11,6 @@ from typing import Callable, Optional
 
 from django.apps import apps
 from django.conf import settings
-from django.contrib.auth.models import User
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.utils.deprecation import MiddlewareMixin
 

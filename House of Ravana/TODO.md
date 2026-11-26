@@ -1,9 +1,0 @@
-- [ ] Update sidebar mini-profile click navigation to open Profile Settings (/settings/profile)
-- [ ] Ensure sidebar avatar/display name/username still render correctly
-- [ ] Ensure sidebar logout remains functional (stopPropagation + signOut)
-- [ ] Refactor ProfileSettings.tsx: remove Website field/state/save/validation UI
-- [ ] Ensure only Avatar, Display Name, Bio, Theme remain in Profile Settings
-- [ ] Fix dark-mode contrast: remove any black text on dark backgrounds (Save button and any text nodes)
-- [ ] Ensure dark-mode visibility: labels, placeholders, caret, inputs, textarea are readable
-- [ ] Keep existing success/error toasts after save; no backend/api changes
-- [ ] Run npm run build and verify PASS/FAIL

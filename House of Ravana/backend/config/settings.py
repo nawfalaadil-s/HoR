@@ -30,12 +30,16 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # In production, DJANGO_SECRET_KEY must be set as an environment variable.
 DEBUG = _get_bool('DJANGO_DEBUG', False)
 USE_HTTPS = _get_bool('DJANGO_USE_HTTPS', False)
-SECRET_KEY = environ.get('DJANGO_SECRET_KEY', 'dev-secret-key-change-me')
-if not DEBUG and not environ.get('DJANGO_SECRET_KEY'):
+_raw_secret = environ.get('DJANGO_SECRET_KEY', '').strip()
+if not DEBUG and (not _raw_secret or _raw_secret == 'dev-secret-key-change-me' or _raw_secret.startswith('replace-with-')):
     raise ValueError("DJANGO_SECRET_KEY environment variable is required in production")
+SECRET_KEY = _raw_secret or 'dev-secret-key-change-me'
 
-configured_hosts = [host.strip() for host in environ.get('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1,.anking.app').split(',') if host.strip()]
-configured_hosts.extend(['testserver', 'localhost', '127.0.0.1'])
+configured_hosts = [host.strip() for host in environ.get('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1,.houseofravana.app,.houseofravana.com').split(',') if host.strip()]
+if DEBUG:
+    configured_hosts.extend(['testserver', 'localhost', '127.0.0.1'])
+else:
+    configured_hosts.extend(['testserver'])
 ALLOWED_HOSTS = list(dict.fromkeys(configured_hosts))
 APPEND_SLASH = False
 
@@ -179,6 +183,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # HTTPS Settings (enable in production)
 if USE_HTTPS:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
     SECURE_SSL_REDIRECT = True
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
@@ -206,18 +211,24 @@ SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 CSRF_COOKIE_HTTPONLY = False
 CSRF_COOKIE_SAMESITE = 'Lax'
 CSRF_COOKIE_NAME = 'hor_csrftoken'
-CSRF_TRUSTED_ORIGINS = environ.get('CSRF_TRUSTED_ORIGINS', 'https://*.anking.app,https://*.houseofravana.app,http://localhost:3000,http://localhost:5173').split(',')
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in environ.get(
+        'CSRF_TRUSTED_ORIGINS',
+        'https://*.houseofravana.app,https://*.houseofravana.com,http://localhost:8080,http://localhost:5173',
+    ).split(',')
+    if origin.strip()
+]
 
 # CORS Settings
+_default_cors = (
+    "http://localhost:3000,http://localhost:4173,http://localhost:5173,http://localhost:8080,"
+    "https://houseofravana.app,https://www.houseofravana.app,https://houseofravana.com,https://www.houseofravana.com"
+)
 CORS_ALLOWED_ORIGINS = [
-    "http://localhost:3000",
-    "http://localhost:4173",
-    "http://localhost:5173",
-    "http://localhost:8080",
-    "https://anking.app",
-    "https://www.anking.app",
-    "https://houseofravana.app",
-    "https://www.houseofravana.app",
+    origin.strip()
+    for origin in environ.get('CORS_ALLOWED_ORIGINS', _default_cors).split(',')
+    if origin.strip()
 ]
 CORS_ALLOW_CREDENTIALS = True
 CORS_MAX_AGE = 86400
@@ -295,7 +306,7 @@ LOGGING = {
     'loggers': {
         'cassie': {
             'handlers': ['console'],
-            'level': 'DEBUG',
+            'level': 'DEBUG' if DEBUG else environ.get('DJANGO_LOG_LEVEL', 'INFO'),
             'propagate': False,
         },
         'cassie.security': {

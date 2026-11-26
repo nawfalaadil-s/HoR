@@ -6,9 +6,9 @@ Everything emerges from real member actions and history.
 
 import logging
 from datetime import datetime, timedelta
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 from django.contrib.auth.models import User
-from django.db.models import Q, Count, Max, F
+from django.db.models import Q
 
 from .models import (
     Kingdom,

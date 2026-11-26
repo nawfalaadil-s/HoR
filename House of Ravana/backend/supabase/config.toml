@@ -1,4 +1,4 @@
-project_id = "rlrmllvnxioeiupclcdj"
+project_id = "your-supabase-project-id"
 
 [api]
 enabled = true
@@ -27,7 +27,10 @@ enabled = true
 enabled = true
 site_url = "http://localhost:8080"
 additional_redirect_urls = [
-  "https://webapp-first-then-app.lovable.app",
+  "https://houseofravana.app",
+  "https://www.houseofravana.app",
+  "https://houseofravana.com",
+  "https://www.houseofravana.com",
   "http://localhost:8080",
   "http://localhost:8080/reset-password",
   "http://localhost:8080/forgot-password",

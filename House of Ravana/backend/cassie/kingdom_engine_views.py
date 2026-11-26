@@ -8,13 +8,12 @@ import json
 import logging
 import random
 from datetime import datetime, timedelta
-from typing import Any
 
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 from django.contrib.auth.models import User
-from django.db.models import Count, Q, Sum, Max, F
+from django.db.models import Count, Q
 
 from .auth import authenticate_api
 
@@ -922,7 +921,7 @@ def kingdom_surprises(request, user_id: str):
     
     # 3. Your student became a mentor
     try:
-        from .models import MentorshipRelationship, MentorshipGraduation
+        from .models import MentorshipGraduation
         # Find mentees who have graduated
         graduations = MentorshipGraduation.objects.filter(mentor=user).order_by("-graduated_at")[:5]
         

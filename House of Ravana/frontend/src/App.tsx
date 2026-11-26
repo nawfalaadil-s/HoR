@@ -9,6 +9,7 @@ import { LanguageProvider } from "@/contexts/LanguageContext";
 import { HappinessProvider } from "@/contexts/HappinessContext";
 import { GuildProvider } from "@/contexts/GuildContext";
 import { AdminRoute, ProtectedRoute } from "@/components/ProtectedRoute";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 import RouteMetadata from "@/components/RouteMetadata";
 import DashboardLayout from "@/components/DashboardLayout";
 import PublicInfoPage from "@/pages/PublicInfoPage";
@@ -224,7 +225,8 @@ const App = () => {
   if (!isSupabaseConfigured) return <SupabaseConfigError />;
 
   return (
-    <QueryClientProvider client={queryClient}>
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <AuthProvider>
           <LanguageProvider>
@@ -323,6 +325,7 @@ const App = () => {
         </AuthProvider>
       </TooltipProvider>
     </QueryClientProvider>
+    </ErrorBoundary>
   );
 };
 

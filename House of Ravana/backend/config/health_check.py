@@ -7,7 +7,6 @@ import logging
 from django.http import JsonResponse
 from django.db import connection
 from django.conf import settings
-import json
 
 try:
     import redis
@@ -40,10 +39,10 @@ def health_check(request):
             "message": "Database connection successful"
         }
     except Exception as e:
-        logger.error(f"Database health check failed: {e}")
+        logger.error("Database health check failed: %s", e)
         health_status["components"]["database"] = {
             "status": "unhealthy",
-            "message": str(e)
+            "message": "Database connection failed"
         }
         health_status["status"] = "degraded"
     
@@ -63,10 +62,10 @@ def health_check(request):
                     "message": "Redis URL not configured"
                 }
         except Exception as e:
-            logger.error(f"Redis health check failed: {e}")
+            logger.error("Redis health check failed: %s", e)
             health_status["components"]["redis"] = {
                 "status": "unhealthy",
-                "message": str(e)
+                "message": "Redis connection failed"
             }
             health_status["status"] = "degraded"
     else:
@@ -88,9 +87,10 @@ def health_check(request):
                 "message": "OpenAI API key not configured (optional)"
             }
     except Exception as e:
+        logger.error("OpenAI health check error: %s", e)
         health_status["components"]["openai"] = {
             "status": "error",
-            "message": str(e)
+            "message": "Configuration check failed"
         }
     
     # Check Supabase (if configured)
@@ -106,9 +106,10 @@ def health_check(request):
                 "message": "Supabase not configured (optional)"
             }
     except Exception as e:
+        logger.error("Supabase health check error: %s", e)
         health_status["components"]["supabase"] = {
             "status": "error",
-            "message": str(e)
+            "message": "Configuration check failed"
         }
     
     # Check Celery (if configured)
@@ -151,8 +152,8 @@ def readiness_check(request):
         
         return JsonResponse({"status": "ready"}, status=200)
     except Exception as e:
-        logger.error(f"Readiness check failed: {e}")
-        return JsonResponse({"status": "not_ready", "error": str(e)}, status=503)
+        logger.error("Readiness check failed: %s", e)
+        return JsonResponse({"status": "not_ready", "error": "Database unavailable"}, status=503)
 
 
 def liveness_check(request):

@@ -11,7 +11,7 @@ from django.contrib.auth.models import User
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
-from django.db.models import Q, Count, Sum, Max, F
+from django.db.models import Q
 
 from .auth import authenticate_api
 from .models import (

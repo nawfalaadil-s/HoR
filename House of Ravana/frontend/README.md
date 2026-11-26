@@ -1,92 +1,61 @@
 # House of Ravana — Frontend
 
-React + Vite + TypeScript + Tailwind CSS + shadcn/ui + Supabase
+React 18 + Vite 7 + TypeScript + Tailwind CSS + Supabase
 
 ## Quick Start
 
 ```bash
-# 1. Install dependencies
 npm install
-
-# 2. Set up environment
 cp .env.example .env
-# Fill in your Supabase URL and anon key
-
-# 3. Start dev server  (http://localhost:8080)
+# Fill in VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY
 npm run dev
 ```
+
+The dev server starts on `http://localhost:8080` and proxies `/api` to Django at `http://localhost:8000`.
 
 ## Available Scripts
 
 | Command | Description |
 |---|---|
-| `npm run dev` | Start dev server on port 8080 |
+| `npm run dev` | Start Vite dev server on port 8080 |
 | `npm run build` | Production build to `dist/` |
 | `npm run preview` | Preview production build |
-| `npm run test` | Run tests once |
-| `npm run test:watch` | Run tests in watch mode |
 | `npm run lint` | Run ESLint |
+| `npm test` | Run Vitest suite |
+| `npm exec tsc -- --noEmit` | Run TypeScript type check |
 
 ## Folder Structure
 
-```
+```text
 src/
-├── components/
-│   ├── ui/                 ← shadcn/ui components
-│   │   ├── toast.tsx
-│   │   ├── toaster.tsx
-│   │   ├── sonner.tsx
-│   │   └── tooltip.tsx
-│   ├── CassieBubble.tsx    ← Floating AI assistant button
-│   ├── DashboardLayout.tsx ← Sidebar + bottom nav
-│   ├── ProtectedRoute.tsx  ← Auth guards
-│   └── RouteMetadata.tsx   ← Dynamic <title> per route
-│
-├── contexts/
-│   ├── AuthContext.tsx     ← Supabase auth state
-│   ├── LanguageContext.tsx ← EN/HI i18n
-│   └── ThemeContext.tsx    ← 5 themes
-│
-├── hooks/
-│   ├── index.ts            ← useFeedPosts, useLike, useFollow…
-│   └── use-toast.ts        ← Toast hook
-│
-├── i18n/
-│   ├── en.ts               ← English strings
-│   └── hi.ts               ← Hindi strings
-│
-├── integrations/supabase/
-│   └── client.ts           ← Supabase client singleton
-│
-├── pages/                  ← 20 route pages
-├── types/index.ts          ← Shared TypeScript interfaces
-├── lib/utils.ts            ← cn(), formatRelativeTime()
-├── test/setup.ts           ← Vitest setup + Supabase mock
-├── App.tsx                 ← Router + providers
-└── main.tsx                ← Entry point
+├── components/             ← Layout, guards, ErrorBoundary, UI primitives
+├── contexts/               ← AuthContext, LanguageContext, HappinessContext, GuildContext
+├── games/                  ← SnakeGame, MemoryMatch, TriviaGame
+├── hooks/                  ← React Query & living engine hooks
+├── i18n/                   ← English (en.ts) and Hindi (hi.ts) translations
+├── integrations/supabase/  ← Singleton Supabase client
+├── lib/                    ← Auth header helper, memory API, username utils
+├── pages/                  ← Route pages (including guilds/ and locations/)
+├── services/               ← Backend API clients (cassieApi, kingdomApi, livingEngine, onboardingApi)
+├── test/                   ← Vitest setup and test suites
+├── types/                  ← Shared TypeScript interfaces
+├── App.tsx                 ← Router, ErrorBoundary, providers, ThemeSync
+└── main.tsx                ← Application entry point
 ```
 
 ## Environment Variables
 
 | Variable | Description |
 |---|---|
-| `VITE_SUPABASE_URL` | Your Supabase project URL |
-| `VITE_SUPABASE_PUBLISHABLE_KEY` | Supabase anon/public key |
-| `VITE_SUPABASE_PROJECT_ID` | Your project ID |
+| `VITE_SUPABASE_URL` | Supabase project URL |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Supabase anon/publishable key |
+| `VITE_SUPABASE_ANON_KEY` | Optional alias fallback for publishable key |
+| `VITE_API_BASE` | Backend API base (`/api` in production) |
 
 ## Themes
 
-The app ships with 5 built-in themes (switchable at `/theme`):
-- **Dark** (default) — Cosmic dark with cyan neon
-- **Light** — Clean minimal
-- **Midnight** — Pure indigo darkness
-- **Aurora** — Northern lights
-- **Sakura** — Cherry blossom nights
+Five selectable themes (`cosmic` default, `dark`, `light`, `aurora`, `sakura`) managed via `ThemeSync` in `src/App.tsx` and `/theme`.
 
 ## AI Assistant (Cassie)
 
-Cassie uses the Anthropic Claude API with **streaming** (`claude-sonnet-4-20250514`).
-The API is called directly from the browser — no backend proxy needed.
-Conversations are trimmed to the last 20 messages to stay within context limits.
-
-> **Note:** The Cassie feature requires the Anthropic API to be accessible from your deployment.
+Cassie requests go through the Django backend (`/api/cassie/chat`) using `src/services/cassieApi.ts`, authenticated with Bearer JWT and CSRF headers. OpenAI credentials remain backend-only.
