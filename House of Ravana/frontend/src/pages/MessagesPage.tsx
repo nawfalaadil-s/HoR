@@ -281,6 +281,17 @@ export default function MessagesPage() {
     const content = draft.trim();
     setSending(true);
     try {
+      // Ensure user is a participant in the conversation
+      const { error: participantError } = await supabase
+        .from("conversation_participants")
+        .insert({
+          conversation_id: activeConv,
+          user_id: user.id,
+          last_read_at: new Date().toISOString(),
+        });
+      // 23505 is the unique constraint violation - user already a participant, which is fine
+      if (participantError && !participantError.message.includes("already exists")) throw participantError;
+      
       const { error } = await supabase.from("messages").insert({
         conversation_id: activeConv, sender_id: user.id, content,
       });

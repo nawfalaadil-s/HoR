@@ -400,7 +400,12 @@ def chat(request):
     if len(user_msg) > MAX_MESSAGE_LENGTH:
         return JsonResponse({"error": f"Message too long. Maximum length is {MAX_MESSAGE_LENGTH} characters."}, status=400)
 
-    if _is_rate_limited(str(request.user.pk)):
+    user_id_str = str(request.user.pk)
+    if not hasattr(request, "user") or not getattr(request.user, "is_authenticated", False):
+        user_id_str = ""
+    if not user_id_str:
+        return JsonResponse({"error": "Authentication required. Please log in to use Cassie."}, status=401)
+    if _is_rate_limited(user_id_str):
         return JsonResponse({"error": "Rate limit exceeded. Please wait a moment before sending another message."}, status=429)
 
     # cassie_chats.user_id is a uuid column, so history and persistence both key off
