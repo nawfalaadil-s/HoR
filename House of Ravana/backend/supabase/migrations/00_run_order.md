@@ -30,6 +30,7 @@ Run these files in the Supabase SQL Editor in this exact order:
 | | 24 | `24_privilege_escalation_hardening.sql` | privilege-escalation hardening: least-privilege column-level UPDATE grant on `profiles`, `update_user_role()` NULL admin-guard fix, `security_invoker` on `admin_role_log_view`, `update_login_streak()` own-streak check (idempotent) |
 | | 25 | `25_rls_corrections.sql` | messaging bootstrap: `conversations` INSERT policy, creator→participant trigger, participant add/update policies, private `groups`/`events` INSERT policies (idempotent) |
 | 26 | `26_logic_corrections.sql` | high-confidence SQL corrections: restrictive messaging/comment/group-member policies, immutable message/participant columns, group-owner membership and counts, role-log/profile fixes, `security_invoker` views, moderation UPDATE grants, and least-privilege XP function grants (idempotent) |
+| 27 | `27_remediation_rls_and_security.sql` | remediation pass: restores `admin_role_log` in `update_user_role()`, restricts `profiles` SELECT columns + adds `get_my_profile()`/`admin_list_profiles()`, adds `user_blocks`, `create_direct_conversation()` RPC, `is_private`/Cassie consent columns, server-side `is_banned` RLS enforcement, and indexes (idempotent; rollback in `rollback/27_rollback.sql`) |
 
 ## Notes
 

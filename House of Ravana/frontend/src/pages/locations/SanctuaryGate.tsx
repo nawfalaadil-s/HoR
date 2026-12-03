@@ -1,12 +1,13 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { 
   Sun, Heart, Sparkles, ChevronRight,
   Calendar, Zap
 } from "lucide-react";
-import { toast } from "sonner";
 
 export default function SanctuaryGate() {
+  const navigate = useNavigate();
   const [timeOfDay, setTimeOfDay] = useState<"dawn" | "day" | "dusk" | "night">("day");
   const [blessings] = useState<string[]>([
     "May your day be filled with creativity",
@@ -229,7 +230,7 @@ export default function SanctuaryGate() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5 + i * 0.1 }}
               whileHover={{ scale: 1.03, y: -5 }}
-              onClick={() => toast.success(`${ritual.action} - Coming soon!`)}
+              onClick={() => navigate(i === 0 ? "/journey" : i === 1 ? "/cassie-guide" : "/home")}
               className={`relative rounded-2xl ${ritual.color}
                 border ${ritual.borderColor} p-6 group overflow-hidden cursor-pointer`}
             >

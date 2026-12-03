@@ -5,6 +5,7 @@ Provides JWT token management, role-based access control, and API protection.
 
 import logging
 import re
+import time
 import uuid
 from datetime import datetime, timedelta, timezone
 from functools import wraps
@@ -16,9 +17,71 @@ from django.contrib.auth.models import User
 from django.core.cache import cache
 from django.http import HttpRequest, JsonResponse
 
+from .models import CouncilMember, SupabaseIdentity
+from .supabase_client import fetch_supabase_profile_security
 from .user_bridge import django_user_for_supabase_claims
 
 logger = logging.getLogger("cassie.security")
+
+
+def get_client_ip(request: HttpRequest) -> str:
+    """Resolve client IP safely without trusting spoofable X-Forwarded-For headers."""
+    remote_addr = request.META.get("REMOTE_ADDR", "unknown") or "unknown"
+    trusted_proxies = getattr(settings, "TRUSTED_PROXY_COUNT", 0)
+    if trusted_proxies <= 0:
+        return remote_addr
+
+    forwarded_for = request.META.get("HTTP_X_FORWARDED_FOR", "")
+    if not forwarded_for:
+        return remote_addr
+
+    hops = [part.strip() for part in forwarded_for.split(",") if part.strip()]
+    if not hops:
+        return remote_addr
+
+    # With N trusted proxies in front of Django, the client IP is N hops from the right.
+    index = max(0, len(hops) - trusted_proxies)
+    return hops[index]
+
+
+def cache_rate_limit(key: str, max_requests: int, window_seconds: int) -> bool:
+    """Sliding-window rate check stored in Django cache (shared across workers when Redis is configured)."""
+    now = time.time()
+    timestamps = cache.get(key)
+    if not isinstance(timestamps, list):
+        timestamps = []
+    recent = [ts for ts in timestamps if isinstance(ts, (int, float)) and now - ts < window_seconds]
+    if len(recent) >= max_requests:
+        cache.set(key, recent, timeout=window_seconds)
+        return True
+    recent.append(now)
+    cache.set(key, recent, timeout=window_seconds)
+    return False
+
+
+def is_user_banned(user: User, auth_payload: Optional[Dict[str, Any]] = None) -> bool:
+    """Check server-side ban state across Django User and linked Supabase profile."""
+    if not user or not getattr(user, "is_authenticated", False):
+        return False
+    if not user.is_active:
+        return True
+
+    supabase_uid = None
+    if isinstance(auth_payload, dict):
+        supabase_uid = auth_payload.get("supabase_user_id")
+    if not supabase_uid:
+        identity = SupabaseIdentity.objects.filter(user_id=user.pk).only("supabase_user_id", "metadata").first()
+        if identity:
+            if isinstance(identity.metadata, dict) and identity.metadata.get("is_banned"):
+                return True
+            supabase_uid = str(identity.supabase_user_id)
+
+    if supabase_uid:
+        sb_sec = fetch_supabase_profile_security(str(supabase_uid))
+        if sb_sec and sb_sec.get("is_banned"):
+            return True
+
+    return False
 
 
 class JWTManager:
@@ -178,7 +241,11 @@ class JWTManager:
         except User.DoesNotExist:
             return None
 
-        roles = list(user.groups.values_list("name", flat=True)) or ["user"]
+        if is_user_banned(user):
+            JWTManager.revoke_user_tokens(user.id)
+            return None
+
+        roles = AuthorizationManager.get_user_roles(user)
         new_access_token = JWTManager.create_access_token(user.id, user.username, roles)
         new_refresh_token = JWTManager.create_refresh_token(user.id, payload.get("session_id"))
         JWTManager.revoke_refresh_token(refresh_token)
@@ -241,6 +308,7 @@ class AuthorizationManager:
     ROLE_HIERARCHY = {
         "user": 0,
         "moderator": 1,
+        "council": 1,
         "admin": 2,
         "superadmin": 3,
     }
@@ -275,6 +343,23 @@ class AuthorizationManager:
             "ban_users",
             "view_analytics",
         ],
+        "council": [
+            "view_own_profile",
+            "edit_own_profile",
+            "create_content",
+            "view_content",
+            "like_content",
+            "comment_content",
+            "send_messages",
+            "join_guilds",
+            "create_quests",
+            "view_relationships",
+            "manage_seasons",
+            "manage_world_events",
+            "manage_world_states",
+            "manage_kingdom_achievements",
+            "manage_council",
+        ],
         "admin": [
             "view_own_profile",
             "edit_own_profile",
@@ -292,8 +377,16 @@ class AuthorizationManager:
             "ban_users",
             "view_analytics",
             "manage_users",
+            "manage_roles",
             "manage_guilds",
             "manage_events",
+            "manage_seasons",
+            "manage_world_events",
+            "manage_world_states",
+            "manage_kingdom_achievements",
+            "manage_kingdom",
+            "evolve_kingdom",
+            "manage_council",
             "manage_settings",
             "view_admin_panel",
         ],
@@ -301,11 +394,48 @@ class AuthorizationManager:
     }
 
     @classmethod
-    def has_permission(cls, user: User, permission: str) -> bool:
-        if not user.is_authenticated:
+    def get_user_roles(cls, user: User, request: Optional[HttpRequest] = None) -> List[str]:
+        if not user or not user.is_authenticated:
+            return []
+
+        roles = set(user.groups.values_list("name", flat=True))
+        if user.is_superuser:
+            roles.add("superadmin")
+        elif user.is_staff:
+            roles.add("admin")
+
+        # Resolve council membership from Django ORM (separate from admin).
+        if CouncilMember.objects.filter(user_id=user.pk, is_active=True).exists():
+            roles.add("council")
+
+        # Sync Supabase admin/moderator flags when linked (server-side lookup only).
+        supabase_uid = None
+        if request is not None:
+            payload = getattr(request, "auth_payload", None) or {}
+            supabase_uid = payload.get("supabase_user_id")
+        if not supabase_uid:
+            identity = SupabaseIdentity.objects.filter(user_id=user.pk).only("supabase_user_id").first()
+            if identity:
+                supabase_uid = str(identity.supabase_user_id)
+
+        if supabase_uid:
+            sb_sec = fetch_supabase_profile_security(str(supabase_uid))
+            if sb_sec:
+                if sb_sec.get("is_admin"):
+                    roles.add("admin")
+                if sb_sec.get("is_moderator"):
+                    roles.add("moderator")
+
+        if not roles:
+            roles.add("user")
+        return sorted(roles)
+
+    @classmethod
+    def has_permission(cls, user: User, permission: str, request: Optional[HttpRequest] = None) -> bool:
+        if not user or not user.is_authenticated:
             return False
 
-        user_roles = list(user.groups.values_list("name", flat=True))
+        user_roles = cls.get_user_roles(user, request)
         if "superadmin" in user_roles:
             return True
 
@@ -317,17 +447,23 @@ class AuthorizationManager:
         return False
 
     @classmethod
-    def get_user_roles(cls, user: User) -> List[str]:
-        if not user.is_authenticated:
-            return []
-        return list(user.groups.values_list("name", flat=True))
+    def has_role(cls, user: User, role: str, request: Optional[HttpRequest] = None) -> bool:
+        roles = cls.get_user_roles(user, request)
+        return "superadmin" in roles or role in roles
 
     @classmethod
-    def get_highest_role(cls, user: User) -> Optional[str]:
-        if not user.is_authenticated:
+    def has_any_role(cls, user: User, allowed_roles: tuple[str, ...], request: Optional[HttpRequest] = None) -> bool:
+        roles = cls.get_user_roles(user, request)
+        if "superadmin" in roles:
+            return True
+        return any(role in roles for role in allowed_roles)
+
+    @classmethod
+    def get_highest_role(cls, user: User, request: Optional[HttpRequest] = None) -> Optional[str]:
+        if not user or not user.is_authenticated:
             return None
 
-        user_roles = cls.get_user_roles(user)
+        user_roles = cls.get_user_roles(user, request)
         if not user_roles:
             return "user"
 
@@ -338,7 +474,9 @@ class AuthorizationManager:
         def decorator(view_func):
             @wraps(view_func)
             def wrapper(request: HttpRequest, *args, **kwargs):
-                if not cls.has_permission(request.user, permission):
+                if not getattr(request, "user", None) or not request.user.is_authenticated:
+                    return JsonResponse({"error": "Authentication required"}, status=401)
+                if not cls.has_permission(request.user, permission, request):
                     logger.warning("Permission denied: %s attempted to access %s requiring %s", request.user.username, request.path, permission)
                     return JsonResponse({"error": "Permission denied"}, status=403)
                 return view_func(request, *args, **kwargs)
@@ -352,15 +490,20 @@ class AuthorizationManager:
         def decorator(view_func):
             @wraps(view_func)
             def wrapper(request: HttpRequest, *args, **kwargs):
-                if not request.user.is_authenticated:
+                if not getattr(request, "user", None) or not request.user.is_authenticated:
                     return JsonResponse({"error": "Authentication required"}, status=401)
 
-                user_role = cls.get_highest_role(request.user)
-                required_level = cls.ROLE_HIERARCHY.get(required_role, 0)
-                user_level = cls.ROLE_HIERARCHY.get(user_role, 0)
+                user_roles = cls.get_user_roles(request.user, request)
+                if required_role in ("moderator", "council"):
+                    # Keep moderator and council strictly separated: only exact role, admin, or superadmin qualifies.
+                    allowed = any(r in user_roles for r in (required_role, "admin", "superadmin"))
+                else:
+                    required_level = cls.ROLE_HIERARCHY.get(required_role, 0)
+                    user_level = max((cls.ROLE_HIERARCHY.get(r, 0) for r in user_roles), default=0)
+                    allowed = user_level >= required_level
 
-                if user_level < required_level:
-                    logger.warning("Role denied: %s (role: %s) attempted to access %s requiring %s", request.user.username, user_role, request.path, required_role)
+                if not allowed:
+                    logger.warning("Role denied: %s (roles: %s) attempted to access %s requiring %s", request.user.username, user_roles, request.path, required_role)
                     return JsonResponse({"error": "Insufficient permissions"}, status=403)
 
                 return view_func(request, *args, **kwargs)
@@ -368,6 +511,36 @@ class AuthorizationManager:
             return wrapper
 
         return decorator
+
+    @classmethod
+    def require_any_role(cls, *allowed_roles: str):
+        def decorator(view_func):
+            @wraps(view_func)
+            def wrapper(request: HttpRequest, *args, **kwargs):
+                if not getattr(request, "user", None) or not request.user.is_authenticated:
+                    return JsonResponse({"error": "Authentication required"}, status=401)
+                if not cls.has_any_role(request.user, allowed_roles, request):
+                    logger.warning("Role denied: %s attempted to access %s requiring one of %s", request.user.username, request.path, allowed_roles)
+                    return JsonResponse({"error": "Insufficient permissions"}, status=403)
+                return view_func(request, *args, **kwargs)
+
+            return wrapper
+
+        return decorator
+
+    @classmethod
+    def require_admin_mfa(cls, view_func):
+        """Require verified AAL2 MFA on Supabase-authenticated admin calls when enabled."""
+        @wraps(view_func)
+        def wrapper(request: HttpRequest, *args, **kwargs):
+            if getattr(settings, "REQUIRE_ADMIN_MFA", False):
+                payload = getattr(request, "auth_payload", None) or {}
+                if payload.get("type") == "supabase_access" and payload.get("aal") != "aal2":
+                    logger.warning("Admin MFA required for %s on %s", request.user.username, request.path)
+                    return JsonResponse({"error": "Admin MFA verification required"}, status=403)
+            return view_func(request, *args, **kwargs)
+
+        return wrapper
 
 
 def authenticate_api(view_func):

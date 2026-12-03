@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useHappiness } from "@/contexts/HappinessContext";
 import {
@@ -461,7 +461,15 @@ function DiscoverPersonCard({ suggestion }: { suggestion: any }) {
 export default function SanctuaryExperience() {
   const { profile } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { hasActiveMood, clearMood } = useHappiness();
+
+  useEffect(() => {
+    const postParam = searchParams.get("post");
+    if (postParam) {
+      navigate(`/post/${encodeURIComponent(postParam)}`, { replace: true });
+    }
+  }, [navigate, searchParams]);
   
   const [activeQuest, setActiveQuest] = useState<Quest | null>(null);
   const [kingdomEvent, setKingdomEvent] = useState<KingdomEvent | null>(null);

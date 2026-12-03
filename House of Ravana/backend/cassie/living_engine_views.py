@@ -12,7 +12,10 @@ from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 from django.contrib.auth.models import User
+from django.db import transaction
 from django.db.models import Q
+
+from .auth import AuthorizationManager, InputSanitizer
 
 from .models import (
     # Core models
@@ -528,84 +531,125 @@ def update_quest_progress(request, quest_id: str):
         if status == "in_progress" and not quest.started_at:
             quest.started_at = datetime.now()
     
-    # Update objectives progress
+    # Update objectives progress (validate dict/list structure)
     if "objectives_progress" in body:
-        quest.objectives_progress = body["objectives_progress"]
-    
+        progress = body["objectives_progress"]
+        if not isinstance(progress, (dict, list)):
+            return JsonResponse({"error": "objectives_progress must be an object or list"}, status=400)
+        quest.objectives_progress = progress
+
     quest.save()
-    
+
     return JsonResponse({"quest": _serialize_quest(quest)})
+
+
+def _are_quest_objectives_completed(quest: UserQuest) -> bool:
+    """Verify required quest objectives are satisfied before awarding quest XP."""
+    template_objectives = quest.quest_template.objectives if isinstance(quest.quest_template.objectives, list) else []
+    if not template_objectives:
+        return True
+
+    progress = quest.objectives_progress
+    if isinstance(progress, dict):
+        if progress.get("completed") is True:
+            return True
+        if len(progress) >= len(template_objectives):
+            return all(
+                bool(val.get("completed")) if isinstance(val, dict) else bool(val)
+                for val in progress.values()
+            )
+        return False
+    if isinstance(progress, list):
+        return len(progress) >= len(template_objectives) and all(
+            bool(item.get("completed")) if isinstance(item, dict) else bool(item)
+            for item in progress
+        )
+    return False
 
 
 @csrf_exempt
 @require_http_methods(["POST"])
 def complete_quest(request, quest_id: str):
-    """Complete a quest and award rewards."""
+    """Complete a quest atomically after verifying ownership and objective completion."""
     try:
-        quest = UserQuest.objects.get(id=quest_id)
-    except UserQuest.DoesNotExist:
-        return JsonResponse({"error": "Quest not found"}, status=404)
-    
-    if quest.status == "completed":
-        return JsonResponse({"error": "Quest already completed"}, status=400)
-    
-    try:
-        body = json.loads(request.body)
+        body = json.loads(request.body) if request.body else {}
     except json.JSONDecodeError:
         body = {}
-    
-    # Mark quest as completed
-    quest.status = "completed"
-    quest.completed_at = datetime.now()
-    quest.xp_earned = quest.quest_template.xp_reward
-    quest.contribution_points_earned = quest.quest_template.contribution_points
-    quest.save()
-    
-    # Create completion record
-    completion = QuestCompletion.objects.create(
-        user=quest.user,
-        quest=quest,
-        quest_template=quest.quest_template,
-        xp_awarded=quest.quest_template.xp_reward,
-        contribution_points_awarded=quest.quest_template.contribution_points,
-        special_rewards_earned=quest.quest_template.special_rewards,
-        objectives_completed=quest.objectives_progress,
-        user_reflection=body.get("reflection", ""),
-        user_rating=body.get("rating"),
-    )
-    
-    # Update quest streak
-    streak, _ = QuestStreak.objects.get_or_create(
-        user=quest.user,
-        streak_type="daily",
-        defaults={"current_streak": 0, "longest_streak": 0}
-    )
-    streak.current_streak += 1
-    streak.total_completions += 1
-    streak.last_completion_date = datetime.now().date()
-    if streak.current_streak > streak.longest_streak:
-        streak.longest_streak = streak.current_streak
-    streak.save()
-    
-    # Update kingdom stats
-    kingdom = _get_kingdom()
-    kingdom.total_quests_completed += 1
-    kingdom.save()
-    
-    # Create memory if it's a significant quest
-    if quest.quest_template.difficulty in ["epic", "legendary"]:
-        LivingMemory.objects.create(
+
+    with transaction.atomic():
+        try:
+            quest = UserQuest.objects.select_for_update().select_related("quest_template", "user").get(id=quest_id)
+        except UserQuest.DoesNotExist:
+            return JsonResponse({"error": "Quest not found"}, status=404)
+
+        if quest.user_id != request.user.pk and not AuthorizationManager.has_role(request.user, "admin", request):
+            return JsonResponse({"error": "Forbidden"}, status=403)
+
+        if quest.status == "completed":
+            return JsonResponse({"error": "Quest already completed"}, status=400)
+
+        if not _are_quest_objectives_completed(quest):
+            return JsonResponse(
+                {"error": "Quest objectives are not yet completed"},
+                status=400,
+            )
+
+        # Mark quest as completed
+        quest.status = "completed"
+        quest.completed_at = datetime.now()
+        quest.xp_earned = quest.quest_template.xp_reward
+        quest.contribution_points_earned = quest.quest_template.contribution_points
+        quest.save()
+
+        # Create completion record
+        rating = body.get("rating")
+        if rating is not None:
+            rating = InputSanitizer.sanitize_integer(rating, min_val=1, max_val=5)
+
+        completion = QuestCompletion.objects.create(
             user=quest.user,
-            memory_type="first_quest",
-            title=f"Completed {quest.quest_template.get_difficulty_display()} Quest",
-            description=f"Completed quest: {quest.custom_title or quest.quest_template.name}",
-            context_data={
-                "quest_id": str(quest.id),
-                "difficulty": quest.quest_template.difficulty,
-                "xp_earned": quest.xp_earned,
-            },
-            occurred_at=datetime.now(),
+            quest=quest,
+            quest_template=quest.quest_template,
+            xp_awarded=quest.quest_template.xp_reward,
+            contribution_points_awarded=quest.quest_template.contribution_points,
+            special_rewards_earned=quest.quest_template.special_rewards,
+            objectives_completed=quest.objectives_progress,
+            user_reflection=InputSanitizer.sanitize_string(body.get("reflection", ""), max_length=2000),
+            user_rating=rating,
         )
+
+        # Update quest streak
+        streak, _ = QuestStreak.objects.select_for_update().get_or_create(
+            user=quest.user,
+            streak_type="daily",
+            defaults={"current_streak": 0, "longest_streak": 0},
+        )
+        streak.current_streak += 1
+        streak.total_completions += 1
+        streak.last_completion_date = datetime.now().date()
+        if streak.current_streak > streak.longest_streak:
+            streak.longest_streak = streak.current_streak
+        streak.save()
+
+        # Update kingdom stats
+        kingdom = _get_kingdom()
+        kingdom.total_quests_completed += 1
+        kingdom.save(update_fields=["total_quests_completed"])
+
+        # Create memory if it's a significant quest
+        if quest.quest_template.difficulty in ["epic", "legendary"]:
+            LivingMemory.objects.create(
+                user=quest.user,
+                memory_type="first_quest",
+                title=f"Completed {quest.quest_template.get_difficulty_display()} Quest",
+                description=f"Completed quest: {quest.custom_title or quest.quest_template.name}",
+                context_data={
+                    "quest_id": str(quest.id),
+                    "difficulty": quest.quest_template.difficulty,
+                    "xp_earned": quest.xp_earned,
+                },
+                occurred_at=datetime.now(),
+            )
     
     logger.info(f"User {quest.user.username} completed quest: {quest.custom_title or quest.quest_template.name}")
     
@@ -955,6 +999,8 @@ def _generate_summary(user: User, context: dict, kingdom: Kingdom) -> dict:
 
 @csrf_exempt
 @require_http_methods(["POST"])
+@AuthorizationManager.require_role("admin")
+@AuthorizationManager.require_admin_mfa
 def evolve_kingdom(request):
     """
     Evolve the kingdom while members are offline.

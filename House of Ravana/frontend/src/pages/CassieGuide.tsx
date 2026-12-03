@@ -2,14 +2,14 @@ import { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { 
-  Sparkles, Send, ChevronRight, Users, Target,
-  BookOpen, Heart, Zap, Gift, Trophy, Compass,
-  MessageCircle, Star, ArrowRight
+  Sparkles, Send, Users, Target,
+  BookOpen, Heart, Compass,
+  Star, Trash2, ShieldAlert
 } from "lucide-react";
 import { MotionWrapper } from "@/components/MotionWrapper";
 import { GlassCard } from "@/components/GlassCard";
-import { sendCassieMessage, fetchCassieHistory } from "@/services/cassieApi";
-import type { Journey, Quest, Relationship, Creation, Profile } from "@/types";
+import { sendCassieMessage, fetchCassieHistory, deleteCassieHistory } from "@/services/cassieApi";
+import type { Journey } from "@/types";
 
 // ─── Cassie Message Types ─────────────────────────────────────────────────────
 interface CassieMessage {
@@ -251,6 +251,9 @@ export default function CassieGuide() {
   ]);
   const [inputValue, setInputValue] = useState("");
   const [isTyping, setIsTyping] = useState(false);
+  const [memoryConsent, setMemoryConsent] = useState<boolean>(false);
+  const [retentionDays, setRetentionDays] = useState<number>(30);
+  const [clearing, setClearing] = useState(false);
 
   // Placeholder data
   const [journey] = useState<Journey | null>(null);
@@ -270,11 +273,14 @@ export default function CassieGuide() {
     async function loadHistory() {
       if (!user?.id) return;
       try {
-        const history = await fetchCassieHistory(user.id, sessionIdRef.current);
-        if (cancelled || history.length === 0) return;
+        const res = await fetchCassieHistory(user.id, sessionIdRef.current);
+        if (cancelled) return;
+        setMemoryConsent(Boolean(res.memory_consent));
+        if (res.retention_days) setRetentionDays(res.retention_days);
+        if (res.history.length === 0) return;
         setMessages((prev) => [
           ...prev,
-          ...history.map((turn, idx) => ({
+          ...res.history.map((turn, idx) => ({
             id: `history-${idx}-${turn.role}`,
             type: turn.role === "user" ? ("user" as const) : ("cassie" as const),
             content: turn.content,
@@ -289,6 +295,36 @@ export default function CassieGuide() {
     loadHistory();
     return () => { cancelled = true; };
   }, [user?.id]);
+
+  const handleClearChat = async () => {
+    if (clearing) return;
+    setClearing(true);
+    try {
+      await deleteCassieHistory(sessionIdRef.current);
+      setMessages([
+        {
+          id: `cleared-${Date.now()}`,
+          type: "cassie",
+          content: "Conversation cleared. How can I help you next?",
+          timestamp: new Date(),
+        },
+      ]);
+    } catch {
+      // Surface inline feedback without dropping user context
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `${Date.now()}-clear-err`,
+          type: "cassie",
+          content: "Could not clear remote conversation history right now. Please try again.",
+          timestamp: new Date(),
+          isError: true,
+        },
+      ]);
+    } finally {
+      setClearing(false);
+    }
+  };
 
   const sendToCassie = async (text: string) => {
     const trimmed = text.trim();
@@ -365,18 +401,46 @@ export default function CassieGuide() {
         <main className="max-w-4xl mx-auto px-4 py-8 relative z-10">
           {/* Header */}
           <div className="mb-6">
-            <div className="flex items-center gap-2 mb-4">
-              <div className="w-10 h-10 rounded-full bg-cosmic-gold flex items-center justify-center">
-                <Sparkles size={20} className="text-cosmic-space" />
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+              <div className="flex items-center gap-2">
+                <div className="w-10 h-10 rounded-full bg-cosmic-gold flex items-center justify-center">
+                  <Sparkles size={20} className="text-cosmic-space" />
+                </div>
+                <div>
+                  <h1 className="text-2xl font-bold font-orbitron text-cosmic-text ">
+                    CASSIE
+                  </h1>
+                  <p className="text-[11px] text-muted-foreground font-sans tabular-nums">
+                    AI companion powered by OpenAI (gpt-4o-mini) ·{" "}
+                    {memoryConsent ? `Memory saved (${retentionDays}d)` : "Session-only (not stored)"}
+                  </p>
+                </div>
               </div>
-              <div>
- <h1 className="text-2xl font-bold font-orbitron text-cosmic-text ">
-                  CASSIE
-                </h1>
-                <p className="text-[11px] text-muted-foreground font-sans tabular-nums">
-                  Your trusted guide
-                </p>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => navigate("/privacy")}
+                  className="px-3 py-1.5 rounded-lg bg-card border border-border text-xs text-muted-foreground hover:text-cosmic-gold transition-colors"
+                >
+                  Memory Settings
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleClearChat()}
+                  disabled={clearing}
+                  aria-label="Clear Cassie conversation"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-card border border-border text-xs text-muted-foreground hover:text-cosmic-terracotta transition-colors disabled:opacity-50"
+                >
+                  <Trash2 size={13} />
+                  {clearing ? "Clearing..." : "Clear Chat"}
+                </button>
               </div>
+            </div>
+            <div className="p-3 rounded-xl bg-card/80 border border-border text-[11px] text-muted-foreground flex items-start gap-2">
+              <ShieldAlert size={14} className="text-cosmic-gold shrink-0 mt-0.5" />
+              <span>
+                Prompts are processed via OpenAI (gpt-4o-mini). Cassie is an AI companion, not a medical professional or licensed therapist. For urgent distress in India, call Tele-MANAS (14416), Kiran (1800-599-0019), or emergency 112.
+              </span>
             </div>
           </div>
 
@@ -422,13 +486,15 @@ export default function CassieGuide() {
                       type="text"
                       value={inputValue}
                       onChange={(e) => setInputValue(e.target.value)}
-                      onKeyPress={(e) => e.key === "Enter" && handleSendMessage()}
+                      onKeyDown={(e) => e.key === "Enter" && handleSendMessage()}
                       placeholder="Ask Cassie anything..."
+                      aria-label="Message Cassie"
                       className="flex-1 px-4 py-3 rounded-xl bg-card border border-border text-cosmic-text text-sm placeholder:text-muted-foreground focus:outline-none focus:border-border"
                     />
                     <button
                       onClick={handleSendMessage}
                       disabled={!inputValue.trim()}
+                      aria-label="Send message to Cassie"
                       className="p-3 rounded-xl bg-cosmic-terracotta text-cosmic-space   transition-all duration-300 disabled:opacity-50"
                     >
                       <Send size={18} />

@@ -367,7 +367,7 @@ export async function createGuild(guild: {
   guild_type: string;
   description: string;
   purpose: string;
-  founder_id: number;
+  founder_id?: number;
   values?: any[];
 }): Promise<Guild> {
   const data = await fetchApi<{ guild: Guild }>('guilds', {
@@ -377,12 +377,18 @@ export async function createGuild(guild: {
   return data.guild;
 }
 
-export async function joinGuild(guildId: string, userId: number): Promise<GuildMembership> {
+export async function joinGuild(guildId: string, userId?: number): Promise<GuildMembership> {
   const data = await fetchApi<{ membership: GuildMembership }>(`guilds/${guildId}/join`, {
     method: 'POST',
-    body: JSON.stringify({ user_id: userId }),
+    body: JSON.stringify(userId !== undefined ? { user_id: userId } : {}),
   });
   return data.membership;
+}
+
+export async function leaveGuild(guildId: string): Promise<void> {
+  await fetchApi<{ left: boolean }>(`guilds/${guildId}/join`, {
+    method: 'DELETE',
+  });
 }
 
 // ── Discovery API ─────────────────────────────────────────────────────────────

@@ -40,11 +40,33 @@ export default function AdminLogin() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [mfaStep, setMfaStep] = useState<"none" | "verify" | "enroll">("none");
+  const [mfaFactorId, setMfaFactorId] = useState<string | null>(null);
+  const [mfaQrCode, setMfaQrCode] = useState<string | null>(null);
+  const [mfaSecret, setMfaSecret] = useState<string | null>(null);
+  const [mfaCode, setMfaCode] = useState("");
 
   useEffect(() => {
-    if (!authLoading && user && (profile?.is_admin || profile?.is_moderator)) {
-      navigate("/admin", { replace: true });
-    }
+    let active = true;
+    const checkAdminSession = async () => {
+      if (authLoading || !user || (!profile?.is_admin && !profile?.is_moderator)) return;
+      if (profile?.is_admin && typeof supabase.auth.mfa?.getAuthenticatorAssuranceLevel === "function") {
+        const { data: aalData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+        if (!active) return;
+        if (aalData?.currentLevel !== "aal2") {
+          const { data: factors } = await supabase.auth.mfa.listFactors();
+          const verifiedTotp = factors?.totp?.find((f) => f.status === "verified");
+          if (verifiedTotp) {
+            setMfaFactorId(verifiedTotp.id);
+            setMfaStep("verify");
+          }
+          return;
+        }
+      }
+      if (active) navigate("/admin", { replace: true });
+    };
+    checkAdminSession();
+    return () => { active = false; };
   }, [user, profile?.is_admin, profile?.is_moderator, authLoading, navigate]);
 
   const handle = useCallback(async (e: FormEvent) => {
@@ -67,15 +89,38 @@ export default function AdminLogin() {
       if (!userId) throw new Error("Supabase did not return a signed-in user.");
 
       const { data: adminProfile, error: profileError } = await supabase
-        .from("profiles")
-        .select("is_admin")
-        .eq("user_id", userId)
+        .rpc("get_my_profile")
         .maybeSingle();
 
       if (profileError) throw new Error(profileError.message);
-      if (!adminProfile?.is_admin) {
+      const typedAdmin = adminProfile as { is_admin?: boolean; is_moderator?: boolean } | null;
+      if (!typedAdmin?.is_admin && !typedAdmin?.is_moderator) {
         await supabase.auth.signOut();
-        throw new Error("This account is not an admin. Ask an existing admin to enable is_admin for this user.");
+        throw new Error("This account does not have administrator or moderator privileges.");
+      }
+
+      if (typedAdmin.is_admin && typeof supabase.auth.mfa?.listFactors === "function") {
+        const { data: aalData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+        if (aalData?.currentLevel !== "aal2") {
+          const { data: factorsData, error: factorsErr } = await supabase.auth.mfa.listFactors();
+          if (factorsErr) throw new Error(factorsErr.message);
+          const verifiedTotp = factorsData?.totp?.find((f) => f.status === "verified");
+          if (verifiedTotp) {
+            setMfaFactorId(verifiedTotp.id);
+            setMfaStep("verify");
+            return;
+          }
+          const { data: enrolled, error: enrollErr } = await supabase.auth.mfa.enroll({
+            factorType: "totp",
+            friendlyName: "House of Ravana Admin",
+          });
+          if (enrollErr) throw new Error(enrollErr.message);
+          setMfaFactorId(enrolled.id);
+          setMfaQrCode(enrolled.totp.qr_code);
+          setMfaSecret(enrolled.totp.secret);
+          setMfaStep("enroll");
+          return;
+        }
       }
 
       navigate("/admin", { replace: true });
@@ -85,6 +130,25 @@ export default function AdminLogin() {
       setBusy(false);
     }
   }, [email, password, navigate]);
+
+  const handleMfaVerify = useCallback(async (e: FormEvent) => {
+    e.preventDefault();
+    if (!mfaFactorId || !mfaCode.trim()) return;
+    setBusy(true);
+    setError("");
+    try {
+      const { error: verifyErr } = await supabase.auth.mfa.challengeAndVerify({
+        factorId: mfaFactorId,
+        code: mfaCode.trim(),
+      });
+      if (verifyErr) throw new Error(verifyErr.message);
+      navigate("/admin", { replace: true });
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Invalid authenticator code");
+    } finally {
+      setBusy(false);
+    }
+  }, [mfaFactorId, mfaCode, navigate]);
 
   if (authLoading) {
     return (
@@ -294,24 +358,51 @@ export default function AdminLogin() {
                     </div>
                   </div>
 
-                  {/* 2FA Placeholder Architecture Hook */}
+                  {/* Two-Factor Authentication (TOTP MFA) */}
                   <div className="group border border-border rounded-xl p-4 bg-card">
                     <div className="flex items-center justify-between mb-2">
-                      <label className="font-sans tabular-nums text-[11px]  text-cosmic-gold ">
-                        Two-Factor Authentication
+                      <label className="font-sans tabular-nums text-[11px] text-cosmic-gold">
+                        Two-Factor Authentication (TOTP)
                       </label>
-                      <span className="text-[11px] font-sans tabular-nums text-muted-foreground bg-card px-2 py-1 rounded border border-border">Pending Setup</span>
+                      <span className="text-[11px] font-sans tabular-nums text-emerald-400 bg-card px-2 py-1 rounded border border-border">
+                        {mfaStep === "none" ? "Required for Admins" : mfaStep === "enroll" ? "Scan QR" : "Code Required"}
+                      </span>
                     </div>
-                    <p className="text-[11px] text-muted-foreground italic mb-3">
-                      Secure your account with an authenticator app.
-                    </p>
-                    <button
-                      type="button"
-                      disabled
-                      className="h-11 w-full rounded-lg border border-border text-xs text-muted-foreground transition-colors duration-150 cursor-not-allowed"
-                    >
-                      Enable 2FA (Coming Soon)
-                    </button>
+                    {mfaStep === "none" ? (
+                      <p className="text-[11px] text-muted-foreground italic">
+                        Administrator accounts verify via authenticator app TOTP after password sign-in.
+                      </p>
+                    ) : (
+                      <div className="space-y-3 mt-2">
+                        {mfaStep === "enroll" && mfaQrCode && (
+                          <div className="flex flex-col items-center gap-2 p-3 rounded-lg bg-white/95 text-black">
+                            <img src={mfaQrCode} alt="Scan this QR code in your authenticator app" className="w-36 h-36" />
+                            {mfaSecret && (
+                              <code className="text-[11px] break-all select-all">{mfaSecret}</code>
+                            )}
+                          </div>
+                        )}
+                        <input
+                          id="admin-totp"
+                          type="text"
+                          inputMode="numeric"
+                          pattern="[0-9]{6}"
+                          maxLength={6}
+                          placeholder="Enter 6-digit authenticator code"
+                          value={mfaCode}
+                          onChange={(e) => setMfaCode(e.target.value.replace(/\D/g, ""))}
+                          className="w-full px-3 rounded-lg glass-input auth-control"
+                        />
+                        <button
+                          type="button"
+                          disabled={busy || mfaCode.length !== 6}
+                          onClick={handleMfaVerify}
+                          className="h-11 w-full rounded-lg bg-cosmic-gold text-cosmic-space text-xs font-semibold transition-colors disabled:opacity-50"
+                        >
+                          Verify Authenticator Code
+                        </button>
+                      </div>
+                    )}
                   </div>
 
                   <button 

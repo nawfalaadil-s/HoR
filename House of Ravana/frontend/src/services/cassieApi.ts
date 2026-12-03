@@ -18,10 +18,16 @@ export interface CassieChatTurn {
 export interface CassieChatResponse {
   reply: string;
   session_id: string;
+  stored?: boolean;
+  memory_consent?: boolean;
+  retention_days?: number;
+  ai_provider?: string;
 }
 
 export interface CassieHistoryResponse {
   history: CassieChatTurn[];
+  memory_consent?: boolean;
+  retention_days?: number;
 }
 
 export class CassieApiError extends Error {
@@ -52,8 +58,19 @@ export async function sendCassieMessage(message: string, sessionId: string): Pro
   });
 }
 
-export async function fetchCassieHistory(userId: string, sessionId: string): Promise<CassieChatTurn[]> {
+export async function fetchCassieHistory(userId: string, sessionId: string): Promise<CassieHistoryResponse> {
   const query = new URLSearchParams({ user_id: userId, session_id: sessionId });
   const data = await request<CassieHistoryResponse>(`/chat?${query.toString()}`);
-  return data.history ?? [];
+  return {
+    history: data.history ?? [],
+    memory_consent: data.memory_consent,
+    retention_days: data.retention_days,
+  };
+}
+
+export async function deleteCassieHistory(sessionId?: string): Promise<void> {
+  const query = sessionId ? `?${new URLSearchParams({ session_id: sessionId }).toString()}` : "";
+  await request<{ deleted: boolean }>(`/chat${query}`, {
+    method: "DELETE",
+  });
 }

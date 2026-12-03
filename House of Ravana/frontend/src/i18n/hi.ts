@@ -26,4 +26,7 @@ export const hi: Translations = {
   terms: "सेवा की शर्तें", privacyPolicy: "गोपनीयता नीति",
   followers: "फॉलोअर्स", following: "फॉलोइंग", posts: "पोस्ट",
   groups: "समूह", events: "आयोजन", invite: "दोस्तों को आमंत्रित करें",
+  kingdom: "राज्य", sanctuary: "अभयारण्य", journey: "यात्रा",
+  relationships: "संबंध", creations: "रचनाएं", impact: "प्रभाव",
+  editProfile: "प्रोफ़ाइल संपादित करें", accessibility: "सुलभता", admin: "एडमिन",
 };

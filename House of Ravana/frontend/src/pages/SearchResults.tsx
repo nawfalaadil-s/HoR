@@ -11,7 +11,7 @@ export default function SearchResults() {
 
   const handleClick = (r: SearchResult) => {
     if (r.result_type === "profile") navigate(`/profile/${r.id}`);
-    else navigate(`/home?post=${r.id}`);
+    else navigate(`/post/${r.id}`);
   };
 
   return (

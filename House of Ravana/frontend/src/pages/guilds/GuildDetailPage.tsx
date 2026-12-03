@@ -1,16 +1,15 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
+import { toast } from "sonner";
 import type { LucideIcon } from "lucide-react";
 import {
-  Users, Crown, Shield, BookOpen, Calendar, Image, Mic,
-  Target, MessageCircle, ChevronLeft, MoreHorizontal,
-  Zap, Activity, Clock, Bell, FileText, Play,
-  ThumbsUp, MessageSquare, TrendingUp, Award,
-  Volume2, Eye, Bookmark, Music, Code, Palette,
-  Home, Sparkles, Heart, Plus
+  Users, Crown, Shield, ChevronLeft, Zap, Activity,
+  Share2, TrendingUp, Award, Home
 } from "lucide-react";
 import { MotionWrapper } from "@/components/MotionWrapper";
+import { useAuth } from "@/contexts/AuthContext";
+import { useGuild } from "@/contexts/GuildContext";
 import { getGuild } from "@/services/kingdomApi";
 import type { Guild, GuildMembership } from "@/services/kingdomApi";
 
@@ -152,7 +151,21 @@ function CouncilSection({ guild, members }: { guild: Guild; members: GuildMember
 }
 
 // ─── Section: About ────────────────────────────────────────────────────────────
-function AboutSection({ guild }: { guild: Guild }) {
+function AboutSection({
+  guild,
+  isMember,
+  isFounder,
+  busy,
+  onJoin,
+  onLeave,
+}: {
+  guild: Guild;
+  isMember: boolean;
+  isFounder: boolean;
+  busy: boolean;
+  onJoin: () => void;
+  onLeave: () => void;
+}) {
   return (
     <div className="space-y-6">
       <div className="rounded-xl bg-cosmic-space/20 border border-border p-6">
@@ -190,13 +203,37 @@ function AboutSection({ guild }: { guild: Guild }) {
       </div>
 
       <div className="rounded-xl bg-blue-500/10 border border-blue-500/30 p-6 text-center">
-        <h3 className="text-lg font-orbitron font-bold text-cosmic-text mb-2">Join {guild.name}</h3>
+        <h3 className="text-lg font-orbitron font-bold text-cosmic-text mb-2">
+          {isFounder ? `You lead ${guild.name}` : isMember ? `Member of ${guild.name}` : `Join ${guild.name}`}
+        </h3>
         <p className="text-sm text-muted-foreground mb-4">
-          {guild.status === "active" ? "This guild is open to new members." : "Membership by invitation only."}
+          {isMember
+            ? "You are currently an active member of this guild."
+            : guild.member_count < guild.max_members
+              ? "This guild is open for members to join."
+              : "This guild has reached capacity."}
         </p>
-        <button className="px-6 py-2.5 rounded-xl bg-blue-500 text-foreground text-sm font-orbitron hover:opacity-90 transition-all">
-          Request to Join
-        </button>
+        {!isFounder && (
+          isMember ? (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={onLeave}
+              className="px-6 py-2.5 rounded-xl bg-red-500/15 border border-red-500/40 text-red-300 text-sm font-orbitron hover:opacity-90 transition-all disabled:opacity-50"
+            >
+              {busy ? "Updating..." : "Leave Guild"}
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={busy || guild.member_count >= guild.max_members}
+              onClick={onJoin}
+              className="px-6 py-2.5 rounded-xl bg-blue-500 text-foreground text-sm font-orbitron hover:opacity-90 transition-all disabled:opacity-50"
+            >
+              {busy ? "Joining..." : "Join Guild"}
+            </button>
+          )
+        )}
       </div>
     </div>
   );
@@ -206,12 +243,15 @@ function AboutSection({ guild }: { guild: Guild }) {
 export default function GuildDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
+  const { profile } = useAuth();
+  const { joinGuild, leaveGuild } = useGuild();
   const [activeSection, setActiveSection] = useState<Section>("hall");
   const [guild, setGuild] = useState<(Guild & { members: GuildMembership[] }) | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [membershipBusy, setMembershipBusy] = useState(false);
 
-  useEffect(() => {
+  const loadGuild = useCallback(() => {
     if (!slug) return;
     setIsLoading(true);
     setError(null);
@@ -220,6 +260,53 @@ export default function GuildDetailPage() {
       .catch((err) => setError(err instanceof Error ? err.message : "Failed to load guild"))
       .finally(() => setIsLoading(false));
   }, [slug]);
+
+  useEffect(() => {
+    loadGuild();
+  }, [loadGuild]);
+
+  const members = guild?.members ?? [];
+  const isFounder = Boolean(profile?.username && guild?.founder_username === profile.username);
+  const isMember = Boolean(
+    isFounder ||
+      (profile?.username && members.some((m) => m.username === profile.username && m.is_active))
+  );
+
+  const handleJoin = async () => {
+    if (!guild || membershipBusy) return;
+    setMembershipBusy(true);
+    try {
+      await joinGuild(guild.id);
+      toast.success(`Joined ${guild.name}`);
+      loadGuild();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not join guild");
+    } finally {
+      setMembershipBusy(false);
+    }
+  };
+
+  const handleLeave = async () => {
+    if (!guild || membershipBusy) return;
+    setMembershipBusy(true);
+    try {
+      await leaveGuild(guild.id);
+      toast.success(`Left ${guild.name}`);
+      loadGuild();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not leave guild");
+    } finally {
+      setMembershipBusy(false);
+    }
+  };
+
+  const handleShareGuild = async () => {
+    const url = window.location.href;
+    if (navigator.clipboard) {
+      await navigator.clipboard.writeText(url);
+      toast.success("Guild link copied");
+    }
+  };
 
   if (isLoading) {
     return (
@@ -242,12 +329,19 @@ export default function GuildDetailPage() {
     );
   }
 
-  const members = guild.members ?? [];
-
   const sectionComponents: Record<Section, React.ReactNode> = {
     hall: <GuildHallSection guild={guild} members={members} />,
     council: <CouncilSection guild={guild} members={members} />,
-    about: <AboutSection guild={guild} />,
+    about: (
+      <AboutSection
+        guild={guild}
+        isMember={isMember}
+        isFounder={isFounder}
+        busy={membershipBusy}
+        onJoin={() => void handleJoin()}
+        onLeave={() => void handleLeave()}
+      />
+    ),
   };
 
   return (
@@ -295,14 +389,36 @@ export default function GuildDetailPage() {
                   </div>
                 </div>
                 <div className="md:ml-auto flex items-center gap-2">
-                  <button className="px-4 py-2 rounded-xl bg-blue-500 text-foreground text-xs font-orbitron hover:opacity-90 transition-all">
-                    Join Guild
-                  </button>
-                  <button className="p-2 rounded-xl bg-card border border-border text-muted-foreground hover:border-border transition-all">
-                    <Bell size={16} />
-                  </button>
-                  <button className="p-2 rounded-xl bg-card border border-border text-muted-foreground hover:border-border transition-all">
-                    <MoreHorizontal size={16} />
+                  {isFounder ? (
+                    <span className="px-3 py-2 rounded-xl bg-cosmic-gold/15 border border-border text-cosmic-gold text-xs font-orbitron inline-flex items-center gap-1.5">
+                      <Crown size={13} /> Founder
+                    </span>
+                  ) : isMember ? (
+                    <button
+                      type="button"
+                      disabled={membershipBusy}
+                      onClick={() => void handleLeave()}
+                      className="px-4 py-2 rounded-xl bg-red-500/15 border border-red-500/40 text-red-300 text-xs font-orbitron hover:opacity-90 transition-all disabled:opacity-50"
+                    >
+                      {membershipBusy ? "Updating..." : "Leave Guild"}
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={membershipBusy || guild.member_count >= guild.max_members}
+                      onClick={() => void handleJoin()}
+                      className="px-4 py-2 rounded-xl bg-blue-500 text-foreground text-xs font-orbitron hover:opacity-90 transition-all disabled:opacity-50"
+                    >
+                      {membershipBusy ? "Joining..." : "Join Guild"}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => void handleShareGuild()}
+                    aria-label="Share guild link"
+                    className="p-2 rounded-xl bg-card border border-border text-muted-foreground hover:text-cosmic-gold transition-all"
+                  >
+                    <Share2 size={16} />
                   </button>
                 </div>
               </div>

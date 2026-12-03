@@ -1,12 +1,13 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { 
   BookOpen, Sparkles, Wand2, ScrollText, Lightbulb,
   ChevronRight, Star, Zap, Heart
 } from "lucide-react";
-import { toast } from "sonner";
 
 export default function CassiesLibrary() {
+  const navigate = useNavigate();
   const [wisdomLevel, setWisdomLevel] = useState(87);
   const [magicBooks] = useState(234);
 
@@ -210,7 +211,7 @@ export default function CassiesLibrary() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5 + i * 0.1 }}
               whileHover={{ scale: 1.03, y: -5 }}
-              onClick={() => toast.info(`${section.title} - Coming soon!`)}
+              onClick={() => navigate("/cassie-guide")}
               className={`relative rounded-2xl ${section.color}
                 border ${section.borderColor} p-6 group overflow-hidden cursor-pointer`}
             >

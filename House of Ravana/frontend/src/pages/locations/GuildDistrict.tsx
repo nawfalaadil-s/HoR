@@ -1,12 +1,13 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { 
   Users, Shield, Network, UserPlus, MessageCircle,
   ChevronRight, Star, Heart
 } from "lucide-react";
-import { toast } from "sonner";
 
 export default function GuildDistrict() {
+  const navigate = useNavigate();
   const [guildCount] = useState(24);
   const [activeNetworks] = useState(156);
 
@@ -151,7 +152,7 @@ export default function GuildDistrict() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5 + i * 0.1 }}
               whileHover={{ scale: 1.02, y: -3 }}
-              onClick={() => toast.info(`${feature.title} - Coming soon!`)}
+              onClick={() => navigate(i === 1 ? "/friends" : i === 2 ? "/messages" : "/guilds")}
               className={`relative rounded-2xl ${feature.color}
                 border ${feature.borderColor} p-6 group overflow-hidden cursor-pointer`}
             >

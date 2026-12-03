@@ -1,12 +1,13 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { 
   Castle, Users, MessageCircle, Trophy, Crown,
   Sparkles, ChevronRight, BookOpen, Mic
 } from "lucide-react";
-import { toast } from "sonner";
 
 export default function GreatHall() {
+  const navigate = useNavigate();
   const [activeStories] = useState(3);
   const [wisdomQuotes] = useState([
     "The kingdom grows stronger when we share our stories",
@@ -205,7 +206,7 @@ export default function GreatHall() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5 + i * 0.1 }}
               whileHover={{ scale: 1.03, y: -5 }}
-              onClick={() => toast.info(`${feature.title} - Coming soon!`)}
+              onClick={() => navigate(i === 2 ? "/achievements" : i === 3 ? "/community-council" : "/kingdom")}
               className={`relative rounded-2xl ${feature.color}
                 border ${feature.borderColor} p-6 group overflow-hidden cursor-pointer`}
             >

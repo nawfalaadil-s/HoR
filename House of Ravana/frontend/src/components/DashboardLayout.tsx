@@ -1,25 +1,27 @@
 import { type ElementType, type ReactNode } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
+import { useLanguage } from "@/contexts/LanguageContext";
+import type { TranslationKey } from "@/i18n/en";
 import {
   Home, Compass, Bell, MessageCircle, User, Plus,
   Gamepad2, Settings, Crown, Sparkles,
   Heart, BookOpen, Globe, Trophy, LogOut,
 } from "lucide-react";
 
-const NAV = [
-  { to: "/kingdom",       icon: Globe,         label: "Kingdom" },
-  { to: "/home",          icon: Home,          label: "Sanctuary" },
-  { to: "/journey",       icon: User,          label: "Journey" },
-  { to: "/relationships", icon: Heart,         label: "Relationships" },
-  { to: "/creations",     icon: BookOpen,      label: "Creations" },
-  { to: "/cassie-guide",  icon: Sparkles,      label: "Cassie" },
-  { to: "/impact",        icon: Trophy,        label: "Impact" },
-  { to: "/explore",       icon: Compass,       label: "Explore" },
-  { to: "/notifications", icon: Bell,          label: "Notifications" },
-  { to: "/messages",      icon: MessageCircle, label: "Messages" },
-  { to: "/games",         icon: Gamepad2,      label: "Games" },
-  { to: "/settings",      icon: Settings,      label: "Settings" },
+const NAV: { to: string; icon: ElementType; key: TranslationKey }[] = [
+  { to: "/kingdom",       icon: Globe,         key: "kingdom" },
+  { to: "/home",          icon: Home,          key: "sanctuary" },
+  { to: "/journey",       icon: User,          key: "journey" },
+  { to: "/relationships", icon: Heart,         key: "relationships" },
+  { to: "/creations",     icon: BookOpen,      key: "creations" },
+  { to: "/cassie-guide",  icon: Sparkles,      key: "cassie" },
+  { to: "/impact",        icon: Trophy,        key: "impact" },
+  { to: "/explore",       icon: Compass,       key: "explore" },
+  { to: "/notifications", icon: Bell,          key: "notifications" },
+  { to: "/messages",      icon: MessageCircle, key: "messages" },
+  { to: "/games",         icon: Gamepad2,      key: "games" },
+  { to: "/settings",      icon: Settings,      key: "settings" },
 ];
 
 function NavItem({ to, icon: Icon, label }: { to: string; icon: ElementType; label: string }) {
@@ -43,6 +45,7 @@ function NavItem({ to, icon: Icon, label }: { to: string; icon: ElementType; lab
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   const { profile, signOut } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
 
   return (
@@ -62,20 +65,21 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         {/* Nav items */}
         <nav aria-label="Primary navigation" className="flex flex-col gap-0.5 flex-1">
           {NAV.map((item) => (
-            <NavItem key={item.to} {...item} />
+            <NavItem key={item.to} to={item.to} icon={item.icon} label={t(item.key)} />
           ))}
           {profile?.is_admin && (
-            <NavItem to="/admin" icon={Crown} label="Admin" />
+            <NavItem to="/admin" icon={Crown} label={t("admin")} />
           )}
         </nav>
 
         {/* One filled action */}
         <button
           onClick={() => navigate("/create")}
+          aria-label={t("create")}
           className="flex items-center justify-center gap-2 mx-1 py-2.5 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary/90 transition-colors mb-2"
         >
           <Plus size={18} />
-          <span className="hidden lg:block">Create</span>
+          <span className="hidden lg:block">{t("create")}</span>
         </button>
 
         {/* User mini-profile */}

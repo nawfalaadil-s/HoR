@@ -10,6 +10,7 @@ on:
     branches: [ main, develop ]
     paths:
       - 'House of Ravana/backend/**'
+      - '.github/workflows/backend.yml'
 
 jobs:
   test:
@@ -23,7 +24,7 @@ jobs:
         image: postgres:15
         env:
           POSTGRES_DB: houseofravana_test
-          POSTGRES_USER: ravana
+          POSTGRES_USER: postgres
           POSTGRES_PASSWORD: ci-test-password
         options: >-
           --health-cmd pg_isready
@@ -47,44 +48,59 @@ jobs:
         run: |
           pip install -r requirements.txt
 
-      - name: Django system check
-        run: python manage.py check
+      - name: Django system and deployment check
+        run: python manage.py check --deploy
         env:
-          DJANGO_SECRET_KEY: ci-test-secret-key-not-for-production
+          DJANGO_SECRET_KEY: ci-test-secret-key-not-for-production-0123456789abcdef
           DJANGO_DEBUG: 'False'
+          DJANGO_USE_HTTPS: 'True'
+          DJANGO_ALLOW_LOCAL_AUTH: 'False'
           POSTGRES_DB: houseofravana_test
-          POSTGRES_USER: ravana
+          POSTGRES_USER: postgres
           POSTGRES_PASSWORD: ci-test-password
           POSTGRES_HOST: 127.0.0.1
           POSTGRES_PORT: '5432'
 
-      - name: Check migrations
-        run: python manage.py migrate --check || python manage.py migrate
+      - name: Verify migrations and apply cleanly
+        run: |
+          python manage.py makemigrations --check --dry-run
+          python manage.py migrate --noinput
         env:
-          DJANGO_SECRET_KEY: ci-test-secret-key-not-for-production
+          DJANGO_SECRET_KEY: ci-test-secret-key-not-for-production-0123456789abcdef
           DJANGO_DEBUG: 'False'
+          DJANGO_USE_HTTPS: 'False'
           POSTGRES_DB: houseofravana_test
-          POSTGRES_USER: ravana
+          POSTGRES_USER: postgres
           POSTGRES_PASSWORD: ci-test-password
           POSTGRES_HOST: 127.0.0.1
           POSTGRES_PORT: '5432'
 
-      - name: Run tests
-        run: python manage.py test cassie --verbosity=2
+      - name: Run Django unit & security tests
+        run: python manage.py test cassie --noinput --verbosity=2
         env:
-          DJANGO_SECRET_KEY: ci-test-secret-key-not-for-production
+          DJANGO_SECRET_KEY: ci-test-secret-key-not-for-production-0123456789abcdef
           DJANGO_DEBUG: 'False'
+          DJANGO_USE_HTTPS: 'False'
           POSTGRES_DB: houseofravana_test
-          POSTGRES_USER: ravana
+          POSTGRES_USER: postgres
           POSTGRES_PASSWORD: ci-test-password
           POSTGRES_HOST: 127.0.0.1
           POSTGRES_PORT: '5432'
+
+      - name: Run PostgreSQL SQL migration & RLS security suite
+        run: python supabase/tests/test_rls.py
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: '5432'
+          PGUSER: postgres
+          PGPASSWORD: ci-test-password
+          PGDATABASE: houseofravana_test
 
       - name: Run linting
         run: |
           pip install flake8
           flake8 cassie config --count --select=E9,F63,F7,F82 --show-source --statistics
-          flake8 cassie config --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
+          flake8 cassie config --count --exit-zero --max-complexity=12 --max-line-length=140 --statistics
 
   security:
     runs-on: ubuntu-latest
@@ -100,12 +116,11 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Run security check
+      - name: Run Bandit security scan
         run: |
           pip install bandit
-          bandit -r cassie config -ll
+          bandit -r cassie config -ll -x cassie/migrations
 
-      - name: Check for secrets
+      - name: Check for committed secrets
         run: |
-          if grep -rn "sk-proj-" cassie/ config/; then echo "Found OpenAI key"; exit 1; fi
-          if grep -rn "sb_secret_" cassie/ config/; then echo "Found Supabase secret key"; exit 1; fi
+          if grep -rnE "sk-proj-|sb_secret_|BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY" cassie/ config/ supabase/; then echo "Found secret in backend"; exit 1; fi

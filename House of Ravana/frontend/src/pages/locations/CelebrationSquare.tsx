@@ -1,12 +1,13 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { 
   PartyPopper, Music, Trophy, Star, Heart, Gift,
   ChevronRight, Sparkles, Zap
 } from "lucide-react";
-import { toast } from "sonner";
 
 export default function CelebrationSquare() {
+  const navigate = useNavigate();
   const [celebrationCount, setCelebrationCount] = useState(847);
   const [festivalEnergy, setFestivalEnergy] = useState(92);
 
@@ -218,7 +219,7 @@ export default function CelebrationSquare() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5 + i * 0.1 }}
               whileHover={{ scale: 1.03, y: -5 }}
-              onClick={() => toast.info(`${area.title} - Coming soon!`)}
+              onClick={() => navigate(i === 0 ? "/achievements" : i === 1 ? "/kingdom" : "/impact")}
               className={`relative rounded-2xl ${area.color}
                 border ${area.borderColor} p-6 group overflow-hidden cursor-pointer`}
             >

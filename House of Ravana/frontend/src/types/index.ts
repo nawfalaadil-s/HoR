@@ -26,6 +26,10 @@ export interface Profile {
   posts_count:      number;
   xp:               number;    // ← XP system
   level:            number;    // ← Level system
+  is_private?:      boolean;
+  allow_messages_from?: "everyone" | "followers" | "friends" | "none";
+  cassie_memory_consent?: boolean;
+  cassie_retention_days?: number;
   created_at:       string;
   updated_at:       string;
 }
@@ -66,7 +70,18 @@ export interface FriendRequest {
   status:      "pending" | "accepted" | "rejected";
   created_at:  string;
   updated_at:  string;
-  sender?: Pick<Profile, "username" | "display_name" | "avatar_url">;
+  sender?: Pick<Profile, "user_id" | "username" | "display_name" | "avatar_url">;
+  receiver?: Pick<Profile, "user_id" | "username" | "display_name" | "avatar_url">;
+}
+
+export interface Comment {
+  id:         string;
+  post_id:    string;
+  user_id:    string;
+  content:    string;
+  created_at: string;
+  updated_at: string;
+  profiles?: Pick<Profile, "username" | "display_name" | "avatar_url" | "is_verified">;
 }
 
 export interface Message {

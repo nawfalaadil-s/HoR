@@ -3,12 +3,13 @@ import { useNavigate } from "react-router-dom";
 import { 
   Sparkles, Plus, Heart, MessageCircle, Users,
   Lightbulb, Palette, Hammer, BookOpen, GraduationCap,
-  Swords, BookMarked, HandHeart, Music, Star,
-  Search, Filter
+  Swords, BookMarked, Music, Star,
+  Search, Bookmark, Share2
 } from "lucide-react";
+import { toast } from "sonner";
 import { MotionWrapper } from "@/components/MotionWrapper";
 import { GlassCard } from "@/components/GlassCard";
-import { parseCreationContent, useCreateCreation, useFeedCreations } from "@/hooks";
+import { parseCreationContent, useBookmark, useCreateCreation, useFeedCreations, useLike } from "@/hooks";
 import type { Creation, CreationType } from "@/types";
 
 // ─── Creation Type Configuration ─────────────────────────────────────────────
@@ -96,9 +97,29 @@ function CreationCard({ creation }: { creation: Creation }) {
   const navigate = useNavigate();
   const config = CREATION_TYPE_CONFIG[creation.type as CreationType] || CREATION_TYPE_CONFIG.idea;
   const Icon = config.icon;
+  const { liked, toggle: toggleLike } = useLike(creation.id);
+  const { bookmarked, toggle: toggleBookmark } = useBookmark(creation.id);
+
+  const handleShare = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const url = `${window.location.origin}/post/${creation.id}`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: creation.title || "House of Ravana", text: creation.content.slice(0, 120), url });
+      } else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(url);
+        toast.success("Link copied");
+      }
+    } catch {
+      toast.error("Could not share link");
+    }
+  };
 
   return (
-    <GlassCard className="p-5 cursor-pointer hover:border-border transition-all duration-300">
+    <GlassCard
+      onClick={() => navigate(`/post/${creation.id}`)}
+      className="p-5 cursor-pointer hover:border-border transition-all duration-300"
+    >
       <div className="flex items-start gap-4">
         <div className={`w-12 h-12 rounded-full ${config.bgColor} flex items-center justify-center shrink-0`}>
           <Icon size={20} className={config.color} />
@@ -128,22 +149,58 @@ function CreationCard({ creation }: { creation: Creation }) {
             <div className="relative rounded-xl overflow-hidden mb-3">
               <img 
                 src={creation.image_url} 
-                alt="" 
+                alt={creation.title || "Creation media"} 
+                loading="lazy"
                 className="w-full rounded-xl object-cover max-h-48 border border-border"
               />
             </div>
           )}
           
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4 text-[11px] text-muted-foreground">
-              <span className="flex items-center gap-1">
-                <Heart size={12} />
+            <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  toggleLike();
+                }}
+                aria-label={liked ? "Unlike creation" : "Like creation"}
+                className={`flex items-center gap-1 hover:text-cosmic-terracotta transition-colors ${liked ? "text-cosmic-terracotta" : ""}`}
+              >
+                <Heart size={12} className={liked ? "fill-current" : ""} />
                 {creation.likes_count}
-              </span>
-              <span className="flex items-center gap-1">
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  navigate(`/post/${creation.id}`);
+                }}
+                aria-label="Open comments"
+                className="flex items-center gap-1 hover:text-cosmic-gold transition-colors"
+              >
                 <MessageCircle size={12} />
                 {creation.comments_count}
-              </span>
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  toggleBookmark();
+                }}
+                aria-label={bookmarked ? "Remove bookmark" : "Bookmark creation"}
+                className={`flex items-center gap-1 hover:text-cosmic-gold transition-colors ${bookmarked ? "text-cosmic-gold" : ""}`}
+              >
+                <Bookmark size={12} className={bookmarked ? "fill-current" : ""} />
+              </button>
+              <button
+                type="button"
+                onClick={(e) => void handleShare(e)}
+                aria-label="Share creation"
+                className="flex items-center gap-1 hover:text-cosmic-gold transition-colors"
+              >
+                <Share2 size={12} />
+              </button>
               {creation.collaborations_count > 0 && (
                 <span className="flex items-center gap-1">
                   <Users size={12} />

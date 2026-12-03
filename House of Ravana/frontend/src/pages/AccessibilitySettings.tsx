@@ -4,10 +4,14 @@ import { GlassButton } from "@/components/GlassButton";
 import { getAccessibilityPreferences, updateAccessibilityPreferences } from "@/lib/memoryApi";
 import type { AccessibilityPreferences } from "@/types";
 import { useAuth } from "@/contexts/AuthContext";
+import { useAccessibility } from "@/contexts/AccessibilityContext";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { toast } from "sonner";
 
 export default function AccessibilitySettings() {
   const { user } = useAuth();
+  const { applyPreferences } = useAccessibility();
+  const { setLang } = useLanguage();
   const [preferences, setPreferences] = useState<AccessibilityPreferences | null>(null);
   // Language preferences loaded for future use in the language settings page.
   // Kept to avoid changing APIs/DB schema; unused local state removed.
@@ -42,6 +46,17 @@ export default function AccessibilitySettings() {
         user_id: user.id,
         ...preferences,
       });
+      applyPreferences({
+        high_contrast: preferences.high_contrast,
+        large_text: preferences.large_text,
+        reduced_motion: preferences.reduced_motion,
+        simplified_interface: preferences.simplified_interface,
+        focus_indicators: preferences.focus_indicators,
+        text_size: preferences.text_size,
+      });
+      if (preferences.language === "en" || preferences.language === "hi") {
+        setLang(preferences.language);
+      }
       toast.success("Accessibility preferences saved successfully!");
     } catch (error) {
       console.error("Failed to save preferences:", error);
@@ -55,8 +70,18 @@ export default function AccessibilitySettings() {
     key: K,
     value: AccessibilityPreferences[K]
   ) => {
-    if (preferences) {
-      setPreferences({ ...preferences, [key]: value });
+    if (!preferences) return;
+    const updated = { ...preferences, [key]: value };
+    setPreferences(updated);
+    if (
+      key === "high_contrast" ||
+      key === "large_text" ||
+      key === "reduced_motion" ||
+      key === "simplified_interface" ||
+      key === "focus_indicators" ||
+      key === "text_size"
+    ) {
+      applyPreferences({ [key]: value } as Partial<AccessibilityPreferences>);
     }
   };
 
@@ -284,22 +309,17 @@ export default function AccessibilitySettings() {
         <GlassCard className="mb-6">
           <h2 className="text-2xl font-semibold text-cosmic-text mb-4">Language</h2>
           <div>
-            <label className="block text-cosmic-text font-medium mb-2">Primary Language</label>
+            <label htmlFor="a11y-primary-language" className="block text-cosmic-text font-medium mb-2">
+              Primary UI Language
+            </label>
             <select
-              value={preferences.language}
+              id="a11y-primary-language"
+              value={preferences.language === "hi" ? "hi" : "en"}
               onChange={(e) => updatePreference("language", e.target.value)}
               className="w-full px-4 py-2 rounded-lg bg-card border border-border text-cosmic-text"
             >
-              <option value="en">English</option>
-              <option value="es">Spanish</option>
-              <option value="hi">Hindi</option>
-              <option value="fr">French</option>
-              <option value="de">German</option>
-              <option value="zh">Chinese</option>
-              <option value="ja">Japanese</option>
-              <option value="ko">Korean</option>
-              <option value="pt">Portuguese</option>
-              <option value="ar">Arabic</option>
+              <option value="en">English (full UI support)</option>
+              <option value="hi">हिन्दी · Hindi (UI translation)</option>
             </select>
           </div>
         </GlassCard>

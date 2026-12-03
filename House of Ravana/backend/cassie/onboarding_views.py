@@ -14,6 +14,7 @@ from django.views.decorators.http import require_http_methods
 from django.contrib.auth.models import User
 from django.db.models import Q
 
+from .auth import AuthorizationManager, InputSanitizer
 from .models import (
     OnboardingJourney,
     StrengthDiscovery,
@@ -35,6 +36,32 @@ logger = logging.getLogger("cassie")
 def _get_user(user_id: str) -> User | None:
     """Get user by ID."""
     return resolve_user_identifier(user_id)
+
+
+def _require_relationship_member(request, relationship_id: str):
+    """Fetch a Relationship and verify the authenticated caller is user_a, user_b, or admin."""
+    try:
+        relationship = Relationship.objects.get(id=relationship_id)
+    except (Relationship.DoesNotExist, ValueError, TypeError):
+        return None, JsonResponse({"error": "Relationship not found"}, status=404)
+
+    if (
+        request.user.pk not in (relationship.user_a_id, relationship.user_b_id)
+        and not AuthorizationManager.has_role(request.user, "admin", request)
+    ):
+        logger.warning(
+            "Blocked unauthorized relationship access: user %s -> relationship %s",
+            request.user.pk,
+            relationship_id,
+        )
+        return None, JsonResponse({"error": "Forbidden"}, status=403)
+
+    return relationship, None
+
+
+def _clamp_int(value, min_val: int, max_val: int, default: int) -> int:
+    parsed = InputSanitizer.sanitize_integer(value, min_val=min_val, max_val=max_val)
+    return parsed if parsed is not None else default
 
 
 def _serialize_onboarding_journey(journey: OnboardingJourney) -> dict:
@@ -274,7 +301,7 @@ def strength_discoveries(request):
     user_id = body.get("user_id")
     onboarding_journey_id = body.get("onboarding_journey_id")
     strength_category = body.get("strength_category")
-    strength_score = body.get("strength_score", 0)
+    strength_score = _clamp_int(body.get("strength_score", 0), 0, 100, 0)
     evidence = body.get("evidence")
     cassie_insight = body.get("cassie_insight")
     assessment_type = body.get("assessment_type")
@@ -290,13 +317,15 @@ def strength_discoveries(request):
     if not user:
         return JsonResponse({"error": "User not found"}, status=404)
 
-    # Get onboarding journey
+    # Get onboarding journey and verify ownership
     onboarding_journey = None
     if onboarding_journey_id:
         try:
             onboarding_journey = OnboardingJourney.objects.get(id=onboarding_journey_id)
         except OnboardingJourney.DoesNotExist:
             return JsonResponse({"error": "Onboarding journey not found"}, status=404)
+        if onboarding_journey.user_id != request.user.pk and not AuthorizationManager.has_role(request.user, "admin", request):
+            return JsonResponse({"error": "Forbidden"}, status=403)
 
     defaults: dict = {
         "strength_score": strength_score,
@@ -424,7 +453,7 @@ def companion_matches(request):
 
     user_a_id = body.get("user_a_id")
     user_b_id = body.get("user_b_id")
-    compatibility_score = body.get("compatibility_score", 0)
+    compatibility_score = _clamp_int(body.get("compatibility_score", 0), 0, 100, 0)
     match_reasons = body.get("match_reasons", [])
     shared_interests = body.get("shared_interests", [])
     complementary_strengths = body.get("complementary_strengths", [])
@@ -438,6 +467,12 @@ def companion_matches(request):
 
     if not user_a or not user_b:
         return JsonResponse({"error": "User not found"}, status=404)
+
+    if request.user.pk not in (user_a.pk, user_b.pk) and not AuthorizationManager.has_role(request.user, "admin", request):
+        return JsonResponse({"error": "Forbidden"}, status=403)
+
+    if request.user.pk not in (user_a.pk, user_b.pk) and not AuthorizationManager.has_role(request.user, "admin", request):
+        return JsonResponse({"error": "Forbidden"}, status=403)
 
     # Check if match already exists
     existing = CompanionMatch.objects.filter(
@@ -579,6 +614,9 @@ def relationships(request):
     if not user_a or not user_b:
         return JsonResponse({"error": "User not found"}, status=404)
 
+    if request.user.pk not in (user_a.pk, user_b.pk) and not AuthorizationManager.has_role(request.user, "admin", request):
+        return JsonResponse({"error": "Forbidden"}, status=403)
+
     # Check if relationship already exists
     existing = Relationship.objects.filter(
         Q(user_a=user_a, user_b=user_b) | Q(user_a=user_b, user_b=user_a)
@@ -615,27 +653,34 @@ def relationships(request):
 @csrf_exempt
 @require_http_methods(["PATCH"])
 def relationship_detail(request, relationship_id):
-    """Update a relationship (e.g., update trust score, interactions)."""
-    try:
-        relationship = Relationship.objects.get(id=relationship_id)
-    except Relationship.DoesNotExist:
-        return JsonResponse({"error": "Relationship not found"}, status=404)
+    """Update a relationship (only participants or admin)."""
+    relationship, err = _require_relationship_member(request, relationship_id)
+    if err is not None:
+        return err
 
     try:
         body = json.loads(request.body)
     except json.JSONDecodeError:
         return JsonResponse({"error": "Invalid JSON"}, status=400)
 
-    # Update fields
-    for field in ["trust_score", "trust_level", "total_interactions", 
-                  "times_helped_each_other", "collaborations_completed",
-                  "growth_support_score", "is_active", "is_mutual"]:
-        if field in body:
-            setattr(relationship, field, body[field])
-
-    # Update last_interaction
-    if "total_interactions" in body:
+    is_admin = AuthorizationManager.has_role(request.user, "admin", request)
+    # Non-admin participants may toggle active/mutual state or record bounded interaction increments,
+    # not fabricate arbitrary trust_score jumps.
+    if "is_active" in body and isinstance(body["is_active"], bool):
+        relationship.is_active = body["is_active"]
+    if "is_mutual" in body and isinstance(body["is_mutual"], bool):
+        relationship.is_mutual = body["is_mutual"]
+    if body.get("increment_interaction"):
+        relationship.total_interactions += 1
         relationship.last_interaction = datetime.now()
+    if is_admin:
+        for field in ["trust_score", "trust_level", "total_interactions",
+                      "times_helped_each_other", "collaborations_completed",
+                      "growth_support_score"]:
+            if field in body:
+                setattr(relationship, field, body[field])
+        if "total_interactions" in body:
+            relationship.last_interaction = datetime.now()
 
     relationship.save()
 
@@ -660,10 +705,9 @@ def trust_levels(request):
         if not relationship_id:
             return JsonResponse({"error": "relationship_id is required"}, status=400)
 
-        try:
-            relationship = Relationship.objects.get(id=relationship_id)
-        except Relationship.DoesNotExist:
-            return JsonResponse({"error": "Relationship not found"}, status=404)
+        relationship, err = _require_relationship_member(request, relationship_id)
+        if err is not None:
+            return err
 
         try:
             trust_level = relationship.trust_levels
@@ -701,54 +745,54 @@ def trust_levels(request):
         return JsonResponse({"error": "Invalid JSON"}, status=400)
 
     relationship_id = body.get("relationship_id")
+    if not relationship_id:
+        return JsonResponse({"error": "relationship_id is required"}, status=400)
+
+    relationship, err = _require_relationship_member(request, relationship_id)
+    if err is not None:
+        return err
+
     trust_score = body.get("trust_score")
     vulnerability_score = body.get("vulnerability_score")
     support_score = body.get("support_score")
     communication_score = body.get("communication_score")
 
-    if not relationship_id:
-        return JsonResponse({"error": "relationship_id is required"}, status=400)
-
-    try:
-        relationship = Relationship.objects.get(id=relationship_id)
-    except Relationship.DoesNotExist:
-        return JsonResponse({"error": "Relationship not found"}, status=404)
-
     # Get or create trust level
     trust_level, created = TrustLevel.objects.get_or_create(relationship=relationship)
 
-    # Update fields
-    if trust_score is not None:
-        trust_level.trust_score = trust_score
     if vulnerability_score is not None:
-        trust_level.vulnerability_score = vulnerability_score
+        trust_level.vulnerability_score = _clamp_int(vulnerability_score, 0, 100, trust_level.vulnerability_score)
     if support_score is not None:
-        trust_level.support_score = support_score
+        trust_level.support_score = _clamp_int(support_score, 0, 100, trust_level.support_score)
     if communication_score is not None:
-        trust_level.communication_score = communication_score
+        trust_level.communication_score = _clamp_int(communication_score, 0, 100, trust_level.communication_score)
 
-    # Auto-update trust level based on score
+    # Bound non-admin trust_score delta to +10 per call, clamped 0..100
     if trust_score is not None:
+        clamped_score = _clamp_int(trust_score, 0, 100, trust_level.trust_score)
+        if not AuthorizationManager.has_role(request.user, "admin", request):
+            clamped_score = min(clamped_score, trust_level.trust_score + 10)
+        trust_level.trust_score = clamped_score
+
         new_level = "acquaintance"
-        if trust_score >= 96:
+        if clamped_score >= 96:
             new_level = "lifelong"
-        elif trust_score >= 81:
+        elif clamped_score >= 81:
             new_level = "bonded"
-        elif trust_score >= 61:
+        elif clamped_score >= 61:
             new_level = "trusted"
-        elif trust_score >= 41:
+        elif clamped_score >= 41:
             new_level = "close_friend"
-        elif trust_score >= 21:
+        elif clamped_score >= 21:
             new_level = "friend"
 
         if new_level != trust_level.current_level:
-            # Add to history
             if not trust_level.level_history:
                 trust_level.level_history = []
             trust_level.level_history.append({
                 "from": trust_level.current_level,
                 "to": new_level,
-                "score": trust_score,
+                "score": clamped_score,
                 "achieved_at": datetime.now().isoformat(),
             })
             trust_level.current_level = new_level
@@ -777,14 +821,13 @@ def shared_quests(request):
         if not relationship_id:
             return JsonResponse({"error": "relationship_id is required"}, status=400)
 
-        try:
-            relationship = Relationship.objects.get(id=relationship_id)
-        except Relationship.DoesNotExist:
-            return JsonResponse({"error": "Relationship not found"}, status=404)
+        relationship, err = _require_relationship_member(request, relationship_id)
+        if err is not None:
+            return err
 
-        shared_quests = relationship.quests_shared.all().order_by("-completed_at")
+        shared_quests_qs = relationship.quests_shared.all().order_by("-completed_at")
         data = []
-        for sq in shared_quests:
+        for sq in shared_quests_qs:
             data.append({
                 "id": str(sq.id),
                 "quest_id": str(sq.quest.id),
@@ -808,15 +851,14 @@ def shared_quests(request):
     quest_id = body.get("quest_id")
     participants = body.get("participants", [])
     completion_reflection = body.get("completion_reflection", {})
-    trust_gained = body.get("trust_gained", 0)
+    trust_gained = _clamp_int(body.get("trust_gained", 0), 0, 15, 0)
 
     if not all([relationship_id, quest_id]):
         return JsonResponse({"error": "relationship_id and quest_id are required"}, status=400)
 
-    try:
-        relationship = Relationship.objects.get(id=relationship_id)
-    except Relationship.DoesNotExist:
-        return JsonResponse({"error": "Relationship not found"}, status=404)
+    relationship, err = _require_relationship_member(request, relationship_id)
+    if err is not None:
+        return err
 
     from .models import UserQuest
     try:
@@ -824,17 +866,20 @@ def shared_quests(request):
     except UserQuest.DoesNotExist:
         return JsonResponse({"error": "Quest not found"}, status=404)
 
+    if quest.user_id not in (relationship.user_a_id, relationship.user_b_id):
+        return JsonResponse({"error": "Forbidden"}, status=403)
+
     shared_quest = SharedQuest.objects.create(
         relationship=relationship,
         quest=quest,
-        participants=participants,
+        participants=participants if isinstance(participants, list) else [],
         completed_at=datetime.now(),
-        completion_reflection=completion_reflection,
+        completion_reflection=completion_reflection if isinstance(completion_reflection, dict) else {},
         trust_gained=trust_gained,
     )
 
     # Update relationship stats
-    relationship.total_interactions += len(participants)
+    relationship.total_interactions += len(shared_quest.participants) or 1
     relationship.last_interaction = datetime.now()
     relationship.save()
 
@@ -863,19 +908,18 @@ def relationship_memories(request):
         if not relationship_id:
             return JsonResponse({"error": "relationship_id is required"}, status=400)
 
-        try:
-            relationship = Relationship.objects.get(id=relationship_id)
-        except Relationship.DoesNotExist:
-            return JsonResponse({"error": "Relationship not found"}, status=404)
+        relationship, err = _require_relationship_member(request, relationship_id)
+        if err is not None:
+            return err
 
-        memories = relationship.shared_memories.all()
+        memories_qs = relationship.shared_memories.all()
 
         if memory_type:
-            memories = memories.filter(memory_type=memory_type)
+            memories_qs = memories_qs.filter(memory_type=memory_type)
 
-        memories = memories.order_by("-significance_score", "-occurred_at")
+        memories_qs = memories_qs.order_by("-significance_score", "-occurred_at")
         data = []
-        for memory in memories:
+        for memory in memories_qs:
             data.append({
                 "id": str(memory.id),
                 "memory_type": memory.memory_type,
@@ -904,16 +948,15 @@ def relationship_memories(request):
     title = body.get("title")
     description = body.get("description")
     emotional_impact = body.get("emotional_impact")
-    significance_score = body.get("significance_score", 5)
+    significance_score = _clamp_int(body.get("significance_score", 5), 1, 10, 5)
     context_data = body.get("context_data", {})
 
     if not all([relationship_id, memory_type, title, description, emotional_impact]):
         return JsonResponse({"error": "relationship_id, memory_type, title, description, and emotional_impact are required"}, status=400)
 
-    try:
-        relationship = Relationship.objects.get(id=relationship_id)
-    except Relationship.DoesNotExist:
-        return JsonResponse({"error": "Relationship not found"}, status=404)
+    relationship, err = _require_relationship_member(request, relationship_id)
+    if err is not None:
+        return err
 
     memory = Memory.objects.create(
         relationship=relationship,
@@ -922,7 +965,7 @@ def relationship_memories(request):
         description=description,
         emotional_impact=emotional_impact,
         significance_score=significance_score,
-        context_data=context_data,
+        context_data=context_data if isinstance(context_data, dict) else {},
         occurred_at=datetime.now(),
     )
 
@@ -953,19 +996,18 @@ def relationship_milestones(request):
         if not relationship_id:
             return JsonResponse({"error": "relationship_id is required"}, status=400)
 
-        try:
-            relationship = Relationship.objects.get(id=relationship_id)
-        except Relationship.DoesNotExist:
-            return JsonResponse({"error": "Relationship not found"}, status=404)
+        relationship, err = _require_relationship_member(request, relationship_id)
+        if err is not None:
+            return err
 
-        milestones = relationship.relationship_milestones.all()
+        milestones_qs = relationship.relationship_milestones.all()
 
         if milestone_type:
-            milestones = milestones.filter(milestone_type=milestone_type)
+            milestones_qs = milestones_qs.filter(milestone_type=milestone_type)
 
-        milestones = milestones.order_by("-occurred_at")
+        milestones_qs = milestones_qs.order_by("-occurred_at")
         data = []
-        for milestone in milestones:
+        for milestone in milestones_qs:
             data.append({
                 "id": str(milestone.id),
                 "milestone_type": milestone.milestone_type,
@@ -990,17 +1032,16 @@ def relationship_milestones(request):
     milestone_type = body.get("milestone_type")
     title = body.get("title")
     description = body.get("description")
-    trust_gained = body.get("trust_gained", 0)
-    memory_strength = body.get("memory_strength", 5)
+    trust_gained = _clamp_int(body.get("trust_gained", 0), 0, 15, 0)
+    memory_strength = _clamp_int(body.get("memory_strength", 5), 1, 10, 5)
     context_data = body.get("context_data", {})
 
     if not all([relationship_id, milestone_type, title, description]):
         return JsonResponse({"error": "relationship_id, milestone_type, title, and description are required"}, status=400)
 
-    try:
-        relationship = Relationship.objects.get(id=relationship_id)
-    except Relationship.DoesNotExist:
-        return JsonResponse({"error": "Relationship not found"}, status=404)
+    relationship, err = _require_relationship_member(request, relationship_id)
+    if err is not None:
+        return err
 
     milestone = RelationshipMilestone.objects.create(
         relationship=relationship,
@@ -1009,11 +1050,11 @@ def relationship_milestones(request):
         description=description,
         trust_gained=trust_gained,
         memory_strength=memory_strength,
-        context_data=context_data,
+        context_data=context_data if isinstance(context_data, dict) else {},
         occurred_at=datetime.now(),
     )
 
-    # Update trust score
+    # Update trust score safely
     relationship.trust_score = min(100, relationship.trust_score + trust_gained)
     relationship.save()
 

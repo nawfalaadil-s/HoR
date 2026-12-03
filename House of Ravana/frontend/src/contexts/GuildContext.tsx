@@ -1,14 +1,30 @@
 import { createContext, useContext, useState, useEffect, useCallback } from "react";
 import type { ReactNode } from "react";
-import { getGuilds, joinGuild as apiJoinGuild } from "@/services/kingdomApi";
+import {
+  createGuild as apiCreateGuild,
+  getGuilds,
+  joinGuild as apiJoinGuild,
+  leaveGuild as apiLeaveGuild,
+} from "@/services/kingdomApi";
 import type { Guild, GuildMembership } from "@/services/kingdomApi";
+
+interface CreateGuildInput {
+  name: string;
+  slug: string;
+  guild_type: string;
+  description: string;
+  purpose: string;
+  values?: string[];
+}
 
 interface GuildContextType {
   guilds: Guild[];
   isLoading: boolean;
   error: string | null;
   getGuildById: (id: string) => Guild | undefined;
-  joinGuild: (guildId: string, userId: number) => Promise<GuildMembership>;
+  createGuild: (guild: CreateGuildInput) => Promise<Guild>;
+  joinGuild: (guildId: string, userId?: number) => Promise<GuildMembership>;
+  leaveGuild: (guildId: string) => Promise<void>;
   refetch: () => void;
 }
 
@@ -41,14 +57,35 @@ export function GuildProvider({ children }: { children: ReactNode }) {
     [guilds]
   );
 
+  const createGuild = useCallback(
+    async (payload: CreateGuildInput) => {
+      const created = await apiCreateGuild(payload);
+      await fetchGuilds();
+      return created;
+    },
+    [fetchGuilds]
+  );
+
   const joinGuild = useCallback(
-    (guildId: string, userId: number) => apiJoinGuild(guildId, userId),
-    []
+    async (guildId: string, userId?: number) => {
+      const membership = await apiJoinGuild(guildId, userId);
+      await fetchGuilds();
+      return membership;
+    },
+    [fetchGuilds]
+  );
+
+  const leaveGuild = useCallback(
+    async (guildId: string) => {
+      await apiLeaveGuild(guildId);
+      await fetchGuilds();
+    },
+    [fetchGuilds]
   );
 
   return (
     <GuildContext.Provider
-      value={{ guilds, isLoading, error, getGuildById, joinGuild, refetch: fetchGuilds }}
+      value={{ guilds, isLoading, error, getGuildById, createGuild, joinGuild, leaveGuild, refetch: fetchGuilds }}
     >
       {children}
     </GuildContext.Provider>

@@ -8,6 +8,18 @@ from .views import (
     auth_register,
     chat,
 )
+from .admin_views import (
+    admin_audit_logs,
+    admin_ban_user,
+    admin_unban_user,
+    admin_update_role,
+    admin_users,
+)
+from .privacy_views import (
+    delete_account,
+    export_user_data,
+    privacy_preferences,
+)
 from config.health_check import health_check, readiness_check, liveness_check
 from .memory_views import (
     memories,
@@ -221,8 +233,8 @@ urlpatterns = [
     path("world-events", world_events, name="world-events"),
     path("world-events/<uuid:event_id>", world_event_detail, name="world-event-detail"),
     path("guilds", guilds, name="guilds"),
-    path("guilds/<uuid:guild_id>", guild_detail, name="guild-detail"),
-    path("guilds/<uuid:guild_id>/join", guild_join, name="guild-join"),
+    path("guilds/<str:guild_id>", guild_detail, name="guild-detail"),
+    path("guilds/<str:guild_id>/join", guild_join, name="guild-join"),
     path("discoveries", discoveries, name="discoveries"),
     path("user-discoveries", user_discoveries, name="user-discoveries"),
     path("kingdom-achievements", kingdom_achievements, name="kingdom-achievements"),
@@ -286,4 +298,15 @@ urlpatterns = [
     path("culture/<str:user_id>", kingdom_culture_unified, name="kingdom-culture-unified"),
     path("legacy-report/<str:user_id>", legacy_report_unified, name="legacy-report-unified"),
     path("real-world-impact/<str:user_id>", record_real_world_impact_unified, name="record-real-world-impact-unified"),
+    # Server-side Admin & Moderation
+    path("admin/users", admin_users, name="admin-users"),
+    path("admin/users/<str:user_id>/ban", admin_ban_user, name="admin-ban-user"),
+    path("admin/users/<str:user_id>/unban", admin_unban_user, name="admin-unban-user"),
+    path("admin/users/<str:user_id>/role", admin_update_role, name="admin-update-role"),
+    path("admin/audit-logs", admin_audit_logs, name="admin-audit-logs"),
+    # Privacy, Data Export & Account Deletion
+    path("privacy/preferences", privacy_preferences, name="privacy-preferences"),
+    path("account/export", export_user_data, name="account-export"),
+    path("account/delete", delete_account, name="account-delete"),
+    path("account", delete_account, name="account-delete-root"),
 ]

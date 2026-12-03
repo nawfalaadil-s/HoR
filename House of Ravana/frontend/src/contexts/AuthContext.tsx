@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState, useCallback, useRef, ty
 import { useQueryClient } from "@tanstack/react-query";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase, isSupabaseConfigured } from "@/integrations/supabase/client";
+import { SELF_PROFILE_COLUMNS } from "@/lib/profileSelect";
 import type { Profile } from "@/types";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -54,12 +55,27 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const fetchProfile = useCallback(async (userId: string): Promise<void> => {
     try {
-      const { data, error } = await supabase
-        .from("profiles").select("*").eq("user_id", userId).single();
+      const rpcRes = typeof supabase.rpc === "function"
+        ? await supabase.rpc("get_my_profile").maybeSingle()
+        : { data: null, error: { message: "rpc unavailable" } };
+      let data = rpcRes.data;
+      let error = rpcRes.error;
+
+      if (error || !data) {
+        const fallback = await supabase
+          .from("profiles")
+          .select(SELF_PROFILE_COLUMNS)
+          .eq("user_id", userId)
+          .single();
+        data = fallback.data;
+        error = fallback.error;
+      }
+
       if (!error && data) {
-        setProfile(data as Profile);
-        if (data.theme) {
-          applyTheme(data.theme);
+        const typedProfile = data as Profile;
+        setProfile(typedProfile);
+        if (typedProfile.theme) {
+          applyTheme(typedProfile.theme);
         }
         return;
       }

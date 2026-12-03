@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { LanguageProvider } from "@/contexts/LanguageContext";
+import { AccessibilityProvider } from "@/contexts/AccessibilityContext";
 import { HappinessProvider } from "@/contexts/HappinessContext";
 import { GuildProvider } from "@/contexts/GuildContext";
 import { AdminRoute, ProtectedRoute } from "@/components/ProtectedRoute";
@@ -60,6 +61,7 @@ const CelebrationSquare = lazy(() => import("./pages/locations/CelebrationSquare
 const ProfileSettings = lazy(() => import("./pages/ProfileSettings"));
 const AccessibilitySettingsPage = lazy(() => import("./pages/AccessibilitySettings"));
 const MusicPage = lazy(() => import("./pages/MusicPage"));
+const PostDetailPage = lazy(() => import("./pages/PostDetailPage"));
 
 const queryClient = new QueryClient();
 
@@ -229,6 +231,7 @@ const App = () => {
       <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <AuthProvider>
+          <AccessibilityProvider>
           <LanguageProvider>
             <HappinessProvider>
               <ThemeSync />
@@ -255,6 +258,7 @@ const App = () => {
 
                   <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
                   <Route path="/home" element={<ProtectedLayoutPage><Home /></ProtectedLayoutPage>} />
+                  <Route path="/post/:postId" element={<ProtectedLayoutPage><PostDetailPage /></ProtectedLayoutPage>} />
                   <Route path="/sanctuary" element={<ProtectedLayoutPage><Home /></ProtectedLayoutPage>} />
                   <Route path="/explore" element={<ProtectedLayoutPage><Explore /></ProtectedLayoutPage>} />
                   <Route path="/notifications" element={<ProtectedLayoutPage><Notifications /></ProtectedLayoutPage>} />
@@ -322,6 +326,7 @@ const App = () => {
               </BrowserRouter>
             </HappinessProvider>
           </LanguageProvider>
+          </AccessibilityProvider>
         </AuthProvider>
       </TooltipProvider>
     </QueryClientProvider>

@@ -1,12 +1,13 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { 
   Flower, TreePine, Sprout, Sun, Cloud,
   ChevronRight, Heart, Star, Zap
 } from "lucide-react";
-import { toast } from "sonner";
 
 export default function JourneyGarden() {
+  const navigate = useNavigate();
   const [growthStage, setGrowthStage] = useState(3);
   const [seasonalFlowers] = useState(12);
 
@@ -224,7 +225,7 @@ export default function JourneyGarden() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5 + i * 0.1 }}
               whileHover={{ scale: 1.03, y: -5 }}
-              onClick={() => toast.info(`${feature.title} - Coming soon!`)}
+              onClick={() => navigate(i === 1 ? "/achievements" : i === 2 ? "/time-well-spent" : "/journey")}
               className={`relative rounded-2xl ${feature.color}
                 border ${feature.borderColor} p-6 group overflow-hidden cursor-pointer`}
             >

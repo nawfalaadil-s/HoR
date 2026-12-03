@@ -100,13 +100,13 @@ function MiniCreation({ creation, index, onAuthorClick }: {
   const navigate = useNavigate();
   const { liked, toggle: toggleLike } = useLike(creation.id);
   const shareCreation = useCallback(async () => {
-    const url = `${window.location.origin}/profile/${creation.user_id}`;
+    const url = `${window.location.origin}/post/${creation.id}`;
     if (navigator.share) {
       await navigator.share({ title: "House of Ravana dispatch", text: creation.content.slice(0, 120), url });
     } else {
       await navigator.clipboard?.writeText(url);
     }
-  }, [creation.content, creation.user_id]);
+  }, [creation.content, creation.id]);
 
   return (
     <div
@@ -121,7 +121,10 @@ function MiniCreation({ creation, index, onAuthorClick }: {
           <Star size={8} className="text-cosmic-gold" />
         </div>
       )}
-      <h3 className={`font-orbitron font-bold text-cosmic-text mb-2 transition-colors ${isHovered ? 'text-cosmic-gold' : ''} ${index === 0 ? 'text-lg' : 'text-base'}`}>
+      <h3
+        onClick={() => navigate(`/post/${creation.id}`)}
+        className={`font-orbitron font-bold text-cosmic-text mb-2 cursor-pointer transition-colors ${isHovered ? 'text-cosmic-gold' : ''} ${index === 0 ? 'text-lg' : 'text-base'}`}
+      >
         {creation.content.slice(0, 80)}{creation.content.length > 80 ? "…" : ""}
       </h3>
       {index === 0 && creation.content.length > 80 && (
@@ -145,7 +148,7 @@ function MiniCreation({ creation, index, onAuthorClick }: {
         <button onClick={() => toggleLike()} className={`flex items-center gap-1 hover:text-cosmic-terracotta transition-colors ${liked ? "text-cosmic-terracotta" : ""}`}>
           <Heart size={10} className={liked ? "fill-current" : ""} /> {creation.likes_count}
         </button>
-        <button onClick={() => navigate(`/profile/${creation.user_id}`)} className="flex items-center gap-1 hover:text-cosmic-gold transition-colors">
+        <button onClick={() => navigate(`/post/${creation.id}`)} className="flex items-center gap-1 hover:text-cosmic-gold transition-colors" aria-label="View comments">
           <MessageSquare size={10} /> {creation.comments_count}
         </button>
         <button onClick={shareCreation} className="hover:text-cosmic-gold transition-colors" aria-label="Share creation">
@@ -346,7 +349,7 @@ export default function Dashboard() {
     { icon: Users, label: "Community", path: "/friends", badge: 0 },
     { icon: Gamepad2, label: "Games", path: "/games", badge: 0 },
     { icon: Bell, label: "Notifications", path: "/notifications", badge: unreadCount },
-    { icon: Sparkles, label: "Cassie AI", path: "/cassie", badge: 0 },
+    { icon: Sparkles, label: "Cassie AI", path: "/cassie-guide", badge: 0 },
   ];
 
   const activities = [

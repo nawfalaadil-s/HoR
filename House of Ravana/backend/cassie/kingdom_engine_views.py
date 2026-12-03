@@ -43,6 +43,7 @@ from .models import (
     CollaborativeMission,
     KingdomTradition,
     MentorshipGraduation,
+    QuestTemplate,
 )
 from .user_bridge import resolve_user_identifier
 

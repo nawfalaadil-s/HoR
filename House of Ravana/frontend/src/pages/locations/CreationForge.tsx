@@ -1,12 +1,13 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { 
   Hammer, Palette, Code, Image, Music,
   ChevronRight, Sparkles, Zap, Layers
 } from "lucide-react";
-import { toast } from "sonner";
 
 export default function CreationForge() {
+  const navigate = useNavigate();
   const [activeProjects] = useState(47);
   const [forgeTemperature, setForgeTemperature] = useState(2400);
 
@@ -203,7 +204,7 @@ export default function CreationForge() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5 + i * 0.1 }}
               whileHover={{ scale: 1.03, y: -5 }}
-              onClick={() => toast.info(`${studio.title} - Coming soon!`)}
+              onClick={() => navigate(i % 2 === 0 ? "/creations" : "/create")}
               className={`relative rounded-2xl ${studio.color}
                 border ${studio.borderColor} p-6 group overflow-hidden cursor-pointer`}
             >

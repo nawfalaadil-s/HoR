@@ -4,6 +4,7 @@ import { useUserCreations } from "@/hooks";
 import { formatRelativeTime } from "@/lib/utils";
 import { useNavigate, useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { PUBLIC_PROFILE_COLUMNS } from "@/lib/profileSelect";
 import { 
   Edit3, Heart, MessageCircle, Share2, 
   Calendar, Users, UserPlus, UserCheck, MoreHorizontal,
@@ -150,6 +151,8 @@ export default function Profile() {
   const [isFollowing, setIsFollowing] = useState(false);
   const [isLoadingFollow, setIsLoadingFollow] = useState(false);
   const [profileUser, setProfileUser] = useState<ProfileType | null>(null);
+  const [profileLoading, setProfileLoading] = useState(true);
+  const [profileError, setProfileError] = useState(false);
   const [isOwnProfile, setIsOwnProfile] = useState(false);
   const [likedCreations, setLikedCreations] = useState<Set<string>>(new Set());
 
@@ -158,22 +161,38 @@ export default function Profile() {
   // Fetch profile data
   useEffect(() => {
     const fetchProfile = async () => {
-      if (!targetUserId) return;
-      
-      const { data, error } = await supabase
-        .from("profiles")
-        .select("*")
-        .eq("user_id", targetUserId)
-        .single();
-      
-      if (!error && data) {
-        setProfileUser(data as ProfileType);
-        setIsOwnProfile(targetUserId === currentProfile?.user_id);
+      if (!targetUserId) {
+        setProfileLoading(false);
+        return;
+      }
+      setProfileLoading(true);
+      setProfileError(false);
+
+      try {
+        const { data, error } = await supabase
+          .from("profiles")
+          .select(PUBLIC_PROFILE_COLUMNS)
+          .eq("user_id", targetUserId)
+          .single();
+
+        if (!error && data) {
+          const own = targetUserId === currentProfile?.user_id;
+          setProfileUser(own && currentProfile ? { ...data, ...currentProfile } as ProfileType : (data as ProfileType));
+          setIsOwnProfile(own);
+        } else {
+          setProfileUser(null);
+          setProfileError(true);
+        }
+      } catch {
+        setProfileUser(null);
+        setProfileError(true);
+      } finally {
+        setProfileLoading(false);
       }
     };
-    
+
     fetchProfile();
-  }, [targetUserId, currentProfile?.user_id]);
+  }, [targetUserId, currentProfile]);
 
   // Check follow status
   useEffect(() => {
@@ -182,7 +201,7 @@ export default function Profile() {
       
       const { data, error } = await supabase
         .from("follows")
-        .select("id")
+        .select("follower_id")
         .eq("follower_id", currentProfile.user_id)
         .eq("following_id", targetUserId)
         .maybeSingle();
@@ -246,7 +265,7 @@ export default function Profile() {
   };
 
   // Show spinner while profile is loading
-  if (!profileUser) {
+  if (profileLoading) {
     return (
       <div className="min-h-screen cosmic-bg flex items-center justify-center">
         <div className="relative">
@@ -254,6 +273,23 @@ export default function Profile() {
             <div className="w-8 h-8 border-2 border-border border-t-transparent rounded-full animate-spin" />
           </div>
         </div>
+      </div>
+    );
+  }
+
+  if (profileError || !profileUser) {
+    return (
+      <div className="min-h-screen cosmic-bg flex items-center justify-center px-6">
+        <GlassCard className="p-8 text-center max-w-md">
+          <Sparkles className="mx-auto mb-3 text-cosmic-gold" />
+          <h2 className="font-orbitron text-xl font-bold text-cosmic-text mb-2">Profile Unavailable</h2>
+          <p className="text-sm text-muted-foreground mb-5">
+            This profile could not be loaded or does not exist.
+          </p>
+          <GlassButton variant="secondary" onClick={() => navigate("/home")}>
+            Back to Sanctuary
+          </GlassButton>
+        </GlassCard>
       </div>
     );
   }
@@ -383,23 +419,29 @@ export default function Profile() {
           </div>
         </GlassCard>
 
-        {/* Journey Stats Row - Growth over Popularity */}
+        {/* Journey Stats Row - Live profile counts */}
         <div className="grid grid-cols-3 gap-3 mb-6">
-          <StatCard 
-            label="FRIENDSHIPS" 
-            value={47} 
-            icon={Heart}
-          />
-          <StatCard 
-            label="PROJECTS" 
-            value={23} 
-            icon={Hammer}
-          />
-          <StatCard 
-            label="QUESTS" 
-            value={15} 
-            icon={Trophy}
-          />
+          <div onClick={() => navigate(`/followers/${profileUser.user_id}`)} className="cursor-pointer">
+            <StatCard 
+              label="FOLLOWERS" 
+              value={profileUser.followers_count || 0} 
+              icon={Users}
+            />
+          </div>
+          <div>
+            <StatCard 
+              label="CREATIONS" 
+              value={profileUser.posts_count || 0} 
+              icon={Hammer}
+            />
+          </div>
+          <div onClick={() => navigate(`/following/${profileUser.user_id}`)} className="cursor-pointer">
+            <StatCard 
+              label="FOLLOWING" 
+              value={profileUser.following_count || 0} 
+              icon={Heart}
+            />
+          </div>
         </div>
 
         <div className="grid lg:grid-cols-[1.1fr_0.9fr] gap-4 mb-6">
@@ -516,9 +558,9 @@ export default function Profile() {
                   <Edit3 size={12} />
                   Edit Profile
                 </GlassButton>
-                <GlassButton variant="secondary" onClick={() => navigate("/settings/security")}>
+                <GlassButton variant="secondary" onClick={() => navigate("/security")}>
                   <Shield size={12} />
-                  Privacy Settings
+                  Privacy & Security
                 </GlassButton>
                 <GlassButton variant="secondary" onClick={() => navigate("/theme")}>
                   <Globe size={12} />

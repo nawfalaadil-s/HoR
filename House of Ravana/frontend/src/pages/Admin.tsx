@@ -5,24 +5,17 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import {
-  Activity,
-  BarChart3,
   Bot,
   BrainCircuit,
   Eye,
-  FileText,
-  Gauge,
   Heart,
   LockKeyhole,
   Radio,
   RefreshCw,
-  ScrollText,
   ShieldAlert,
   ShieldCheck,
   Sparkles,
-  TrendingUp,
   Users,
-  AlertTriangle,
 } from "lucide-react";
 import {
   useAdminReports, useModerationLog, useBanUser,
@@ -34,6 +27,7 @@ import { MotionWrapper } from "@/components/MotionWrapper";
 import { GlassCard } from "@/components/GlassCard";
 import { BackgroundStars, FloatingOrbs } from "@/components/BackgroundElements";
 import { AnimatedGIF } from "@/components/AnimatedGIF";
+import { AdminAnalyticsOverview } from "@/components/admin/AdminAnalyticsOverview";
 
 // ─── Helper ──────────────────────────────────────────────────────────────────────
 function useCountUp(target: number) {
@@ -66,55 +60,6 @@ const adminMedia = {
     "https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=900&q=85",
   innovationGif: "https://media.giphy.com/media/26tn33aiTi1jkl6H6/giphy.gif",
 };
-
-function MiniBarChart({ data, tone = "gold" }: { data: number[]; tone?: "gold" | "terracotta" | "green" }) {
-  const gradient =
-    tone === "terracotta"
-      ? "bg-cosmic-terracotta"
-      : tone === "green"
-        ? "bg-emerald-400"
-        : "bg-cosmic-gold";
-
-  return (
-    <div className="flex h-28 items-end gap-2">
-      {data.length === 0 ? (
-        <div className="flex-1 rounded-full bg-card flex items-center justify-center">
-          <AdminState>No Data</AdminState>
-        </div>
-      ) : data.map((value, index) => (
-        <div key={`${value}-${index}`} className="flex-1 rounded-full bg-card overflow-hidden">
-          <div
-            className={`w-full rounded-full ${gradient}  transition-all duration-700`}
-            style={{ height: `${value}%`, animationDelay: `${index * 70}ms` }}
-          />
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function RingMetric({ value, label, icon: Icon }: { value: number; label: string; icon: any }) {
-  return (
-    <div className="rounded-2xl border border-border bg-card p-6">
-      <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center">
-        <div
-          className="h-16 w-16 rounded-full grid place-items-center"
-          style={{
-            background: `conic-gradient(#E8DCC4 ${value * 3.6}deg, rgba(255,255,255,0.08) 0deg)`,
-          }}
-        >
-          <div className="h-12 w-12 rounded-full bg-cosmic-space/95 grid place-items-center">
-            <Icon size={18} className="text-cosmic-gold" />
-          </div>
-        </div>
-        <div>
-          <p className="font-orbitron text-2xl text-cosmic-text">{value}%</p>
-          <p className="text-[11px] font-sans tabular-nums   text-muted-foreground">{label}</p>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 const REPORT_STATUS_STYLE: Record<ReportStatus, string> = {
   pending:   "bg-yellow-500/20 text-yellow-400 border-yellow-500/30",
@@ -188,14 +133,13 @@ const createPage = usePagination();
     queryKey: ["admin-users", search, userPage.page],
     staleTime: 60_000,
     queryFn: async (): Promise<Profile[]> => {
-      let q = supabase.from("profiles").select("*").order("created_at",{ascending:false}).range(userPage.page * 50, (userPage.page + 1) * 50 - 1);
-      if (search.trim()) {
-        const sanitized = search.trim().replace(/[%_\\]/g, '\\$&');
-        q = q.ilike("username",`%${sanitized}%`);
-      }
-      const { data, error } = await q;
+      const { data, error } = await supabase.rpc("admin_list_profiles", {
+        p_search: search.trim() || null,
+        p_limit: 50,
+        p_offset: userPage.page * 50,
+      });
       if (error) throw error;
-      return (data??[]) as Profile[];
+      return (data ?? []) as Profile[];
     },
   });
 
@@ -403,70 +347,18 @@ const createPage = usePagination();
             </div>
           </GlassCard>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-            {[
-              { label: "Correspondents", val: liveUsers, icon: Users, delta: "+12.8%" },
-              { label: "Creations", val: livePosts, icon: FileText, delta: "+8.4%" },
-              { label: "Unread Notifs", val: liveNotifications, icon: ScrollText, delta: "Live" },
-              { label: "Pending Reports", val: liveReports, icon: AlertTriangle, delta: liveReports > 0 ? "Review" : "Clear" },
-            ].map(({ label, val, icon: Icon, delta }) => (
-              <GlassCard key={label} className="p-6 group luxury-hover" glow>
-                <div className="flex items-start justify-between gap-3">
-                  <Icon size={22} className="text-cosmic-gold opacity-80  transition-transform" />
-                  <span className="rounded-full border border-border bg-cosmic-gold/10 px-2 py-1 text-[11px] font-sans tabular-nums text-cosmic-gold">
-                    {delta}
-                  </span>
-                </div>
-                <p className="font-orbitron text-3xl font-bold gradient-text mt-4">
-                  {val.toLocaleString()}
-                </p>
-                <p className="font-sans tabular-nums text-[11px]  text-muted-foreground  mt-2">
-                  {label}
-                </p>
-              </GlassCard>
-            ))}
-          </div>
-
-          <div className="grid xl:grid-cols-[1.2fr_0.8fr] gap-6 mb-8">
-            <GlassCard className="p-6" glow>
-              <div className="flex items-center justify-between mb-6">
-                <div>
-                  <p className="font-sans tabular-nums text-[11px]   text-cosmic-gold">Growth Intelligence</p>
-                  <h2 className="font-orbitron text-xl text-cosmic-text mt-1">User growth, activity, engagement</h2>
-                </div>
-                <BarChart3 className="text-cosmic-gold" />
-              </div>
-              <div className="grid gap-6 md:grid-cols-3">
-                <div>
- <p className="mb-3 text-xs font-sans tabular-nums text-muted-foreground">User Growth</p>
-                  <MiniBarChart data={growthSeries} />
-                </div>
-                <div>
- <p className="mb-3 text-xs font-sans tabular-nums text-muted-foreground">Activity</p>
-                  <MiniBarChart data={activitySeries} tone="terracotta" />
-                </div>
-                <div>
- <p className="mb-3 text-xs font-sans tabular-nums text-muted-foreground">Engagement</p>
-                  <MiniBarChart data={engagementSeries} tone="green" />
-                </div>
-              </div>
-            </GlassCard>
-
-            <GlassCard className="p-6" glow>
-              <div className="flex items-center justify-between mb-6">
-                <div>
-                  <p className="font-sans tabular-nums text-[11px]   text-cosmic-gold">Platform Posture</p>
-                  <h2 className="font-orbitron text-xl text-cosmic-text mt-1">Security and trust pulse</h2>
-                </div>
-                <Gauge className="text-cosmic-gold" />
-              </div>
-              <div className="grid sm:grid-cols-3 xl:grid-cols-1 gap-3">
-                <RingMetric value={safetyScore} label="Safety" icon={ShieldCheck} />
-                <RingMetric value={engagementScore} label="Engagement" icon={TrendingUp} />
-                <RingMetric value={velocityScore} label="Velocity" icon={Activity} />
-              </div>
-            </GlassCard>
-          </div>
+          <AdminAnalyticsOverview
+            liveUsers={liveUsers}
+            livePosts={livePosts}
+            liveNotifications={liveNotifications}
+            liveReports={liveReports}
+            growthSeries={growthSeries}
+            activitySeries={activitySeries}
+            engagementSeries={engagementSeries}
+            safetyScore={safetyScore}
+            engagementScore={engagementScore}
+            velocityScore={velocityScore}
+          />
 
           <div className="grid lg:grid-cols-3 gap-6 mb-8">
             <GlassCard className="p-0 overflow-hidden" cinematic glow>

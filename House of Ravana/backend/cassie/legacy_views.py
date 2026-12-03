@@ -13,10 +13,12 @@ from django.views.decorators.http import require_http_methods
 from django.contrib.auth.models import User
 from django.db.models import Q
 
-from .auth import InputSanitizer, authenticate_api
+from .auth import AuthorizationManager, InputSanitizer, authenticate_api
+from .pagination import paginate_queryset as _paginate_queryset
 
 from .models import (
     LegacyProject,
+    MentorshipRelationship,
     WisdomTeaching,
     CommunityRitual,
     RitualParticipation,
@@ -449,12 +451,14 @@ def legacy_projects(request):
     content = body.get("content", {})
     artifacts = body.get("artifacts", [])
 
-    if not all([creator_id, title, description, project_type]):
-        return JsonResponse({"error": "creator_id, title, description, and project_type are required"}, status=400)
+    if not all([title, description, project_type]):
+        return JsonResponse({"error": "title, description, and project_type are required"}, status=400)
 
-    creator = _get_user(creator_id)
-    if not creator:
-        return JsonResponse({"error": "Creator not found"}, status=404)
+    if creator_id not in (None, ""):
+        claimed_creator = _get_user(creator_id)
+        if claimed_creator is None or claimed_creator.pk != request.user.pk:
+            return JsonResponse({"error": "Cannot create a legacy project on behalf of another user"}, status=403)
+    creator = request.user
 
     project = LegacyProject.objects.create(
         creator=creator,
@@ -488,7 +492,13 @@ def legacy_project_detail(request, project_id):
         data = _serialize_legacy_project(project)
         return JsonResponse({"legacy_project": data})
 
-    # PATCH - Update project
+    # PATCH - Update project (creator, successor, or admin only)
+    if (
+        request.user.pk not in (project.creator_id, project.successor_id)
+        and not AuthorizationManager.has_role(request.user, "admin", request)
+    ):
+        return JsonResponse({"error": "Forbidden"}, status=403)
+
     try:
         body = json.loads(request.body)
     except json.JSONDecodeError:
@@ -498,11 +508,16 @@ def legacy_project_detail(request, project_id):
         if field in body:
             setattr(project, field, body[field])
 
-    # Update legacy metrics
-    if "total_impact_score" in body:
-        project.total_impact_score = body["total_impact_score"]
-    if "lives_touched" in body:
-        project.lives_touched = body["lives_touched"]
+    # Only admins can directly override computed impact metrics
+    if AuthorizationManager.has_role(request.user, "admin", request):
+        if "total_impact_score" in body:
+            val = InputSanitizer.sanitize_integer(body["total_impact_score"], min_val=0, max_val=1000000)
+            if val is not None:
+                project.total_impact_score = val
+        if "lives_touched" in body:
+            val = InputSanitizer.sanitize_integer(body["lives_touched"], min_val=0, max_val=1000000)
+            if val is not None:
+                project.lives_touched = val
 
     project.save()
 
@@ -521,7 +536,7 @@ def wisdom_teachings(request):
         featured = request.GET.get("featured", "false").lower() == "true"
         search = request.GET.get("search")
 
-        teachings = WisdomTeaching.objects.all()
+        teachings = WisdomTeaching.objects.select_related("teacher").all()
 
         if teaching_type:
             teachings = teachings.filter(teaching_type=teaching_type)
@@ -538,9 +553,10 @@ def wisdom_teachings(request):
             )
 
         teachings = teachings.order_by("-is_featured", "-times_accessed", "-taught_at")
-        data = [_serialize_wisdom_teaching(t) for t in teachings]
+        items, total, limit, offset = _paginate_queryset(teachings, request, default_limit=25)
+        data = [_serialize_wisdom_teaching(t) for t in items]
 
-        return JsonResponse({"wisdom_teachings": data, "count": len(data)})
+        return JsonResponse({"wisdom_teachings": data, "count": len(data), "total": total, "limit": limit, "offset": offset})
 
     # POST - Create new wisdom teaching
     try:
@@ -556,12 +572,14 @@ def wisdom_teachings(request):
     examples = body.get("examples", [])
     applications = body.get("applications", [])
 
-    if not all([teacher_id, title, description, teaching_type, content]):
+    if not all([title, description, teaching_type, content]):
         return JsonResponse({"error": "Missing required fields"}, status=400)
 
-    teacher = _get_user(teacher_id)
-    if not teacher:
-        return JsonResponse({"error": "Teacher not found"}, status=404)
+    if teacher_id not in (None, ""):
+        claimed_teacher = _get_user(teacher_id)
+        if claimed_teacher is None or claimed_teacher.pk != request.user.pk:
+            return JsonResponse({"error": "Cannot create a wisdom teaching on behalf of another user"}, status=403)
+    teacher = request.user
 
     teaching = WisdomTeaching.objects.create(
         teacher=teacher,
@@ -596,7 +614,7 @@ def community_rituals(request):
         organizer_id = request.GET.get("organizer_id")
         upcoming = request.GET.get("upcoming", "false").lower() == "true"
 
-        rituals = CommunityRitual.objects.all()
+        rituals = CommunityRitual.objects.select_related("organizer").all()
 
         if ritual_type:
             rituals = rituals.filter(ritual_type=ritual_type)
@@ -611,9 +629,10 @@ def community_rituals(request):
             rituals = rituals.filter(scheduled_at__gte=datetime.now(), started_at__isnull=True)
 
         rituals = rituals.order_by("-scheduled_at", "-created_at")
-        data = [_serialize_community_ritual(r) for r in rituals]
+        items, total, limit, offset = _paginate_queryset(rituals, request, default_limit=25)
+        data = [_serialize_community_ritual(r) for r in items]
 
-        return JsonResponse({"community_rituals": data, "count": len(data)})
+        return JsonResponse({"community_rituals": data, "count": len(data), "total": total, "limit": limit, "offset": offset})
 
     # POST - Create new community ritual
     try:
@@ -630,12 +649,14 @@ def community_rituals(request):
     activities = body.get("activities", [])
     scheduled_at = body.get("scheduled_at")
 
-    if not all([organizer_id, title, description, ritual_type, purpose, meaning]):
+    if not all([title, description, ritual_type, purpose, meaning]):
         return JsonResponse({"error": "Missing required fields"}, status=400)
 
-    organizer = _get_user(organizer_id)
-    if not organizer:
-        return JsonResponse({"error": "Organizer not found"}, status=404)
+    if organizer_id not in (None, ""):
+        claimed_org = _get_user(organizer_id)
+        if claimed_org is None or claimed_org.pk != request.user.pk:
+            return JsonResponse({"error": "Cannot create a community ritual on behalf of another user"}, status=403)
+    organizer = request.user
 
     # Parse scheduled_at
     scheduled_dt = None
@@ -673,7 +694,7 @@ def ritual_participations(request):
         ritual_id = request.GET.get("ritual_id")
         user_id = request.GET.get("user_id")
 
-        participations = RitualParticipation.objects.all()
+        participations = RitualParticipation.objects.select_related("user", "ritual").all()
 
         if ritual_id:
             participations = participations.filter(ritual_id=ritual_id)
@@ -682,9 +703,10 @@ def ritual_participations(request):
             participations = participations.filter(user_id=user_id)
 
         participations = participations.order_by("-participated_at")
-        data = [_serialize_ritual_participation(p) for p in participations]
+        items, total, limit, offset = _paginate_queryset(participations, request, default_limit=25)
+        data = [_serialize_ritual_participation(p) for p in items]
 
-        return JsonResponse({"ritual_participations": data, "count": len(data)})
+        return JsonResponse({"ritual_participations": data, "count": len(data), "total": total, "limit": limit, "offset": offset})
 
     # POST - Create new participation
     try:
@@ -801,7 +823,7 @@ def mentorship_graduations(request):
         mentor_id = request.GET.get("mentor_id")
         mentee_id = request.GET.get("mentee_id")
 
-        graduations = MentorshipGraduation.objects.all()
+        graduations = MentorshipGraduation.objects.select_related("mentor", "mentee").all()
 
         if mentor_id:
             graduations = graduations.filter(mentor_id=mentor_id)
@@ -810,9 +832,10 @@ def mentorship_graduations(request):
             graduations = graduations.filter(mentee_id=mentee_id)
 
         graduations = graduations.order_by("-graduated_at")
-        data = [_serialize_mentorship_graduation(g) for g in graduations]
+        items, total, limit, offset = _paginate_queryset(graduations, request, default_limit=25)
+        data = [_serialize_mentorship_graduation(g) for g in items]
 
-        return JsonResponse({"mentorship_graduations": data, "count": len(data)})
+        return JsonResponse({"mentorship_graduations": data, "count": len(data), "total": total, "limit": limit, "offset": offset})
 
     # POST - Create new graduation
     try:
@@ -875,7 +898,7 @@ def welcome_ceremonies(request):
         new_member_id = request.GET.get("new_member_id")
         host_id = request.GET.get("host_id")
 
-        ceremonies = WelcomeCeremony.objects.all()
+        ceremonies = WelcomeCeremony.objects.select_related("new_member").all()
 
         if new_member_id:
             ceremonies = ceremonies.filter(new_member_id=new_member_id)
@@ -884,9 +907,10 @@ def welcome_ceremonies(request):
             ceremonies = ceremonies.filter(hosts__id=host_id)
 
         ceremonies = ceremonies.order_by("-celebrated_at")
-        data = [_serialize_welcome_ceremony(c) for c in ceremonies]
+        items, total, limit, offset = _paginate_queryset(ceremonies, request, default_limit=25)
+        data = [_serialize_welcome_ceremony(c) for c in items]
 
-        return JsonResponse({"welcome_ceremonies": data, "count": len(data)})
+        return JsonResponse({"welcome_ceremonies": data, "count": len(data), "total": total, "limit": limit, "offset": offset})
 
     # POST - Create new welcome ceremony
     try:
@@ -950,9 +974,10 @@ def seasonal_festivals(request):
             festivals = festivals.filter(year=year)
 
         festivals = festivals.order_by("-year", "-started_at")
-        data = [_serialize_seasonal_festival(f) for f in festivals]
+        items, total, limit, offset = _paginate_queryset(festivals, request, default_limit=25)
+        data = [_serialize_seasonal_festival(f) for f in items]
 
-        return JsonResponse({"seasonal_festivals": data, "count": len(data)})
+        return JsonResponse({"seasonal_festivals": data, "count": len(data), "total": total, "limit": limit, "offset": offset})
 
     # POST - Create new seasonal festival
     try:
@@ -1012,7 +1037,7 @@ def remembrance_events(request):
         organizer_id = request.GET.get("organizer_id")
         honoree_id = request.GET.get("honoree_id")
 
-        events = RemembranceEvent.objects.all()
+        events = RemembranceEvent.objects.select_related("organizer", "honoree").all()
 
         if remembrance_type:
             events = events.filter(remembrance_type=remembrance_type)
@@ -1024,9 +1049,10 @@ def remembrance_events(request):
             events = events.filter(honoree_id=honoree_id)
 
         events = events.order_by("-occurred_at")
-        data = [_serialize_remembrance_event(e) for e in events]
+        items, total, limit, offset = _paginate_queryset(events, request, default_limit=25)
+        data = [_serialize_remembrance_event(e) for e in items]
 
-        return JsonResponse({"remembrance_events": data, "count": len(data)})
+        return JsonResponse({"remembrance_events": data, "count": len(data), "total": total, "limit": limit, "offset": offset})
 
     # POST - Create new remembrance event
     try:
@@ -1089,7 +1115,7 @@ def collaborative_missions(request):
         status = request.GET.get("status")
         leader_id = request.GET.get("leader_id")
 
-        missions = CollaborativeMission.objects.all()
+        missions = CollaborativeMission.objects.select_related("mission_leader").all()
 
         if mission_type:
             missions = missions.filter(mission_type=mission_type)
@@ -1101,9 +1127,10 @@ def collaborative_missions(request):
             missions = missions.filter(mission_leader_id=leader_id)
 
         missions = missions.order_by("-created_at")
-        data = [_serialize_collaborative_mission(m) for m in missions]
+        items, total, limit, offset = _paginate_queryset(missions, request, default_limit=25)
+        data = [_serialize_collaborative_mission(m) for m in items]
 
-        return JsonResponse({"collaborative_missions": data, "count": len(data)})
+        return JsonResponse({"collaborative_missions": data, "count": len(data), "total": total, "limit": limit, "offset": offset})
 
     # POST - Create new collaborative mission
     try:
@@ -1175,9 +1202,10 @@ def kingdom_cultures(request):
             cultures = cultures.filter(is_core=True)
 
         cultures = cultures.order_by("-is_core", "-adoption_count")
-        data = [_serialize_kingdom_culture(c) for c in cultures]
+        items, total, limit, offset = _paginate_queryset(cultures, request, default_limit=25)
+        data = [_serialize_kingdom_culture(c) for c in items]
 
-        return JsonResponse({"kingdom_cultures": data, "count": len(data)})
+        return JsonResponse({"kingdom_cultures": data, "count": len(data), "total": total, "limit": limit, "offset": offset})
 
     # POST - Create new kingdom culture
     try:

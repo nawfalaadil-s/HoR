@@ -7,6 +7,7 @@ import logging
 from django.http import JsonResponse
 from django.db import connection
 from django.conf import settings
+from django.utils import timezone
 
 try:
     import redis
@@ -27,8 +28,7 @@ def health_check(request):
         "components": {}
     }
     
-    import datetime
-    health_status["timestamp"] = datetime.datetime.now().isoformat()
+    health_status["timestamp"] = timezone.now().isoformat()
     
     # Check database
     try:

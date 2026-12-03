@@ -1,9 +1,12 @@
 import { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { toast } from "sonner";
 import {
   Award,
+  Ban,
   Bot,
   Calendar,
+  Check,
   ChevronRight,
   Flag,
   Heart,
@@ -14,10 +17,14 @@ import {
   Star,
   TrendingUp,
   Trophy,
+  UserCheck,
+  UserMinus,
+  UserPlus,
   Users,
-  Zap,
+  X,
 } from "lucide-react";
-import { useProfile, useUserCreations, useFollow, useUserAchievements } from "@/hooks";
+import { supabase } from "@/integrations/supabase/client";
+import { useProfile, useUserCreations, useFollow, useUserAchievements, useFriendStatus, useBlockUser } from "@/hooks";
 import { useAuth } from "@/contexts/AuthContext";
 import { formatRelativeTime } from "@/lib/utils";
 import ReportModal from "@/components/ReportModal";
@@ -54,9 +61,28 @@ export default function UserProfile() {
   const { data: creations } = useUserCreations(userId);
   const { data: achievements } = useUserAchievements(userId);
   const { isFollowing, toggle, busy } = useFollow(userId);
+  const { relation, sendRequest, cancelOrRemove, respond } = useFriendStatus(userId);
+  const { isBlocked, toggleBlock, busy: blockBusy } = useBlockUser(userId);
   const [reporting, setReporting] = useState(false);
+  const [startingDm, setStartingDm] = useState(false);
 
   const isSelf = user?.id === userId;
+
+  const handleMessage = async () => {
+    if (!userId || startingDm) return;
+    setStartingDm(true);
+    try {
+      const { data: convId, error } = await supabase.rpc("create_direct_conversation", {
+        p_other_user_id: userId,
+      });
+      if (error) throw error;
+      navigate(convId ? `/messages?conv=${encodeURIComponent(convId)}` : "/messages");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not start direct message.");
+    } finally {
+      setStartingDm(false);
+    }
+  };
 
   const reputation = useMemo(() => {
     if (!profile) return { score: 0, tier: reputationTiers[3] };
@@ -146,20 +172,97 @@ export default function UserProfile() {
                   <span className="h-1.5 w-1.5 rounded-full bg-cosmic-gold " />
                   Live Reputation Profile
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center flex-wrap gap-2">
                   {!isSelf && user && (
-                    <button
-                      onClick={() => setReporting(true)}
-                      aria-label="Report user"
-                      className="h-10 w-10 rounded-full border border-cosmic-terracotta/30 bg-card  text-cosmic-terracotta hover:bg-cosmic-terracotta/15 transition-all"
-                    >
-                      <Flag size={16} className="mx-auto" />
-                    </button>
-                  )}
-                  {!isSelf && user && (
-                    <GlassButton variant={isFollowing ? "secondary" : "gradient"} onClick={() => toggle()} disabled={busy}>
-                      {busy ? "Syncing" : isFollowing ? "Following" : "Follow"}
-                    </GlassButton>
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => void toggleBlock.mutateAsync()}
+                        disabled={blockBusy}
+                        aria-label={isBlocked ? "Unblock user" : "Block user"}
+                        title={isBlocked ? "Unblock user" : "Block user"}
+                        className={`h-10 px-3 rounded-full border text-xs inline-flex items-center gap-1.5 transition-all ${
+                          isBlocked
+                            ? "border-red-500/40 bg-red-500/15 text-red-300"
+                            : "border-border bg-card text-muted-foreground hover:text-red-400"
+                        }`}
+                      >
+                        <Ban size={14} />
+                        {isBlocked ? "Blocked" : "Block"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setReporting(true)}
+                        aria-label="Report user"
+                        className="h-10 w-10 rounded-full border border-cosmic-terracotta/30 bg-card text-cosmic-terracotta hover:bg-cosmic-terracotta/15 transition-all"
+                      >
+                        <Flag size={16} className="mx-auto" />
+                      </button>
+                      {!isBlocked && (
+                        <>
+                          <GlassButton
+                            variant="secondary"
+                            onClick={() => void handleMessage()}
+                            disabled={startingDm}
+                          >
+                            <MessageCircle size={14} />
+                            {startingDm ? "Opening…" : "Message"}
+                          </GlassButton>
+
+                          {!relation || relation.status === "rejected" ? (
+                            <GlassButton
+                              variant="secondary"
+                              onClick={() => void sendRequest.mutateAsync()}
+                              disabled={sendRequest.isPending}
+                            >
+                              <UserPlus size={14} />
+                              Add Friend
+                            </GlassButton>
+                          ) : relation.status === "accepted" ? (
+                            <GlassButton
+                              variant="secondary"
+                              onClick={() => void cancelOrRemove.mutateAsync(relation.id)}
+                              disabled={cancelOrRemove.isPending}
+                            >
+                              <UserCheck size={14} />
+                              Friends · Remove
+                            </GlassButton>
+                          ) : relation.sender_id === user.id ? (
+                            <GlassButton
+                              variant="secondary"
+                              onClick={() => void cancelOrRemove.mutateAsync(relation.id)}
+                              disabled={cancelOrRemove.isPending}
+                            >
+                              <UserMinus size={14} />
+                              Cancel Request
+                            </GlassButton>
+                          ) : (
+                            <div className="flex items-center gap-1.5">
+                              <GlassButton
+                                variant="gradient"
+                                onClick={() => void respond.mutateAsync({ id: relation.id, status: "accepted" })}
+                                disabled={respond.isPending}
+                              >
+                                <Check size={14} />
+                                Accept
+                              </GlassButton>
+                              <GlassButton
+                                variant="secondary"
+                                onClick={() => void respond.mutateAsync({ id: relation.id, status: "rejected" })}
+                                disabled={respond.isPending}
+                              >
+                                <X size={14} />
+                                Decline
+                              </GlassButton>
+                            </div>
+                          )}
+
+                          <GlassButton variant={isFollowing ? "secondary" : "gradient"} onClick={() => toggle()} disabled={busy}>
+                            {busy ? "Syncing" : isFollowing ? "Following" : "Follow"}
+                          </GlassButton>
+                        </>
+                      )}
+                    </>
                   )}
                 </div>
               </div>
@@ -303,7 +406,11 @@ export default function UserProfile() {
                   <p className="text-muted-foreground text-sm text-center py-8">No creations yet.</p>
                 )}
                 {creations?.map((creation: Post) => (
-                  <div key={creation.id} className="rounded-2xl border border-border bg-card p-4 text-sm transition-all duration-300 hover:border-border hover:bg-card">
+                  <div
+                    key={creation.id}
+                    onClick={() => navigate(`/post/${creation.id}`)}
+                    className="rounded-2xl border border-border bg-card p-4 text-sm cursor-pointer transition-all duration-300 hover:border-cosmic-gold/40"
+                  >
                     {creation.is_removed ? (
                       <p className="text-muted-foreground italic text-xs">
                         This creation was removed for violating community guidelines.
@@ -312,7 +419,7 @@ export default function UserProfile() {
                       <>
                         <p className="leading-relaxed mb-3 text-cosmic-text/75">{creation.content}</p>
                         {creation.image_url && (
-                          <img src={creation.image_url} alt="" className="w-full rounded-2xl object-cover max-h-64 mb-3 border border-border" />
+                          <img src={creation.image_url} alt="" loading="lazy" className="w-full rounded-2xl object-cover max-h-64 mb-3 border border-border" />
                         )}
                         <div className="flex items-center gap-4 text-muted-foreground text-xs">
                           <span className="flex items-center gap-1">

@@ -1,10 +1,11 @@
 import { useState, useEffect, useRef, useCallback, type KeyboardEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { Send, MessageCircle, Users, Search, MoreVertical, Phone, Video, Smile, Paperclip, ArrowLeft } from "lucide-react";
+import { PUBLIC_PROFILE_COLUMNS } from "@/lib/profileSelect";
+import { Send, MessageCircle, Users, Search, Smile, ArrowLeft, Plus, X, ExternalLink } from "lucide-react";
 import { formatRelativeTime } from "@/lib/utils";
 import type { Message, Profile } from "@/types";
 import { GlassCard } from "@/components/GlassCard";
@@ -43,12 +44,16 @@ function ConversationItem({
   conversation, 
   isActive, 
   onClick, 
-  otherParticipant 
+  otherParticipant,
+  lastPreview,
+  unreadCount,
 }: { 
-  conversation: { conversation_id: string; conversations?: { id?: string; updated_at?: string; created_at?: string } | null }; 
+  conversation: { id?: string; updated_at?: string; created_at?: string } | null | undefined; 
   isActive: boolean; 
   onClick: () => void; 
   otherParticipant: Profile | null;
+  lastPreview?: string;
+  unreadCount?: number;
 }) {
   const [isHovered, setIsHovered] = useState(false);
   const isOnline = useOnlineStatus(otherParticipant?.user_id || '');
@@ -70,7 +75,7 @@ function ConversationItem({
       <div className="relative">
         <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-border">
           {otherParticipant?.avatar_url ? (
-            <img src={otherParticipant.avatar_url} className="w-full h-full object-cover" alt="" />
+            <img src={otherParticipant.avatar_url} className="w-full h-full object-cover" alt={`${otherParticipant.display_name || otherParticipant.username}'s avatar`} loading="lazy" />
           ) : (
             <div className="w-full h-full flex items-center justify-center bg-cosmic-terracotta/30">
               <span className="font-orbitron text-lg font-bold text-cosmic-gold">
@@ -86,11 +91,18 @@ function ConversationItem({
         )}
       </div>
       <div className="flex-1 min-w-0">
-        <p className="font-orbitron text-sm font-semibold text-cosmic-text">
-          {otherParticipant?.display_name || otherParticipant?.username || 'User'}
-        </p>
-        <p className="text-muted-foreground text-[11px] font-sans tabular-nums">
-          {conversation?.conversations?.updated_at ? formatRelativeTime(conversation.conversations.updated_at) : 'New conversation'}
+        <div className="flex items-center justify-between gap-2">
+          <p className="font-orbitron text-sm font-semibold text-cosmic-text truncate">
+            {otherParticipant?.display_name || otherParticipant?.username || 'User'}
+          </p>
+          {(unreadCount ?? 0) > 0 && (
+            <span className="px-1.5 py-0.5 rounded-full bg-cosmic-terracotta text-cosmic-space text-[10px] font-bold">
+              {unreadCount}
+            </span>
+          )}
+        </div>
+        <p className="text-muted-foreground text-[11px] font-sans tabular-nums truncate">
+          {lastPreview || (conversation?.updated_at ? formatRelativeTime(conversation.updated_at) : 'New conversation')}
         </p>
       </div>
       {isOnline && (
@@ -150,16 +162,33 @@ function MessageBubble({ message, isOwn }: { message: Message; isOwn: boolean })
 }
 
 // ─── Main Component ──────────────────────────────────────────────────────────
+const QUICK_EMOJIS = ["👍", "❤️", "✨", "🙏", "🎉", "🔥"];
+
 export default function MessagesPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [activeConv, setActiveConv] = useState<string | null>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialConv = searchParams.get("conv");
+  const [activeConv, setActiveConv] = useState<string | null>(initialConv);
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
   const [otherParticipants, setOtherParticipants] = useState<Record<string, Profile>>({});
   const [searchQuery, setSearchQuery] = useState("");
+  const [showNewModal, setShowNewModal] = useState(false);
+  const [userSearch, setUserSearch] = useState("");
+  const [userResults, setUserResults] = useState<Profile[]>([]);
+  const [searchingUsers, setSearchingUsers] = useState(false);
+  const [startingConv, setStartingConv] = useState(false);
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const convParam = searchParams.get("conv");
+    if (convParam && convParam !== activeConv) {
+      setActiveConv(convParam);
+    }
+  }, [searchParams, activeConv]);
 
   // Fetch conversations
   const { data: conversations, refetch: refetchConvs, isLoading: convsLoading } = useQuery({
@@ -171,6 +200,7 @@ export default function MessagesPage() {
         .from("conversation_participants")
         .select(`
           conversation_id,
+          last_read_at,
           conversations:conversations(id, updated_at, created_at)
         `)
         .eq("user_id", user.id)
@@ -206,7 +236,7 @@ export default function MessagesPage() {
       if (!conversationIds.length) return [];
       const { data, error } = await supabase
         .from("messages")
-        .select("conversation_id, content, created_at")
+        .select("conversation_id, sender_id, content, created_at")
         .in("conversation_id", conversationIds)
         .order("created_at", { ascending: false });
       if (error) throw error;
@@ -215,32 +245,35 @@ export default function MessagesPage() {
     enabled: !!conversations?.length,
   });
 
-  // Fetch other participants for each conversation
+  // Batched lookup of other participants (eliminates N+1 and avoids SELECT *)
   useEffect(() => {
+    let active = true;
     const fetchOtherParticipants = async () => {
       if (!conversations?.length || !user?.id) return;
-      
+      const conversationIds = conversations.map((c) => c.conversation_id);
+      const { data, error } = await supabase
+        .from("conversation_participants")
+        .select(`conversation_id, user_id, profile:profiles!user_id(${PUBLIC_PROFILE_COLUMNS})`)
+        .in("conversation_id", conversationIds)
+        .neq("user_id", user.id);
+
+      if (!active) return;
+      if (error) {
+        console.error("Error fetching participants:", error);
+        return;
+      }
+
       const participants: Record<string, Profile> = {};
-      for (const conv of conversations) {
-        try {
-          const { data, error } = await supabase
-            .from("conversation_participants")
-            .select("user_id, profile:profiles!user_id(*)")
-            .eq("conversation_id", conv.conversation_id)
-            .neq("user_id", user.id)
-            .maybeSingle();
-          
-          if (!error && data?.profile) {
-            participants[conv.conversation_id] = data.profile as unknown as Profile;
-          }
-        } catch (err) {
-          console.error("Error fetching participant:", err);
+      for (const row of data ?? []) {
+        if (row.profile) {
+          participants[row.conversation_id] = row.profile as unknown as Profile;
         }
       }
       setOtherParticipants(participants);
     };
-    
-    fetchOtherParticipants();
+
+    void fetchOtherParticipants();
+    return () => { active = false; };
   }, [conversations, user?.id]);
 
   // Realtime subscription for active conversation
@@ -251,11 +284,14 @@ export default function MessagesPage() {
       .on("postgres_changes", {
         event: "INSERT", schema: "public", table: "messages",
         filter: `conversation_id=eq.${activeConv}`,
-      }, () => refetchMsgs())
+      }, () => {
+        void refetchMsgs();
+        void refetchConvs();
+      })
       .subscribe();
     
     return () => { supabase.removeChannel(channel); };
-  }, [activeConv, refetchMsgs]);
+  }, [activeConv, refetchMsgs, refetchConvs]);
 
   // Mark messages as read when conversation is opened
   useEffect(() => {
@@ -266,10 +302,12 @@ export default function MessagesPage() {
         .update({ last_read_at: new Date().toISOString() })
         .eq("conversation_id", activeConv)
         .eq("user_id", user.id);
-      if (error) console.error("Error marking conversation as read:", error);
+      if (!error) {
+        void refetchConvs();
+      }
     };
-    markAsRead();
-  }, [activeConv, user?.id]);
+    void markAsRead();
+  }, [activeConv, user?.id, refetchConvs]);
 
   // Scroll to bottom on new messages
   useEffect(() => {
@@ -281,22 +319,12 @@ export default function MessagesPage() {
     const content = draft.trim();
     setSending(true);
     try {
-      // Ensure user is a participant in the conversation
-      const { error: participantError } = await supabase
-        .from("conversation_participants")
-        .insert({
-          conversation_id: activeConv,
-          user_id: user.id,
-          last_read_at: new Date().toISOString(),
-        });
-      // 23505 is the unique constraint violation - user already a participant, which is fine
-      if (participantError && !participantError.message.includes("already exists")) throw participantError;
-      
       const { error } = await supabase.from("messages").insert({
         conversation_id: activeConv, sender_id: user.id, content,
       });
       if (error) throw error;
       setDraft("");
+      setShowEmojiPicker(false);
       await refetchMsgs();
       await refetchConvs();
     } catch (error) {
@@ -312,22 +340,82 @@ export default function MessagesPage() {
   const handleKey = useCallback((e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter" && !e.shiftKey) { 
       e.preventDefault(); 
-      sendMessage(); 
+      void sendMessage(); 
     }
   }, [sendMessage]);
 
-  const startNewConversation = async () => {
-    navigate("/explore");
+  useEffect(() => {
+    if (!showNewModal || !user?.id) return;
+    const term = userSearch.trim();
+    if (term.length < 2) {
+      setUserResults([]);
+      return;
+    }
+    let cancelled = false;
+    setSearchingUsers(true);
+    supabase
+      .from("profiles")
+      .select(PUBLIC_PROFILE_COLUMNS)
+      .neq("user_id", user.id)
+      .or(`username.ilike.%${term}%,display_name.ilike.%${term}%`)
+      .limit(10)
+      .then(({ data, error }) => {
+        if (cancelled) return;
+        if (error) {
+          setUserResults([]);
+        } else {
+          setUserResults((data ?? []) as Profile[]);
+        }
+        setSearchingUsers(false);
+      });
+    return () => { cancelled = true; };
+  }, [showNewModal, userSearch, user?.id]);
+
+  const handleSelectRecipient = async (targetUserId: string) => {
+    if (startingConv) return;
+    setStartingConv(true);
+    try {
+      const { data: convId, error } = await supabase.rpc("create_direct_conversation", {
+        p_other_user_id: targetUserId,
+      });
+      if (error) throw error;
+      setShowNewModal(false);
+      setUserSearch("");
+      setUserResults([]);
+      await refetchConvs();
+      if (convId) {
+        setActiveConv(convId);
+        setSearchParams({ conv: convId });
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Cannot start conversation with this user.");
+    } finally {
+      setStartingConv(false);
+    }
   };
 
   // Hooks must be called before any early returns
   const activeOtherParticipant = activeConv ? otherParticipants[activeConv] : null;
   const isActiveOnline = useOnlineStatus(activeOtherParticipant?.user_id || '');
 
+  const lastReadByConv: Record<string, string | null> = {};
+  for (const conv of conversations ?? []) {
+    lastReadByConv[conv.conversation_id] = (conv as { last_read_at?: string | null }).last_read_at ?? null;
+  }
+
   const latestMessageByConversation: Record<string, string> = {};
+  const unreadByConversation: Record<string, number> = {};
   for (const message of latestMessages ?? []) {
     if (latestMessageByConversation[message.conversation_id] === undefined) {
       latestMessageByConversation[message.conversation_id] = message.content || '';
+    }
+    const lastRead = lastReadByConv[message.conversation_id];
+    const isUnread =
+      message.sender_id !== user?.id &&
+      message.conversation_id !== activeConv &&
+      (!lastRead || new Date(message.created_at) > new Date(lastRead));
+    if (isUnread) {
+      unreadByConversation[message.conversation_id] = (unreadByConversation[message.conversation_id] || 0) + 1;
     }
   }
 
@@ -336,8 +424,78 @@ export default function MessagesPage() {
     if (!search) return true;
     const participant = otherParticipants[conv.conversation_id];
     const name = `${participant?.display_name || ''} ${participant?.username || ''}`.toLowerCase();
-    return name.includes(search) || (latestMessageByConversation[conv.conversation_id] || '').includes(search);
+    return name.includes(search) || (latestMessageByConversation[conv.conversation_id] || '').toLowerCase().includes(search);
   });
+
+  const newConvModal = showNewModal ? (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="new-conv-title"
+      className="fixed inset-0 z-50 bg-cosmic-space/80 flex items-center justify-center p-4"
+    >
+      <GlassCard className="w-full max-w-md p-5 space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 id="new-conv-title" className="font-orbitron text-base font-bold text-cosmic-text">
+            New Direct Message
+          </h2>
+          <button
+            type="button"
+            onClick={() => setShowNewModal(false)}
+            aria-label="Close new conversation dialog"
+            className="p-1.5 rounded-lg hover:bg-muted text-muted-foreground"
+          >
+            <X size={16} />
+          </button>
+        </div>
+        <div className="relative">
+          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+          <input
+            type="text"
+            autoFocus
+            value={userSearch}
+            onChange={(e) => setUserSearch(e.target.value)}
+            placeholder="Search username or display name..."
+            aria-label="Search recipient"
+            className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-card border border-border text-sm text-cosmic-text"
+          />
+        </div>
+        <div className="max-h-64 overflow-y-auto space-y-2">
+          {searchingUsers && <p className="text-xs text-muted-foreground text-center py-4">Searching…</p>}
+          {!searchingUsers && userSearch.trim().length >= 2 && userResults.length === 0 && (
+            <p className="text-xs text-muted-foreground text-center py-4">No users matched.</p>
+          )}
+          {!searchingUsers && userSearch.trim().length < 2 && (
+            <p className="text-xs text-muted-foreground text-center py-4">Type at least 2 characters to search users.</p>
+          )}
+          {userResults.map((u) => (
+            <button
+              key={u.user_id}
+              type="button"
+              disabled={startingConv}
+              onClick={() => void handleSelectRecipient(u.user_id)}
+              className="w-full flex items-center gap-3 p-2.5 rounded-xl bg-card/70 border border-border hover:border-cosmic-gold/40 text-left transition-colors"
+            >
+              <div className="w-9 h-9 rounded-full overflow-hidden bg-cosmic-terracotta/25 flex items-center justify-center shrink-0">
+                {u.avatar_url ? (
+                  <img src={u.avatar_url} alt={u.username} className="w-full h-full object-cover" />
+                ) : (
+                  <span className="font-orbitron text-sm font-bold text-cosmic-gold">
+                    {u.username?.[0]?.toUpperCase() || "?"}
+                  </span>
+                )}
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-semibold text-cosmic-text truncate">{u.display_name || u.username}</p>
+                <p className="text-xs text-muted-foreground truncate">@{u.username}</p>
+              </div>
+              <span className="text-xs text-cosmic-gold">Message</span>
+            </button>
+          ))}
+        </div>
+      </GlassCard>
+    </div>
+  ) : null;
 
   if (convsLoading) {
     return (
@@ -356,6 +514,7 @@ export default function MessagesPage() {
       <div className="min-h-screen cosmic-bg">
         <BackgroundStars />
         <FloatingOrbs />
+        {newConvModal}
         <div className="relative z-10 flex flex-col items-center justify-center h-screen py-20">
           <GlassCard className="p-8 text-center max-w-md mx-4">
             <div className="relative w-20 h-20 mx-auto mb-4">
@@ -365,11 +524,17 @@ export default function MessagesPage() {
               </div>
             </div>
             <h2 className="font-orbitron text-xl font-bold text-cosmic-text mb-2">No conversations yet</h2>
-            <p className="text-muted-foreground text-sm mb-6">Find people to message from their profile or explore page.</p>
-            <GlassButton variant="gradient" onClick={() => navigate('/explore')}>
-              <Users size={14} />
-              Find Friends
-            </GlassButton>
+            <p className="text-muted-foreground text-sm mb-6">Search for someone to start a direct message, or explore profiles.</p>
+            <div className="flex flex-wrap justify-center gap-2">
+              <GlassButton variant="gradient" onClick={() => setShowNewModal(true)}>
+                <Plus size={14} />
+                New Message
+              </GlassButton>
+              <GlassButton variant="secondary" onClick={() => navigate('/friends')}>
+                <Users size={14} />
+                Friends
+              </GlassButton>
+            </div>
           </GlassCard>
         </div>
       </div>
@@ -380,6 +545,7 @@ export default function MessagesPage() {
     <div className="min-h-screen cosmic-bg overflow-hidden">
       <BackgroundStars />
       <FloatingOrbs />
+      {newConvModal}
 
       <div className="relative z-10 h-[calc(100vh-80px)] max-w-7xl mx-auto px-4 py-4">
         <div className="flex h-full rounded-2xl overflow-hidden glass-card">
@@ -390,8 +556,13 @@ export default function MessagesPage() {
             <div className="p-4 border-b border-border">
               <div className="flex items-center justify-between">
                 <h1 className="font-orbitron text-lg font-bold gradient-text">Messages</h1>
-                <GlassButton variant="secondary" className="p-2" onClick={startNewConversation}>
-                  <MessageCircle size={16} />
+                <GlassButton
+                  variant="secondary"
+                  className="p-2"
+                  onClick={() => setShowNewModal(true)}
+                  aria-label="Start new conversation"
+                >
+                  <Plus size={16} />
                 </GlassButton>
               </div>
               {/* Search Bar */}
@@ -400,6 +571,7 @@ export default function MessagesPage() {
                 <input
                   type="text"
                   placeholder="Search conversations..."
+                  aria-label="Search conversations"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full pl-9 pr-3 py-2 rounded-xl glass-input text-sm"
@@ -412,10 +584,15 @@ export default function MessagesPage() {
               {filteredConversations?.map((conv) => (
                 <ConversationItem
                   key={conv.conversation_id}
-                  conversation={conv.conversations}
+                  conversation={conv.conversations as { id?: string; updated_at?: string; created_at?: string } | null}
                   isActive={activeConv === conv.conversation_id}
-                  onClick={() => setActiveConv(conv.conversation_id)}
+                  onClick={() => {
+                    setActiveConv(conv.conversation_id);
+                    setSearchParams({ conv: conv.conversation_id });
+                  }}
                   otherParticipant={otherParticipants[conv.conversation_id] || null}
+                  lastPreview={latestMessageByConversation[conv.conversation_id]}
+                  unreadCount={unreadByConversation[conv.conversation_id] || 0}
                 />
               ))}
             </div>
@@ -430,14 +607,14 @@ export default function MessagesPage() {
                   <button 
                     className="md:hidden text-muted-foreground hover:text-cosmic-gold transition-colors"
                     onClick={() => setActiveConv(null)} 
-                    aria-label="Back"
+                    aria-label="Back to conversations"
                   >
                     <ArrowLeft size={20} />
                   </button>
                   <div className="relative">
                     <div className="w-10 h-10 rounded-full overflow-hidden border border-border">
                       {activeOtherParticipant?.avatar_url ? (
-                        <img src={activeOtherParticipant.avatar_url} className="w-full h-full object-cover" alt="" />
+                        <img src={activeOtherParticipant.avatar_url} className="w-full h-full object-cover" alt={`${activeOtherParticipant.username}'s avatar`} />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center bg-cosmic-terracotta/20">
                           <span className="font-orbitron text-sm font-bold text-cosmic-gold">
@@ -460,15 +637,17 @@ export default function MessagesPage() {
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <button className="p-2 rounded-xl glass-morphism hover:border-border transition-all">
-                    <Phone size={14} className="text-muted-foreground" />
-                  </button>
-                  <button className="p-2 rounded-xl glass-morphism hover:border-border transition-all">
-                    <Video size={14} className="text-muted-foreground" />
-                  </button>
-                  <button className="p-2 rounded-xl glass-morphism hover:border-border transition-all">
-                    <MoreVertical size={14} className="text-muted-foreground" />
-                  </button>
+                  {activeOtherParticipant?.user_id && (
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/profile/${activeOtherParticipant.user_id}`)}
+                      aria-label="View recipient profile"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl glass-morphism text-xs text-muted-foreground hover:text-cosmic-gold transition-all"
+                    >
+                      <ExternalLink size={13} />
+                      Profile
+                    </button>
+                  )}
                 </div>
               </div>
               
@@ -497,10 +676,33 @@ export default function MessagesPage() {
               </div>
               
               {/* Input Area */}
-              <div className="px-4 py-3 border-t border-border">
+              <div className="px-4 py-3 border-t border-border relative">
+                {showEmojiPicker && (
+                  <div className="absolute bottom-16 left-4 p-2 rounded-xl bg-card border border-border flex gap-1.5 shadow-lg">
+                    {QUICK_EMOJIS.map((emoji) => (
+                      <button
+                        key={emoji}
+                        type="button"
+                        onClick={() => {
+                          setDraft((prev) => `${prev}${emoji}`);
+                          setShowEmojiPicker(false);
+                          inputRef.current?.focus();
+                        }}
+                        className="px-2 py-1 rounded-lg hover:bg-muted text-base"
+                      >
+                        {emoji}
+                      </button>
+                    ))}
+                  </div>
+                )}
                 <div className="flex gap-2 items-center">
-                  <button className="p-2 rounded-xl glass-morphism hover:border-border transition-all">
-                    <Paperclip size={14} className="text-muted-foreground" />
+                  <button
+                    type="button"
+                    onClick={() => setShowEmojiPicker((v) => !v)}
+                    aria-label="Insert emoji"
+                    className="p-2 rounded-xl glass-morphism hover:border-border transition-all"
+                  >
+                    <Smile size={14} className="text-muted-foreground" />
                   </button>
                   <input 
                     ref={inputRef} 
@@ -512,14 +714,10 @@ export default function MessagesPage() {
                     className="flex-1 bg-card border border-border rounded-xl px-4 py-2.5 text-sm text-cosmic-text placeholder:text-muted-foreground focus:outline-none focus:border-border transition-all"
                   />
                   <button 
-                    className="p-2 rounded-xl glass-morphism hover:border-border transition-all"
-                    title="Emoji picker coming soon"
-                  >
-                    <Smile size={14} className="text-muted-foreground" />
-                  </button>
-                  <button 
-                    onClick={sendMessage} 
+                    type="button"
+                    onClick={() => void sendMessage()} 
                     disabled={!draft.trim() || sending}
+                    aria-label="Send message"
                     className="p-2.5 rounded-xl bg-cosmic-terracotta text-cosmic-space disabled:opacity-50 transition-all "
                   >
                     <Send size={16} />

@@ -5,8 +5,6 @@ Provides comprehensive security protections for API endpoints.
 
 import json
 import logging
-import time
-from collections import defaultdict
 from typing import Callable, Optional
 
 from django.apps import apps
@@ -14,7 +12,14 @@ from django.conf import settings
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.utils.deprecation import MiddlewareMixin
 
-from .auth import InputSanitizer, authenticate_bearer_token
+from .auth import (
+    AuthorizationManager,
+    InputSanitizer,
+    authenticate_bearer_token,
+    cache_rate_limit,
+    get_client_ip,
+    is_user_banned,
+)
 from .user_bridge import resolve_user_identifier
 
 logger = logging.getLogger("cassie.security")
@@ -44,7 +49,7 @@ RECORD_OWNERS = {
     "update_quest_progress":          ("UserQuest", "quest_id", ("user",)),
     "complete_quest":                 ("UserQuest", "quest_id", ("user",)),
     "companion_match_detail":         ("CompanionMatch", "match_id", ("user_a", "user_b")),
-    "relationship_detail":            ("MentorshipRelationship", "relationship_id", ("mentor", "mentee")),
+    "relationship_detail":            ("Relationship", "relationship_id", ("user_a", "user_b")),
     "legacy_project_detail":          ("LegacyProject", "project_id", ("creator", "successor")),
 }
 
@@ -148,12 +153,11 @@ class CSRFProtectionMiddleware(MiddlewareMixin):
 
 
 class RateLimitMiddleware(MiddlewareMixin):
-    """Rate limiting middleware to prevent abuse."""
+    """Cache-backed rate limiting middleware with trusted proxy IP resolution."""
 
     def __init__(self, get_response: Callable):
         super().__init__(get_response)
         self.get_response = get_response
-        self.requests = defaultdict(list)
         self.enabled = not settings.DEBUG
 
     def process_request(self, request: HttpRequest) -> Optional[HttpResponse]:
@@ -172,22 +176,12 @@ class RateLimitMiddleware(MiddlewareMixin):
     def _get_client_id(self, request: HttpRequest) -> str:
         if hasattr(request, "user") and getattr(request.user, "is_authenticated", False):
             return f"user:{request.user.id}"
-
-        x_forwarded_for = request.META.get("HTTP_X_FORWARDED_FOR")
-        ip = x_forwarded_for.split(",")[0].strip() if x_forwarded_for else request.META.get("REMOTE_ADDR", "unknown")
-        return f"ip:{ip}"
+        return f"ip:{get_client_ip(request)}"
 
     def _is_rate_limited(self, client_id: str) -> bool:
-        now = time.time()
         window = getattr(settings, "RATE_LIMIT_WINDOW", 60)
         max_requests = getattr(settings, "RATE_LIMIT_REQUESTS", 100)
-
-        self.requests[client_id] = [timestamp for timestamp in self.requests[client_id] if now - timestamp < window]
-        if len(self.requests[client_id]) >= max_requests:
-            return True
-
-        self.requests[client_id].append(now)
-        return False
+        return cache_rate_limit(f"rl:global:{client_id}", max_requests, window)
 
 
 class InputValidationMiddleware(MiddlewareMixin):
@@ -251,8 +245,12 @@ class AuthenticationMiddleware(MiddlewareMixin):
         if not auth_result:
             return JsonResponse({"error": "Invalid or expired token"}, status=401)
 
-        request.user, payload = auth_result
-        request.auth_payload = payload
+        user, payload = auth_result
+        if is_user_banned(user, payload):
+            logger.warning("Blocked banned user %s accessing %s", user.pk, request.path)
+            return JsonResponse({"error": "Account suspended"}, status=403)
+
+        request.user, request.auth_payload = user, payload
         return None
 
     def process_view(self, request: HttpRequest, view_func, view_args, view_kwargs) -> Optional[HttpResponse]:
@@ -271,8 +269,8 @@ class AuthenticationMiddleware(MiddlewareMixin):
         if user is None or not getattr(user, "is_authenticated", False):
             return None
 
-        # is_staff is only ever set in the database, never from a bearer token.
-        if user.is_staff or user.is_superuser:
+        # Only genuine admins/superadmins may read across account boundaries (for admin endpoints).
+        if user.is_superuser or AuthorizationManager.has_role(user, "admin", request):
             return None
 
         for identifier in self._claimed_identifiers(request, view_kwargs or {}):

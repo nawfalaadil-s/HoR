@@ -30,6 +30,9 @@ export interface Translations {
   terms: string; privacyPolicy: string;
   followers: string; following: string; posts: string;
   groups: string; events: string; invite: string;
+  kingdom: string; sanctuary: string; journey: string;
+  relationships: string; creations: string; impact: string;
+  editProfile: string; accessibility: string; admin: string;
 }
 
 export const en: Translations = {
@@ -64,6 +67,9 @@ export const en: Translations = {
   terms: "Terms of Service", privacyPolicy: "Privacy Policy",
   followers: "Followers", following: "Following", posts: "Posts",
   groups: "Groups", events: "Events", invite: "Invite Friends",
+  kingdom: "Kingdom", sanctuary: "Sanctuary", journey: "Journey",
+  relationships: "Relationships", creations: "Creations", impact: "Impact",
+  editProfile: "Edit Profile", accessibility: "Accessibility", admin: "Admin",
 };
 
 export type TranslationKey = keyof Translations;

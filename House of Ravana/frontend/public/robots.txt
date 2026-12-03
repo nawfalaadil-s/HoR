@@ -1,13 +1,16 @@
 User-agent: *
 Allow: /
 Disallow: /api/
-Disallow: /admin/
-Disallow: /settings/
-Disallow: /messages/
-Disallow: /profile/
-
-# Crawl-delay
-Crawl-delay: 1
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /home
+Disallow: /sanctuary
+Disallow: /messages
+Disallow: /notifications
+Disallow: /profile
+Disallow: /settings
+Disallow: /privacy
+Disallow: /security
 
 # Sitemap
 Sitemap: https://houseofravana.com/sitemap.xml

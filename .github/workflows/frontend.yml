@@ -10,6 +10,7 @@ on:
     branches: [ main, develop ]
     paths:
       - 'House of Ravana/frontend/**'
+      - '.github/workflows/frontend.yml'
 
 jobs:
   test:
@@ -61,19 +62,16 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Run security audit
-        run: npm audit --audit-level=high
-        continue-on-error: true
+      - name: Run production security audit
+        run: npm audit --omit=dev --audit-level=critical
 
-      - name: Check for secrets
+      - name: Check for committed secrets
         run: |
-          if grep -rn "sb_secret_" src/; then echo "Found Supabase secret key in frontend"; exit 1; fi
-          if grep -rn "sk-proj-" src/; then echo "Found OpenAI key in frontend"; exit 1; fi
+          if grep -rnE "sb_secret_|sk-proj-|SUPABASE_SERVICE_ROLE_KEY|BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY" src/ public/; then echo "Found secret in frontend"; exit 1; fi
 
   build:
     needs: [test, security]
     runs-on: ubuntu-latest
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     defaults:
       run:
         working-directory: House of Ravana/frontend
@@ -96,7 +94,12 @@ jobs:
         env:
           VITE_API_BASE: /api
 
+      - name: Verify production bundle contains no service secrets
+        run: |
+          if grep -rnE "sb_secret_|sk-proj-|SUPABASE_SERVICE_ROLE_KEY" dist/; then echo "Secret leaked into dist bundle!"; exit 1; fi
+
       - name: Upload build artifacts
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v4
         with:
           name: frontend-build

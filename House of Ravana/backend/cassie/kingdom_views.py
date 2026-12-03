@@ -5,14 +5,18 @@ Handles seasons, world events, guilds, discoveries, and kingdom evolution.
 
 import json
 import logging
+import uuid
 from datetime import datetime
 
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 from django.contrib.auth.models import User
+from django.db import transaction
 from django.db.models import Q
 
+from .auth import AuthorizationManager, InputSanitizer
+from .pagination import paginate_queryset as _paginate_queryset
 from .models import (
     Kingdom,
     Season,
@@ -27,6 +31,15 @@ from .models import (
 from .user_bridge import resolve_user_identifier
 
 logger = logging.getLogger("cassie")
+
+
+def _resolve_guild(guild_identifier: str) -> Guild | None:
+    """Resolve a guild by UUID primary key or unique slug."""
+    try:
+        parsed = uuid.UUID(str(guild_identifier))
+        return Guild.objects.filter(id=parsed).first()
+    except (TypeError, ValueError, AttributeError):
+        return Guild.objects.filter(slug=guild_identifier).first()
 
 
 # ── Helper Functions ───────────────────────────────────────────────────────────
@@ -271,8 +284,10 @@ def kingdom(request):
 
 @csrf_exempt
 @require_http_methods(["PATCH"])
+@AuthorizationManager.require_role("admin")
+@AuthorizationManager.require_admin_mfa
 def kingdom_update(request):
-    """Update kingdom state (admin/council only in production)."""
+    """Update kingdom state (admin only)."""
     try:
         body = json.loads(request.body)
     except json.JSONDecodeError:
@@ -280,12 +295,17 @@ def kingdom_update(request):
 
     kingdom = _get_kingdom()
 
-    # Update fields
-    for field in ["current_season", "season_progress", "day_count", "year_count",
-                  "world_events_active", "discoveries_made", "guild_achievements",
-                  "total_members", "total_quests_completed", "total_creations",
-                  "total_friendships", "total_impact_score", "world_mood", "world_energy"]:
+    # Only allow curated administrative state fields (never overwrite aggregate member/quest totals directly).
+    allowed_fields = {
+        "current_season": lambda v: v in {"spring", "summer", "autumn", "winter"},
+        "season_progress": lambda v: isinstance(v, (int, float)) and 0 <= v <= 100,
+        "world_mood": lambda v: isinstance(v, str) and len(v.strip()) <= 50,
+        "world_energy": lambda v: isinstance(v, int) and 0 <= v <= 100,
+    }
+    for field, validator in allowed_fields.items():
         if field in body:
+            if not validator(body[field]):
+                return JsonResponse({"error": f"Invalid value for {field}"}, status=400)
             setattr(kingdom, field, body[field])
 
     kingdom.save()
@@ -298,17 +318,21 @@ def kingdom_update(request):
 @csrf_exempt
 @require_http_methods(["GET", "POST"])
 def seasons(request):
-    """Get all seasons or create a new one."""
+    """Get all seasons or create a new one (council/admin only for POST)."""
     if request.method == "GET":
         kingdom = _get_kingdom()
-        seasons = Season.objects.filter(kingdom=kingdom)
-        
+        seasons_qs = Season.objects.filter(kingdom=kingdom).order_by("-started_at")
+
         active_only = request.GET.get("active_only", "false").lower() == "true"
         if active_only:
-            seasons = seasons.filter(is_active=True)
+            seasons_qs = seasons_qs.filter(is_active=True)
 
-        data = [_serialize_season(s) for s in seasons]
-        return JsonResponse({"seasons": data, "count": len(data)})
+        items, total, limit, offset = _paginate_queryset(seasons_qs, request, default_limit=25)
+        data = [_serialize_season(s) for s in items]
+        return JsonResponse({"seasons": data, "count": len(data), "total": total, "limit": limit, "offset": offset})
+
+    if not AuthorizationManager.has_any_role(request.user, ("council", "admin", "superadmin"), request):
+        return JsonResponse({"error": "Insufficient permissions"}, status=403)
 
     # POST - Create new season
     try:
@@ -320,7 +344,7 @@ def seasons(request):
     year = body.get("year")
     title = body.get("title")
     description = body.get("description")
-    theme = body.get("theme")
+    theme = body.get("theme") or ""
     started_at = body.get("started_at")
     duration_days = body.get("duration_days", 90)
 
@@ -376,28 +400,32 @@ def current_season(request):
 @csrf_exempt
 @require_http_methods(["GET", "POST"])
 def world_events(request):
-    """Get all world events or create a new one."""
+    """Get all world events or create a new one (council/admin only for POST)."""
     if request.method == "GET":
         kingdom = _get_kingdom()
         event_type = request.GET.get("event_type")
         status = request.GET.get("status")
         upcoming = request.GET.get("upcoming", "false").lower() == "true"
 
-        events = WorldEvent.objects.filter(kingdom=kingdom)
+        events_qs = WorldEvent.objects.filter(kingdom=kingdom)
 
         if event_type:
-            events = events.filter(event_type=event_type)
+            events_qs = events_qs.filter(event_type=event_type)
 
         if status:
-            events = events.filter(status=status)
+            events_qs = events_qs.filter(status=status)
 
         if upcoming:
-            events = events.filter(started_at__gte=datetime.now())
+            events_qs = events_qs.filter(started_at__gte=datetime.now())
 
-        events = events.order_by("-created_at")
-        data = [_serialize_world_event(e) for e in events]
+        events_qs = events_qs.order_by("-created_at")
+        items, total, limit, offset = _paginate_queryset(events_qs, request, default_limit=25)
+        data = [_serialize_world_event(e) for e in items]
 
-        return JsonResponse({"world_events": data, "count": len(data)})
+        return JsonResponse({"world_events": data, "count": len(data), "total": total, "limit": limit, "offset": offset})
+
+    if not AuthorizationManager.has_any_role(request.user, ("council", "admin", "superadmin"), request):
+        return JsonResponse({"error": "Insufficient permissions"}, status=403)
 
     # POST - Create new world event
     try:
@@ -455,8 +483,9 @@ def world_events(request):
 
 @csrf_exempt
 @require_http_methods(["PATCH"])
+@AuthorizationManager.require_any_role("council", "admin", "superadmin")
 def world_event_detail(request, event_id):
-    """Update a world event."""
+    """Update a world event (council/admin only)."""
     try:
         event = WorldEvent.objects.get(id=event_id)
     except WorldEvent.DoesNotExist:
@@ -470,6 +499,10 @@ def world_event_detail(request, event_id):
     # Update fields
     for field in ["status", "completion_percentage", "community_progress", "world_changes", "member_impact"]:
         if field in body:
+            if field == "completion_percentage":
+                pct = body[field]
+                if not isinstance(pct, (int, float)) or pct < 0 or pct > 100:
+                    return JsonResponse({"error": "completion_percentage must be between 0 and 100"}, status=400)
             setattr(event, field, body[field])
 
     # Set dates if status changed
@@ -494,44 +527,51 @@ def guilds(request):
         status = request.GET.get("status")
         search = request.GET.get("search")
 
-        guilds = Guild.objects.all()
+        guilds_qs = Guild.objects.select_related("founder").all()
 
         if guild_type:
-            guilds = guilds.filter(guild_type=guild_type)
+            guilds_qs = guilds_qs.filter(guild_type=guild_type)
 
         if status:
-            guilds = guilds.filter(status=status)
+            guilds_qs = guilds_qs.filter(status=status)
 
         if search:
-            guilds = guilds.filter(
+            guilds_qs = guilds_qs.filter(
                 Q(name__icontains=search) | Q(description__icontains=search)
             )
 
-        guilds = guilds.order_by("-member_count", "-guild_quests_completed")
-        data = [_serialize_guild(g) for g in guilds]
+        guilds_qs = guilds_qs.order_by("-member_count", "-guild_quests_completed")
+        items, total, limit, offset = _paginate_queryset(guilds_qs, request, default_limit=25)
+        data = [_serialize_guild(g) for g in items]
 
-        return JsonResponse({"guilds": data, "count": len(data)})
+        return JsonResponse({"guilds": data, "count": len(data), "total": total, "limit": limit, "offset": offset})
 
-    # POST - Create new guild
+    # POST - Create new guild (authenticated caller is always the founder)
     try:
         body = json.loads(request.body)
     except json.JSONDecodeError:
         return JsonResponse({"error": "Invalid JSON"}, status=400)
 
-    name = body.get("name")
-    slug = body.get("slug")
+    name = InputSanitizer.sanitize_string(body.get("name", ""), max_length=120)
+    slug = InputSanitizer.sanitize_username(body.get("slug", "")).lower()
     guild_type = body.get("guild_type")
-    description = body.get("description")
-    purpose = body.get("purpose")
+    description = InputSanitizer.sanitize_string(body.get("description", ""), max_length=2000)
+    purpose = InputSanitizer.sanitize_string(body.get("purpose", ""), max_length=1000)
     founder_id = body.get("founder_id")
     values = body.get("values", [])
 
-    if not all([name, slug, guild_type, description, purpose, founder_id]):
+    if founder_id not in (None, ""):
+        claimed_founder = _get_user(founder_id)
+        if claimed_founder is None or claimed_founder.pk != request.user.pk:
+            return JsonResponse({"error": "Cannot create a guild on behalf of another user"}, status=403)
+    founder = request.user
+
+    if not all([name, slug, guild_type, description, purpose]):
         return JsonResponse({"error": "Missing required fields"}, status=400)
 
-    founder = _get_user(founder_id)
-    if not founder:
-        return JsonResponse({"error": "Founder not found"}, status=404)
+    valid_types = {c[0] for c in Guild.GUILD_TYPES}
+    if guild_type not in valid_types:
+        return JsonResponse({"error": "Invalid guild_type"}, status=400)
 
     # Check if guild with same name or slug exists
     if Guild.objects.filter(name=name).exists():
@@ -539,18 +579,23 @@ def guilds(request):
     if Guild.objects.filter(slug=slug).exists():
         return JsonResponse({"error": "Guild with this slug already exists"}, status=400)
 
-    guild = Guild.objects.create(
-        name=name,
-        slug=slug,
-        guild_type=guild_type,
-        description=description,
-        purpose=purpose,
-        founder=founder,
-        values=values,
-    )
-
-    # Add founder as member
-    guild.members.add(founder)
+    with transaction.atomic():
+        guild = Guild.objects.create(
+            name=name,
+            slug=slug,
+            guild_type=guild_type,
+            description=description,
+            purpose=purpose,
+            founder=founder,
+            values=values if isinstance(values, list) else [],
+            member_count=1,
+        )
+        GuildMembership.objects.create(
+            user=founder,
+            guild=guild,
+            role="founder",
+        )
+        guild.members.add(founder)
 
     logger.info(f"[guilds] Created guild: {name} by {founder.username}")
 
@@ -558,25 +603,35 @@ def guilds(request):
 
 
 @csrf_exempt
-@require_http_methods(["GET", "POST"])
+@require_http_methods(["GET", "PATCH"])
 def guild_detail(request, guild_id):
-    """Get or update a specific guild."""
-    try:
-        guild = Guild.objects.get(id=guild_id)
-    except Guild.DoesNotExist:
+    """Get or update a specific guild (by UUID or slug)."""
+    guild = _resolve_guild(guild_id)
+    if not guild:
         return JsonResponse({"error": "Guild not found"}, status=404)
 
     if request.method == "GET":
         data = _serialize_guild(guild)
-        
-        # Get members
-        members = guild.memberships.filter(is_active=True)
+
+        members = guild.memberships.filter(is_active=True).select_related("user")
         members_data = [_serialize_guild_membership(m) for m in members]
         data["members"] = members_data
-        
+
         return JsonResponse({"guild": data})
 
-    # PATCH - Update guild
+    # PATCH - Update guild (founder, guild leader, or admin only)
+    is_guild_leader = (
+        guild.founder_id == request.user.pk
+        or GuildMembership.objects.filter(
+            guild=guild,
+            user=request.user,
+            is_active=True,
+            role__in=["founder", "leader"],
+        ).exists()
+    )
+    if not is_guild_leader and not AuthorizationManager.has_role(request.user, "admin", request):
+        return JsonResponse({"error": "Only guild leaders or admins can modify this guild"}, status=403)
+
     try:
         body = json.loads(request.body)
     except json.JSONDecodeError:
@@ -584,7 +639,13 @@ def guild_detail(request, guild_id):
 
     for field in ["description", "purpose", "values", "status", "max_members"]:
         if field in body:
-            setattr(guild, field, body[field])
+            if field == "max_members":
+                max_m = InputSanitizer.sanitize_integer(body[field], min_val=2, max_val=10000)
+                if max_m is None:
+                    return JsonResponse({"error": "Invalid max_members"}, status=400)
+                guild.max_members = max_m
+            else:
+                setattr(guild, field, body[field])
 
     guild.save()
 
@@ -592,46 +653,67 @@ def guild_detail(request, guild_id):
 
 
 @csrf_exempt
-@require_http_methods(["POST"])
+@require_http_methods(["POST", "DELETE"])
 def guild_join(request, guild_id):
-    """Join a guild."""
-    try:
-        guild = Guild.objects.get(id=guild_id)
-    except Guild.DoesNotExist:
+    """Join or leave a guild as the authenticated user."""
+    guild = _resolve_guild(guild_id)
+    if not guild:
         return JsonResponse({"error": "Guild not found"}, status=404)
 
     try:
-        body = json.loads(request.body)
+        body = json.loads(request.body) if request.body else {}
     except json.JSONDecodeError:
         return JsonResponse({"error": "Invalid JSON"}, status=400)
 
     user_id = body.get("user_id")
-    if not user_id:
-        return JsonResponse({"error": "user_id is required"}, status=400)
+    if user_id not in (None, ""):
+        claimed_user = _get_user(user_id)
+        if claimed_user is None or claimed_user.pk != request.user.pk:
+            return JsonResponse({"error": "Cannot modify guild membership for another user"}, status=403)
+    user = request.user
 
-    user = _get_user(user_id)
-    if not user:
-        return JsonResponse({"error": "User not found"}, status=404)
+    if request.method == "DELETE":
+        membership = GuildMembership.objects.filter(user=user, guild=guild, is_active=True).first()
+        if not membership:
+            return JsonResponse({"error": "Not a member of this guild"}, status=404)
+        if guild.founder_id == user.pk:
+            return JsonResponse({"error": "Guild founder cannot leave without transferring leadership"}, status=400)
+        with transaction.atomic():
+            membership.is_active = False
+            membership.left_at = datetime.now()
+            membership.save(update_fields=["is_active", "left_at", "updated_at"])
+            guild.members.remove(user)
+            guild.member_count = max(0, guild.member_count - 1)
+            guild.save(update_fields=["member_count"])
+        return JsonResponse({"left": True})
 
-    # Check if already a member
-    if GuildMembership.objects.filter(user=user, guild=guild, is_active=True).exists():
-        return JsonResponse({"error": "Already a member of this guild"}, status=400)
+    if guild.status != "active" and not AuthorizationManager.has_role(request.user, "admin", request):
+        return JsonResponse({"error": "This guild is not currently open to direct joins"}, status=403)
 
-    # Check if guild is full
-    if guild.member_count >= guild.max_members:
-        return JsonResponse({"error": "Guild is full"}, status=400)
+    with transaction.atomic():
+        locked_guild = Guild.objects.select_for_update().get(pk=guild.pk)
+        existing = GuildMembership.objects.filter(user=user, guild=locked_guild).first()
+        if existing and existing.is_active:
+            return JsonResponse({"error": "Already a member of this guild"}, status=400)
 
-    # Create membership
-    membership = GuildMembership.objects.create(
-        user=user,
-        guild=guild,
-        role="member",
-    )
+        if locked_guild.member_count >= locked_guild.max_members:
+            return JsonResponse({"error": "Guild is full"}, status=400)
 
-    # Add to guild members
-    guild.members.add(user)
-    guild.member_count += 1
-    guild.save()
+        if existing:
+            existing.is_active = True
+            existing.left_at = None
+            existing.save(update_fields=["is_active", "left_at", "updated_at"])
+            membership = existing
+        else:
+            membership = GuildMembership.objects.create(
+                user=user,
+                guild=locked_guild,
+                role="member",
+            )
+
+        locked_guild.members.add(user)
+        locked_guild.member_count += 1
+        locked_guild.save(update_fields=["member_count"])
 
     logger.info(f"[guilds] {user.username} joined {guild.name}")
 
@@ -663,9 +745,10 @@ def discoveries(request):
             discoveries = discoveries.filter(discovered_by=user)
 
     discoveries = discoveries.order_by("-rarity", "-times_discovered")
-    data = [_serialize_discovery(d) for d in discoveries]
+    items, total, limit, offset = _paginate_queryset(discoveries, request, default_limit=25)
+    data = [_serialize_discovery(d) for d in items]
 
-    return JsonResponse({"discoveries": data, "count": len(data)})
+    return JsonResponse({"discoveries": data, "count": len(data), "total": total, "limit": limit, "offset": offset})
 
 
 @csrf_exempt
@@ -745,24 +828,28 @@ def user_discoveries(request):
 @csrf_exempt
 @require_http_methods(["GET", "POST"])
 def kingdom_achievements(request):
-    """Get all kingdom achievements or create a new one."""
+    """Get all kingdom achievements or create a new one (council/admin only for POST)."""
     if request.method == "GET":
         kingdom = _get_kingdom()
         achievement_type = request.GET.get("achievement_type")
         completed = request.GET.get("completed", "false").lower() == "true"
 
-        achievements = KingdomAchievement.objects.filter(kingdom=kingdom)
+        achievements_qs = KingdomAchievement.objects.filter(kingdom=kingdom)
 
         if achievement_type:
-            achievements = achievements.filter(achievement_type=achievement_type)
+            achievements_qs = achievements_qs.filter(achievement_type=achievement_type)
 
         if completed:
-            achievements = achievements.filter(is_completed=True)
+            achievements_qs = achievements_qs.filter(is_completed=True)
 
-        achievements = achievements.order_by("-created_at")
-        data = [_serialize_achievement(a) for a in achievements]
+        achievements_qs = achievements_qs.order_by("-created_at")
+        items, total, limit, offset = _paginate_queryset(achievements_qs, request, default_limit=25)
+        data = [_serialize_achievement(a) for a in items]
 
-        return JsonResponse({"kingdom_achievements": data, "count": len(data)})
+        return JsonResponse({"kingdom_achievements": data, "count": len(data), "total": total, "limit": limit, "offset": offset})
+
+    if not AuthorizationManager.has_any_role(request.user, ("council", "admin", "superadmin"), request):
+        return JsonResponse({"error": "Insufficient permissions"}, status=403)
 
     # POST - Create new achievement
     try:
@@ -803,8 +890,9 @@ def kingdom_achievements(request):
 
 @csrf_exempt
 @require_http_methods(["PATCH"])
+@AuthorizationManager.require_any_role("council", "admin", "superadmin")
 def kingdom_achievement_detail(request, achievement_id):
-    """Update a kingdom achievement."""
+    """Update a kingdom achievement (council/admin only)."""
     try:
         achievement = KingdomAchievement.objects.get(id=achievement_id)
     except KingdomAchievement.DoesNotExist:
@@ -834,24 +922,28 @@ def kingdom_achievement_detail(request, achievement_id):
 @csrf_exempt
 @require_http_methods(["GET", "POST"])
 def world_states(request):
-    """Get all world states or create a new one."""
+    """Get all world states or create a new one (council/admin only for POST)."""
     if request.method == "GET":
         kingdom = _get_kingdom()
         state_type = request.GET.get("state_type")
         active = request.GET.get("active", "false").lower() == "true"
 
-        states = WorldState.objects.filter(kingdom=kingdom)
+        states_qs = WorldState.objects.filter(kingdom=kingdom)
 
         if state_type:
-            states = states.filter(state_type=state_type)
+            states_qs = states_qs.filter(state_type=state_type)
 
         if active:
-            states = states.filter(ended_at__isnull=True)
+            states_qs = states_qs.filter(ended_at__isnull=True)
 
-        states = states.order_by("-started_at")
-        data = [_serialize_world_state(ws) for ws in states]
+        states_qs = states_qs.order_by("-started_at")
+        items, total, limit, offset = _paginate_queryset(states_qs, request, default_limit=25)
+        data = [_serialize_world_state(ws) for ws in items]
 
-        return JsonResponse({"world_states": data, "count": len(data)})
+        return JsonResponse({"world_states": data, "count": len(data), "total": total, "limit": limit, "offset": offset})
+
+    if not AuthorizationManager.has_any_role(request.user, ("council", "admin", "superadmin"), request):
+        return JsonResponse({"error": "Insufficient permissions"}, status=403)
 
     # POST - Create new world state
     try:

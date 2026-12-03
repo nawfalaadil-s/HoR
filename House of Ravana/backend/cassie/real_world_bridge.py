@@ -21,6 +21,8 @@ from .models import (
     UserQuest,
     QuestCompletion,
     Relationship,
+    SeasonalFestival,
+    WorldEvent,
 )
 
 logger = logging.getLogger("cassie")

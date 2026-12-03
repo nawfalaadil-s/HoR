@@ -214,7 +214,7 @@ export default function Index() {
     const fetchStats = async () => {
       try {
         const [{ count: members }, { count: games }] = await Promise.all([
-          supabase.from("profiles").select("*", { count: "exact", head: true }),
+          supabase.from("profiles").select("user_id", { count: "exact", head: true }),
           supabase.from("leaderboard_entries").select("*", { count: "exact", head: true }),
         ]);
         if (!cancelled) {
@@ -253,9 +253,9 @@ export default function Index() {
     { q: "What makes House of Ravana different?", a: "House of Ravana is not a social network. It is a reputation platform. Your contributions build permanent, visible reputation. No algorithms, no advertising, no purchased status." },
     { q: "How does the reputation system work?", a: "Every action earns XP — creating, playing games, helping others. XP determines your reputation tier. Achievements unlock at milestones. All visible on your public profile." },
     { q: "What is a guild? Do I have to join one?", a: "Guilds are communities around interests. You don't have to join one. But guilds offer deeper collaboration and challenges." },
-    { q: "Is my data private? Do you show ads?", a: "We do not show ads. We do not sell data. Your messages are encrypted. Privacy is our foundation." },
-    { q: "What is Cassie?", a: "Cassie is your AI court chronicler. She helps you navigate the kingdom, suggests achievements, and answers questions. No upselling." },
-    { q: "Is it free?", a: "Creating an account, creating content, playing games, and messaging are free. Premium features like custom themes are optional subscriptions." },
+    { q: "Is my data private? Do you show ads?", a: "We do not show ads. We do not sell data. Direct messages are protected in transit (TLS) and restricted by conversation-membership access controls." },
+    { q: "What is Cassie?", a: "Cassie is an AI companion powered by OpenAI (gpt-4o-mini). She helps you navigate the kingdom, suggests achievements, and answers questions with opt-in history storage." },
+    { q: "Is it free?", a: "Creating an account, posting, joining guilds, playing games, messaging, and using custom themes are free with zero ad economy." },
   ], []);
 
   const testimonials = useMemo(() => [
@@ -266,9 +266,9 @@ export default function Index() {
 
   const privacyStats = useMemo(() => [
     { value: "0", label: "Ads shown", sub: "No advertising economy exists" },
-    { value: "100%", label: "Private by design", sub: "Encryption is default, not optional" },
-    { value: "0", label: "Data sold", sub: "We have no data to sell — by architecture" },
-    { value: "24/7", label: "Human + AI safety", sub: "Visible, accountable moderation" },
+    { value: "TLS", label: "Protected in transit", sub: "Row-level access controls enforced" },
+    { value: "0", label: "Data sold", sub: "No ad tracking or data brokerage" },
+    { value: "Audit", label: "Accountable safety", sub: "Logged moderation & export/delete tools" },
   ], []);
 
   const footerLinks = useMemo(() => ({
@@ -378,11 +378,11 @@ export default function Index() {
                 sub="And growing daily"
               />
               <StatCard value="0" label="Ads Shown" sub="No ad economy" />
-              <StatCard value="24/7" label="AI Companion" sub="Cassie guides you" />
-              <StatCard value="100%" label="Privacy First" sub="Your data is yours" />
+              <StatCard value="AI" label="Companion" sub="Cassie (OpenAI) guides you" />
+              <StatCard value="Free" label="Ad-Free Core" sub="Your data is never sold" />
             </div>
 
-            {/* ── Live urgency indicator ── */}
+            {/* ── Live citizen counter ── */}
  <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-border bg-cosmic-gold/8 px-4 py-2 text-[11px] font-sans tabular-nums text-muted-foreground">
               <span className="relative flex h-2 w-2">
                 <span className="absolute inline-flex h-full w-full  rounded-full bg-green-400 opacity-75" />
@@ -393,7 +393,7 @@ export default function Index() {
                   ? "Loading..."
                   : memberCount !== null
                     ? `${formatCount(memberCount)} members`
-                    : "283 joined this week"}
+                    : "Community active"}
               </span>
             </div>
 
@@ -715,8 +715,8 @@ export default function Index() {
                 </p>
                 <div className="mt-6 grid gap-3 sm:grid-cols-2">
                   <FeatureChip icon={Shield} text="No ad network or third-party trackers" />
-                  <FeatureChip icon={LockKeyhole} text="End-to-end encrypted conversations" />
-                  <FeatureChip icon={Globe2} text="GDPR-aligned by default, not by checkbox" />
+                  <FeatureChip icon={LockKeyhole} text="Membership-isolated direct messages" />
+                  <FeatureChip icon={Globe2} text="Export & permanent deletion controls" />
                   <FeatureChip icon={Medal} text="Moderation with transparent audit trails" />
                 </div>
               </div>

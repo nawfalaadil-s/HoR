@@ -1,10 +1,10 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { 
   Sword, Shield, Trophy, Medal, Award, Target, Zap, Flame,
   ChevronRight, Star, Heart
 } from "lucide-react";
-import { toast } from "sonner";
 
 function LeaderboardBadge({ rank }: { rank: number }) {
   const Icon = rank === 1 ? Trophy : rank === 2 ? Medal : Award;
@@ -13,6 +13,7 @@ function LeaderboardBadge({ rank }: { rank: number }) {
 }
 
 export default function QuestGrounds() {
+  const navigate = useNavigate();
   const [activeQuests] = useState(23);
   const [battleEnergy, setBattleEnergy] = useState(850);
 
@@ -221,7 +222,7 @@ export default function QuestGrounds() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5 + i * 0.1 }}
               whileHover={{ scale: 1.03, y: -5 }}
-              onClick={() => toast.info(`${questType.title} - Coming soon!`)}
+              onClick={() => navigate(i === 2 ? "/games" : "/journey")}
               className={`relative rounded-2xl ${questType.color}
                 border ${questType.borderColor} p-6 group overflow-hidden cursor-pointer`}
             >

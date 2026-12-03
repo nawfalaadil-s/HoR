@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
+import { toast } from "sonner";
 import {
   Users, Shield, Search, Filter, Plus, ChevronRight,
   Sparkles, Zap, Lock, Crown, Palette, BookOpen,
-  Sword, Music, Code, Heart
+  Compass, Code, Heart, X
 } from "lucide-react";
 import { MotionWrapper } from "@/components/MotionWrapper";
 import { useGuild } from "@/contexts/GuildContext";
@@ -13,12 +14,14 @@ import type { Guild } from "@/services/kingdomApi";
 // ─── Category Filters ───────────────────────────────────────────────────────────
 const CATEGORIES = [
   { id: "all", label: "All Guilds", icon: Users },
-  { id: "creative", label: "Creative", icon: Palette },
+  { id: "interest", label: "Interest", icon: Sparkles },
+  { id: "project", label: "Project", icon: Code },
   { id: "learning", label: "Learning", icon: BookOpen },
-  { id: "adventure", label: "Adventure", icon: Sword },
-  { id: "music", label: "Music", icon: Music },
-  { id: "tech", label: "Technology", icon: Code },
-  { id: "wellness", label: "Wellness", icon: Heart },
+  { id: "support", label: "Support", icon: Heart },
+  { id: "creative", label: "Creative", icon: Palette },
+  { id: "service", label: "Service", icon: Shield },
+  { id: "exploration", label: "Exploration", icon: Compass },
+  { id: "tradition", label: "Tradition", icon: Crown },
 ];
 
 // ─── Guild Card ─────────────────────────────────────────────────────────────────
@@ -131,10 +134,54 @@ function FeaturedGuild({ guild }: { guild: Guild }) {
 
 // ─── Main Guilds Page ───────────────────────────────────────────────────────────
 export default function GuildsPage() {
-  const { guilds, isLoading, error } = useGuild();
+  const navigate = useNavigate();
+  const { guilds, isLoading, error, createGuild } = useGuild();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [showFilters, setShowFilters] = useState(false);
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [guildForm, setGuildForm] = useState({
+    name: "",
+    guild_type: "creative",
+    description: "",
+    purpose: "",
+  });
+
+  const handleCreateSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!guildForm.name.trim() || !guildForm.description.trim() || !guildForm.purpose.trim()) {
+      toast.error("Please fill in guild name, description, and purpose.");
+      return;
+    }
+    const slug = guildForm.name
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "_")
+      .replace(/^_+|_+$/g, "");
+    if (!slug) {
+      toast.error("Guild name must include alphanumeric characters.");
+      return;
+    }
+    setCreating(true);
+    try {
+      const created = await createGuild({
+        name: guildForm.name.trim(),
+        slug,
+        guild_type: guildForm.guild_type,
+        description: guildForm.description.trim(),
+        purpose: guildForm.purpose.trim(),
+      });
+      toast.success(`Created ${created.name}`);
+      setShowCreateModal(false);
+      setGuildForm({ name: "", guild_type: "creative", description: "", purpose: "" });
+      navigate(`/guilds/${created.slug}`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not create guild");
+    } finally {
+      setCreating(false);
+    }
+  };
 
   const filteredGuilds = guilds.filter((guild) => {
     const q = searchQuery.toLowerCase();
@@ -228,7 +275,10 @@ export default function GuildsPage() {
                   >
                     <Filter size={18} />
                   </button>
-                  <button className="flex items-center gap-2 px-4 py-2.5 rounded-xl
+                  <button
+                    type="button"
+                    onClick={() => setShowCreateModal(true)}
+                    className="flex items-center gap-2 px-4 py-2.5 rounded-xl
                     bg-primary border border-border
                     text-primary-foreground text-sm font-orbitron hover:bg-primary/90
                     transition-colors">
@@ -320,6 +370,106 @@ export default function GuildsPage() {
             </>
           )}
         </div>
+
+        {showCreateModal && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="create-guild-title"
+            className="fixed inset-0 z-50 bg-cosmic-space/80 flex items-center justify-center p-4"
+          >
+            <div className="w-full max-w-lg rounded-2xl bg-card border border-border p-6 space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 id="create-guild-title" className="font-orbitron text-lg font-bold text-cosmic-text">
+                  Create New Guild
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setShowCreateModal(false)}
+                  aria-label="Close create guild dialog"
+                  className="p-1.5 rounded-lg hover:bg-muted text-muted-foreground"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+              <form onSubmit={(e) => void handleCreateSubmit(e)} className="space-y-3">
+                <div>
+                  <label htmlFor="guild-name-input" className="block text-xs text-muted-foreground mb-1">
+                    Guild Name
+                  </label>
+                  <input
+                    id="guild-name-input"
+                    type="text"
+                    required
+                    value={guildForm.name}
+                    onChange={(e) => setGuildForm((f) => ({ ...f, name: e.target.value }))}
+                    placeholder="e.g. Innovators Atelier"
+                    className="w-full px-3 py-2 rounded-xl bg-cosmic-space/30 border border-border text-sm text-cosmic-text"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="guild-type-select" className="block text-xs text-muted-foreground mb-1">
+                    Guild Type
+                  </label>
+                  <select
+                    id="guild-type-select"
+                    value={guildForm.guild_type}
+                    onChange={(e) => setGuildForm((f) => ({ ...f, guild_type: e.target.value }))}
+                    className="w-full px-3 py-2 rounded-xl bg-cosmic-space/30 border border-border text-sm text-cosmic-text"
+                  >
+                    {CATEGORIES.filter((c) => c.id !== "all").map((c) => (
+                      <option key={c.id} value={c.id}>{c.label} Guild</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="guild-desc-input" className="block text-xs text-muted-foreground mb-1">
+                    Description
+                  </label>
+                  <textarea
+                    id="guild-desc-input"
+                    required
+                    rows={3}
+                    value={guildForm.description}
+                    onChange={(e) => setGuildForm((f) => ({ ...f, description: e.target.value }))}
+                    placeholder="What does this guild focus on?"
+                    className="w-full px-3 py-2 rounded-xl bg-cosmic-space/30 border border-border text-sm text-cosmic-text"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="guild-purpose-input" className="block text-xs text-muted-foreground mb-1">
+                    Shared Purpose
+                  </label>
+                  <input
+                    id="guild-purpose-input"
+                    type="text"
+                    required
+                    value={guildForm.purpose}
+                    onChange={(e) => setGuildForm((f) => ({ ...f, purpose: e.target.value }))}
+                    placeholder="Why does this guild exist?"
+                    className="w-full px-3 py-2 rounded-xl bg-cosmic-space/30 border border-border text-sm text-cosmic-text"
+                  />
+                </div>
+                <div className="flex justify-end gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowCreateModal(false)}
+                    className="px-4 py-2 rounded-xl border border-border text-xs"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={creating}
+                    className="px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-orbitron disabled:opacity-50"
+                  >
+                    {creating ? "Creating..." : "Create Guild"}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
       </div>
     </MotionWrapper>
   );

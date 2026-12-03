@@ -1,8 +1,10 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useQuery, useMutation, useQueryClient, useInfiniteQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import type { Achievement, Post, Profile, Notification, SearchResult, LeaderboardEntry, Report, ModerationLog, CreationType } from "@/types";
+import { PUBLIC_PROFILE_COLUMNS } from "@/lib/profileSelect";
+import type { Achievement, Comment, FriendRequest, Post, Profile, Notification, SearchResult, LeaderboardEntry, Report, ModerationLog, CreationType } from "@/types";
 import { CREATION_TYPES } from "@/types";
 
 // ─── FEED FILTER TYPES ───────────────────────────────────────────────────────
@@ -50,7 +52,7 @@ export function useProfile(userId?: string) {
       if (!userId) return null;
       const { data, error } = await supabase
         .from("profiles")
-        .select("*")
+        .select(PUBLIC_PROFILE_COLUMNS)
         .eq("user_id", userId)
         .single();
       if (error) throw error;
@@ -428,6 +430,40 @@ export function useCreateCreation() {
 /** @deprecated Use useCreateCreation instead */
 export const useCreatePost = useCreateCreation;
 
+export function useEditCreation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      creationId,
+      content,
+      is_draft,
+    }: {
+      creationId: string;
+      content: string;
+      is_draft?: boolean;
+    }): Promise<Post> => {
+      const updates: { content: string; is_draft?: boolean } = { content: content.trim() };
+      if (is_draft !== undefined) updates.is_draft = is_draft;
+      const { data, error } = await supabase
+        .from("posts")
+        .update(updates)
+        .eq("id", creationId)
+        .select("*, profiles!posts_user_id_fkey(username, display_name, avatar_url, is_verified)")
+        .single();
+      if (error) throw error;
+      return data as Post;
+    },
+    onSuccess: (_data, vars) => {
+      qc.invalidateQueries({ queryKey: ["creations"] });
+      qc.invalidateQueries({ queryKey: ["post", vars.creationId] });
+      toast.success("Post updated");
+    },
+    onError: (err: unknown) => {
+      toast.error(err instanceof Error ? err.message : "Failed to update post");
+    },
+  });
+}
+
 export function useDeleteCreation() {
   const qc = useQueryClient();
   return useMutation({
@@ -435,12 +471,102 @@ export function useDeleteCreation() {
       const { error } = await supabase.from("posts").delete().eq("id", creationId);
       if (error) throw error;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["creations"] }),
+    onSuccess: (_d, creationId) => {
+      qc.invalidateQueries({ queryKey: ["creations"] });
+      qc.invalidateQueries({ queryKey: ["post", creationId] });
+      qc.invalidateQueries({ queryKey: ["bookmarked-posts"] });
+      qc.invalidateQueries({ queryKey: ["liked-posts"] });
+    },
+    onError: (err: unknown) => {
+      toast.error(err instanceof Error ? err.message : "Failed to delete post");
+    },
   });
 }
 
 /** @deprecated Use useDeleteCreation instead */
 export const useDeletePost = useDeleteCreation;
+
+// ─── POST DETAIL & COMMENTS ──────────────────────────────────────────────────
+export function usePostDetail(postId?: string) {
+  return useQuery({
+    queryKey: ["post", postId],
+    staleTime: STALE.SHORT,
+    queryFn: async (): Promise<Post | null> => {
+      if (!postId) return null;
+      const { data, error } = await supabase
+        .from("posts")
+        .select("*, profiles!posts_user_id_fkey(username, display_name, avatar_url, is_verified)")
+        .eq("id", postId)
+        .maybeSingle();
+      if (error) throw error;
+      return (data as Post | null) ?? null;
+    },
+    enabled: !!postId,
+  });
+}
+
+export function useComments(postId?: string) {
+  return useQuery({
+    queryKey: ["comments", postId],
+    staleTime: STALE.SHORT,
+    queryFn: async (): Promise<Comment[]> => {
+      if (!postId) return [];
+      const { data, error } = await supabase
+        .from("comments")
+        .select("*, profiles!comments_user_id_fkey(username, display_name, avatar_url, is_verified)")
+        .eq("post_id", postId)
+        .order("created_at", { ascending: true });
+      if (error) throw error;
+      return (data ?? []) as Comment[];
+    },
+    enabled: !!postId,
+  });
+}
+
+export function useCreateComment() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ postId, content }: { postId: string; content: string }): Promise<Comment> => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Not authenticated");
+      const trimmed = content.trim();
+      if (!trimmed) throw new Error("Comment cannot be empty");
+      const { data, error } = await supabase
+        .from("comments")
+        .insert({ post_id: postId, user_id: user.id, content: trimmed })
+        .select("*, profiles!comments_user_id_fkey(username, display_name, avatar_url, is_verified)")
+        .single();
+      if (error) throw error;
+      return data as Comment;
+    },
+    onSuccess: (_data, vars) => {
+      qc.invalidateQueries({ queryKey: ["comments", vars.postId] });
+      qc.invalidateQueries({ queryKey: ["post", vars.postId] });
+      qc.invalidateQueries({ queryKey: ["creations"] });
+    },
+    onError: (err: unknown) => {
+      toast.error(err instanceof Error ? err.message : "Failed to post comment");
+    },
+  });
+}
+
+export function useDeleteComment() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ commentId }: { commentId: string; postId: string }): Promise<void> => {
+      const { error } = await supabase.from("comments").delete().eq("id", commentId);
+      if (error) throw error;
+    },
+    onSuccess: (_d, vars) => {
+      qc.invalidateQueries({ queryKey: ["comments", vars.postId] });
+      qc.invalidateQueries({ queryKey: ["post", vars.postId] });
+      qc.invalidateQueries({ queryKey: ["creations"] });
+    },
+    onError: (err: unknown) => {
+      toast.error(err instanceof Error ? err.message : "Failed to delete comment");
+    },
+  });
+}
 
 // ─── LIKES ───────────────────────────────────────────────────────────────────
 export function useLike(creationId: string) {
@@ -452,12 +578,13 @@ export function useLike(creationId: string) {
     staleTime: STALE.DEFAULT,
     queryFn: async (): Promise<boolean> => {
       if (!user) return false;
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("likes")
         .select("post_id")
         .eq("post_id", creationId)
         .eq("user_id", user.id)
         .maybeSingle();
+      if (error) throw error;
       return !!data;
     },
     enabled: !!user,
@@ -466,15 +593,21 @@ export function useLike(creationId: string) {
   const toggle = useMutation({
     mutationFn: async (): Promise<void> => {
       if (!user) throw new Error("Not authenticated");
-      if (liked) {
-        await supabase.from("likes").delete().eq("post_id", creationId).eq("user_id", user.id);
-      } else {
-        await supabase.from("likes").insert({ post_id: creationId, user_id: user.id });
-      }
+      const res = (liked
+        ? await supabase.from("likes").delete().eq("post_id", creationId).eq("user_id", user.id)
+        : await supabase.from("likes").insert({ post_id: creationId, user_id: user.id })) as {
+        error?: { message: string } | null;
+      } | null;
+      if (res?.error) throw new Error(res.error.message);
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["like", creationId] });
       qc.invalidateQueries({ queryKey: ["creations"] });
+      qc.invalidateQueries({ queryKey: ["post", creationId] });
+      qc.invalidateQueries({ queryKey: ["liked-posts"] });
+    },
+    onError: (err: unknown) => {
+      toast.error(err instanceof Error ? err.message : "Could not update like");
     },
   });
 
@@ -496,12 +629,13 @@ export function useFollow(targetUserId?: string) {
     staleTime: STALE.DEFAULT,
     queryFn: async (): Promise<boolean> => {
       if (!user || !targetUserId) return false;
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("follows")
         .select("follower_id")
         .eq("follower_id", user.id)
         .eq("following_id", targetUserId)
         .maybeSingle();
+      if (error) throw error;
       return !!data;
     },
     enabled: !!user && !!targetUserId && user.id !== targetUserId,
@@ -510,16 +644,18 @@ export function useFollow(targetUserId?: string) {
   const toggle = useMutation({
     mutationFn: async (): Promise<void> => {
       if (!user || !targetUserId) throw new Error("Missing params");
-      if (isFollowing) {
-        await supabase.from("follows").delete()
-          .eq("follower_id", user.id).eq("following_id", targetUserId);
-      } else {
-        await supabase.from("follows").insert({ follower_id: user.id, following_id: targetUserId });
-      }
+      const { error } = isFollowing
+        ? await supabase.from("follows").delete().eq("follower_id", user.id).eq("following_id", targetUserId)
+        : await supabase.from("follows").insert({ follower_id: user.id, following_id: targetUserId });
+      if (error) throw error;
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["follow"] });
+      qc.invalidateQueries({ queryKey: ["followers"] });
       qc.invalidateQueries({ queryKey: ["profile", targetUserId] });
+    },
+    onError: (err: unknown) => {
+      toast.error(err instanceof Error ? err.message : "Failed to update follow status");
     },
   });
 
@@ -607,12 +743,13 @@ export function useBookmark(creationId: string) {
     staleTime: STALE.DEFAULT,
     queryFn: async (): Promise<boolean> => {
       if (!user) return false;
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("bookmarks")
         .select("post_id")
         .eq("post_id", creationId)
         .eq("user_id", user.id)
         .maybeSingle();
+      if (error) throw error;
       return !!data;
     },
     enabled: !!user,
@@ -621,14 +758,18 @@ export function useBookmark(creationId: string) {
   const toggle = useMutation({
     mutationFn: async (): Promise<void> => {
       if (!user) throw new Error("Not authenticated");
-      if (bookmarked) {
-        await supabase.from("bookmarks").delete()
-          .eq("post_id", creationId).eq("user_id", user.id);
-      } else {
-        await supabase.from("bookmarks").insert({ post_id: creationId, user_id: user.id });
-      }
+      const { error } = bookmarked
+        ? await supabase.from("bookmarks").delete().eq("post_id", creationId).eq("user_id", user.id)
+        : await supabase.from("bookmarks").insert({ post_id: creationId, user_id: user.id });
+      if (error) throw error;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["bookmark", creationId] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["bookmark", creationId] });
+      qc.invalidateQueries({ queryKey: ["bookmarked-posts"] });
+    },
+    onError: (err: unknown) => {
+      toast.error(err instanceof Error ? err.message : "Could not update bookmark");
+    },
   });
 
   const safeToggle = () => {
@@ -636,7 +777,209 @@ export function useBookmark(creationId: string) {
     toggle.mutate();
   };
 
-  return { bookmarked: !!bookmarked, toggle: safeToggle };
+  return { bookmarked: !!bookmarked, toggle: safeToggle, busy: toggle.isPending };
+}
+
+export function useBookmarkedPosts(userId?: string) {
+  return useQuery({
+    queryKey: ["bookmarked-posts", userId],
+    staleTime: STALE.SHORT,
+    queryFn: async (): Promise<Post[]> => {
+      if (!userId) return [];
+      const { data, error } = await supabase
+        .from("bookmarks")
+        .select("post:posts(*, profiles!posts_user_id_fkey(username, display_name, avatar_url, is_verified))")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false })
+        .limit(50);
+      if (error) throw error;
+      return ((data ?? []) as { post: Post | null }[])
+        .map((row) => row.post)
+        .filter((p): p is Post => Boolean(p && !p.is_removed && !p.is_draft));
+    },
+    enabled: !!userId,
+  });
+}
+
+export function useLikedPosts(userId?: string) {
+  return useQuery({
+    queryKey: ["liked-posts", userId],
+    staleTime: STALE.SHORT,
+    queryFn: async (): Promise<Post[]> => {
+      if (!userId) return [];
+      const { data, error } = await supabase
+        .from("likes")
+        .select("post:posts(*, profiles!posts_user_id_fkey(username, display_name, avatar_url, is_verified))")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false })
+        .limit(50);
+      if (error) throw error;
+      return ((data ?? []) as { post: Post | null }[])
+        .map((row) => row.post)
+        .filter((p): p is Post => Boolean(p && !p.is_removed && !p.is_draft));
+    },
+    enabled: !!userId,
+  });
+}
+
+// ─── FRIENDS & BLOCKING ──────────────────────────────────────────────────────
+export function useFriendStatus(otherUserId?: string) {
+  const { user } = useAuth();
+  const qc = useQueryClient();
+
+  const query = useQuery({
+    queryKey: ["friend-status", user?.id, otherUserId],
+    staleTime: STALE.SHORT,
+    queryFn: async (): Promise<FriendRequest | null> => {
+      if (!user?.id || !otherUserId || user.id === otherUserId) return null;
+      const { data, error } = await supabase
+        .from("friend_requests")
+        .select("*")
+        .or(`and(sender_id.eq.${user.id},receiver_id.eq.${otherUserId}),and(sender_id.eq.${otherUserId},receiver_id.eq.${user.id})`)
+        .order("updated_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (error) throw error;
+      return (data as FriendRequest | null) ?? null;
+    },
+    enabled: !!user?.id && !!otherUserId && user.id !== otherUserId,
+  });
+
+  const invalidate = () => {
+    qc.invalidateQueries({ queryKey: ["friend-status"] });
+    qc.invalidateQueries({ queryKey: ["friend-requests"] });
+    qc.invalidateQueries({ queryKey: ["friends-list"] });
+  };
+
+  const sendRequest = useMutation({
+    mutationFn: async () => {
+      if (!user?.id || !otherUserId) throw new Error("Missing user");
+      const { error } = await supabase
+        .from("friend_requests")
+        .upsert(
+          { sender_id: user.id, receiver_id: otherUserId, status: "pending" },
+          { onConflict: "sender_id,receiver_id" }
+        );
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Friend request sent");
+      invalidate();
+    },
+    onError: (err: unknown) => toast.error(err instanceof Error ? err.message : "Could not send request"),
+  });
+
+  const cancelOrRemove = useMutation({
+    mutationFn: async (requestId: string) => {
+      const { error } = await supabase.from("friend_requests").delete().eq("id", requestId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Connection updated");
+      invalidate();
+    },
+    onError: (err: unknown) => toast.error(err instanceof Error ? err.message : "Could not remove friend/request"),
+  });
+
+  const respond = useMutation({
+    mutationFn: async ({ id, status }: { id: string; status: "accepted" | "rejected" }) => {
+      const { error } = await supabase.from("friend_requests").update({ status }).eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: (_d, vars) => {
+      toast.success(vars.status === "accepted" ? "Friend request accepted" : "Friend request declined");
+      invalidate();
+    },
+    onError: (err: unknown) => toast.error(err instanceof Error ? err.message : "Failed to update request"),
+  });
+
+  return {
+    relation: query.data ?? null,
+    isLoading: query.isLoading,
+    sendRequest,
+    cancelOrRemove,
+    respond,
+  };
+}
+
+export function useBlockUser(targetUserId?: string) {
+  const { user } = useAuth();
+  const qc = useQueryClient();
+
+  const query = useQuery({
+    queryKey: ["user-block", user?.id, targetUserId],
+    staleTime: STALE.SHORT,
+    queryFn: async (): Promise<boolean> => {
+      if (!user?.id || !targetUserId || user.id === targetUserId) return false;
+      const { data, error } = await supabase
+        .from("user_blocks")
+        .select("blocked_id")
+        .eq("blocker_id", user.id)
+        .eq("blocked_id", targetUserId)
+        .maybeSingle();
+      if (error) throw error;
+      return !!data;
+    },
+    enabled: !!user?.id && !!targetUserId && user.id !== targetUserId,
+  });
+
+  const toggleBlock = useMutation({
+    mutationFn: async () => {
+      if (!user?.id || !targetUserId) throw new Error("Missing user");
+      if (query.data) {
+        const { error } = await supabase
+          .from("user_blocks")
+          .delete()
+          .eq("blocker_id", user.id)
+          .eq("blocked_id", targetUserId);
+        if (error) throw error;
+      } else {
+        const { error } = await supabase
+          .from("user_blocks")
+          .insert({ blocker_id: user.id, blocked_id: targetUserId });
+        if (error) throw error;
+      }
+    },
+    onSuccess: () => {
+      toast.success(query.data ? "User unblocked" : "User blocked");
+      qc.invalidateQueries({ queryKey: ["user-block", user?.id, targetUserId] });
+      qc.invalidateQueries({ queryKey: ["creations"] });
+      qc.invalidateQueries({ queryKey: ["conversations"] });
+    },
+    onError: (err: unknown) => toast.error(err instanceof Error ? err.message : "Could not update block"),
+  });
+
+  return { isBlocked: !!query.data, toggleBlock, busy: toggleBlock.isPending };
+}
+
+export function useFriendsList() {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ["friends-list", user?.id],
+    staleTime: STALE.SHORT,
+    queryFn: async (): Promise<{ requestId: string; friend: Pick<Profile, "user_id" | "username" | "display_name" | "avatar_url"> }[]> => {
+      if (!user?.id) return [];
+      const { data, error } = await supabase
+        .from("friend_requests")
+        .select(`
+          id,
+          sender_id,
+          receiver_id,
+          sender:profiles!sender_id(user_id, username, display_name, avatar_url),
+          receiver:profiles!receiver_id(user_id, username, display_name, avatar_url)
+        `)
+        .eq("status", "accepted")
+        .or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`);
+      if (error) throw error;
+      return ((data ?? []) as unknown as FriendRequest[])
+        .map((row) => {
+          const friend = row.sender_id === user.id ? row.receiver : row.sender;
+          return friend ? { requestId: row.id, friend } : null;
+        })
+        .filter((x): x is { requestId: string; friend: Pick<Profile, "user_id" | "username" | "display_name" | "avatar_url"> } => Boolean(x));
+    },
+    enabled: !!user?.id,
+  });
 }
 
 export function useUserAchievements(userId?: string) {

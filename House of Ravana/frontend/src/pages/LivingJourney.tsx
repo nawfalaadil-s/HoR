@@ -248,18 +248,21 @@ function PersonalMilestones() {
 }
 
 // ─── Main Living Journey Page ──────────────────────────────────────────────────
+import { useLivingDashboard } from "@/hooks/useLivingEngine";
+
 export default function LivingJourney() {
   const { profile } = useAuth();
   const navigate = useNavigate();
+  const { data: living } = useLivingDashboard();
+  const impact = living?.dashboard?.real_world_impact;
 
-  // Journey metrics - these would come from real data
   const journeyMetrics = {
-    friendships: 47,
-    projects: 23,
-    quests: 15,
-    communities: 8,
-    skills: 12,
-    kindness: 89,
+    friendships: profile?.followers_count ?? 0,
+    projects: profile?.posts_count ?? 0,
+    quests: living?.dashboard?.kingdom?.total_quests_completed ?? 0,
+    communities: living?.dashboard?.guild_summary?.total_guilds ?? 0,
+    skills: impact?.skills_learned ?? 0,
+    kindness: impact?.kind_acts ?? 0,
   };
 
   return (

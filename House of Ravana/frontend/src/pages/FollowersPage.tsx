@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Follow } from "@/types";
@@ -9,7 +9,13 @@ type Tab = "followers" | "following";
 export default function FollowersPage() {
   const { userId } = useParams<{ userId: string }>();
   const navigate   = useNavigate();
-  const [tab, setTab] = useState<Tab>("followers");
+  const location   = useLocation();
+  const routeTab: Tab = location.pathname.startsWith("/following") ? "following" : "followers";
+  const [tab, setTab] = useState<Tab>(routeTab);
+
+  useEffect(() => {
+    setTab(routeTab);
+  }, [routeTab]);
 
   const { data, isLoading } = useQuery({
     queryKey: ["followers", userId, tab],

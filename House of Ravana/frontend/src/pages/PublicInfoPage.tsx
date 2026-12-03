@@ -38,21 +38,21 @@ const CONTENT: Record<string, {
     title: "Privacy Policy",
     icon: Shield,
     color: "bg-emerald-500",
-    body: `House of Ravana collects only the data needed to operate the platform: your email (for authentication), profile information you provide, and content you post.\n\nWe do not sell your data. We do not run ads. We do not track you across the web.\n\nYour data is stored securely via Supabase (hosted on AWS) and is encrypted at rest and in transit. You can delete your account and all associated data at any time from Settings.`,
+    body: `House of Ravana collects only the data needed to operate the platform: your email (for authentication), profile information you provide, and content you post.\n\nWe do not sell your data. We do not run ads. We do not track you across third-party sites.\n\nYour data is protected in transit over HTTPS/TLS, encrypted at rest by managed PostgreSQL storage, and protected by row-level access policies. Direct messages are access-controlled by conversation membership (not end-to-end encrypted). When you chat with Cassie AI, your prompts are processed via OpenAI (gpt-4o-mini); persistent conversation memory is opt-in and subject to your chosen retention limit.\n\nYou can export a JSON copy of your personal data or permanently delete your account at any time from Privacy & Security settings.`,
     sections: [
-      { title: "Data Collection", content: "We only collect essential data: email, profile info, and your posts." },
-      { title: "Data Usage", content: "Your data is used only to provide and improve the platform experience." },
-      { title: "Your Rights", content: "You can access, modify, or delete your data at any time from your settings." }
+      { title: "Data Collection & AI", content: "Essential account/social data plus opt-in Cassie memory processed by OpenAI (gpt-4o-mini)." },
+      { title: "Data Export", content: "Download a JSON archive of your records anytime from Privacy or Security settings." },
+      { title: "Your Rights", content: "Self-service privacy controls, Cassie history deletion, and permanent account deletion." }
     ]
   },
   help: {
     title: "Help & Support",
     icon: HelpCircle,
     color: "bg-cosmic-terracotta",
-    body: `Having trouble? Here are some common questions:\n\n• Can't log in? Try resetting your password from the login page.\n• Want to change your username? Usernames are set on signup — contact support to request a change.\n• How do I delete my account? Go to Settings → Security → Delete Account.\n• How does Cassie AI work? Cassie uses Claude (by Anthropic) to provide helpful responses. Conversations are not stored permanently.\n\nFor more help, use the Report page to contact our team.`,
+    body: `Having trouble? Here are some common questions:\n\n• Can't log in? Try resetting your password from the login page.\n• Want to download your data? Go to Settings → Privacy → Download My Data (JSON).\n• How do I delete my account? Go to Settings → Security → Delete Account and confirm permanent removal.\n• How does Cassie AI work? Cassie uses OpenAI (gpt-4o-mini) to assist you. Persistent history is stored only if you opt in under Privacy settings, and can be cleared anytime. Cassie is an AI companion — not a medical professional or therapist.\n\nFor more help, use the Report page to contact our team.`,
     sections: [
-      { title: "Account Issues", content: "Reset password via login page or contact support for username changes." },
-      { title: "Cassie AI", content: "Your AI companion is available 24/7 to help with platform questions." },
+      { title: "Account Issues", content: "Reset your password via login, or export/delete your account from Security settings." },
+      { title: "Cassie AI", content: "Powered by OpenAI (gpt-4o-mini) with opt-in memory and clear non-clinical safety boundaries." },
       { title: "Technical Support", content: "Email support@houseofravana.app for technical assistance." }
     ]
   },

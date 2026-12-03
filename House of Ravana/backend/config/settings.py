@@ -246,14 +246,17 @@ CORS_ALLOW_HEADERS = [
     'x-requested-with',
 ]
 
-# Rate Limiting
+# Rate Limiting & Proxy Trust
 RATE_LIMIT_REQUESTS = int(environ.get('RATE_LIMIT_REQUESTS', '100'))
 RATE_LIMIT_WINDOW = 60
+TRUSTED_PROXY_COUNT = int(environ.get('TRUSTED_PROXY_COUNT', '0'))
 
 # Authentication
 AUTHENTICATION_BACKENDS = [
     'django.contrib.auth.backends.ModelBackend',
 ]
+ALLOW_LOCAL_DJANGO_AUTH = _get_bool('ALLOW_LOCAL_DJANGO_AUTH', True)
+REQUIRE_ADMIN_MFA = _get_bool('REQUIRE_ADMIN_MFA', not DEBUG)
 
 # JWT Settings
 JWT_SECRET_KEY = environ.get('JWT_SECRET_KEY', SECRET_KEY)
@@ -277,6 +280,7 @@ SECURITY_HEADERS = {
     'X-XSS-Protection': '1; mode=block',
     'Referrer-Policy': 'strict-origin-when-cross-origin',
     'Permissions-Policy': 'geolocation=(), microphone=(), camera=()',
+    'Content-Security-Policy': "default-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'",
 }
 
 # Logging
@@ -336,8 +340,22 @@ SUPABASE_JWT_LEEWAY = int(environ.get('SUPABASE_JWT_LEEWAY', '30'))
 # ── OpenAI Configuration ────────────────────────────────────────────────────────
 OPENAI_API_KEY = environ.get('OPENAI_API_KEY', '')
 
-# ── Redis Configuration ─────────────────────────────────────────────────────────
-REDIS_URL = environ.get('REDIS_URL', '')
+# ── Redis & Cache Configuration ─────────────────────────────────────────────────
+REDIS_URL = environ.get('REDIS_URL', '').strip()
+if REDIS_URL:
+    CACHES = {
+        'default': {
+            'BACKEND': 'django.core.cache.backends.redis.RedisCache',
+            'LOCATION': REDIS_URL,
+        }
+    }
+else:
+    CACHES = {
+        'default': {
+            'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+            'LOCATION': 'hor-default-cache',
+        }
+    }
 
 # ── Celery Configuration ────────────────────────────────────────────────────────
 CELERY_BROKER_URL = environ.get('CELERY_BROKER_URL', 'redis://localhost:6379/0')

@@ -15,7 +15,8 @@ from django.views.decorators.http import require_http_methods
 from django.contrib.auth.models import User
 from django.db.models import Sum, Q
 
-from .auth import InputSanitizer, authenticate_api
+from .auth import AuthorizationManager, InputSanitizer, authenticate_api
+from .pagination import paginate_queryset as _paginate_queryset
 
 
 from .models import (
@@ -511,7 +512,7 @@ def impacts(request):
     category = body.get("category")
     title = body.get("title")
     description = body.get("description")
-    impact_score = body.get("impact_score", 1)
+    impact_score = InputSanitizer.sanitize_integer(body.get("impact_score", 1), min_val=1, max_val=50) or 1
     related_users = body.get("related_users", [])
     related_guilds = body.get("related_guilds", [])
     related_projects = body.get("related_projects", [])
@@ -1074,22 +1075,28 @@ def _serialize_daily_reflection(reflection: DailyReflection) -> dict:
 @csrf_exempt
 @require_http_methods(["GET", "POST"])
 def council_members(request):
-    """Get council members or appoint a new member."""
+    """Get council members or appoint a new member (admin only for POST)."""
     if request.method == "GET":
         role = request.GET.get("role")
         active_only = request.GET.get("active_only", "true").lower() == "true"
+        limit = InputSanitizer.sanitize_integer(request.GET.get("limit", 50), min_val=1, max_val=100) or 50
+        offset = InputSanitizer.sanitize_integer(request.GET.get("offset", 0), min_val=0, max_val=100000) or 0
 
-        members = CouncilMember.objects.all()
+        members_qs = CouncilMember.objects.select_related("user").all()
 
         if role:
-            members = members.filter(role=role)
+            members_qs = members_qs.filter(role=role)
 
         if active_only:
-            members = members.filter(is_active=True)
+            members_qs = members_qs.filter(is_active=True)
 
-        data = [_serialize_council_member(m) for m in members]
+        total = members_qs.count()
+        data = [_serialize_council_member(m) for m in members_qs[offset:offset + limit]]
 
-        return JsonResponse({"council_members": data, "count": len(data)})
+        return JsonResponse({"council_members": data, "count": len(data), "total": total})
+
+    if not AuthorizationManager.has_role(request.user, "admin", request):
+        return JsonResponse({"error": "Only administrators can appoint council members"}, status=403)
 
     # POST - Appoint new council member
     try:
@@ -1155,7 +1162,7 @@ def community_events(request):
         event_type = request.GET.get("event_type")
         upcoming = request.GET.get("upcoming", "false").lower() == "true"
 
-        events = CommunityEvent.objects.all()
+        events = CommunityEvent.objects.select_related("organizer").all()
 
         if event_type:
             events = events.filter(event_type=event_type)
@@ -1163,9 +1170,11 @@ def community_events(request):
         if upcoming:
             events = events.filter(start_date__gte=datetime.now())
 
-        data = [_serialize_community_event(e) for e in events]
+        events = events.order_by("-start_date")
+        items, total, limit, offset = _paginate_queryset(events, request, default_limit=25)
+        data = [_serialize_community_event(e) for e in items]
 
-        return JsonResponse({"events": data, "count": len(data)})
+        return JsonResponse({"events": data, "count": len(data), "total": total, "limit": limit, "offset": offset})
 
     # POST - Create new event
     try:
@@ -1185,12 +1194,16 @@ def community_events(request):
     rewards = body.get("rewards", [])
     is_public = body.get("is_public", True)
 
-    if not all([title, description, event_type, organizer_id, start_date, end_date]):
+    if not all([title, description, event_type, start_date, end_date]):
         return JsonResponse({"error": "Missing required fields"}, status=400)
 
-    organizer = _get_user(organizer_id)
-    if not organizer:
-        return JsonResponse({"error": "Organizer not found"}, status=404)
+    if organizer_id not in (None, ""):
+        claimed_org = _get_user(organizer_id)
+        if claimed_org is None or (claimed_org.pk != request.user.pk and not AuthorizationManager.has_role(request.user, "admin", request)):
+            return JsonResponse({"error": "Cannot create an event on behalf of another user"}, status=403)
+        organizer = claimed_org
+    else:
+        organizer = request.user
 
     # Parse dates
     try:
@@ -1287,6 +1300,9 @@ def mentorship_relationships(request):
     if not mentor or not mentee:
         return JsonResponse({"error": "Mentor or mentee not found"}, status=404)
 
+    if request.user.pk not in (mentor.pk, mentee.pk) and not AuthorizationManager.has_role(request.user, "admin", request):
+        return JsonResponse({"error": "Forbidden"}, status=403)
+
     # Check if relationship already exists
     if MentorshipRelationship.objects.filter(mentor=mentor, mentee=mentee).exists():
         return JsonResponse({"error": "Mentorship relationship already exists"}, status=400)
@@ -1375,6 +1391,10 @@ def contributions(request):
         contribution_type = ContributionType.objects.get(id=contribution_type_id)
     except ContributionType.DoesNotExist:
         return JsonResponse({"error": "Contribution type not found"}, status=404)
+
+    # Bound points_earned to the contribution type's base_points (or admin override)
+    max_points = max(1, contribution_type.base_points * 2)
+    points_earned = InputSanitizer.sanitize_integer(points_earned, min_val=1, max_val=max_points) or contribution_type.base_points
 
     # Parse occurred_at or use now
     if occurred_at:
@@ -1521,7 +1541,7 @@ def skills(request):
         category = request.GET.get("category")
         difficulty = request.GET.get("difficulty")
 
-        skills_qs = Skill.objects.all()
+        skills_qs = Skill.objects.all().order_by("category", "name")
 
         if category:
             skills_qs = skills_qs.filter(category=category)
@@ -1529,11 +1549,15 @@ def skills(request):
         if difficulty:
             skills_qs = skills_qs.filter(difficulty=difficulty)
 
-        data = [_serialize_skill(s) for s in skills_qs]
+        items, total, limit, offset = _paginate_queryset(skills_qs, request, default_limit=50)
+        data = [_serialize_skill(s) for s in items]
 
-        return JsonResponse({"skills": data, "count": len(data)})
+        return JsonResponse({"skills": data, "count": len(data), "total": total, "limit": limit, "offset": offset})
 
-    # POST - Create new skill (admin only in production)
+    # POST - Create new skill (admin/council only)
+    if not AuthorizationManager.has_any_role(request.user, ("council", "admin", "superadmin"), request):
+        return JsonResponse({"error": "Insufficient permissions"}, status=403)
+
     try:
         body = json.loads(request.body)
     except json.JSONDecodeError:

@@ -3210,3 +3210,35 @@ class MemberLegacy(models.Model):
 
     def __str__(self):
         return f"{self.user.username}'s Legacy: {self.get_legacy_level_display()}"
+
+
+class UserPrivacyPreference(models.Model):
+    """Server-authoritative privacy and AI memory consent preferences."""
+
+    ALLOW_MESSAGES_CHOICES = (
+        ("everyone", "Everyone"),
+        ("followers", "Followers"),
+        ("friends", "Friends"),
+        ("none", "Nobody"),
+    )
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="privacy_preferences")
+    is_private = models.BooleanField(default=False)
+    allow_messages_from = models.CharField(
+        max_length=20,
+        choices=ALLOW_MESSAGES_CHOICES,
+        default="everyone",
+    )
+    cassie_memory_consent = models.BooleanField(default=False)
+    cassie_retention_days = models.IntegerField(default=30)
+    ai_provider_disclosure_accepted = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name_plural = "User Privacy Preferences"
+
+    def __str__(self):
+        return f"{self.user.username}'s Privacy Preferences"
+

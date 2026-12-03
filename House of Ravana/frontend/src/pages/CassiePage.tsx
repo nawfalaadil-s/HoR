@@ -3,9 +3,9 @@
  * Enhanced with Living Experience Engine
  */
 
-import { useAuth } from "@/contexts/AuthContext";
+import { useNavigate } from "react-router-dom";
 import { useLivingDashboard, useCassieMemories } from "@/hooks/useLivingEngine";
-import { MessageCircle, Sparkles, BookOpen } from "lucide-react";
+import { MessageCircle, Sparkles, BookOpen, ArrowRight, ShieldCheck } from "lucide-react";
 import { MotionWrapper } from "@/components/MotionWrapper";
 
 function CassieMemoriesSection({ memories }: { memories: any[] }) {
@@ -44,7 +44,7 @@ function CassieMemoriesSection({ memories }: { memories: any[] }) {
 }
 
 export default function CassiePage() {
-  const { user } = useAuth();
+  const navigate = useNavigate();
   const { data: dashboard } = useLivingDashboard();
   const memories = useCassieMemories(dashboard?.dashboard);
 
@@ -74,16 +74,38 @@ export default function CassiePage() {
           {/* Cassie Memories */}
           <CassieMemoriesSection memories={memories || []} />
 
-          {/* Chat placeholder - existing chat functionality */}
-          <div className="cosmic-card p-6">
-            <div className="flex items-center gap-2 mb-4">
+          {/* Chat entry + honest AI disclosures */}
+          <div className="cosmic-card p-6 space-y-4">
+            <div className="flex items-center gap-2">
               <Sparkles size={20} className="text-cosmic-gold" />
               <h2 className="text-lg font-orbitron font-bold text-cosmic-text">CHAT WITH CASSIE</h2>
             </div>
-            <p className="text-sm text-muted-foreground mb-4">
-              Cassie is here to guide you, answer questions, and support your journey through the kingdom.
+            <p className="text-sm text-muted-foreground">
+              Cassie is powered by OpenAI (gpt-4o-mini) to help you navigate quests, creations, and kingdom features. Persistent chat memory is opt-in and controlled in Privacy settings.
             </p>
-            {/* Existing chat component would go here */}
+            <div className="p-3 rounded-xl bg-card border border-border text-xs text-muted-foreground flex items-start gap-2">
+              <ShieldCheck size={16} className="text-cosmic-gold shrink-0 mt-0.5" />
+              <span>
+                AI Safety Notice: Cassie is an automated AI companion, not a medical professional or therapist. For crisis help in India, dial Tele-MANAS (14416) or emergency 112.
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => navigate("/cassie-guide")}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-cosmic-terracotta text-cosmic-space font-semibold text-sm hover:opacity-90 transition-opacity"
+              >
+                Open Cassie Chat
+                <ArrowRight size={15} />
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate("/privacy")}
+                className="px-4 py-2.5 rounded-xl border border-border text-xs text-cosmic-text hover:border-cosmic-gold/50 transition-colors"
+              >
+                Manage Cassie Memory & Retention
+              </button>
+            </div>
           </div>
         </main>
       </div>
