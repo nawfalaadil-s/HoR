@@ -1,13 +1,13 @@
 {
   "name": "house-of-ravana",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "scripts": {
-    "install:all": "cd \"House of Ravana/frontend\" && npm install",
-    "dev": "cd \"House of Ravana/frontend\" && npm run dev",
-    "build": "cd \"House of Ravana/frontend\" && npm run build",
-    "lint": "cd \"House of Ravana/frontend\" && npm run lint",
-    "typecheck": "cd \"House of Ravana/frontend\" && npm exec tsc -- --noEmit",
-    "test": "cd \"House of Ravana/frontend\" && npm test"
+    "install:all": "cd frontend && npm install",
+    "dev": "cd frontend && npm run dev",
+    "build": "cd frontend && npm run build",
+    "lint": "cd frontend && npm run lint",
+    "typecheck": "cd frontend && npm exec tsc -- --noEmit",
+    "test": "cd frontend && npm test"
   }
 }

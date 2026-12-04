@@ -1,6 +1,6 @@
 """
 Production deployment simulation script.
-Tests: Django startup, Cassie API, Supabase URL validation, environment vars, frontend build, and sanitized .env.example.
+Tests: FastAPI startup, Cassie API, Supabase URL validation, environment vars, frontend build, and sanitized .env.example.
 """
 import json
 import os
@@ -10,9 +10,8 @@ import urllib.request
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
-APP_DIR = ROOT_DIR / "House of Ravana"
-BACKEND_DIR = APP_DIR / "backend"
-FRONTEND_DIR = APP_DIR / "frontend"
+BACKEND_DIR = ROOT_DIR / "backend"
+FRONTEND_DIR = ROOT_DIR / "frontend"
 
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
@@ -34,26 +33,24 @@ def report(n, status, reason=""):
     return status == PASS
 
 
-def test_django_import():
-    """Verify Django can be imported and settings configured."""
+def test_fastapi_import():
+    """Verify FastAPI app and SQLAlchemy PostgreSQL configuration load cleanly."""
     try:
-        os.environ["DJANGO_SETTINGS_MODULE"] = "config.settings"
-        import django
-        django.setup()
-        from django.conf import settings
+        from app.core.config import settings
+        from app.main import app
+
         assert settings.SECRET_KEY, "SECRET_KEY empty"
-        assert "django.db.backends.postgresql" in settings.DATABASES["default"]["ENGINE"]
-        return True, "Django OK (PostgreSQL)"
+        assert "postgresql" in settings.DATABASE_URL, f"Expected PostgreSQL DATABASE_URL, got {settings.DATABASE_URL}"
+        assert len(app.routes) > 0, "No routes registered"
+        return True, f"FastAPI OK ({len(app.routes)} routes, PostgreSQL)"
     except Exception as e:
         return False, str(e)
 
 
 def test_env_vars():
     """Verify required backend environment variables are present."""
-    required = ["DJANGO_SECRET_KEY"]
-    for var in required:
-        if not os.environ.get(var):
-            return False, f"Missing required env var: {var}"
+    if not (os.environ.get("SECRET_KEY") or os.environ.get("DJANGO_SECRET_KEY")):
+        return False, "Missing required env var: SECRET_KEY"
     return True, "Required env vars present"
 
 
@@ -122,7 +119,7 @@ if __name__ == "__main__":
     print()
 
     for check in (
-        test_django_import,
+        test_fastapi_import,
         test_env_vars,
         test_supabase_url_format,
         test_cassie_api_auth_or_unavailable,
