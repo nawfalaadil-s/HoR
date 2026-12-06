@@ -12,6 +12,12 @@ os.environ["SECRET_KEY"] = "test-secret-key-at-least-32-chars-long-12345"
 os.environ["DATABASE_URL"] = "sqlite+pysqlite:///:memory:"
 os.environ["ALLOW_LOCAL_AUTH"] = "true"
 os.environ["REQUIRE_ADMIN_MFA"] = "true"
+os.environ["SUPABASE_URL"] = ""
+os.environ["SUPABASE_ANON_KEY"] = ""
+os.environ["SUPABASE_SERVICE_ROLE_KEY"] = ""
+os.environ["SUPABASE_JWT_SECRET"] = ""
+os.environ["SUPABASE_JWKS_URL"] = ""
+os.environ["OPENAI_API_KEY"] = ""
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 if str(BACKEND_DIR) not in sys.path:

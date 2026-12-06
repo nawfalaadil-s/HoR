@@ -23,8 +23,19 @@ logger = logging.getLogger("cassie.security")
 _SECURITY_CACHE_TTL = 30
 
 
+_PLACEHOLDER_PREFIXES = ("replace-with-", "your_")
+
+
+def is_real_config_value(value: str) -> bool:
+    cleaned = (value or "").strip()
+    if not cleaned:
+        return False
+    lower = cleaned.lower()
+    return not lower.startswith(_PLACEHOLDER_PREFIXES) and "your_project_id" not in lower
+
+
 def is_supabase_admin_configured() -> bool:
-    return bool(settings.SUPABASE_URL and settings.SUPABASE_SERVICE_ROLE_KEY)
+    return is_real_config_value(settings.SUPABASE_URL) and is_real_config_value(settings.SUPABASE_SERVICE_ROLE_KEY)
 
 
 def supabase_rest(
