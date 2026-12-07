@@ -125,7 +125,7 @@ export default function UserProfile() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen cosmic-bg px-6 py-8">
+      <div className="min-h-screen cosmic-bg px-3 sm:px-6 py-4 sm:py-8">
         <BackgroundStars />
         <div className="relative z-10 max-w-6xl mx-auto space-y-5">
           <div className="skeleton h-72 rounded-2xl" />
@@ -160,7 +160,7 @@ export default function UserProfile() {
       <BackgroundStars />
       <FloatingOrbs />
 
-      <main className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+      <main className="relative z-10 max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-8">
         <GlassCard className="p-0 overflow-hidden mb-6 luxury-hover" cinematic glow>
           <div className="relative min-h-[380px]">
             <img src={profileMedia.cover} alt="Earth horizon from space" className="absolute inset-0 h-full w-full object-cover hdr-enhanced" />

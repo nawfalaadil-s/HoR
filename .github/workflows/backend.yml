@@ -4,12 +4,14 @@ on:
   push:
     branches: [ main, develop ]
     paths:
-      - 'House of Ravana/backend/**'
+      - 'backend/**'
+      - 'House of Ravana/backend/supabase/**'
       - '.github/workflows/backend.yml'
   pull_request:
     branches: [ main, develop ]
     paths:
-      - 'House of Ravana/backend/**'
+      - 'backend/**'
+      - 'House of Ravana/backend/supabase/**'
       - '.github/workflows/backend.yml'
 
 jobs:
@@ -17,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: House of Ravana/backend
+        working-directory: backend
 
     services:
       postgres:
@@ -42,71 +44,79 @@ jobs:
         with:
           python-version: '3.11'
           cache: 'pip'
-          cache-dependency-path: House of Ravana/backend/requirements.txt
+          cache-dependency-path: backend/requirements.txt
 
       - name: Install dependencies
         run: |
           pip install -r requirements.txt
+          pip install flake8
 
-      - name: Django system and deployment check
-        run: python manage.py check --deploy
-        env:
-          DJANGO_SECRET_KEY: ci-test-secret-key-not-for-production-0123456789abcdef
-          DJANGO_DEBUG: 'False'
-          DJANGO_USE_HTTPS: 'True'
-          DJANGO_ALLOW_LOCAL_AUTH: 'False'
-          POSTGRES_DB: houseofravana_test
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: ci-test-password
-          POSTGRES_HOST: 127.0.0.1
-          POSTGRES_PORT: '5432'
-
-      - name: Verify migrations and apply cleanly
+      - name: Verify Alembic migrations against PostgreSQL
         run: |
-          python manage.py makemigrations --check --dry-run
-          python manage.py migrate --noinput
+          python -c "import psycopg; conn=psycopg.connect('postgresql://postgres:ci-test-password@127.0.0.1:5432/houseofravana_test', autocommit=True); conn.execute('CREATE SCHEMA IF NOT EXISTS hor_backend')"
+          alembic upgrade head
         env:
-          DJANGO_SECRET_KEY: ci-test-secret-key-not-for-production-0123456789abcdef
-          DJANGO_DEBUG: 'False'
-          DJANGO_USE_HTTPS: 'False'
-          POSTGRES_DB: houseofravana_test
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: ci-test-password
-          POSTGRES_HOST: 127.0.0.1
-          POSTGRES_PORT: '5432'
+          SECRET_KEY: ci-test-secret-key-not-for-production-0123456789abcdef
+          DEBUG: 'False'
+          DATABASE_URL: postgresql://postgres:ci-test-password@127.0.0.1:5432/houseofravana_test?options=-csearch_path%3Dhor_backend
 
-      - name: Run Django unit & security tests
-        run: python manage.py test cassie --noinput --verbosity=2
+      - name: Run FastAPI pytest suite
+        run: pytest -v
+
+      - name: Verify OpenAPI schema compiles
+        run: python -c "from app.main import app; schema = app.openapi(); assert len(schema['paths']) > 0"
         env:
-          DJANGO_SECRET_KEY: ci-test-secret-key-not-for-production-0123456789abcdef
-          DJANGO_DEBUG: 'False'
-          DJANGO_USE_HTTPS: 'False'
-          POSTGRES_DB: houseofravana_test
+          TESTING: 'true'
+          SECRET_KEY: ci-test-secret-key-not-for-production-0123456789abcdef
+
+      - name: Run linting
+        run: |
+          flake8 app tests --count --select=E9,F63,F7,F82 --show-source --statistics
+          flake8 app tests --count --exit-zero --max-complexity=12 --max-line-length=140 --statistics
+
+  supabase-rls:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_DB: houseofravana_rls_test
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: ci-test-password
-          POSTGRES_HOST: 127.0.0.1
-          POSTGRES_PORT: '5432'
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install psycopg
+        run: pip install "psycopg[binary]>=3.2.0"
 
       - name: Run PostgreSQL SQL migration & RLS security suite
+        working-directory: House of Ravana/backend
         run: python supabase/tests/test_rls.py
         env:
           PGHOST: 127.0.0.1
           PGPORT: '5432'
           PGUSER: postgres
           PGPASSWORD: ci-test-password
-          PGDATABASE: houseofravana_test
-
-      - name: Run linting
-        run: |
-          pip install flake8
-          flake8 cassie config --count --select=E9,F63,F7,F82 --show-source --statistics
-          flake8 cassie config --count --exit-zero --max-complexity=12 --max-line-length=140 --statistics
+          PGDATABASE: houseofravana_rls_test
 
   security:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: House of Ravana/backend
+        working-directory: backend
 
     steps:
       - uses: actions/checkout@v4
@@ -119,8 +129,8 @@ jobs:
       - name: Run Bandit security scan
         run: |
           pip install bandit
-          bandit -r cassie config -ll -x cassie/migrations
+          bandit -r app -ll
 
       - name: Check for committed secrets
         run: |
-          if grep -rnE "sk-proj-|sb_secret_|BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY" cassie/ config/ supabase/; then echo "Found secret in backend"; exit 1; fi
+          if grep -rnE "sk-proj-|sb_secret_|BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY" app/ alembic/ tests/; then echo "Found secret in backend"; exit 1; fi

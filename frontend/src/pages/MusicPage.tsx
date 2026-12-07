@@ -224,11 +224,11 @@ export default function MusicPage() {
 
   return (
     <MotionWrapper>
-      <div className="min-h-screen cosmic-bg relative py-10 px-4">
+      <div className="min-h-screen cosmic-bg relative py-5 sm:py-10 px-3 sm:px-4">
         <BackgroundStars />
         <FloatingOrbs />
         <div className="max-w-2xl mx-auto relative z-10 space-y-6">
-          <GlassCard className="p-6" glow>
+          <GlassCard className="p-4 sm:p-6" glow>
             <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-2xl bg-cosmic-terracotta/20 border border-cosmic-terracotta/40 flex items-center justify-center">
@@ -279,18 +279,18 @@ export default function MusicPage() {
               })}
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-border">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-4 pt-4 border-t border-border">
               <button
                 type="button"
                 onClick={handleTogglePlay}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-cosmic-terracotta text-cosmic-space text-sm font-semibold hover:opacity-90 transition-opacity"
+                className="inline-flex items-center justify-center gap-2 w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-xl bg-cosmic-terracotta text-cosmic-space text-sm font-semibold hover:opacity-90 transition-opacity"
               >
                 {playing ? <Pause size={16} /> : <Play size={16} />}
                 {playing ? "Pause Soundscape" : "Start Listening"}
               </button>
 
               <div className="flex items-center gap-2">
-                <Volume2 size={15} className="text-muted-foreground" aria-hidden="true" />
+                <Volume2 size={15} className="text-muted-foreground shrink-0" aria-hidden="true" />
                 <input
                   type="range"
                   min={0}
@@ -299,11 +299,11 @@ export default function MusicPage() {
                   value={volume}
                   onChange={(e) => setVolume(Number(e.target.value))}
                   aria-label="Soundscape volume"
-                  className="w-28 accent-cosmic-gold"
+                  className="flex-1 sm:w-28 accent-cosmic-gold"
                 />
               </div>
 
-              <div className="flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-1.5">
                 <Clock size={14} className="text-muted-foreground mr-1" aria-hidden="true" />
                 {TIMER_OPTIONS.map((opt) => (
                   <button
@@ -315,7 +315,7 @@ export default function MusicPage() {
                         setRemainingSeconds(opt.minutes > 0 ? opt.minutes * 60 : null);
                       }
                     }}
-                    className={`px-2.5 py-1 rounded-lg text-xs border transition-colors ${
+                    className={`min-h-[38px] px-3 py-1 rounded-lg text-xs border transition-colors ${
                       timerMinutes === opt.minutes
                         ? "border-cosmic-gold text-cosmic-gold bg-cosmic-gold/10"
                         : "border-border text-muted-foreground hover:text-cosmic-text"

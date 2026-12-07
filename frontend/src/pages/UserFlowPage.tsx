@@ -453,12 +453,12 @@ function InviteSection() {
   };
 
   return (
-    <div className="max-w-xl mx-auto px-4 py-6 space-y-5">
+    <div className="max-w-xl mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-5">
       <div className="flex items-center gap-2">
         <Users size={20} className="text-cosmic-gold" />
         <h1 className="text-xl font-bold">Invite Friends</h1>
       </div>
-      <div className="post-card p-5 space-y-4">
+      <div className="post-card p-4 sm:p-5 space-y-4">
         <p className="text-sm text-muted-foreground">
           Share your personal sanctuary invite link with trusted friends so they can join directly.
         </p>
@@ -468,19 +468,19 @@ function InviteSection() {
             readOnly
             value={inviteUrl}
             aria-label="Personal invite link"
-            className="flex-1 px-3 py-2 rounded-xl bg-muted border border-border text-xs font-mono text-cosmic-text select-all"
+            className="flex-1 min-h-[44px] px-3 py-2 rounded-xl bg-muted border border-border text-xs font-mono text-cosmic-text select-all"
           />
           <button
             type="button"
             onClick={() => void handleCopy()}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-cosmic-terracotta text-cosmic-space text-xs font-semibold hover:opacity-90"
+            className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-cosmic-terracotta text-cosmic-space text-xs font-semibold hover:opacity-90"
           >
             <Copy size={14} /> {copied ? "Copied" : "Copy Link"}
           </button>
           <button
             type="button"
             onClick={() => void handleShare()}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl border border-border bg-card text-xs hover:text-cosmic-gold"
+            className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl border border-border bg-card text-xs hover:text-cosmic-gold"
           >
             <Share2 size={14} /> Share
           </button>
@@ -547,7 +547,7 @@ function AlbumsSection({ userId }: { userId?: string }) {
   };
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-6 space-y-5">
+    <div className="max-w-3xl mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <Image size={20} className="text-cosmic-gold" />
@@ -556,7 +556,7 @@ function AlbumsSection({ userId }: { userId?: string }) {
         <button
           type="button"
           onClick={() => setShowCreate((prev) => !prev)}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-cosmic-terracotta text-cosmic-space text-xs font-semibold hover:opacity-90"
+          className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-cosmic-terracotta text-cosmic-space text-xs font-semibold hover:opacity-90"
         >
           <Plus size={14} /> New Album
         </button>

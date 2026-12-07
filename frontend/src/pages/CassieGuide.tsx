@@ -415,7 +415,7 @@ export default function CassieGuide() {
           <div className="star" /><div className="star" /><div className="star" /><div className="star" /><div className="star" />
         </div>
         
-        <main className="max-w-4xl mx-auto px-4 py-8 relative z-10">
+        <main className="max-w-4xl mx-auto px-3 sm:px-4 py-4 sm:py-8 relative z-10">
           {/* Header */}
           <div className="mb-6">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
@@ -464,7 +464,7 @@ export default function CassieGuide() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Chat Area */}
             <div className="lg:col-span-2">
-              <GlassCard className="p-0 overflow-hidden flex flex-col h-[600px]">
+              <GlassCard className="p-0 overflow-hidden flex flex-col h-[62dvh] min-h-[380px] sm:h-[600px]">
                 {/* Messages */}
                 <div className="flex-1 overflow-y-auto p-4 space-y-4">
                   {messages.map((message) => (

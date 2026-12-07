@@ -160,18 +160,18 @@ export default function PostDetailPage() {
         <ReportModal creationId={post.id} onClose={() => setReporting(false)} />
       )}
 
-      <main className="relative z-10 max-w-2xl mx-auto px-4 py-6 space-y-5">
+      <main className="relative z-10 max-w-2xl mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-5">
         <button
           type="button"
           onClick={() => navigate(-1)}
-          className="inline-flex items-center gap-2 text-xs text-muted-foreground hover:text-cosmic-gold transition-colors"
+          className="inline-flex items-center gap-2 min-h-[44px] px-2 -ml-2 text-xs text-muted-foreground hover:text-cosmic-gold transition-colors"
         >
           <ArrowLeft size={14} /> Back
         </button>
 
-        <GlassCard className="p-6 space-y-4" glow>
+        <GlassCard className="p-4 sm:p-6 space-y-4" glow>
           {/* Author header */}
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <button
               type="button"
               onClick={() => navigate(`/profile/${post.user_id}`)}

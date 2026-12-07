@@ -6,6 +6,7 @@ import UserFlowPage from "@/pages/UserFlowPage";
 import MusicPage from "@/pages/MusicPage";
 import PostDetailPage from "@/pages/PostDetailPage";
 import Login from "@/pages/Login";
+import DashboardLayout from "@/layouts/DashboardLayout";
 import { LanguageProvider } from "@/context/LanguageContext";
 
 const mockSingle = vi.fn();
@@ -235,5 +236,25 @@ describe("Expanded Features Verification", () => {
     );
 
     expect(screen.getByText(/Invited by @alice_hor/i)).toBeInTheDocument();
+  });
+
+  it("renders mobile header & drawer navigation inside DashboardLayout", () => {
+    render(
+      <LanguageProvider>
+        <MemoryRouter initialEntries={["/home"]}>
+          <DashboardLayout>
+            <div>Mobile body</div>
+          </DashboardLayout>
+        </MemoryRouter>
+      </LanguageProvider>
+    );
+
+    const menuBtn = screen.getByRole("button", { name: /Open navigation menu/i });
+    fireEvent.click(menuBtn);
+
+    const drawer = screen.getByRole("dialog", { name: /Mobile navigation drawer/i });
+    expect(drawer).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Photo Albums/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Cosmic Radio/i })).toBeInTheDocument();
   });
 });
