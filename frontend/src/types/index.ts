@@ -785,3 +785,23 @@ export interface LanguagePreference {
   proficiency: "basic" | "conversational" | "fluent" | "native";
   proficiency_display: string;
 }
+
+export interface Album {
+  id: string;
+  user_id: string;
+  title: string;
+  description: string | null;
+  cover_url: string | null;
+  is_public: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AlbumItem {
+  id: string;
+  album_id: string;
+  image_url: string;
+  caption: string | null;
+  position: number;
+  created_at: string;
+}

@@ -100,6 +100,7 @@ export default function Login() {
 
   const [searchParams] = useSearchParams();
   const initialParamMode = searchParams.get("mode");
+  const invitedBy = (searchParams.get("ref") || "").replace(/[^a-zA-Z0-9_]/g, "").slice(0, 30);
   const [mode, setMode] = useState<Mode>(
     initialParamMode === "signup" ? "signup" : initialParamMode === "magic" ? "magic" : "login"
   );
@@ -443,6 +444,11 @@ export default function Login() {
                     {mode === "signup" && "Register to receive your personal edition of The HOUSE OF RAVANA."}
                     {mode === "forgot" && "Provide your address and we shall dispatch a recovery notice."}
                   </p>
+                  {mode === "signup" && invitedBy && (
+                    <p className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-cosmic-gold/30 bg-cosmic-gold/10 px-3 py-1 text-xs text-cosmic-gold">
+                      Invited by @{invitedBy}
+                    </p>
+                  )}
                 </div>
 
                 {error && (

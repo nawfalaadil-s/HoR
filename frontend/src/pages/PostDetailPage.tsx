@@ -87,6 +87,19 @@ export default function PostDetailPage() {
     setEditing(false);
   };
 
+  const handlePublishDraft = async (contentOverride?: string) => {
+    if (!post) return;
+    const text = (contentOverride ?? post.content).trim();
+    if (!text) return;
+    await editCreation.mutateAsync({
+      creationId: post.id,
+      content: text,
+      is_draft: false,
+    });
+    setEditing(false);
+    toast.success("Draft published to the sanctuary!");
+  };
+
   const handleDeletePost = async () => {
     if (!post) return;
     await deleteCreation.mutateAsync(post.id);
@@ -189,6 +202,11 @@ export default function PostDetailPage() {
                 <p className="text-xs text-muted-foreground">
                   @{post.profiles?.username || "user"} · {formatRelativeTime(post.created_at)}
                   {post.updated_at !== post.created_at ? " (edited)" : ""}
+                  {post.is_draft && (
+                    <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-cosmic-gold/15 text-cosmic-gold border border-cosmic-gold/30">
+                      Draft
+                    </span>
+                  )}
                 </p>
               </div>
             </button>
@@ -196,6 +214,16 @@ export default function PostDetailPage() {
             <div className="flex items-center gap-1.5">
               {isOwner && !editing && (
                 <>
+                  {post.is_draft && (
+                    <button
+                      type="button"
+                      onClick={() => void handlePublishDraft()}
+                      disabled={editCreation.isPending}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-cosmic-gold text-cosmic-space text-xs font-semibold hover:opacity-90 disabled:opacity-50"
+                    >
+                      <Send size={12} /> Publish
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={startEditing}
@@ -260,6 +288,16 @@ export default function PostDetailPage() {
                 >
                   <Check size={14} /> Save
                 </button>
+                {post.is_draft && (
+                  <button
+                    type="button"
+                    onClick={() => void handlePublishDraft(editContent)}
+                    disabled={editCreation.isPending || !editContent.trim()}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-cosmic-gold text-cosmic-space text-xs font-semibold disabled:opacity-50"
+                  >
+                    <Send size={14} /> Save & Publish
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => setEditing(false)}

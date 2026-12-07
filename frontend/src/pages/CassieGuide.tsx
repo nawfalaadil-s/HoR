@@ -9,6 +9,7 @@ import {
 import { MotionWrapper } from "@/components/MotionWrapper";
 import { GlassCard } from "@/components/GlassCard";
 import { sendCassieMessage, fetchCassieHistory, deleteCassieHistory } from "@/services/cassieApi";
+import { useLivingDashboard, useUserQuests } from "@/hooks/useLivingEngine";
 import type { Journey } from "@/types";
 
 // ─── Cassie Message Types ─────────────────────────────────────────────────────
@@ -20,6 +21,20 @@ interface CassieMessage {
   suggestions?: string[];
   isError?: boolean;
 }
+
+type LivingDashboardQuest = {
+  id: string;
+  template?: { title?: string; xp_reward?: number };
+  status?: string;
+  progress_percentage?: number;
+};
+
+type LivingDashboardPayload = {
+  dashboard?: {
+    journey?: Journey | null;
+    active_quests?: LivingDashboardQuest[];
+  };
+};
 
 const SESSION_STORAGE_KEY = "cassie_session_id";
 
@@ -94,7 +109,7 @@ function CassieMessageBubble({ message }: { message: CassieMessage }) {
 if (suggestion.includes("quest")) {
       navigate("/kingdom/quest-grounds");
     } else if (suggestion.includes("guild")) {
-      navigate("/groups");
+      navigate("/guilds");
     } else if (suggestion.includes("collaborat")) {
       navigate("/create");
     } else if (suggestion.includes("project") || suggestion.includes("creation")) {
@@ -255,9 +270,11 @@ export default function CassieGuide() {
   const [retentionDays, setRetentionDays] = useState<number>(30);
   const [clearing, setClearing] = useState(false);
 
-  // Placeholder data
-  const [journey] = useState<Journey | null>(null);
-  const [activeQuest] = useState<any>(null);
+  const { data: livingData } = useLivingDashboard();
+  const { data: questsData } = useUserQuests("active");
+  const typedDashboard = (livingData as LivingDashboardPayload | undefined)?.dashboard;
+  const journey: Journey | null = typedDashboard?.journey ?? null;
+  const activeQuest = typedDashboard?.active_quests?.[0] ?? questsData?.quests?.[0] ?? null;
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
