@@ -1,5 +1,21 @@
+let inMemoryAccessToken: string | null = null;
+
+export function setInMemoryAccessToken(token: string | null): void {
+  inMemoryAccessToken = token || null;
+  if (typeof window !== "undefined") {
+    try {
+      // Remove any legacy duplicate localStorage token copy
+      window.localStorage.removeItem("hor_access_token");
+    } catch {
+      // ignore storage errors
+    }
+  }
+}
+
 export function getStoredAccessToken(): string | null {
+  if (inMemoryAccessToken) return inMemoryAccessToken;
   if (typeof window === "undefined") return null;
+  // Backward-compatible fallback for tests that mock localStorage directly
   return window.localStorage.getItem("hor_access_token");
 }
 

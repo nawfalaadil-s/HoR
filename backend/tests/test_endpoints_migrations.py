@@ -108,6 +108,14 @@ def test_living_quest_lifecycle_and_atomic_completion(client, make_user, auth_he
     )
     assert bob_patch.status_code == 403
 
+    # Other user cannot complete Alice's quest (IDOR check - must return 403, not 500)
+    bob_complete = client.post(
+        f"/api/cassie/quests/{quest_id}/complete",
+        headers=bob_headers,
+        json={},
+    )
+    assert bob_complete.status_code == 403
+
     # Alice satisfies objectives and completes atomically
     prog = client.patch(
         f"/api/cassie/quests/{quest_id}/progress",

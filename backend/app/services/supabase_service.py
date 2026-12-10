@@ -4,13 +4,14 @@ from __future__ import annotations
 
 import json
 import logging
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
 from typing import Any, Optional
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload
 
@@ -117,6 +118,45 @@ def supabase_auth_admin(
         return None, None
 
 
+def supabase_storage(
+    method: str,
+    path: str,
+    body: Any = None,
+    timeout: int = 5,
+) -> tuple[Optional[int], Any]:
+    """Execute a service-role request against Supabase Storage API."""
+    supabase_url = settings.SUPABASE_URL.rstrip("/")
+    service_key = settings.SUPABASE_SERVICE_ROLE_KEY
+    if not supabase_url or not service_key:
+        return None, None
+
+    url = f"{supabase_url}/storage/v1/{path.lstrip('/')}"
+    if urllib.parse.urlparse(url).scheme not in {"https", "http"}:
+        raise ValueError("Unsupported Supabase Storage URL scheme")
+    data = json.dumps(body).encode("utf-8") if body is not None else None
+    req = urllib.request.Request(
+        url,
+        data=data,
+        method=method,
+        headers={
+            "apikey": service_key,
+            "Authorization": f"Bearer {service_key}",
+            "Content-Type": "application/json",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:  # nosec B310 - scheme validated above
+            raw = resp.read()
+            return resp.status, (json.loads(raw) if raw else {})
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="replace")[:300]
+        logger.error("Supabase Storage %s %s failed: HTTP %s %s", method, path, exc.code, detail)
+        return exc.code, {"error": detail}
+    except Exception as exc:
+        logger.error("Supabase Storage %s %s failed: %s", method, path, exc)
+        return None, None
+
+
 def fetch_supabase_profile_security(supabase_user_id: str) -> Optional[dict[str, Any]]:
     """Return cached security flags for a Supabase user from public.profiles."""
     if not supabase_user_id or not is_supabase_admin_configured():
@@ -157,14 +197,26 @@ def uuid_or_none(value: Any) -> Optional[uuid.UUID]:
         return None
 
 
+_RESERVED_HANDLES = frozenset({
+    "admin", "administrator", "moderator", "mod", "staff", "support",
+    "system", "official", "cassie", "houseofravana", "ravana",
+    "root", "superuser", "security", "privacy", "terms", "about",
+    "login", "signup", "settings", "api", "help", "null", "undefined",
+})
+
+
 def _unique_username(db: Session, base: str) -> str:
-    cleaned = "".join(ch for ch in base if ch.isalnum() or ch in {"_", "-"}).strip("_-")[:30]
-    if len(cleaned) < 3:
-        cleaned = "supabase_user"
+    nfkc = unicodedata.normalize("NFKC", str(base or ""))
+    cleaned = "".join(ch for ch in nfkc if ch.isascii() and (ch.isalnum() or ch == "_")).strip("_")[:30]
+    if len(cleaned) < 3 or not cleaned[0].isalpha() or cleaned.casefold() in _RESERVED_HANDLES:
+        cleaned = "member_" + uuid.uuid4().hex[:8]
 
     candidate = cleaned
     suffix = 1
-    while db.scalar(select(User.id).where(User.username == candidate)) is not None:
+    while (
+        candidate.casefold() in _RESERVED_HANDLES
+        or db.scalar(select(User.id).where(func.lower(User.username) == candidate.casefold())) is not None
+    ):
         tail = f"_{suffix}"
         candidate = f"{cleaned[:30 - len(tail)]}{tail}"
         suffix += 1
@@ -173,12 +225,21 @@ def _unique_username(db: Session, base: str) -> str:
 
 def user_for_supabase_claims(db: Session, claims: dict[str, Any]) -> tuple[User, uuid.UUID]:
     """Resolve or provision a local User bridged to a verified Supabase UUID."""
+    token_role = claims.get("role")
+    if token_role and token_role not in {"authenticated", "service_role"}:
+        raise ValueError("Supabase token role is not authenticated")
+
     supabase_user_id = uuid_or_none(claims.get("sub"))
     if not supabase_user_id:
         raise ValueError("Supabase token missing UUID subject")
 
     metadata = claims.get("user_metadata") or claims.get("app_metadata") or {}
     email = claims.get("email") or metadata.get("email") or ""
+    if email:
+        if claims.get("email_verified") is False or (
+            isinstance(metadata, dict) and metadata.get("email_verified") is False
+        ):
+            raise ValueError("Email address must be verified before accessing the API")
     preferred_username = metadata.get("username") or metadata.get("preferred_username") or email.split("@")[0]
 
     identity = db.scalar(

@@ -73,11 +73,12 @@ def _resolve_secret_key(debug: bool, testing: bool = False) -> str:
 class Settings:
     APP_NAME: str = os.environ.get("APP_NAME", "House of Ravana API")
     APP_VERSION: str = os.environ.get("APP_VERSION", "2.0.0")
-    ENVIRONMENT: str = os.environ.get("ENVIRONMENT", "development")
-    TESTING: bool = _get_bool("TESTING", False)
-    DEBUG: bool = _get_bool("DEBUG", _get_bool("DJANGO_DEBUG", False))
-    USE_HTTPS: bool = _get_bool("USE_HTTPS", _get_bool("DJANGO_USE_HTTPS", False))
+    ENVIRONMENT: str = field(default_factory=lambda: os.environ.get("ENVIRONMENT", "development"))
+    TESTING: bool = field(default_factory=lambda: _get_bool("TESTING", False))
+    DEBUG: bool = field(default_factory=lambda: _get_bool("DEBUG", _get_bool("DJANGO_DEBUG", False)))
+    USE_HTTPS: bool = field(default_factory=lambda: _get_bool("USE_HTTPS", _get_bool("DJANGO_USE_HTTPS", False)))
 
+    ENABLE_PUBLIC_DOCS: bool = field(init=False)
     SECRET_KEY: str = field(init=False)
     DATABASE_URL: str = field(init=False)
 
@@ -130,7 +131,7 @@ class Settings:
     CASSIE_RATE_LIMIT: int = int(os.environ.get("CASSIE_RATE_LIMIT", "10"))
     CASSIE_DAILY_LIMIT: int = int(os.environ.get("CASSIE_DAILY_LIMIT", "100"))
 
-    REDIS_URL: str = os.environ.get("REDIS_URL", "").strip()
+    REDIS_URL: str = field(default_factory=lambda: os.environ.get("REDIS_URL", "").strip())
     LOG_LEVEL: str = os.environ.get("LOG_LEVEL", os.environ.get("DJANGO_LOG_LEVEL", "INFO"))
 
     SECURITY_HEADERS: dict[str, str] = field(
@@ -142,9 +143,10 @@ class Settings:
             "Permissions-Policy": "geolocation=(), microphone=(), camera=()",
             "Content-Security-Policy": (
                 "default-src 'self'; "
-                "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
-                "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
-                "img-src 'self' data: https://fastapi.tiangolo.com; "
+                "script-src 'self'; "
+                "style-src 'self' 'unsafe-inline'; "
+                "img-src 'self' data: blob: https:; "
+                "connect-src 'self' https://*.supabase.co wss://*.supabase.co; "
                 "frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
             ),
         }
@@ -154,7 +156,17 @@ class Settings:
         self.SECRET_KEY = _resolve_secret_key(self.DEBUG, self.TESTING)
         self.DATABASE_URL = _resolve_database_url()
         self.REQUIRE_ADMIN_MFA = _get_bool("REQUIRE_ADMIN_MFA", not self.DEBUG)
+        self.ENABLE_PUBLIC_DOCS = _get_bool("ENABLE_PUBLIC_DOCS", self.DEBUG or self.TESTING)
         self.JWT_SECRET_KEY = os.environ.get("JWT_SECRET_KEY", "").strip() or self.SECRET_KEY
+        if self.ENVIRONMENT.strip().lower() == "production" and not self.TESTING:
+            if self.DEBUG:
+                raise ValueError("DEBUG must be False when ENVIRONMENT=production")
+            if not self.REQUIRE_ADMIN_MFA:
+                raise ValueError("REQUIRE_ADMIN_MFA must be True when ENVIRONMENT=production")
+            if not self.REDIS_URL:
+                raise ValueError("REDIS_URL must be configured when ENVIRONMENT=production")
+            if len(self.JWT_SECRET_KEY) < 32 or self.JWT_SECRET_KEY == "dev-secret-key-change-me":
+                raise ValueError("JWT_SECRET_KEY must be at least 32 characters in production")
         jwks = os.environ.get("SUPABASE_JWKS_URL", "").strip()
         if jwks:
             self.SUPABASE_JWKS_URL = jwks

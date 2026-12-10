@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase, isSupabaseConfigured } from "@/services/supabaseClient";
 import { SELF_PROFILE_COLUMNS } from "@/utils/profileSelect";
+import { setInMemoryAccessToken } from "@/utils/apiAuth";
 import type { Profile } from "@/types";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -26,11 +27,7 @@ const AuthContext = createContext<AuthContextType>({
 export const useAuth = () => useContext(AuthContext);
 
 function syncDjangoApiToken(session: Session | null): void {
-  if (session?.access_token) {
-    window.localStorage.setItem("hor_access_token", session.access_token);
-  } else {
-    window.localStorage.removeItem("hor_access_token");
-  }
+  setInMemoryAccessToken(session?.access_token ?? null);
 }
 
 // ─── Provider ─────────────────────────────────────────────────────────────────

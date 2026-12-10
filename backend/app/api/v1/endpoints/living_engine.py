@@ -456,7 +456,9 @@ async def complete_quest(
     if not quest:
         raise HTTPException(status_code=404, detail="Quest not found")
 
-    if quest.user_id != current_user.id and not AuthorizationManager.has_role(current_user, "admin", db):
+    if quest.user_id != current_user.id and not AuthorizationManager.has_role(
+        db, current_user, "admin", getattr(request.state, "auth_payload", None)
+    ):
         raise HTTPException(status_code=403, detail="Forbidden")
 
     if quest.status == "completed":

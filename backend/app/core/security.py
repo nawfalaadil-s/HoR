@@ -8,6 +8,7 @@ import hmac
 import logging
 import os
 import re
+import unicodedata
 import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Any, Callable, Dict, List, Optional
@@ -34,6 +35,38 @@ _COMMON_PASSWORDS = frozenset({
     "password", "password123", "123456", "12345678", "123456789", "qwerty",
     "abc123", "letmein", "admin", "welcome", "monkey", "dragon", "iloveyou",
 })
+
+_RESERVED_USERNAMES = frozenset({
+    "admin", "administrator", "moderator", "mod", "staff", "support",
+    "system", "official", "cassie", "houseofravana", "ravana",
+    "root", "superuser", "security", "privacy", "terms", "about",
+    "login", "signup", "settings", "api", "help", "null", "undefined",
+    "home", "explore", "messages", "notifications", "profile", "dashboard",
+    "games", "leaderboard", "achievements", "follow", "following",
+})
+
+_USERNAME_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9_]{1,28}[a-zA-Z0-9]$")
+
+
+def validate_and_normalize_username(username: Any, *, allow_reserved: bool = False) -> str:
+    """Normalize via Unicode NFKC, validate ASCII pattern without truncation, and block reserved handles."""
+    if not isinstance(username, str):
+        raise ValueError("Username must be a text string")
+    stripped = username.strip()
+    if stripped != username:
+        raise ValueError("Username must not start or end with whitespace")
+    normalized = unicodedata.normalize("NFKC", stripped)
+    if normalized != stripped:
+        raise ValueError("Username contains invalid Unicode formatting characters")
+    if len(normalized) < 3 or len(normalized) > 30:
+        raise ValueError("Username must be between 3 and 30 characters")
+    if not _USERNAME_RE.match(normalized):
+        raise ValueError(
+            "Username must use ASCII letters, numbers, and underscores, start with a letter, and end with a letter or digit"
+        )
+    if not allow_reserved and normalized.casefold() in _RESERVED_USERNAMES:
+        raise ValueError("This username is reserved")
+    return normalized
 
 
 def hash_password(password: str, iterations: int = 310_000) -> str:
@@ -656,9 +689,10 @@ def require_permission(permission: str) -> Callable:
 
 
 def require_admin_mfa(request: Request, user: User = Depends(get_current_user)) -> User:
+    """Fail-closed AAL2 MFA enforcement for administrative endpoints across all auth paths."""
     if settings.REQUIRE_ADMIN_MFA:
         payload = getattr(request.state, "auth_payload", None) or {}
-        if (payload.get("type") == "supabase_access" or "aal" in payload) and payload.get("aal") != "aal2":
+        if payload.get("aal") != "aal2":
             logger.warning("Admin MFA required for %s on %s", user.username, request.url.path)
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin MFA verification required")
     return user

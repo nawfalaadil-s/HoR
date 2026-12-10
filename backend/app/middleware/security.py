@@ -102,8 +102,8 @@ class SecurityPipelineMiddleware(BaseHTTPMiddleware):
                         logger.warning("CSRF validation failed for %s", path)
                         return JSONResponse({"error": "CSRF validation failed"}, status_code=403)
 
-            # 4. Global rate limiting (disabled when DEBUG=True)
-            if not settings.DEBUG and not settings.TESTING:
+            # 4. Global rate limiting (always active outside unit tests, even if DEBUG=True)
+            if not settings.TESTING:
                 client_ip = get_client_ip(request)
                 if cache_rate_limit(
                     f"rl:global:ip:{client_ip}",
@@ -120,7 +120,15 @@ class SecurityPipelineMiddleware(BaseHTTPMiddleware):
         # Attach security headers
         for header, value in settings.SECURITY_HEADERS.items():
             response.headers[header] = value
-        if not path.startswith(("/docs", "/redoc")):
+        if path.startswith(("/docs", "/redoc")):
+            response.headers["Content-Security-Policy"] = (
+                "default-src 'self'; "
+                "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+                "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+                "img-src 'self' data: https://fastapi.tiangolo.com; "
+                "frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
+            )
+        else:
             response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
         if "server" in response.headers:
             del response.headers["server"]

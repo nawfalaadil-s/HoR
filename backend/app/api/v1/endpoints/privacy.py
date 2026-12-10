@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
-from app.core.security import get_current_user
+from app.core.security import JWTManager, get_current_user
 from app.db.session import get_db
 from app.models.user import User
 from app.services.privacy_service import (
@@ -74,6 +74,9 @@ async def remove_account(
         confirm_text=str(body.get("confirm_text") or ""),
         password=str(body.get("password") or ""),
     )
+    auth_header = request.headers.get("authorization", "")
+    if auth_header.startswith("Bearer "):
+        JWTManager.revoke_access_token(auth_header[7:].strip())
     response = JSONResponse(result)
     response.delete_cookie("refresh_token")
     response.delete_cookie("hor_csrftoken")

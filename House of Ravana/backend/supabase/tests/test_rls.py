@@ -42,6 +42,7 @@ MIGRATION_ORDER = [
     "25_rls_corrections.sql",
     "26_logic_corrections.sql",
     "27_remediation_rls_and_security.sql",
+    "28_search_and_privilege_hardening.sql",
 ]
 
 BOOTSTRAP_SUPABASE_SHIM = """
@@ -138,8 +139,8 @@ def run_tests():
                 with open(path, encoding="utf-8") as fh:
                     sql = fh.read()
                 cur.execute(sql)
-            # Re-run idempotent hardening migrations 22..27 to verify idempotency
-            for fname in MIGRATION_ORDER[-6:]:
+            # Re-run idempotent hardening migrations 22..28 to verify idempotency
+            for fname in MIGRATION_ORDER[-7:]:
                 path = os.path.join(MIGRATIONS_DIR, fname)
                 with open(path, encoding="utf-8") as fh:
                     cur.execute(fh.read())
@@ -151,6 +152,7 @@ def run_tests():
             admin_id = uuid.uuid4()
             mod_id = uuid.uuid4()
             banned_id = uuid.uuid4()
+            dave = uuid.uuid4()
 
             for uid, uname in [
                 (alice, "alice_hor"),
@@ -159,6 +161,7 @@ def run_tests():
                 (admin_id, "admin_hor"),
                 (mod_id, "mod_hor"),
                 (banned_id, "banned_hor"),
+                (dave, "dave_hor"),
             ]:
                 cur.execute(
                     "INSERT INTO auth.users (id, email, raw_user_meta_data) VALUES (%s, %s, %s);",
@@ -211,7 +214,7 @@ def run_tests():
 
                 # Bob follows Alice, so Bob can see Alice's private post
                 set_actor(cur, "authenticated", bob)
-                cur.execute("INSERT INTO public.follows (follower_id, following_id) VALUES (%s, %s);", (bob, alice))
+                cur.execute("INSERT INTO public.follows (follower_id, following_id) VALUES (%s, %s) ON CONFLICT DO NOTHING;", (bob, alice))
                 cur.execute("SELECT id FROM public.posts WHERE id = %s;", (post_id,))
                 assert cur.fetchone() is not None, "Follower should see private post"
 
@@ -256,7 +259,105 @@ def run_tests():
                 cur.execute("SELECT * FROM public.admin_role_log_view;")
                 assert cur.fetchall() == [], "Non-admin must see 0 rows in admin_role_log_view"
 
-    print("ALL POSTGRESQL MIGRATIONS (01..27) AND RLS SECURITY ASSERTIONS PASSED!")
+        # 8. Search privacy, anonymous revoke, security_invoker views, blocks, removed posts (migration 28)
+        with conn.transaction():
+            with conn.cursor() as cur:
+                cur.execute("SELECT has_function_privilege('anon', 'public.search_all(text)', 'EXECUTE');")
+                assert cur.fetchone()[0] is False, "anon must NOT have EXECUTE on search_all(text)"
+                cur.execute("SELECT has_table_privilege('anon', 'public.search_posts', 'SELECT');")
+                assert cur.fetchone()[0] is False, "anon must NOT have SELECT on search_posts"
+                cur.execute("SELECT has_table_privilege('anon', 'public.search_profiles', 'SELECT');")
+                assert cur.fetchone()[0] is False, "anon must NOT have SELECT on search_profiles"
+                cur.execute(
+                    "SELECT reloptions FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace "
+                    "WHERE n.nspname = 'public' AND c.relname = 'search_posts';"
+                )
+                opts = cur.fetchone()[0] or []
+                assert "security_invoker=true" in opts, f"search_posts missing security_invoker=true: {opts}"
+
+        assert_fails("anon", None, lambda c: c.execute("SELECT * FROM public.search_all('alice');"))
+
+        with conn.transaction():
+            with conn.cursor() as cur:
+                # Setup public post, removed post, private post, and blocked user post
+                set_actor(cur, "authenticated", alice)
+                cur.execute("UPDATE public.profiles SET is_private = true WHERE user_id = %s;", (alice,))
+                cur.execute("INSERT INTO public.posts (user_id, content) VALUES (%s, 'horsearchable_private_secret') RETURNING id;", (alice,))
+
+                set_actor(cur, "authenticated", bob)
+                cur.execute("INSERT INTO public.follows (follower_id, following_id) VALUES (%s, %s) ON CONFLICT DO NOTHING;", (bob, alice))
+                cur.execute("INSERT INTO public.posts (user_id, content) VALUES (%s, 'horsearchable_public_ok') RETURNING id;", (bob,))
+                cur.execute("INSERT INTO public.posts (user_id, content, is_removed) VALUES (%s, 'horsearchable_removed_hidden', true);", (bob,))
+
+                # Dave (ordinary non-moderator stranger) searches -> sees Bob's public post, NOT removed, NOT Alice's private post
+                set_actor(cur, "authenticated", dave)
+                cur.execute("SELECT title FROM public.search_all('horsearchable');")
+                titles_dave = [r[0] for r in cur.fetchall()]
+                assert "horsearchable_public_ok" in titles_dave, f"Stranger should see public post: {titles_dave}"
+                assert "horsearchable_private_secret" not in titles_dave, "Stranger saw private account post in search_all!"
+                assert "horsearchable_removed_hidden" not in titles_dave, "Removed post leaked in search_all!"
+
+                # Bob follows Alice, so Bob CAN see Alice's private post in search_all
+                set_actor(cur, "authenticated", bob)
+                cur.execute("SELECT title FROM public.search_all('horsearchable');")
+                titles_bob = [r[0] for r in cur.fetchall()]
+                assert "horsearchable_private_secret" in titles_bob, "Follower should see private post in search_all"
+
+                # Dave blocks Bob -> Bob's content & profile disappear from Dave's search
+                set_actor(cur, "authenticated", dave)
+                cur.execute("INSERT INTO public.user_blocks (blocker_id, blocked_id) VALUES (%s, %s);", (dave, bob))
+                cur.execute("SELECT title FROM public.search_all('horsearchable');")
+                titles_after_block = [r[0] for r in cur.fetchall()]
+                assert "horsearchable_public_ok" not in titles_after_block, "Blocked user post leaked in search_all!"
+                cur.execute("SELECT subtitle FROM public.search_all('bob_hor');")
+                assert "bob_hor" not in [r[0] for r in cur.fetchall()], "Blocked user profile leaked in search_all!"
+
+        # 9. Profiles INSERT revocation, reserved/case-insensitive username checks, XP integrity (migration 28)
+        fake_uid = uuid.uuid4()
+        assert_fails("authenticated", alice, lambda c: c.execute(
+            "INSERT INTO public.profiles (user_id, username, is_admin) VALUES (%s, 'hacked_row', true);", (fake_uid,)
+        ))
+        assert_fails("authenticated", alice, lambda c: c.execute(
+            "UPDATE public.profiles SET username = 'ALICE_HOR' WHERE user_id = %s;", (bob,)
+        ))
+        assert_fails("authenticated", alice, lambda c: c.execute(
+            "UPDATE public.profiles SET username = 'admin' WHERE user_id = %s;", (alice,)
+        ))
+        assert_fails("authenticated", alice, lambda c: c.execute(
+            "INSERT INTO public.xp_transactions (user_id, action_type, reference_id, xp_awarded) VALUES (%s, 'game', gen_random_uuid(), 9999);", (alice,)
+        ))
+        assert_fails("authenticated", alice, lambda c: c.execute(
+            "SELECT public.award_game_xp(%s, 'snake', 50);", (bob,)
+        ))
+        assert_fails("authenticated", alice, lambda c: c.execute(
+            "SELECT public.award_game_xp(%s, 'arbitrary_unknown_game', 50);", (alice,)
+        ))
+        assert_fails("authenticated", alice, lambda c: c.execute(
+            "SELECT public.get_user_upcoming_events(%s);", (bob,)
+        ))
+
+        with conn.transaction():
+            with conn.cursor() as cur:
+                set_actor(cur, "authenticated", alice)
+                cur.execute("SELECT xp FROM public.profiles WHERE user_id = %s;", (alice,))
+                xp_before = cur.fetchone()[0]
+                game_session = uuid.uuid4()
+                cur.execute("SELECT public.award_game_xp(%s, 'trivia', 500, %s);", (alice, game_session))
+                cur.execute("SELECT xp FROM public.profiles WHERE user_id = %s;", (alice,))
+                xp_after_first = cur.fetchone()[0]
+                # Score clamped to trivia cap (100), not 500
+                assert xp_after_first - xp_before == 100, f"Expected +100 trivia XP (capped from 500), got +{xp_after_first - xp_before}"
+                # Repeating with same session_id is idempotent
+                cur.execute("SELECT public.award_game_xp(%s, 'trivia', 100, %s);", (alice, game_session))
+                cur.execute("SELECT xp FROM public.profiles WHERE user_id = %s;", (alice,))
+                assert cur.fetchone()[0] == xp_after_first, "Duplicate session_id should not double-award XP"
+
+        # Immediate second game call with a different session_id hits 10s cooldown
+        assert_fails("authenticated", alice, lambda c: c.execute(
+            "SELECT public.award_game_xp(%s, 'snake', 40, %s);", (alice, uuid.uuid4())
+        ))
+
+    print("ALL POSTGRESQL MIGRATIONS (01..28) AND RLS SECURITY ASSERTIONS PASSED!")
 
 
 if __name__ == "__main__":

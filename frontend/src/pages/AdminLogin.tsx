@@ -59,6 +59,17 @@ export default function AdminLogin() {
           if (verifiedTotp) {
             setMfaFactorId(verifiedTotp.id);
             setMfaStep("verify");
+          } else {
+            const { data: enrolled } = await supabase.auth.mfa.enroll({
+              factorType: "totp",
+              friendlyName: "House of Ravana Admin",
+            });
+            if (active && enrolled) {
+              setMfaFactorId(enrolled.id);
+              setMfaQrCode(enrolled.totp.qr_code);
+              setMfaSecret(enrolled.totp.secret);
+              setMfaStep("enroll");
+            }
           }
           return;
         }

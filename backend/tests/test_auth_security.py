@@ -131,3 +131,70 @@ def test_idor_isolation_between_users(client, make_user, auth_headers):
 
     resp_home = client.get(f"/api/cassie/home/{bob.id}", headers=auth_headers(alice))
     assert resp_home.status_code == 403
+
+
+def test_local_admin_login_cannot_bypass_mfa_and_csp_no_unsafe_inline(client, make_user):
+    admin = make_user("sec_admin", "secadmin@example.com", password="AdminStrongPass!2026", roles=["admin"], is_superuser=True)
+    login = client.post(
+        "/api/cassie/auth/login",
+        json={"username": admin.username, "password": "AdminStrongPass!2026"},
+    )
+    assert login.status_code == 200
+    token = login.json()["access_token"]
+    # Local login lacks AAL2 claim, so admin endpoint must fail closed with 403
+    r_bypass = client.get("/api/cassie/admin/users", headers={"Authorization": f"Bearer {token}"})
+    assert r_bypass.status_code == 403
+
+    health = client.get("/health")
+    csp = health.headers.get("Content-Security-Policy", "")
+    script_directive = [part.strip() for part in csp.split(";") if part.strip().startswith("script-src")][0]
+    assert "'unsafe-inline'" not in script_directive
+
+
+def test_username_integrity_and_supabase_claim_checks(client, db_session):
+    import uuid
+    from app.services.supabase_service import user_for_supabase_claims
+
+    for bad_name in ("support", "ADMIN", "ａｄｍｉｎ", "a" * 35, "1abc", "abc_"):
+        resp = client.post(
+            "/api/v1/auth/register",
+            json={"username": bad_name, "email": f"{uuid.uuid4().hex[:6]}@example.com", "password": "CosmicPassword!2026"},
+        )
+        assert resp.status_code == 400, f"Expected 400 for username={bad_name!r}, got {resp.status_code}"
+
+    ok = client.post(
+        "/api/v1/auth/register",
+        json={"username": "SolarKnight", "email": "solar@example.com", "password": "CosmicPassword!2026"},
+    )
+    assert ok.status_code == 201
+    dup_case = client.post(
+        "/api/v1/auth/register",
+        json={"username": "solarknight", "email": "solar2@example.com", "password": "CosmicPassword!2026"},
+    )
+    assert dup_case.status_code == 409
+
+    with pytest.raises(ValueError):
+        user_for_supabase_claims(db_session, {"sub": str(uuid.uuid4()), "role": "anon", "email": "a@b.com"})
+    with pytest.raises(ValueError):
+        user_for_supabase_claims(
+            db_session,
+            {"sub": str(uuid.uuid4()), "role": "authenticated", "email": "u@b.com", "email_verified": False},
+        )
+
+
+def test_production_config_fails_closed_without_unsafe_defaults(monkeypatch):
+    from app.core.config import Settings
+
+    monkeypatch.setenv("ENVIRONMENT", "production")
+    monkeypatch.setenv("TESTING", "false")
+    monkeypatch.setenv("DEBUG", "false")
+    monkeypatch.setenv("SECRET_KEY", "x" * 40)
+    monkeypatch.setenv("DATABASE_URL", "postgresql://user:pass@localhost:5432/db")
+    monkeypatch.setenv("REDIS_URL", "")
+    with pytest.raises(ValueError, match="REDIS_URL"):
+        Settings()
+
+    monkeypatch.setenv("REDIS_URL", "redis://localhost:6379/0")
+    monkeypatch.setenv("REQUIRE_ADMIN_MFA", "false")
+    with pytest.raises(ValueError, match="REQUIRE_ADMIN_MFA"):
+        Settings()
