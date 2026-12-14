@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.db.session import get_db
+from app.services.supabase_service import is_real_config_value
 
 try:
     import redis as _redis_pkg
@@ -73,12 +74,12 @@ def health_check(db: Session = Depends(get_db)):
 
     health_status["components"]["openai"] = (
         {"status": "configured", "message": "OpenAI API key configured"}
-        if settings.OPENAI_API_KEY
+        if is_real_config_value(settings.OPENAI_API_KEY)
         else {"status": "not_configured", "message": "OpenAI API key not configured (optional)"}
     )
     health_status["components"]["supabase"] = (
         {"status": "configured", "message": "Supabase URL configured"}
-        if settings.SUPABASE_URL
+        if is_real_config_value(settings.SUPABASE_URL)
         else {"status": "not_configured", "message": "Supabase not configured (optional)"}
     )
 

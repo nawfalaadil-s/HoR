@@ -347,6 +347,27 @@ REVOKE ALL ON FUNCTION public.create_direct_conversation(UUID) FROM anon;
 GRANT EXECUTE ON FUNCTION public.create_direct_conversation(UUID) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.create_direct_conversation(UUID) TO service_role;
 
+CREATE OR REPLACE FUNCTION public.is_following(p_follower_id UUID, p_following_id UUID)
+RETURNS BOOLEAN
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT CASE
+    WHEN p_follower_id IS NULL OR p_following_id IS NULL THEN false
+    ELSE EXISTS (
+      SELECT 1 FROM public.follows f
+      WHERE f.follower_id = p_follower_id AND f.following_id = p_following_id
+    )
+  END;
+$$;
+
+REVOKE ALL ON FUNCTION public.is_following(UUID, UUID) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.is_following(UUID, UUID) TO anon;
+GRANT EXECUTE ON FUNCTION public.is_following(UUID, UUID) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.is_following(UUID, UUID) TO service_role;
+
 -- ── 6. SERVER-SIDE BAN & PRIVACY ENFORCEMENT IN RLS POLICIES ────────────────────
 
 -- Posts: private account visibility + block check + ban check on writes
@@ -369,12 +390,7 @@ CREATE POLICY "Published posts viewable"
             SELECT 1 FROM public.profiles p
             WHERE p.user_id = posts.user_id AND p.is_private = false
           )
-          OR (
-            auth.uid() IS NOT NULL AND EXISTS (
-              SELECT 1 FROM public.follows f
-              WHERE f.follower_id = auth.uid() AND f.following_id = posts.user_id
-            )
-          )
+          OR public.is_following(auth.uid(), posts.user_id)
         )
       )
     )

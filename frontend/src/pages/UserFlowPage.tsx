@@ -4,15 +4,21 @@ import { useLanguage, SUPPORTED_LANGUAGES } from "@/context/LanguageContext";
 import type { TranslationKey } from "@/i18n/en";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/services/supabaseClient";
-import { useState, useCallback } from "react";
+import { useState, useCallback, type ChangeEvent, type FormEvent } from "react";
 import { toast } from "sonner";
 import {
+  useAlbumItems,
   useAllAchievements,
   useBookmarkedPosts,
+  useCreateAlbum,
   useCreateCreation,
+  useDeleteAlbum,
+  useDeleteAlbumPhoto,
   useFriendsList,
   useLeaderboard,
   useLikedPosts,
+  useMyAlbums,
+  useUploadAlbumPhoto,
 } from "@/hooks";
 import { PrivacySecuritySettings } from "@/components/PrivacySecuritySettings";
 import {
@@ -35,6 +41,12 @@ import {
   Bookmark,
   Trophy,
   Award,
+  Copy,
+  Share2,
+  Plus,
+  Trash2,
+  Upload,
+  FolderOpen,
 } from "lucide-react";
 import type { Post } from "@/types";
 import type { ElementType } from "react";
@@ -402,6 +414,335 @@ function LeaderboardsSection({ userId }: { userId?: string }) {
   );
 }
 
+function InviteSection() {
+  const { profile } = useAuth();
+  const navigate = useNavigate();
+  const [copied, setCopied] = useState(false);
+
+  const origin = typeof window !== "undefined" ? window.location.origin : "";
+  const refParam = profile?.username ? `&ref=${encodeURIComponent(profile.username)}` : "";
+  const inviteUrl = `${origin}/login?mode=signup${refParam}`;
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(inviteUrl);
+      setCopied(true);
+      toast.success("Invite link copied!");
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      toast.error("Could not copy invite link.");
+    }
+  };
+
+  const handleShare = async () => {
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: "Join me on House of Ravana",
+          text: profile?.username
+            ? `@${profile.username} invited you to join House of Ravana.`
+            : "Join House of Ravana — a privacy-first community sanctuary.",
+          url: inviteUrl,
+        });
+      } else {
+        await handleCopy();
+      }
+    } catch {
+      // User dismissed native share dialog
+    }
+  };
+
+  return (
+    <div className="max-w-xl mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-5">
+      <div className="flex items-center gap-2">
+        <Users size={20} className="text-cosmic-gold" />
+        <h1 className="text-xl font-bold">Invite Friends</h1>
+      </div>
+      <div className="post-card p-4 sm:p-5 space-y-4">
+        <p className="text-sm text-muted-foreground">
+          Share your personal sanctuary invite link with trusted friends so they can join directly.
+        </p>
+        <div className="flex flex-col sm:flex-row gap-2">
+          <input
+            type="text"
+            readOnly
+            value={inviteUrl}
+            aria-label="Personal invite link"
+            className="flex-1 min-h-[44px] px-3 py-2 rounded-xl bg-muted border border-border text-xs font-mono text-cosmic-text select-all"
+          />
+          <button
+            type="button"
+            onClick={() => void handleCopy()}
+            className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-cosmic-terracotta text-cosmic-space text-xs font-semibold hover:opacity-90"
+          >
+            <Copy size={14} /> {copied ? "Copied" : "Copy Link"}
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleShare()}
+            className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl border border-border bg-card text-xs hover:text-cosmic-gold"
+          >
+            <Share2 size={14} /> Share
+          </button>
+        </div>
+        <div className="pt-3 border-t border-border/40 flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => navigate("/search")}
+            className="px-3.5 py-2 rounded-xl bg-card border border-border text-xs hover:text-cosmic-gold"
+          >
+            Find Existing Members
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate("/friends")}
+            className="px-3.5 py-2 rounded-xl bg-card border border-border text-xs hover:text-cosmic-gold"
+          >
+            View My Friends
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function AlbumsSection({ userId }: { userId?: string }) {
+  const { data: albums = [], isLoading } = useMyAlbums(userId);
+  const createAlbum = useCreateAlbum();
+  const deleteAlbum = useDeleteAlbum();
+  const uploadPhoto = useUploadAlbumPhoto();
+  const deletePhoto = useDeleteAlbumPhoto();
+
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const activeAlbum = albums.find((a) => a.id === selectedId) ?? albums[0] ?? null;
+  const { data: items = [], isLoading: itemsLoading } = useAlbumItems(activeAlbum?.id);
+
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [isPublic, setIsPublic] = useState(true);
+  const [caption, setCaption] = useState("");
+  const [showCreate, setShowCreate] = useState(false);
+
+  const handleCreate = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!title.trim()) return;
+    const created = await createAlbum.mutateAsync({ title, description, isPublic });
+    setSelectedId(created.id);
+    setTitle("");
+    setDescription("");
+    setShowCreate(false);
+  };
+
+  const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file || !activeAlbum) return;
+    await uploadPhoto.mutateAsync({
+      albumId: activeAlbum.id,
+      file,
+      caption,
+      setAsCover: !activeAlbum.cover_url,
+    });
+    setCaption("");
+  };
+
+  return (
+    <div className="max-w-3xl mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <Image size={20} className="text-cosmic-gold" />
+          <h1 className="text-xl font-bold">Photo Albums</h1>
+        </div>
+        <button
+          type="button"
+          onClick={() => setShowCreate((prev) => !prev)}
+          className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-cosmic-terracotta text-cosmic-space text-xs font-semibold hover:opacity-90"
+        >
+          <Plus size={14} /> New Album
+        </button>
+      </div>
+
+      {showCreate && (
+        <form onSubmit={(e) => void handleCreate(e)} className="post-card p-5 space-y-3">
+          <h2 className="text-sm font-semibold">Create Album</h2>
+          <input
+            type="text"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="Album title (e.g. Sanctuary Sketches)"
+            aria-label="Album title"
+            required
+            className="w-full px-3 py-2 rounded-xl bg-muted border border-border text-sm"
+          />
+          <textarea
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            rows={2}
+            placeholder="Optional description"
+            aria-label="Album description"
+            className="w-full px-3 py-2 rounded-xl bg-muted border border-border text-sm resize-none"
+          />
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
+              <input
+                type="checkbox"
+                checked={isPublic}
+                onChange={(e) => setIsPublic(e.target.checked)}
+              />
+              Public album (visible to others)
+            </label>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setShowCreate(false)}
+                className="px-3 py-1.5 rounded-xl border border-border text-xs"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={createAlbum.isPending || !title.trim()}
+                className="px-4 py-1.5 rounded-xl bg-cosmic-gold text-cosmic-space text-xs font-semibold disabled:opacity-50"
+              >
+                {createAlbum.isPending ? "Creating..." : "Create"}
+              </button>
+            </div>
+          </div>
+        </form>
+      )}
+
+      {isLoading && <p className="text-sm text-muted-foreground text-center py-8">Loading albums…</p>}
+
+      {!isLoading && albums.length === 0 && !showCreate && (
+        <div className="post-card p-8 text-center space-y-3">
+          <FolderOpen size={28} className="text-cosmic-gold mx-auto" />
+          <p className="text-sm text-muted-foreground">No photo albums yet. Create one to organize your memories.</p>
+          <button
+            type="button"
+            onClick={() => setShowCreate(true)}
+            className="px-4 py-2 rounded-xl bg-primary text-black text-xs font-semibold"
+          >
+            Create First Album
+          </button>
+        </div>
+      )}
+
+      {albums.length > 0 && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+          {albums.map((album) => {
+            const selected = activeAlbum?.id === album.id;
+            return (
+              <div
+                key={album.id}
+                className={`post-card p-3 space-y-2 border transition-colors ${
+                  selected ? "border-cosmic-gold" : "border-border"
+                }`}
+              >
+                <button
+                  type="button"
+                  onClick={() => setSelectedId(album.id)}
+                  className="w-full text-left space-y-2"
+                >
+                  <div className="aspect-video rounded-lg bg-muted overflow-hidden flex items-center justify-center">
+                    {album.cover_url ? (
+                      <img src={album.cover_url} alt={album.title} loading="lazy" className="w-full h-full object-cover" />
+                    ) : (
+                      <Image size={22} className="text-muted-foreground" />
+                    )}
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-sm font-semibold truncate">{album.title}</p>
+                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-card border border-border text-muted-foreground">
+                      {album.is_public ? "Public" : "Private"}
+                    </span>
+                  </div>
+                  {album.description && (
+                    <p className="text-xs text-muted-foreground line-clamp-2">{album.description}</p>
+                  )}
+                </button>
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => void deleteAlbum.mutateAsync(album.id)}
+                    aria-label={`Delete album ${album.title}`}
+                    className="inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-red-400"
+                  >
+                    <Trash2 size={12} /> Delete
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {activeAlbum && (
+        <div className="post-card p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-base font-semibold">{activeAlbum.title}</h2>
+              {activeAlbum.description && (
+                <p className="text-xs text-muted-foreground">{activeAlbum.description}</p>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                type="text"
+                value={caption}
+                onChange={(e) => setCaption(e.target.value)}
+                placeholder="Caption (optional)"
+                aria-label="Photo caption"
+                className="px-3 py-1.5 rounded-xl bg-muted border border-border text-xs"
+              />
+              <label className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-cosmic-gold text-cosmic-space text-xs font-semibold cursor-pointer hover:opacity-90">
+                <Upload size={13} />
+                {uploadPhoto.isPending ? "Uploading..." : "Add Photo"}
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={(e) => void handleFileChange(e)}
+                  disabled={uploadPhoto.isPending}
+                  className="sr-only"
+                />
+              </label>
+            </div>
+          </div>
+
+          {itemsLoading && <p className="text-xs text-muted-foreground py-4">Loading photos…</p>}
+          {!itemsLoading && items.length === 0 && (
+            <p className="text-xs text-muted-foreground py-6 text-center">
+              No photos in this album yet. Upload a JPEG, PNG, or WebP image (up to 10 MB).
+            </p>
+          )}
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            {items.map((item) => (
+              <div key={item.id} className="group relative rounded-xl overflow-hidden border border-border bg-muted">
+                <img
+                  src={item.image_url}
+                  alt={item.caption || activeAlbum.title}
+                  loading="lazy"
+                  className="w-full aspect-square object-cover"
+                />
+                <button
+                  type="button"
+                  onClick={() => void deletePhoto.mutateAsync({ itemId: item.id, albumId: activeAlbum.id })}
+                  aria-label="Remove photo from album"
+                  className="absolute top-2 right-2 p-1.5 rounded-lg bg-black/70 text-white opacity-90 hover:bg-red-600 transition-colors"
+                >
+                  <Trash2 size={12} />
+                </button>
+                {item.caption && (
+                  <p className="p-2 text-[11px] text-cosmic-text/80 truncate">{item.caption}</p>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function Soon({ title }: { title: string }) {
   return (
     <div className="max-w-lg mx-auto px-4 py-6 text-center">
@@ -437,8 +778,8 @@ export default function UserFlowPage({ section }: { section: Section }) {
     case "achievements":  return <AchievementsSection userId={userId} />;
     case "leaderboards":  return <LeaderboardsSection userId={userId} />;
     case "activity":      return <Navigate to="/notifications" replace />;
-    case "invite":        return <Soon title="Invite Friends" />;
-    case "albums":        return <Soon title="Albums" />;
+    case "invite":        return <InviteSection />;
+    case "albums":        return <AlbumsSection userId={userId} />;
     case "recent":        return <Navigate to="/home" replace />;
     default:              return <Soon title="Section Unavailable" />;
   }

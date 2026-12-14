@@ -81,6 +81,7 @@ cp backend/.env.example backend/.env
 
 Set at minimum:
 - `DATABASE_URL=postgresql+psycopg://ravana:<PASSWORD>@127.0.0.1:5432/houseofravana`
+  > **Supabase Shared DB Note:** If pointing `DATABASE_URL` directly at a Supabase PostgreSQL instance alongside the `public` social schema (`01`–`27`), isolate FastAPI/Alembic in its own schema (`CREATE SCHEMA IF NOT EXISTS hor_backend;` + `?sslmode=require&options=-csearch_path%3Dhor_backend`) so FastAPI's RBAC `groups` table does not collide with `public.groups`.
 - `SECRET_KEY=<strong-random-64-char-hex-secret>`
 - `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_JWT_SECRET` (or `SUPABASE_JWKS_URL`)
 - `OPENAI_API_KEY` (for Cassie AI companion responses)
@@ -158,11 +159,21 @@ cd backend
 pytest -v
 ```
 
-### Frontend Tests & Typecheck
+### Frontend Tests, Lint & Build
 
 ```bash
 cd frontend
+npx tsc --noEmit
+npm run lint
 npm test
-npm run typecheck
 npm run build
 ```
+
+---
+
+## Core Capabilities & Recent Enhancements
+
+- **Authentication:** Email/Password, Google OAuth, Passwordless Email **Magic Link / OTP**, Forgot/Reset Password, and Admin TOTP MFA (`aal2`).
+- **Social Sanctuary:** Feed, Create/Edit/Delete Posts, **One-Click Publish Drafts** (`/post/:postId`), Nested Comments, Likes, Bookmarks, **Photo Albums** (`/albums` with `album-images` uploads), **Invite Friends** (`/invite` with `?ref=` signup badge), Friends, Followers/Following, Block/Unblock (`user_blocks`), and Batched DMs (`/messages`).
+- **Mobile-First Experience:** Sticky mobile header + slide-out navigation drawer across all screens (`DashboardLayout`), `100dvh` mobile chat composer, safe-area insets, `44px` touch targets, and iOS input zoom prevention.
+- **Wellbeing, Living World & Focus:** Cassie AI companion (`POST/GET/DELETE /api/cassie/chat` + live Journey/Quest sidebar), **Cosmic Radio** live Web Audio focus soundscapes (`/music`), Living Kingdom & Guilds, Mini-Games, 5 Themes, Accessibility DOM sync, and Privacy Export / Account Deletion (`/privacy`, `/security`).

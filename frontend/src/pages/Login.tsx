@@ -7,7 +7,7 @@ import { GlassCard } from "@/components/GlassCard";
 import { GlassButton } from "@/components/GlassButton";
 import { BackgroundStars, FloatingOrbs } from "@/components/BackgroundElements";
 
-type Mode = "login" | "signup" | "forgot";
+type Mode = "login" | "signup" | "magic" | "forgot";
 
 const today = new Date().toLocaleDateString("en-IN", {
   weekday: "long", year: "numeric", month: "long", day: "numeric",
@@ -99,10 +99,16 @@ export default function Login() {
   const from = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname || "/home";
 
   const [searchParams] = useSearchParams();
-  const [mode, setMode] = useState<Mode>(searchParams.get("mode") === "signup" ? "signup" : "login");
+  const initialParamMode = searchParams.get("mode");
+  const invitedBy = (searchParams.get("ref") || "").replace(/[^a-zA-Z0-9_]/g, "").slice(0, 30);
+  const [mode, setMode] = useState<Mode>(
+    initialParamMode === "signup" ? "signup" : initialParamMode === "magic" ? "magic" : "login"
+  );
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [username, setUsername] = useState("");
+  const [otpCode, setOtpCode] = useState("");
+  const [otpSentEmail, setOtpSentEmail] = useState("");
   const [showPw, setShowPw] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -136,7 +142,14 @@ export default function Login() {
   }, []);
 
   const switchMode = useCallback((m: Mode) => {
-    setMode(m); setError(""); setSuccess(""); setConfirmationEmail(""); setLinkExpired(false); setUsernameError("");
+    setMode(m);
+    setError("");
+    setSuccess("");
+    setConfirmationEmail("");
+    setOtpSentEmail("");
+    setOtpCode("");
+    setLinkExpired(false);
+    setUsernameError("");
   }, []);
 
   const doResend = useCallback(async (email: string) => {
@@ -195,18 +208,6 @@ export default function Login() {
     }
   }, []);
 
-  const handleApple = useCallback(async () => {
-    setError(""); setBusy(true);
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "apple",
-      options: { redirectTo: window.location.origin },
-    });
-    if (error) {
-      setError(getAuthErrorMessage(error));
-      setBusy(false);
-    }
-  }, []);
-
   const validateUsername = useCallback((value: string): string => {
     if (!value) return "";
     if (value.length < 3) return "Username must be at least 3 characters.";
@@ -241,7 +242,7 @@ export default function Login() {
         throw new Error("Enter your email address.");
       }
 
-      if (mode !== "forgot" && !password) {
+      if (mode !== "forgot" && mode !== "magic" && !password) {
         throw new Error("Enter your password.");
       }
 
@@ -282,7 +283,25 @@ export default function Login() {
             : "Account created — signing you in."
         );
       }
-      
+
+      else if (mode === "magic") {
+        if (!emailValue.includes("@")) {
+          throw new Error("Enter a valid email address.");
+        }
+        const { error } = await supabase.auth.signInWithOtp({
+          email: emailValue,
+          options: {
+            emailRedirectTo: window.location.origin,
+            shouldCreateUser: true,
+          },
+        });
+        if (error) throw new Error(getAuthErrorMessage(error));
+        setOtpSentEmail(emailValue);
+        setOtpCode("");
+        setResendCooldown(60);
+        setSuccess("Magic link & sign-in code sent. Check your inbox.");
+      }
+
       else {
         const { error } = await supabase.auth.resetPasswordForEmail(emailValue, {
           redirectTo: `${window.location.origin}/reset-password`,
@@ -301,6 +320,33 @@ export default function Login() {
       setBusy(false);
     }
   }, [mode, email, password, username, navigate, from, validateUsername]);
+
+  const handleVerifyOtp = useCallback(async (e: FormEvent) => {
+    e.preventDefault();
+    const token = otpCode.trim();
+    if (!otpSentEmail || !token) {
+      setError("Enter the verification code from your email.");
+      return;
+    }
+    setError("");
+    setSuccess("");
+    setBusy(true);
+    try {
+      const { error } = await supabase.auth.verifyOtp({
+        email: otpSentEmail,
+        token,
+        type: "email",
+      });
+      if (error) {
+        setError(getAuthErrorMessage(error));
+        return;
+      }
+      justLoggedIn.current = true;
+      navigate(from, { replace: true });
+    } finally {
+      setBusy(false);
+    }
+  }, [otpCode, otpSentEmail, navigate, from]);
 
   if (loading) {
     return (
@@ -379,6 +425,7 @@ export default function Login() {
                 <div className="flex justify-start sm:justify-center border-b border-border mb-4 overflow-x-auto -mx-1 px-1 no-scrollbar">
                   <div className="flex shrink-0">
                     <TabButton active={mode === "login"} onClick={() => switchMode("login")}>Sign In</TabButton>
+                    <TabButton active={mode === "magic"} onClick={() => switchMode("magic")}>Magic Link</TabButton>
                     <TabButton active={mode === "signup"} onClick={() => switchMode("signup")}>New Subscriber</TabButton>
                     <TabButton active={mode === "forgot"} onClick={() => switchMode("forgot")}>Recover Access</TabButton>
                   </div>
@@ -387,14 +434,21 @@ export default function Login() {
                 <div className="text-center mb-4">
                   <h1 className="font-orbitron text-xl sm:text-2xl md:text-3xl font-bold gradient-text px-2">
                     {mode === "login" && "Welcome Back, Reader"}
+                    {mode === "magic" && "Passwordless Sign In"}
                     {mode === "signup" && "Begin Your Subscription"}
                     {mode === "forgot" && "Recover Your Credentials"}
                   </h1>
                   <p className="text-muted-foreground text-sm italic mt-2 px-2">
                     {mode === "login" && "Enter your credentials to access the full edition."}
+                    {mode === "magic" && "Receive a one-click sign-in link or OTP code in your inbox."}
                     {mode === "signup" && "Register to receive your personal edition of The HOUSE OF RAVANA."}
                     {mode === "forgot" && "Provide your address and we shall dispatch a recovery notice."}
                   </p>
+                  {mode === "signup" && invitedBy && (
+                    <p className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-cosmic-gold/30 bg-cosmic-gold/10 px-3 py-1 text-xs text-cosmic-gold">
+                      Invited by @{invitedBy}
+                    </p>
+                  )}
                 </div>
 
                 {error && (
@@ -530,7 +584,7 @@ export default function Login() {
                     </div>
                   </div>
 
-                  {mode !== "forgot" && (
+                  {mode !== "forgot" && mode !== "magic" && (
                     <div>
                       <label htmlFor="login-password" className="block font-sans tabular-nums text-sm font-medium text-cosmic-gold mb-2">
                         Password
@@ -560,12 +614,12 @@ export default function Login() {
                     </div>
                   )}
 
-                  <div className="grid grid-cols-2 gap-2 sm:gap-3">
+                  <div className="grid grid-cols-1">
                     <button
                       type="button"
                       onClick={handleGoogle}
                       disabled={busy}
-                      className="flex h-11 items-center justify-center gap-2 rounded-lg border border-border bg-card px-3 hover:bg-card hover:border-border transition-colors duration-150 disabled:opacity-50"
+                      className="flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-border bg-card px-3 hover:bg-card hover:border-border transition-colors duration-150 disabled:opacity-50"
                     >
                       <svg viewBox="0 0 24 24" className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" aria-hidden="true">
                         <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4" />
@@ -574,17 +628,6 @@ export default function Login() {
                         <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
                       </svg>
                       <span className="text-sm font-medium text-cosmic-text/70">Google</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleApple}
-                      disabled={busy}
-                      className="flex h-11 items-center justify-center gap-2 rounded-lg border border-border bg-card px-3 hover:bg-card hover:border-border transition-colors duration-150 disabled:opacity-50"
-                    >
-                      <svg viewBox="0 0 24 24" className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" fill="currentColor" aria-hidden="true">
-                        <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/>
-                      </svg>
-                      <span className="text-sm font-medium text-cosmic-text/70">Apple</span>
                     </button>
                   </div>
 
@@ -600,7 +643,7 @@ export default function Login() {
                   <GlassButton 
                     type="submit" 
                     variant="gradient" 
-                    disabled={busy}
+                    disabled={busy || (mode === "magic" && !!otpSentEmail && resendCooldown > 0)}
                     className="h-11 w-full"
                   >
                     {busy ? (
@@ -611,13 +654,47 @@ export default function Login() {
                     ) : (
                       <div className="flex items-center justify-center gap-2">
                         <span className="text-sm whitespace-normal text-center leading-tight">
-                          {mode === "login" ? "Access The HOUSE OF RAVANA" : mode === "signup" ? "Register as Subscriber" : "Send Recovery Notice"}
+                          {mode === "login"
+                            ? "Access The HOUSE OF RAVANA"
+                            : mode === "magic"
+                              ? (otpSentEmail && resendCooldown > 0 ? `Resend Magic Link (${resendCooldown}s)` : "Send Magic Link & Code")
+                              : mode === "signup"
+                                ? "Register as Subscriber"
+                                : "Send Recovery Notice"}
                         </span>
                         <ArrowRight size={16} className="shrink-0 group-hover:translate-x-1 transition-transform" />
                       </div>
                     )}
                   </GlassButton>
                 </form>
+
+                {mode === "magic" && otpSentEmail && (
+                  <form onSubmit={handleVerifyOtp} className="mt-4 p-4 rounded-lg bg-cosmic-gold/10 border border-border space-y-3">
+                    <p className="text-xs text-muted-foreground">
+                      Click the magic link sent to <span className="text-cosmic-gold font-medium">{otpSentEmail}</span>, or enter the 6-digit code below:
+                    </p>
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <input
+                        id="magic-otp-code"
+                        type="text"
+                        inputMode="numeric"
+                        autoComplete="one-time-code"
+                        value={otpCode}
+                        onChange={(e) => setOtpCode(e.target.value)}
+                        className="flex-1 px-4 rounded-lg glass-input auth-control"
+                        placeholder="Enter email OTP code"
+                        aria-label="Email OTP verification code"
+                      />
+                      <button
+                        type="submit"
+                        disabled={busy || !otpCode.trim()}
+                        className="flex h-11 items-center justify-center rounded-lg border border-border bg-cosmic-terracotta/30 px-4 text-sm font-medium text-cosmic-gold hover:bg-cosmic-terracotta/40 transition-colors disabled:opacity-50"
+                      >
+                        Verify Code
+                      </button>
+                    </div>
+                  </form>
+                )}
 
                 <div className="mt-6 text-center">
                   {mode !== "forgot" && (

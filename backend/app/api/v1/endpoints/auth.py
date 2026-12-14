@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session, joinedload
 
 from app.core.cache import cache, cache_rate_limit
@@ -21,6 +21,7 @@ from app.core.security import (
     get_current_user,
     hash_password,
     is_user_banned,
+    validate_and_normalize_username,
     validate_password_strength,
     verify_password,
 )
@@ -41,13 +42,21 @@ async def auth_register(request: Request, db: Session = Depends(get_db)):
     if not settings.ALLOW_LOCAL_AUTH:
         return JSONResponse({"error": "Local registration is disabled. Sign up with Supabase."}, status_code=403)
 
+    client_ip = get_client_ip(request)
+    if not settings.TESTING and cache_rate_limit(f"rl:register_ip:{client_ip}", 5, 3600):
+        security_logger.warning("Registration IP throttle triggered for %s", client_ip)
+        return JSONResponse({"error": "Too many registration attempts. Please try again later."}, status_code=429)
+
     body = await parse_json_body(request)
-    username = InputSanitizer.sanitize_username(body.get("username", ""))
+    raw_username = body.get("username", "")
     email = InputSanitizer.sanitize_email(body.get("email", ""))
     password = InputSanitizer.sanitize_string(body.get("password", ""), max_length=256)
 
-    if not username:
-        return JSONResponse({"error": "username is required"}, status_code=400)
+    try:
+        username = validate_and_normalize_username(raw_username)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=400)
+
     if not email:
         return JSONResponse({"error": "email is required"}, status_code=400)
     if not password:
@@ -58,9 +67,9 @@ async def auth_register(request: Request, db: Session = Depends(get_db)):
     except ValueError as exc:
         return JSONResponse({"error": str(exc)}, status_code=400)
 
-    if db.scalar(select(User.id).where(User.username == username)) is not None:
+    if db.scalar(select(User.id).where(func.lower(User.username) == username.casefold())) is not None:
         return JSONResponse({"error": "Username already taken"}, status_code=409)
-    if db.scalar(select(User.id).where(User.email == email)) is not None:
+    if db.scalar(select(User.id).where(func.lower(User.email) == email.casefold())) is not None:
         return JSONResponse({"error": "Email already registered"}, status_code=409)
 
     user = User(
@@ -107,7 +116,10 @@ async def auth_login(request: Request, db: Session = Depends(get_db)):
 
     body = await parse_json_body(request)
     client_ip = get_client_ip(request)
-    username = InputSanitizer.sanitize_username(body.get("username", ""))
+    try:
+        username = validate_and_normalize_username(body.get("username", ""), allow_reserved=True)
+    except ValueError:
+        return JSONResponse({"error": "username and password are required"}, status_code=400)
     password = InputSanitizer.sanitize_string(body.get("password", ""), max_length=256)
     if not username or not password:
         return JSONResponse({"error": "username and password are required"}, status_code=400)
@@ -116,13 +128,14 @@ async def auth_login(request: Request, db: Session = Depends(get_db)):
         security_logger.warning("Login IP throttle triggered for %s", client_ip)
         return JSONResponse({"error": "Too many login attempts. Please wait before retrying."}, status_code=429)
 
-    fail_key = f"login_fail:{username}"
+    uname_key = username.casefold()
+    fail_key = f"login_fail:{uname_key}"
     fail_count = cache.get(fail_key) or 0
     if fail_count >= 5:
-        security_logger.warning("Suspicious repeated login failures for account=%s ip=%s", username, client_ip)
+        security_logger.warning("Suspicious repeated login failures for account=%s ip=%s", uname_key, client_ip)
         return JSONResponse({"error": "Account temporarily throttled due to failed login attempts."}, status_code=429)
 
-    user = db.scalar(select(User).options(joinedload(User.groups)).where(User.username == username))
+    user = db.scalar(select(User).options(joinedload(User.groups)).where(func.lower(User.username) == uname_key))
     if user is None or not verify_password(password, user.password_hash):
         cache.set(fail_key, fail_count + 1, timeout=300)
         security_logger.warning("Failed login attempt for account=%s ip=%s count=%s", username, client_ip, fail_count + 1)
@@ -164,6 +177,10 @@ async def auth_login(request: Request, db: Session = Depends(get_db)):
 
 @router.post("/refresh")
 async def auth_refresh(request: Request, db: Session = Depends(get_db)):
+    client_ip = get_client_ip(request)
+    if not settings.TESTING and cache_rate_limit(f"rl:refresh_ip:{client_ip}", 30, 60):
+        return JSONResponse({"error": "Too many token refresh attempts. Please wait."}, status_code=429)
+
     body = await parse_json_body(request)
     refresh_token = body.get("refresh_token") or request.cookies.get("refresh_token")
     if not refresh_token:

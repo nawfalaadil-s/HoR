@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { supabase } from "@/services/supabaseClient";
 import { useAuth } from "@/context/AuthContext";
 import { PUBLIC_PROFILE_COLUMNS } from "@/utils/profileSelect";
-import type { Achievement, Comment, FriendRequest, Post, Profile, Notification, SearchResult, LeaderboardEntry, Report, ModerationLog, CreationType } from "@/types";
+import type { Achievement, Album, AlbumItem, Comment, FriendRequest, Post, Profile, Notification, SearchResult, LeaderboardEntry, Report, ModerationLog, CreationType } from "@/types";
 import { CREATION_TYPES } from "@/types";
 
 // ─── FEED FILTER TYPES ───────────────────────────────────────────────────────
@@ -455,8 +455,10 @@ export function useEditCreation() {
     },
     onSuccess: (_data, vars) => {
       qc.invalidateQueries({ queryKey: ["creations"] });
+      qc.invalidateQueries({ queryKey: ["drafts"] });
+      qc.invalidateQueries({ queryKey: ["my-posts"] });
       qc.invalidateQueries({ queryKey: ["post", vars.creationId] });
-      toast.success("Post updated");
+      toast.success(vars.is_draft === false ? "Draft published" : "Post updated");
     },
     onError: (err: unknown) => {
       toast.error(err instanceof Error ? err.message : "Failed to update post");
@@ -473,6 +475,8 @@ export function useDeleteCreation() {
     },
     onSuccess: (_d, creationId) => {
       qc.invalidateQueries({ queryKey: ["creations"] });
+      qc.invalidateQueries({ queryKey: ["drafts"] });
+      qc.invalidateQueries({ queryKey: ["my-posts"] });
       qc.invalidateQueries({ queryKey: ["post", creationId] });
       qc.invalidateQueries({ queryKey: ["bookmarked-posts"] });
       qc.invalidateQueries({ queryKey: ["liked-posts"] });
@@ -1304,4 +1308,193 @@ export function useAdminSession(options: UseAdminSessionOptions = {}): UseAdminS
   }, [shouldEnforce, user, timeoutMs, warningMs, showWarning, forceLogout]);
 
   return { remainingMs, showWarning, expired, resetTimer, forceLogout };
+}
+
+// ─── ALBUMS & PHOTO ITEMS ─────────────────────────────────────────────────────
+const ALLOWED_ALBUM_MIME_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+const MAX_ALBUM_IMAGE_BYTES = 10 * 1024 * 1024;
+
+export function useMyAlbums(userId?: string) {
+  return useQuery({
+    queryKey: ["albums", userId],
+    staleTime: STALE.DEFAULT,
+    queryFn: async (): Promise<Album[]> => {
+      if (!userId) return [];
+      const { data, error } = await supabase
+        .from("albums")
+        .select("*")
+        .eq("user_id", userId)
+        .order("updated_at", { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as Album[];
+    },
+    enabled: !!userId,
+  });
+}
+
+export function useAlbumItems(albumId?: string | null) {
+  return useQuery({
+    queryKey: ["album-items", albumId],
+    staleTime: STALE.DEFAULT,
+    queryFn: async (): Promise<AlbumItem[]> => {
+      if (!albumId) return [];
+      const { data, error } = await supabase
+        .from("album_items")
+        .select("*")
+        .eq("album_id", albumId)
+        .order("position", { ascending: true })
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as AlbumItem[];
+    },
+    enabled: !!albumId,
+  });
+}
+
+export function useCreateAlbum() {
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      title,
+      description,
+      isPublic = true,
+    }: {
+      title: string;
+      description?: string;
+      isPublic?: boolean;
+    }): Promise<Album> => {
+      if (!user) throw new Error("Not authenticated");
+      const trimmedTitle = title.trim();
+      if (!trimmedTitle) throw new Error("Album title is required");
+      const { data, error } = await supabase
+        .from("albums")
+        .insert({
+          user_id: user.id,
+          title: trimmedTitle,
+          description: description?.trim() || null,
+          is_public: isPublic,
+        })
+        .select("*")
+        .single();
+      if (error) throw error;
+      return data as Album;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["albums"] });
+      toast.success("Album created");
+    },
+    onError: (err: unknown) => {
+      toast.error(err instanceof Error ? err.message : "Could not create album");
+    },
+  });
+}
+
+export function useDeleteAlbum() {
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (albumId: string): Promise<void> => {
+      if (!user) throw new Error("Not authenticated");
+      const { error } = await supabase
+        .from("albums")
+        .delete()
+        .eq("id", albumId)
+        .eq("user_id", user.id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["albums"] });
+      qc.invalidateQueries({ queryKey: ["album-items"] });
+      toast.success("Album deleted");
+    },
+    onError: (err: unknown) => {
+      toast.error(err instanceof Error ? err.message : "Could not delete album");
+    },
+  });
+}
+
+export function useUploadAlbumPhoto() {
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      albumId,
+      file,
+      caption,
+      setAsCover,
+    }: {
+      albumId: string;
+      file: File;
+      caption?: string;
+      setAsCover?: boolean;
+    }): Promise<AlbumItem> => {
+      if (!user) throw new Error("Not authenticated");
+      if (!ALLOWED_ALBUM_MIME_TYPES.has(file.type)) {
+        throw new Error("Supported formats: JPEG, PNG, or WebP");
+      }
+      if (file.size > MAX_ALBUM_IMAGE_BYTES) {
+        throw new Error("Image must be 10 MB or smaller");
+      }
+
+      const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+      const fileId = typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+      const storagePath = `${user.id}/${albumId}/${fileId}.${ext}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from("album-images")
+        .upload(storagePath, file, { contentType: file.type, upsert: false });
+      if (uploadError) throw uploadError;
+
+      const { data: urlData } = supabase.storage.from("album-images").getPublicUrl(storagePath);
+      const imageUrl = urlData.publicUrl;
+
+      const { data: item, error: insertError } = await supabase
+        .from("album_items")
+        .insert({
+          album_id: albumId,
+          image_url: imageUrl,
+          caption: caption?.trim() || null,
+        })
+        .select("*")
+        .single();
+      if (insertError) throw insertError;
+
+      if (setAsCover) {
+        await supabase
+          .from("albums")
+          .update({ cover_url: imageUrl })
+          .eq("id", albumId)
+          .eq("user_id", user.id);
+      }
+      return item as AlbumItem;
+    },
+    onSuccess: (_data, vars) => {
+      qc.invalidateQueries({ queryKey: ["album-items", vars.albumId] });
+      qc.invalidateQueries({ queryKey: ["albums"] });
+      toast.success("Photo added to album");
+    },
+    onError: (err: unknown) => {
+      toast.error(err instanceof Error ? err.message : "Could not upload photo");
+    },
+  });
+}
+
+export function useDeleteAlbumPhoto() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ itemId }: { itemId: string; albumId: string }): Promise<void> => {
+      const { error } = await supabase.from("album_items").delete().eq("id", itemId);
+      if (error) throw error;
+    },
+    onSuccess: (_d, vars) => {
+      qc.invalidateQueries({ queryKey: ["album-items", vars.albumId] });
+      toast.success("Photo removed");
+    },
+    onError: (err: unknown) => {
+      toast.error(err instanceof Error ? err.message : "Could not remove photo");
+    },
+  });
 }

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import urllib.parse
+import uuid
 from datetime import datetime, timezone
 from typing import Any, Optional
 from uuid import UUID
@@ -12,6 +13,7 @@ from fastapi import HTTPException, status
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.core.security import InputSanitizer, JWTManager, verify_password
 from app.models.kingdom import Guild, GuildMembership, UserDiscovery
 from app.models.legacy import (
@@ -55,9 +57,11 @@ from app.models.wellbeing import (
 from app.repositories.base import get_or_create_privacy_preference
 from app.services.supabase_service import (
     invalidate_supabase_security_cache,
+    is_real_config_value,
     is_supabase_admin_configured,
     supabase_auth_admin,
     supabase_rest,
+    supabase_storage,
 )
 from app.utils.helpers import sa_model_to_dict
 
@@ -280,8 +284,34 @@ def build_user_export(db: Session, user: User, auth_payload: Optional[dict]) -> 
     return payload, f"house-of-ravana-export-{safe_username}.json"
 
 
-def _delete_supabase_user_records(sb_uid: str) -> tuple[bool, Optional[str]]:
+def _cleanup_supabase_storage(sb_uid: str) -> list[str]:
+    """Delete objects owned under `{sb_uid}/` in user-upload buckets when Storage is configured."""
+    cleaned_buckets: list[str] = []
+    if not is_real_config_value(settings.SUPABASE_URL):
+        return cleaned_buckets
+
+    for bucket in ("avatars", "post-images", "album-images"):
+        list_status, items = supabase_storage(
+            "POST",
+            f"object/list/{bucket}",
+            body={"prefix": f"{sb_uid}/", "limit": 200},
+        )
+        if list_status == 200 and isinstance(items, list) and items:
+            prefixes = [f"{sb_uid}/{item['name']}" for item in items if isinstance(item, dict) and item.get("name")]
+            if prefixes:
+                del_status, _ = supabase_storage("DELETE", f"object/{bucket}", body={"prefixes": prefixes})
+                if del_status is None or del_status >= 500:
+                    security_logger.warning("Partial storage cleanup failure for bucket=%s user=%s", bucket, sb_uid)
+                else:
+                    cleaned_buckets.append(bucket)
+        elif list_status in (200, 404):
+            cleaned_buckets.append(bucket)
+    return cleaned_buckets
+
+
+def _delete_supabase_user_records(sb_uid: str) -> tuple[bool, Optional[str], list[str]]:
     encoded = urllib.parse.quote(sb_uid, safe="")
+    steps_completed: list[str] = []
     cleanup_paths = [
         f"cassie_chats?user_id=eq.{encoded}",
         f"user_blocks?blocker_id=eq.{encoded}",
@@ -299,17 +329,28 @@ def _delete_supabase_user_records(sb_uid: str) -> tuple[bool, Optional[str]]:
         f"posts?user_id=eq.{encoded}",
     ]
     for path in cleanup_paths:
+        table_name = path.split("?")[0]
         status_code, _ = supabase_rest("DELETE", path)
-        if status_code is not None and status_code >= 500:
-            return False, f"Supabase cleanup failed at {path.split('?')[0]}"
+        if status_code is None or (status_code >= 400 and status_code != 404):
+            return False, f"Supabase cleanup failed at {table_name} (status={status_code})", steps_completed
+        steps_completed.append(f"supabase_table:{table_name}")
+
+    cleaned_buckets = _cleanup_supabase_storage(sb_uid)
+    if cleaned_buckets:
+        steps_completed.append("supabase_storage:" + ",".join(cleaned_buckets))
+
+    prof_status, _ = supabase_rest("DELETE", f"profiles?user_id=eq.{encoded}")
+    if prof_status is None or (prof_status >= 400 and prof_status != 404):
+        return False, f"Supabase profile deletion failed (status={prof_status})", steps_completed
+    steps_completed.append("supabase_table:profiles")
 
     auth_status, _ = supabase_auth_admin("DELETE", f"users/{encoded}")
     if auth_status not in (200, 204, 404):
-        return False, "Failed to delete Supabase authentication user"
+        return False, f"Failed to delete Supabase authentication user (status={auth_status})", steps_completed
+    steps_completed.append("supabase_auth_user")
 
-    supabase_rest("DELETE", f"profiles?user_id=eq.{encoded}")
     invalidate_supabase_security_cache(sb_uid)
-    return True, None
+    return True, None, steps_completed
 
 
 def delete_user_account(
@@ -326,6 +367,8 @@ def delete_user_account(
         if not password or not verify_password(password, user.password_hash):
             raise HTTPException(status_code=403, detail="Current password verification failed.")
 
+    workflow_id = str(uuid.uuid4())
+    workflow_steps: list[str] = ["verified_confirmation"]
     sb_uid = get_supabase_uid(db, user, auth_payload)
     supabase_deleted = False
 
@@ -335,9 +378,16 @@ def delete_user_account(
                 status_code=503,
                 detail="Supabase account deletion is unavailable because server admin credentials are not configured.",
             )
-        ok, err_msg = _delete_supabase_user_records(sb_uid)
+        ok, err_msg, sb_steps = _delete_supabase_user_records(sb_uid)
+        workflow_steps.extend(sb_steps)
         if not ok:
-            security_logger.error("Aborted account deletion for user=%s: %s", user.id, err_msg)
+            security_logger.error(
+                "Aborted account deletion workflow=%s user=%s steps=%s error=%s",
+                workflow_id,
+                user.id,
+                workflow_steps,
+                err_msg,
+            )
             raise HTTPException(
                 status_code=status.HTTP_502_BAD_GATEWAY,
                 detail="Remote account deletion failed; your account was not deleted. Please try again.",
@@ -361,11 +411,21 @@ def delete_user_account(
     JWTManager.revoke_user_tokens(user_id)
     db.delete(user)
     db.commit()
+    workflow_steps.extend(["revoked_tokens", "backend_user_deleted"])
 
-    security_logger.info("Deleted account user=%s (%s) supabase=%s", user_id, username, supabase_deleted)
+    security_logger.info(
+        "Deleted account workflow=%s user=%s (%s) supabase=%s steps=%s",
+        workflow_id,
+        user_id,
+        username,
+        supabase_deleted,
+        workflow_steps,
+    )
     return {
         "deleted": True,
         "backend_deleted": True,
         "supabase_deleted": supabase_deleted,
+        "workflow_id": workflow_id,
+        "steps_completed": workflow_steps,
         "message": "Your account and personal records have been permanently deleted.",
     }

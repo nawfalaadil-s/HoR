@@ -27,22 +27,22 @@ const CONTENT: Record<string, {
     title: "Terms of Service",
     icon: FileText,
     color: "bg-blue-500",
-    body: `By using House of Ravana, you agree to use the platform responsibly and lawfully. You must be at least 13 years old. You retain ownership of your content. We reserve the right to suspend accounts that violate community guidelines including spam, harassment, or illegal activity.\n\nHouse of Ravana is provided "as is" without warranties. We may update these terms with notice.`,
+    body: `By using House of Ravana, you agree to use the platform responsibly and lawfully. For our invite-only India beta, you must be at least 18 years old (or hold verifiable parental/guardian consent under applicable Indian law, subject to legal counsel review). You retain ownership of your content. We reserve the right to suspend accounts that violate community guidelines including spam, harassment, or illegal activity.\n\nHouse of Ravana is provided "as is" without warranties. We may update these terms with notice.`,
     sections: [
+      { title: "Eligibility & Beta Scope", content: "Invite-only India beta is intended for adults 18+; minors require verifiable parental/guardian consent where applicable." },
       { title: "User Responsibilities", content: "Respect other users, don't spam, don't post illegal content, and follow community guidelines." },
-      { title: "Content Ownership", content: "You retain all rights to your content. We only need permission to display it on our platform." },
-      { title: "Account Termination", content: "We reserve the right to suspend or terminate accounts that violate our terms." }
+      { title: "Content Ownership & Termination", content: "You retain rights to your content. Accounts violating safety or abuse rules may be suspended." }
     ]
   },
   "privacy-policy": {
     title: "Privacy Policy",
     icon: Shield,
     color: "bg-emerald-500",
-    body: `House of Ravana collects only the data needed to operate the platform: your email (for authentication), profile information you provide, and content you post.\n\nWe do not sell your data. We do not run ads. We do not track you across third-party sites.\n\nYour data is protected in transit over HTTPS/TLS, encrypted at rest by managed PostgreSQL storage, and protected by row-level access policies. Direct messages are access-controlled by conversation membership (not end-to-end encrypted). When you chat with Cassie AI, your prompts are processed via OpenAI (gpt-4o-mini); persistent conversation memory is opt-in and subject to your chosen retention limit.\n\nYou can export a JSON copy of your personal data or permanently delete your account at any time from Privacy & Security settings.`,
+    body: `House of Ravana collects only the data needed to operate the platform: your email (for authentication), profile information you provide, and content you post.\n\nWe do not sell your data. We do not run ads. We do not track you across third-party sites.\n\nYour data is protected in transit over HTTPS/TLS, encrypted at rest by managed PostgreSQL storage, and protected by row-level access policies. Direct messages are access-controlled by conversation membership (not end-to-end encrypted). When you chat with Cassie AI, your prompts are processed via OpenAI (gpt-4o-mini); persistent conversation memory is opt-in and subject to your chosen retention limit.\n\nUnder India's Digital Personal Data Protection framework (DPDPA), you can review consent settings, download a JSON copy of your personal data, clear stored Cassie conversations, or permanently delete your account from Privacy & Security settings. Grievance & privacy contact: support@houseofravana.app.`,
     sections: [
       { title: "Data Collection & AI", content: "Essential account/social data plus opt-in Cassie memory processed by OpenAI (gpt-4o-mini)." },
-      { title: "Data Export", content: "Download a JSON archive of your records anytime from Privacy or Security settings." },
-      { title: "Your Rights", content: "Self-service privacy controls, Cassie history deletion, and permanent account deletion." }
+      { title: "Data Principal Rights", content: "Consent management, JSON export, Cassie history deletion, and self-service account erasure." },
+      { title: "Grievance & Security Contact", content: "Contact support@houseofravana.app for privacy grievances, consent withdrawal help, or security reports." }
     ]
   },
   help: {

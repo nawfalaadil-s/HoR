@@ -109,6 +109,9 @@ describe('Full Validation Pipeline', () => {
   it('validates completely', () => {
     expect(validateUsername('CosmicRaven').valid).toBe(true);
     expect(validateUsername('admin').valid).toBe(false);
+    expect(validateUsername('ａｄｍｉｎ').valid).toBe(false);
+    expect(validateUsername('аdmin').valid).toBe(false);
+    expect(validateUsername(' admin').valid).toBe(false);
     expect(validateUsername('fuckyou').valid).toBe(false);
     expect(validateUsername('ab').valid).toBe(false);
   });

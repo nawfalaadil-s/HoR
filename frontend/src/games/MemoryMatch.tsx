@@ -95,10 +95,12 @@ export default function MemoryMatch({ onScoreUpdate }: MemoryMatchProps) {
     setSaveError(null);
     const points = Math.max(10, 100 - finalMoves * 2 - time);
     try {
+      const sessionId = typeof crypto !== "undefined" && typeof crypto.randomUUID === "function" ? crypto.randomUUID() : undefined;
       const { error } = await supabase.rpc("award_game_xp", {
         p_user_id:   user.id,
         p_game_name: "memory",
         p_score:     points,
+        ...(sessionId ? { p_session_id: sessionId } : {}),
       });
       if (error) throw error;
       onScoreUpdate(points);

@@ -113,19 +113,26 @@ export function generateUsernames(count: number, options: UsernameOptions = {}):
  * Check if a username is valid (length, characters)
  */
 export function isValidUsername(username: string): { valid: boolean; reason?: string } {
-  if (!username || username.length < 3) {
+  if (typeof username !== "string") {
+    return { valid: false, reason: "Username is required" };
+  }
+  const normalized = username.normalize("NFKC").trim();
+  if (normalized !== username) {
+    return { valid: false, reason: "Remove leading/trailing spaces and special Unicode formatting" };
+  }
+  if (!normalized || normalized.length < 3) {
     return { valid: false, reason: "Username must be at least 3 characters" };
   }
-  if (username.length > 30) {
+  if (normalized.length > 30) {
     return { valid: false, reason: "Username must be at most 30 characters" };
   }
-  if (!/^[a-zA-Z0-9_]+$/.test(username)) {
-    return { valid: false, reason: "Use only letters, numbers, and underscores" };
+  if (!/^[a-zA-Z0-9_]+$/.test(normalized)) {
+    return { valid: false, reason: "Use only ASCII letters, numbers, and underscores" };
   }
-  if (/^[0-9_]/.test(username)) {
+  if (/^[0-9_]/.test(normalized)) {
     return { valid: false, reason: "Username must start with a letter" };
   }
-  if (/_$/.test(username)) {
+  if (/_$/.test(normalized)) {
     return { valid: false, reason: "Username cannot end with underscore" };
   }
   return { valid: true };
@@ -135,14 +142,14 @@ export function isValidUsername(username: string): { valid: boolean; reason?: st
  * Check if a username is reserved
  */
 export function isReserved(username: string): boolean {
-  return RESERVED_NAMES.has(username.toLowerCase());
+  return RESERVED_NAMES.has(username.normalize("NFKC").trim().toLowerCase());
 }
 
 /**
  * Check if a username contains profanity
  */
 export function containsProfanity(username: string): boolean {
-  const lower = username.toLowerCase();
+  const lower = username.normalize("NFKC").trim().toLowerCase();
   return PROFANITY_BLOCKLIST.some(word => lower.includes(word));
 }
 

@@ -79,7 +79,7 @@ function generateGuidance(user: any, activityLevel: number, connections: number)
       message: "Guilds are where magic happens! Find your tribe and create together. I can recommend some perfect for you.",
       icon: Users,
       color: "bg-blue-400",
-      action: { label: "Explore Guilds", path: "/groups" },
+      action: { label: "Explore Guilds", path: "/guilds" },
       priority: 7,
       expiresAt: new Date(now.getTime() + 120 * 60 * 1000),
     });

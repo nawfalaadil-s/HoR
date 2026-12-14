@@ -35,10 +35,8 @@ export const AdminRoute = ({ children }: { children: ReactNode }) => {
       }
       const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
       if (!active) return;
-      // Require aal2 whenever the admin has an enrolled MFA factor (nextLevel === 'aal2')
-      // or in production environments.
-      const needsStepUp = data?.nextLevel === "aal2" && data?.currentLevel !== "aal2";
-      setMfaAllowed(!needsStepUp);
+      // Fail closed for administrators: AAL2 is always required, forcing enrollment/challenge when not verified.
+      setMfaAllowed(data?.currentLevel === "aal2");
       setMfaChecked(true);
     };
     verifyAal();

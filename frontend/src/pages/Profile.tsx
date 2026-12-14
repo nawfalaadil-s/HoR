@@ -332,7 +332,7 @@ export default function Profile() {
       </header>
 
       {/* Profile Content */}
-      <div className="relative z-10 max-w-4xl mx-auto px-6 py-8">
+      <div className="relative z-10 max-w-4xl mx-auto px-3 sm:px-6 py-4 sm:py-8">
         
         {/* Cover/Banner Area */}
         <GlassCard className="p-0 overflow-hidden mb-6" glow>
@@ -347,10 +347,10 @@ export default function Profile() {
           </div>
           
           {/* Avatar - overlapping the cover */}
-          <div className="relative px-6 pb-6">
-            <div className="flex flex-col md:flex-row gap-6 -mt-12">
-              <div className="relative">
-                <div className="w-28 h-28 rounded-full overflow-hidden border-4 border-cosmic-space bg-cosmic-terracotta/30">
+          <div className="relative px-4 sm:px-6 pb-5 sm:pb-6">
+            <div className="flex flex-col md:flex-row gap-4 sm:gap-6 -mt-10 sm:-mt-12">
+              <div className="relative w-fit">
+                <div className="w-20 h-20 sm:w-28 sm:h-28 rounded-full overflow-hidden border-4 border-cosmic-space bg-cosmic-terracotta/30">
                   {profileUser.avatar_url ? (
                     <img src={profileUser.avatar_url} className="w-full h-full object-cover" alt="" />
                   ) : (
@@ -420,7 +420,7 @@ export default function Profile() {
         </GlassCard>
 
         {/* Journey Stats Row - Live profile counts */}
-        <div className="grid grid-cols-3 gap-3 mb-6">
+        <div className="grid grid-cols-1 min-[360px]:grid-cols-3 gap-2.5 sm:gap-3 mb-6">
           <div onClick={() => navigate(`/followers/${profileUser.user_id}`)} className="cursor-pointer">
             <StatCard 
               label="FOLLOWERS" 

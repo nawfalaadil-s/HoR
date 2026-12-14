@@ -251,6 +251,21 @@
     background: hsl(var(--primary) / 0.28);
     color: hsl(var(--foreground));
   }
+
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  @media (max-width: 640px) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    textarea,
+    select {
+      font-size: 16px;
+    }
+  }
 }
 
 @layer utilities {
@@ -329,6 +344,10 @@
 /* Stagger is a layout helper only; content is never hidden behind motion. */
 .stagger > * {
   animation: none;
+}
+
+.safe-area-pt {
+  padding-top: env(safe-area-inset-top, 0px);
 }
 
 .safe-area-pb {

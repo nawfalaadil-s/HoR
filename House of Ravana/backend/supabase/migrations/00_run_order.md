@@ -31,6 +31,7 @@ Run these files in the Supabase SQL Editor in this exact order:
 | | 25 | `25_rls_corrections.sql` | messaging bootstrap: `conversations` INSERT policy, creator→participant trigger, participant add/update policies, private `groups`/`events` INSERT policies (idempotent) |
 | 26 | `26_logic_corrections.sql` | high-confidence SQL corrections: restrictive messaging/comment/group-member policies, immutable message/participant columns, group-owner membership and counts, role-log/profile fixes, `security_invoker` views, moderation UPDATE grants, and least-privilege XP function grants (idempotent) |
 | 27 | `27_remediation_rls_and_security.sql` | remediation pass: restores `admin_role_log` in `update_user_role()`, restricts `profiles` SELECT columns + adds `get_my_profile()`/`admin_list_profiles()`, adds `user_blocks`, `create_direct_conversation()` RPC, `is_private`/Cassie consent columns, server-side `is_banned` RLS enforcement, and indexes (idempotent; rollback in `rollback/27_rollback.sql`) |
+| 28 | `28_search_and_privilege_hardening.sql` | search privacy & RLS (`search_posts`/`search_profiles` `security_invoker`, `search_all` private/blocked/removed/banned filtering & anon revoke), revokes `profiles` direct `INSERT`, enforces NFKC/case-insensitive/reserved username integrity, hardens `award_game_xp()` allowlist/bounds/cooldown/daily-cap/idempotency, locks down `get_user_upcoming_events()` & moderation RPC grants (idempotent; rollback in `rollback/28_rollback.sql`) |
 
 ## Notes
 
@@ -54,6 +55,8 @@ Run these files in the Supabase SQL Editor in this exact order:
 | `24_privilege_escalation_hardening.sql` | yes (tracked) | **UNKNOWN** — not verified against the live database |
 | `25_rls_corrections.sql` | yes (tracked) | **NO — confirmed unapplied** |
 | `26_logic_corrections.sql` | yes (tracked) | **NO — repository-only; not applied** |
+| `27_remediation_rls_and_security.sql` | yes (tracked) | **NO — verified locally in PG18/CI; staged cloud rollout pending** |
+| `28_search_and_privilege_hardening.sql` | yes (tracked) | **NO — verified locally in PG18/CI; staged cloud rollout pending** |
 
 `25` is confirmed unapplied by live testing: an authenticated `INSERT` into `public.conversations` fails with `42501 new row violates row-level security policy`, no creator→participant trigger exists on `public.conversations`, and `INSERT` into `groups`/`events` with `is_private = true` fails with `403 42501` while the same payload with `is_private = false` succeeds.
 

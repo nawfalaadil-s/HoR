@@ -542,13 +542,13 @@ export default function MessagesPage() {
   }
 
   return (
-    <div className="min-h-screen cosmic-bg overflow-hidden">
+    <div className="min-h-[100dvh] cosmic-bg overflow-hidden">
       <BackgroundStars />
       <FloatingOrbs />
       {newConvModal}
 
-      <div className="relative z-10 h-[calc(100vh-80px)] max-w-7xl mx-auto px-4 py-4">
-        <div className="flex h-full rounded-2xl overflow-hidden glass-card">
+      <div className="relative z-10 h-[calc(100dvh-136px)] md:h-[calc(100dvh-24px)] max-w-7xl mx-auto px-0 sm:px-4 py-0 sm:py-4">
+        <div className="flex h-full rounded-none sm:rounded-2xl overflow-hidden glass-card">
           
           {/* Sidebar - Conversations List */}
           <div className={`w-full md:w-80 flex flex-col border-r border-border ${activeConv ? "hidden md:flex" : "flex"}`}>
@@ -604,9 +604,12 @@ export default function MessagesPage() {
               {/* Chat Header */}
               <div className="px-4 py-3 border-b border-border flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <button 
-                    className="md:hidden text-muted-foreground hover:text-cosmic-gold transition-colors"
-                    onClick={() => setActiveConv(null)} 
+                  <button
+                    className="md:hidden flex items-center justify-center w-11 h-11 -ml-2 rounded-xl text-muted-foreground hover:text-cosmic-gold transition-colors"
+                    onClick={() => {
+                      setActiveConv(null);
+                      setSearchParams({});
+                    }}
                     aria-label="Back to conversations"
                   >
                     <ArrowLeft size={20} />
@@ -700,9 +703,9 @@ export default function MessagesPage() {
                     type="button"
                     onClick={() => setShowEmojiPicker((v) => !v)}
                     aria-label="Insert emoji"
-                    className="p-2 rounded-xl glass-morphism hover:border-border transition-all"
+                    className="flex items-center justify-center w-11 h-11 rounded-xl glass-morphism hover:border-border transition-all shrink-0"
                   >
-                    <Smile size={14} className="text-muted-foreground" />
+                    <Smile size={16} className="text-muted-foreground" />
                   </button>
                   <input 
                     ref={inputRef} 
@@ -711,14 +714,14 @@ export default function MessagesPage() {
                     onKeyDown={handleKey} 
                     placeholder="Type a message..." 
                     aria-label="Message"
-                    className="flex-1 bg-card border border-border rounded-xl px-4 py-2.5 text-sm text-cosmic-text placeholder:text-muted-foreground focus:outline-none focus:border-border transition-all"
+                    className="flex-1 min-w-0 bg-card border border-border rounded-xl px-3.5 py-2.5 text-sm text-cosmic-text placeholder:text-muted-foreground focus:outline-none focus:border-border transition-all"
                   />
                   <button 
                     type="button"
                     onClick={() => void sendMessage()} 
                     disabled={!draft.trim() || sending}
                     aria-label="Send message"
-                    className="p-2.5 rounded-xl bg-cosmic-terracotta text-cosmic-space disabled:opacity-50 transition-all "
+                    className="flex items-center justify-center w-11 h-11 rounded-xl bg-cosmic-terracotta text-cosmic-space disabled:opacity-50 transition-all shrink-0"
                   >
                     <Send size={16} />
                   </button>

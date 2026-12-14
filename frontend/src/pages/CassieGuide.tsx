@@ -9,6 +9,7 @@ import {
 import { MotionWrapper } from "@/components/MotionWrapper";
 import { GlassCard } from "@/components/GlassCard";
 import { sendCassieMessage, fetchCassieHistory, deleteCassieHistory } from "@/services/cassieApi";
+import { useLivingDashboard, useUserQuests } from "@/hooks/useLivingEngine";
 import type { Journey } from "@/types";
 
 // ─── Cassie Message Types ─────────────────────────────────────────────────────
@@ -20,6 +21,20 @@ interface CassieMessage {
   suggestions?: string[];
   isError?: boolean;
 }
+
+type LivingDashboardQuest = {
+  id: string;
+  template?: { title?: string; xp_reward?: number };
+  status?: string;
+  progress_percentage?: number;
+};
+
+type LivingDashboardPayload = {
+  dashboard?: {
+    journey?: Journey | null;
+    active_quests?: LivingDashboardQuest[];
+  };
+};
 
 const SESSION_STORAGE_KEY = "cassie_session_id";
 
@@ -94,7 +109,7 @@ function CassieMessageBubble({ message }: { message: CassieMessage }) {
 if (suggestion.includes("quest")) {
       navigate("/kingdom/quest-grounds");
     } else if (suggestion.includes("guild")) {
-      navigate("/groups");
+      navigate("/guilds");
     } else if (suggestion.includes("collaborat")) {
       navigate("/create");
     } else if (suggestion.includes("project") || suggestion.includes("creation")) {
@@ -255,9 +270,11 @@ export default function CassieGuide() {
   const [retentionDays, setRetentionDays] = useState<number>(30);
   const [clearing, setClearing] = useState(false);
 
-  // Placeholder data
-  const [journey] = useState<Journey | null>(null);
-  const [activeQuest] = useState<any>(null);
+  const { data: livingData } = useLivingDashboard();
+  const { data: questsData } = useUserQuests("active");
+  const typedDashboard = (livingData as LivingDashboardPayload | undefined)?.dashboard;
+  const journey: Journey | null = typedDashboard?.journey ?? null;
+  const activeQuest = typedDashboard?.active_quests?.[0] ?? questsData?.quests?.[0] ?? null;
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -398,7 +415,7 @@ export default function CassieGuide() {
           <div className="star" /><div className="star" /><div className="star" /><div className="star" /><div className="star" />
         </div>
         
-        <main className="max-w-4xl mx-auto px-4 py-8 relative z-10">
+        <main className="max-w-4xl mx-auto px-3 sm:px-4 py-4 sm:py-8 relative z-10">
           {/* Header */}
           <div className="mb-6">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
@@ -447,7 +464,7 @@ export default function CassieGuide() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Chat Area */}
             <div className="lg:col-span-2">
-              <GlassCard className="p-0 overflow-hidden flex flex-col h-[600px]">
+              <GlassCard className="p-0 overflow-hidden flex flex-col h-[62dvh] min-h-[380px] sm:h-[600px]">
                 {/* Messages */}
                 <div className="flex-1 overflow-y-auto p-4 space-y-4">
                   {messages.map((message) => (
