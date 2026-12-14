@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 import urllib.parse
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -69,6 +70,15 @@ def _resolve_secret_key(debug: bool, testing: bool = False) -> str:
     return raw or "dev-secret-key-change-me"
 
 
+def _resolve_db_schema() -> str:
+    schema = os.environ.get("DB_SCHEMA", "hor_backend").strip()
+    if not schema:
+        return ""
+    if not re.fullmatch(r"[a-zA-Z_][a-zA-Z0-9_]*", schema):
+        raise ValueError("DB_SCHEMA must be a valid PostgreSQL identifier")
+    return schema
+
+
 @dataclass
 class Settings:
     APP_NAME: str = os.environ.get("APP_NAME", "House of Ravana API")
@@ -81,6 +91,7 @@ class Settings:
     ENABLE_PUBLIC_DOCS: bool = field(init=False)
     SECRET_KEY: str = field(init=False)
     DATABASE_URL: str = field(init=False)
+    DB_SCHEMA: str = field(init=False)
 
     ALLOWED_HOSTS: List[str] = field(
         default_factory=lambda: _get_csv(
@@ -155,6 +166,7 @@ class Settings:
     def __post_init__(self) -> None:
         self.SECRET_KEY = _resolve_secret_key(self.DEBUG, self.TESTING)
         self.DATABASE_URL = _resolve_database_url()
+        self.DB_SCHEMA = _resolve_db_schema()
         self.REQUIRE_ADMIN_MFA = _get_bool("REQUIRE_ADMIN_MFA", not self.DEBUG)
         self.ENABLE_PUBLIC_DOCS = _get_bool("ENABLE_PUBLIC_DOCS", self.DEBUG or self.TESTING)
         self.JWT_SECRET_KEY = os.environ.get("JWT_SECRET_KEY", "").strip() or self.SECRET_KEY
