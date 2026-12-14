@@ -36,6 +36,11 @@ const FOOT_LINKS = [
 
 const USERNAME_RE = /^[a-zA-Z0-9_]{3,30}$/;
 
+const TEST_USER_EMAIL = (import.meta.env.VITE_TEST_USER_EMAIL as string | undefined) || "";
+const TEST_USER_PASSWORD = (import.meta.env.VITE_TEST_USER_PASSWORD as string | undefined) || "";
+const SHOW_TEST_LOGIN =
+  import.meta.env.VITE_ENABLE_TEST_LOGIN === "true" && !!TEST_USER_EMAIL && !!TEST_USER_PASSWORD;
+
 const getAuthErrorMessage = (error: { message?: string; code?: string; status?: number }) => {
   const message = error.message || "";
   const code = error.code || "";
@@ -630,6 +635,19 @@ export default function Login() {
                       <span className="text-sm font-medium text-cosmic-text/70">Google</span>
                     </button>
                   </div>
+
+                  {SHOW_TEST_LOGIN && mode === "login" && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEmail(TEST_USER_EMAIL);
+                        setPassword(TEST_USER_PASSWORD);
+                      }}
+                      className="flex h-10 w-full items-center justify-center rounded-lg border border-dashed border-cosmic-gold/40 bg-cosmic-gold/5 px-3 text-xs font-medium text-cosmic-gold transition-colors hover:bg-cosmic-gold/10"
+                    >
+                      Fill Testing User Credentials
+                    </button>
+                  )}
 
                   <div className="relative my-4">
                     <div className="absolute inset-0 flex items-center">
