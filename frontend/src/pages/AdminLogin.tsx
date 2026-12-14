@@ -4,6 +4,11 @@ import { supabase } from "@/services/supabaseClient";
 import { useAuth } from "@/context/AuthContext";
 import { Shield, Lock, Eye, EyeOff, ArrowRight, Sparkles, Globe, Star, Zap, Mail } from "lucide-react";
 
+const TEST_ADMIN_EMAIL = (import.meta.env.VITE_TEST_ADMIN_EMAIL as string | undefined) || "";
+const TEST_ADMIN_PASSWORD = (import.meta.env.VITE_TEST_ADMIN_PASSWORD as string | undefined) || "";
+const SHOW_TEST_ADMIN_LOGIN =
+  import.meta.env.VITE_ENABLE_TEST_LOGIN === "true" && !!TEST_ADMIN_EMAIL && !!TEST_ADMIN_PASSWORD;
+
 const today = new Date().toLocaleDateString("en-IN", {
   weekday: "long",
   year: "numeric",
@@ -434,6 +439,19 @@ export default function AdminLogin() {
                       </span>
                     )}
                   </button>
+
+                  {SHOW_TEST_ADMIN_LOGIN && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEmail(TEST_ADMIN_EMAIL);
+                        setPassword(TEST_ADMIN_PASSWORD);
+                      }}
+                      className="flex h-10 w-full items-center justify-center rounded-lg border border-dashed border-cosmic-gold/40 bg-cosmic-gold/5 px-3 text-xs font-medium text-cosmic-gold transition-colors hover:bg-cosmic-gold/10"
+                    >
+                      Fill Testing Admin Credentials
+                    </button>
+                  )}
                 </form>
 
                 <div className="mt-6 text-center">

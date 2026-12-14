@@ -1,5 +1,5 @@
 """
-Live Cassie API test - verifies the Django backend returns proper responses.
+Live Cassie API test - verifies the FastAPI backend returns proper responses.
 """
 import json, urllib.request, urllib.error
 

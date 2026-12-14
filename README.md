@@ -1,27 +1,25 @@
 # House of Ravana & Cassie
 
-Modular full-stack platform rebuilt cleanly with **React + Vite (TypeScript)**, **Python + FastAPI**, **SQLAlchemy 2.0 + Alembic**, **PostgreSQL**, and **Supabase** hybrid authentication & storage.
-
-> **Note:** The legacy source directory [`House of Ravana/`](./House%20of%20Ravana/) has been preserved untouched alongside the reconstructed [`frontend/`](./frontend/) and [`backend/`](./backend/) architecture.
+Modular full-stack platform built with **React + Vite (TypeScript)**, **Python + FastAPI**, **SQLAlchemy 2.0 + Alembic**, **PostgreSQL**, and **Supabase** hybrid authentication & storage.
 
 ---
 
 ## Project Folder Structure
 
 ```text
-d:\Aathil\HoR\
-├── frontend/                  # React 18 + Vite + TypeScript client
-│   ├── public/
+HoR/
+├── frontend/                  # React 18 + Vite + TypeScript client (Vercel-ready)
+│   ├── public/                # PWA icons, manifest, offline fallback, robots, sitemap
 │   ├── src/
 │   │   ├── assets/            # Static SVG visual assets
-│   │   ├── components/        # Reusable UI components + admin widgets
+│   │   ├── components/        # Reusable UI components + admin/ + ui/
 │   │   ├── context/           # Auth, Accessibility, Language, Happiness, Guild providers
-│   │   ├── games/             # Interactive games (MemoryMatch, Snake, Trivia)
-│   │   ├── hooks/             # Custom React hooks
+│   │   ├── games/             # Interactive mini-games
+│   │   ├── hooks/             # Custom React hooks (useLivingEngine)
 │   │   ├── i18n/              # Multilingual translations (en, hi)
-│   │   ├── layouts/           # Page layouts (DashboardLayout)
-│   │   ├── pages/             # Application pages, guilds, and kingdom locations
-│   │   ├── routes/            # Centralized routing & route guards
+│   │   ├── layouts/           # DashboardLayout
+│   │   ├── pages/             # Application pages, guilds/, locations/
+│   │   ├── routes/            # AppRouter, ProtectedRoute, AdminRoute, RouteMetadata
 │   │   ├── services/          # Centralized apiClient.ts, supabaseClient.ts, REST clients
 │   │   ├── styles/            # Tailwind & global theme CSS
 │   │   ├── test/              # Vitest suite
@@ -31,14 +29,15 @@ d:\Aathil\HoR\
 │   │   └── main.tsx
 │   ├── .env.example
 │   ├── package.json
+│   ├── vercel.json            # Vercel SPA rewrites, security headers & asset caching
 │   └── vite.config.ts
 │
 ├── backend/                   # FastAPI + SQLAlchemy + Alembic REST API
 │   ├── app/
 │   │   ├── api/v1/
-│   │   │   ├── endpoints/     # 13 modular REST routers (auth, chat, privacy, admin, kingdom, engines, ...)
+│   │   │   ├── endpoints/     # 13 modular REST routers
 │   │   │   └── router.py      # Mounted at both /api/v1 and /api/cassie
-│   │   ├── core/              # Config, security (JWT/RBAC/MFA), cache, logging, exceptions
+│   │   ├── core/              # Config, JWT/RBAC/MFA security, cache, logging, exceptions
 │   │   ├── db/                # SQLAlchemy Base & session management
 │   │   ├── middleware/        # Security headers, CSRF, payload validation, rate limiting
 │   │   ├── models/            # 71 domain SQLAlchemy models + association tables
@@ -47,64 +46,36 @@ d:\Aathil\HoR\
 │   │   ├── services/          # Cassie OpenAI chat, Privacy/Export/Delete, Admin, Engines, Supabase client
 │   │   ├── utils/             # Pagination & request helpers
 │   │   └── main.py            # FastAPI entrypoint with Swagger /docs
-│   ├── alembic/               # Alembic migrations
+│   ├── alembic/               # Alembic PostgreSQL migrations
+│   ├── supabase/              # Supabase SQL migrations & RLS test suite
 │   ├── tests/                 # Pytest test suite
 │   ├── alembic.ini
 │   ├── requirements.txt
 │   └── .env.example
 │
-├── docs/                      # Architecture & deployment docs
+├── docs/                      # Architecture & deployment guides (incl. Vercel)
 ├── scripts/                   # Smoke & deployment scripts
 ├── .gitignore
 ├── docker-compose.yml         # PostgreSQL + FastAPI + Vite full-stack containers
-├── package.json               # Root frontend script shortcuts
+├── package.json               # Root workspace scripts
+├── vercel.json                # Root Vercel fallback config targeting frontend/
 └── README.md
 ```
 
 ---
 
-## Prerequisites
+## Local Setup & Running Independently
 
-- **Node.js** 18+ (tested with Node v24.15.0 / npm 11.12.1)
-- **Python** 3.11+
-- **PostgreSQL** 15+ (local installation or via Docker Compose)
-
----
-
-## Environment Setup
-
-### 1. Backend (`backend/.env`)
+### 1. Environment Variables
 
 ```bash
 cp backend/.env.example backend/.env
-```
-
-Set at minimum:
-- `DATABASE_URL=postgresql+psycopg://ravana:<PASSWORD>@127.0.0.1:5432/houseofravana`
-  > **Supabase Shared DB Note:** If pointing `DATABASE_URL` directly at a Supabase PostgreSQL instance alongside the `public` social schema (`01`–`27`), isolate FastAPI/Alembic in its own schema (`CREATE SCHEMA IF NOT EXISTS hor_backend;` + `?sslmode=require&options=-csearch_path%3Dhor_backend`) so FastAPI's RBAC `groups` table does not collide with `public.groups`.
-- `SECRET_KEY=<strong-random-64-char-hex-secret>`
-- `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_JWT_SECRET` (or `SUPABASE_JWKS_URL`)
-- `OPENAI_API_KEY` (for Cassie AI companion responses)
-
-Never commit `.env` files or database credentials.
-
-### 2. Frontend (`frontend/.env`)
-
-```bash
 cp frontend/.env.example frontend/.env
 ```
 
-Fill in:
-- `VITE_SUPABASE_URL`
-- `VITE_SUPABASE_PUBLISHABLE_KEY` / `VITE_SUPABASE_ANON_KEY`
-- `VITE_SUPABASE_PROJECT_ID`
-- `VITE_API_BASE=/api/cassie` (proxied automatically to `http://localhost:8000` by Vite)
+Never commit `.env` files or database credentials.
 
----
-
-## Database Migrations & Running Independently
-
-### Backend (FastAPI + PostgreSQL)
+### 2. Backend (FastAPI + PostgreSQL + Alembic)
 
 ```bash
 cd backend
@@ -113,19 +84,15 @@ python -m venv .venv
 # macOS/Linux:        source .venv/bin/activate
 pip install -r requirements.txt
 
-# Apply PostgreSQL schema migrations
 alembic upgrade head
-
-# Start API server
 uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
 - **Swagger UI:** <http://127.0.0.1:8000/docs>
 - **ReDoc:** <http://127.0.0.1:8000/redoc>
-- **OpenAPI JSON:** <http://127.0.0.1:8000/openapi.json>
-- **Health Check:** <http://127.0.0.1:8000/health> (and `/api/v1/health`, `/api/cassie/health`)
+- **Health Check:** <http://127.0.0.1:8000/health>
 
-### Frontend (React + Vite)
+### 3. Frontend (React + Vite)
 
 ```bash
 cd frontend
@@ -133,47 +100,35 @@ npm install
 npm run dev
 ```
 
-- **App URL:** <http://localhost:8080> (Vite proxies `/api/*` requests to `http://localhost:8000`)
+- **App URL:** <http://localhost:8080> (Vite proxies `/api/*` to `http://localhost:8000`)
 
 ---
 
-## Running with Docker Compose
+## Deploying Frontend to Vercel
+
+See full instructions in [`docs/deployment/VERCEL_DEPLOYMENT.md`](./docs/deployment/VERCEL_DEPLOYMENT.md):
+
+1. Import this repository at <https://vercel.com/new> and set **Root Directory** to `frontend` (Framework: **Vite**, Build Command: `npm run build`, Output Directory: `dist`).
+2. Add environment variables in Vercel (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_SUPABASE_ANON_KEY`, `VITE_SUPABASE_PROJECT_ID`, and `VITE_API_BASE` pointing to your deployed FastAPI URL).
+3. SPA routing rewrites & security headers are handled automatically via [`frontend/vercel.json`](./frontend/vercel.json).
+4. Add your `https://<your-app>.vercel.app` origin to backend `CORS_ALLOWED_ORIGINS` and Supabase **Authentication → URL Configuration**.
+
+---
+
+## Docker Compose (Full Stack)
 
 ```bash
 docker compose up --build
 ```
 
-Services started:
-1. `postgres` on port `5432`
-2. `backend` (auto-runs `alembic upgrade head` then starts Uvicorn) on port `8000`
-3. `frontend` (Vite dev server proxying `/api` to `http://backend:8000`) on port `8080`
-
 ---
 
-## Testing & Verification
-
-### Backend Tests (`pytest`)
+## Verification
 
 ```bash
-cd backend
-pytest -v
+# Backend
+cd backend && pytest -v
+
+# Frontend
+cd frontend && npm test && npm exec tsc -- --noEmit && npm run build
 ```
-
-### Frontend Tests, Lint & Build
-
-```bash
-cd frontend
-npx tsc --noEmit
-npm run lint
-npm test
-npm run build
-```
-
----
-
-## Core Capabilities & Recent Enhancements
-
-- **Authentication:** Email/Password, Google OAuth, Passwordless Email **Magic Link / OTP**, Forgot/Reset Password, and Admin TOTP MFA (`aal2`).
-- **Social Sanctuary:** Feed, Create/Edit/Delete Posts, **One-Click Publish Drafts** (`/post/:postId`), Nested Comments, Likes, Bookmarks, **Photo Albums** (`/albums` with `album-images` uploads), **Invite Friends** (`/invite` with `?ref=` signup badge), Friends, Followers/Following, Block/Unblock (`user_blocks`), and Batched DMs (`/messages`).
-- **Mobile-First Experience:** Sticky mobile header + slide-out navigation drawer across all screens (`DashboardLayout`), `100dvh` mobile chat composer, safe-area insets, `44px` touch targets, and iOS input zoom prevention.
-- **Wellbeing, Living World & Focus:** Cassie AI companion (`POST/GET/DELETE /api/cassie/chat` + live Journey/Quest sidebar), **Cosmic Radio** live Web Audio focus soundscapes (`/music`), Living Kingdom & Guilds, Mini-Games, 5 Themes, Accessibility DOM sync, and Privacy Export / Account Deletion (`/privacy`, `/security`).

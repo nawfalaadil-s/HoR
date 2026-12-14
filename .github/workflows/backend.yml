@@ -5,13 +5,11 @@ on:
     branches: [ main, develop ]
     paths:
       - 'backend/**'
-      - 'House of Ravana/backend/supabase/**'
       - '.github/workflows/backend.yml'
   pull_request:
     branches: [ main, develop ]
     paths:
       - 'backend/**'
-      - 'House of Ravana/backend/supabase/**'
       - '.github/workflows/backend.yml'
 
 jobs:
@@ -103,7 +101,7 @@ jobs:
         run: pip install "psycopg[binary]>=3.2.0"
 
       - name: Run PostgreSQL SQL migration & RLS security suite
-        working-directory: House of Ravana/backend
+        working-directory: backend
         run: python supabase/tests/test_rls.py
         env:
           PGHOST: 127.0.0.1
