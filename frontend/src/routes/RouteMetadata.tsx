@@ -1,6 +1,13 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 
+declare global {
+  interface Window {
+    dataLayer?: unknown[];
+    gtag?: (...args: unknown[]) => void;
+  }
+}
+
 const META: Record<string, { title: string; description: string }> = {
   "/":               { title: "House of Ravana – Digital Sanctuary", description: "Enter a digital sanctuary where you belong, grow, and thrive." },
   "/home":           { title: "Sanctuary · House of Ravana",      description: "Your daily command center." },
@@ -19,12 +26,30 @@ const META: Record<string, { title: string; description: string }> = {
 };
 
 export default function RouteMetadata() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+
   useEffect(() => {
     const meta = META[pathname] || META["/"];
     document.title = meta.title;
     const desc = document.querySelector('meta[name="description"]');
     if (desc) desc.setAttribute("content", meta.description);
-  }, [pathname]);
+
+    const pagePath = `${pathname}${search}`;
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({
+      event: "page_view",
+      page_path: pagePath,
+      page_title: meta.title,
+      page_location: window.location.href,
+    });
+    if (typeof window.gtag === "function") {
+      window.gtag("event", "page_view", {
+        page_path: pagePath,
+        page_title: meta.title,
+        page_location: window.location.href,
+      });
+    }
+  }, [pathname, search]);
+
   return null;
 }
