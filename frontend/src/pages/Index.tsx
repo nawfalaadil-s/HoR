@@ -123,18 +123,22 @@ function GuildCard({ name, desc, members, icon: Icon }: { name: string; desc: st
 
 function FaqItem({ q, a }: { q: string; a: string }) {
   const [open, setOpen] = useState(false);
+  // Generate a stable ID from the question for aria-controls relationship
+  const panelId = `faq-${q.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$$/g, "")}`;
+
   return (
     <div className="border-b border-border/8 last:border-0">
       <button
         type="button"
         onClick={() => setOpen(!open)}
         aria-expanded={open}
+        aria-controls={panelId}
         className="flex w-full items-center justify-between py-4 text-left text-sm font-medium text-cosmic-text hover:text-cosmic-gold transition-colors"
       >
         {q}
         <ChevronDown size={16} className={`shrink-0 text-cosmic-gold/60 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
-      {open && <p className="pb-4 text-sm leading-relaxed text-muted-foreground">{a}</p>}
+      {open && <p id={panelId} className="pb-4 text-sm leading-relaxed text-muted-foreground">{a}</p>}
     </div>
   );
 }
@@ -204,6 +208,7 @@ export default function Index() {
   const [memberCount, setMemberCount] = useState<number | null>(null);
   const [gamesPlayed, setGamesPlayed] = useState<number | null>(null);
   const [statsLoading, setStatsLoading] = useState(true);
+  const [statsError, setStatsError] = useState<string | null>(null);
   const year = new Date().getFullYear();
 
   useEffect(() => { setLoaded(true); }, []);
@@ -211,6 +216,9 @@ export default function Index() {
   // ── Fetch live landing page stats ──
   useEffect(() => {
     let cancelled = false;
+    let retryCount = 0;
+    const maxRetries = 3;
+
     const fetchStats = async () => {
       try {
         const [{ count: members }, { count: games }] = await Promise.all([
@@ -220,13 +228,29 @@ export default function Index() {
         if (!cancelled) {
           setMemberCount(members ?? null);
           setGamesPlayed(games ?? null);
+          setStatsError(null);
         }
-      } catch {
-        // Graceful fallback — keep null so UI shows fallback text
+      } catch (err) {
+        console.error("Failed to fetch landing stats:", err);
+        if (!cancelled && retryCount < maxRetries) {
+          retryCount++;
+          setStatsError(`Temporary issue loading statistics. Retrying... (${retryCount}/${maxRetries})`);
+          // Retry after a delay
+          const retryId = setTimeout(() => {
+            if (!cancelled) {
+              setStatsError(null);
+              fetchStats();
+            }
+          }, 2000);
+          return () => { clearTimeout(retryId); };
+        } else if (!cancelled) {
+          setStatsError("Unable to load statistics. Please try again later.");
+        }
       } finally {
         if (!cancelled) setStatsLoading(false);
       }
     };
+
     fetchStats();
     return () => { cancelled = true; };
   }, []);
@@ -373,7 +397,7 @@ export default function Index() {
 
             <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
               <StatCard
-                value={statsLoading ? "..." : memberCount !== null ? formatCount(memberCount) : "10K+"}
+                value={statsLoading ? "..." : statsError ? "Stats unavailable" : memberCount !== null ? formatCount(memberCount) : "Community active"}
                 label="Citizens"
                 sub="And growing daily"
               />
@@ -495,9 +519,9 @@ export default function Index() {
               </p>
             </div>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <GameCard icon={Brain} name="Trivia Battle" desc="Race through knowledge rounds against the community. Categories from tech to culture." players={`${statsLoading ? "..." : gamesPlayed !== null ? `${formatCount(gamesPlayed)} played` : "2.4K playing"}`} />
-              <GameCard icon={Zap} name="Snake Rivals" desc="Classic snake - upgraded with multiplier streaks and daily high-score boards." players={`${statsLoading ? "..." : gamesPlayed !== null ? `${formatCount(gamesPlayed)} played` : "1.8K playing"}`} />
-              <GameCard icon={Layers} name="Memory Match" desc="Flip cards, beat the clock, and unlock rare badge tiers with perfect rounds." players={`${statsLoading ? "..." : gamesPlayed !== null ? `${formatCount(gamesPlayed)} played` : "3.1K playing"}`} />
+              <GameCard icon={Brain} name="Trivia Battle" desc="Race through knowledge rounds against the community. Categories from tech to culture." players={`${statsLoading ? "..." : statsError ? "Stats unavailable" : gamesPlayed !== null ? `${formatCount(gamesPlayed)} played` : "2.4K playing"}`} />
+              <GameCard icon={Zap} name="Snake Rivals" desc="Classic snake - upgraded with multiplier streaks and daily high-score boards." players={`${statsLoading ? "..." : statsError ? "Stats unavailable" : gamesPlayed !== null ? `${formatCount(gamesPlayed)} played` : "1.8K playing"}`} />
+              <GameCard icon={Layers} name="Memory Match" desc="Flip cards, beat the clock, and unlock rare badge tiers with perfect rounds." players={`${statsLoading ? "..." : statsError ? "Stats unavailable" : gamesPlayed !== null ? `${formatCount(gamesPlayed)} played` : "3.1K playing"}`} />
             </div>
             <div className="mt-8 flex justify-center">
                 <GlassButton variant="gradient" onClick={goJoin} className="h-11 px-6 font-semibold">

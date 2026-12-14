@@ -18,6 +18,7 @@ const BENEFITS = [
   { icon: Globe, head: "Multilingual Editions", body: "Published daily in English and Hindi. Your language, your choice." },
   { icon: MessageCircle, head: "Cassie, Your Correspondent", body: "An AI companion available at all hours for your enquiries." },
   { icon: Lock, head: "Complete Privacy", body: "No data sold. No tracking. Your correspondence is sealed." },
+  { icon: Globe, head: "Supabase Authentication", body: "Some accounts are bridged from Supabase Auth. These users must sign in via Supabase (Google, email, or magic link). Local password login is not supported for Supabase-bridged accounts." },
 ] as const;
 
 const INFO_ITEMS = [
