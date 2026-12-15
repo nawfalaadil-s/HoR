@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback, useMemo } from "react";
+import { useEffect, useState, useCallback, useMemo, useId } from "react";
 import type { ReactNode, ElementType } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -25,7 +25,7 @@ import {
   Zap,
   CheckCircle2,
 } from "lucide-react";
-import { supabase } from "@/services/supabaseClient";
+import { isSupabaseConfigured, supabase } from "@/services/supabaseClient";
 import { GlassButton } from "@/components/GlassButton";
 import { GlassCard } from "@/components/GlassCard";
 
@@ -123,12 +123,14 @@ function GuildCard({ name, desc, members, icon: Icon }: { name: string; desc: st
 
 function FaqItem({ q, a }: { q: string; a: string }) {
   const [open, setOpen] = useState(false);
-  // Generate a stable ID from the question for aria-controls relationship
-  const panelId = `faq-${q.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$$/g, "")}`;
+  const reactId = useId();
+  const triggerId = `faq-trigger-${reactId.replace(/:/g, "")}`;
+  const panelId = `faq-panel-${reactId.replace(/:/g, "")}`;
 
   return (
     <div className="border-b border-border/8 last:border-0">
       <button
+        id={triggerId}
         type="button"
         onClick={() => setOpen(!open)}
         aria-expanded={open}
@@ -138,7 +140,15 @@ function FaqItem({ q, a }: { q: string; a: string }) {
         {q}
         <ChevronDown size={16} className={`shrink-0 text-cosmic-gold/60 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
-      {open && <p id={panelId} className="pb-4 text-sm leading-relaxed text-muted-foreground">{a}</p>}
+      <p
+        id={panelId}
+        role="region"
+        aria-labelledby={triggerId}
+        hidden={!open}
+        className="pb-4 text-sm leading-relaxed text-muted-foreground"
+      >
+        {a}
+      </p>
     </div>
   );
 }
@@ -209,6 +219,7 @@ export default function Index() {
   const [gamesPlayed, setGamesPlayed] = useState<number | null>(null);
   const [statsLoading, setStatsLoading] = useState(true);
   const [statsError, setStatsError] = useState<string | null>(null);
+  const [statsRetryNonce, setStatsRetryNonce] = useState(0);
   const year = new Date().getFullYear();
 
   useEffect(() => { setLoaded(true); }, []);
@@ -216,43 +227,89 @@ export default function Index() {
   // ── Fetch live landing page stats ──
   useEffect(() => {
     let cancelled = false;
-    let retryCount = 0;
-    const maxRetries = 3;
+    let retryTimer: ReturnType<typeof setTimeout> | null = null;
+    let completedAttempt = 0;
+    const maxAttempts = 3;
+
+    if (!isSupabaseConfigured) {
+      setStatsLoading(false);
+      setStatsError("Statistics unavailable because Supabase is not configured.");
+      setMemberCount(null);
+      setGamesPlayed(null);
+      return () => { cancelled = true; };
+    }
+
+    const withTimeout = <T,>(promise: PromiseLike<T>, timeoutMs: number): Promise<T> =>
+      new Promise((resolve, reject) => {
+        const timeoutId = setTimeout(() => reject(new Error("Statistics request timed out.")), timeoutMs);
+        Promise.resolve(promise).then(
+          (value) => {
+            clearTimeout(timeoutId);
+            resolve(value);
+          },
+          (error) => {
+            clearTimeout(timeoutId);
+            reject(error);
+          },
+        );
+      });
 
     const fetchStats = async () => {
+      setStatsLoading(true);
+      if (completedAttempt === 0) setStatsError(null);
+
       try {
-        const [{ count: members }, { count: games }] = await Promise.all([
-          supabase.from("profiles").select("user_id", { count: "exact", head: true }),
-          supabase.from("leaderboard_entries").select("*", { count: "exact", head: true }),
-        ]);
+        const [{ count: members, error: membersError }, { count: games, error: gamesError }] =
+          await withTimeout(Promise.all([
+            supabase.from("profiles").select("user_id", { count: "exact", head: true }),
+            supabase.from("leaderboard_entries").select("*", { count: "exact", head: true }),
+          ]), 8000);
+
+        if (membersError || gamesError) {
+          throw membersError || gamesError;
+        }
+        if (members === null || games === null) {
+          throw new Error("Statistics response did not include verified counts.");
+        }
+
         if (!cancelled) {
-          setMemberCount(members ?? null);
-          setGamesPlayed(games ?? null);
+          setMemberCount(members);
+          setGamesPlayed(games);
           setStatsError(null);
+          setStatsLoading(false);
         }
       } catch (err) {
         console.error("Failed to fetch landing stats:", err);
-        if (!cancelled && retryCount < maxRetries) {
-          retryCount++;
-          setStatsError(`Temporary issue loading statistics. Retrying... (${retryCount}/${maxRetries})`);
-          // Retry after a delay
-          const retryId = setTimeout(() => {
+        if (!cancelled && completedAttempt < maxAttempts - 1) {
+          completedAttempt++;
+          setStatsError(`Temporary issue loading statistics. Retrying... (${completedAttempt}/${maxAttempts - 1})`);
+          retryTimer = setTimeout(() => {
             if (!cancelled) {
-              setStatsError(null);
               fetchStats();
             }
           }, 2000);
-          return () => { clearTimeout(retryId); };
         } else if (!cancelled) {
-          setStatsError("Unable to load statistics. Please try again later.");
+          setStatsLoading(false);
+          setMemberCount(null);
+          setGamesPlayed(null);
+          setStatsError("Statistics unavailable. The data could not be verified.");
         }
-      } finally {
-        if (!cancelled) setStatsLoading(false);
       }
     };
 
     fetchStats();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+      if (retryTimer) clearTimeout(retryTimer);
+    };
+  }, [statsRetryNonce]);
+
+  const retryStats = useCallback(() => {
+    setStatsLoading(true);
+    setStatsError(null);
+    setMemberCount(null);
+    setGamesPlayed(null);
+    setStatsRetryNonce((nonce) => nonce + 1);
   }, []);
 
   const goJoin = useCallback(() => navigate("/login"), [navigate]);
@@ -397,9 +454,9 @@ export default function Index() {
 
             <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
               <StatCard
-                value={statsLoading ? "..." : statsError ? "Stats unavailable" : memberCount !== null ? formatCount(memberCount) : "Community active"}
+                value={statsLoading ? "Loading" : statsError ? "Unavailable" : memberCount !== null ? formatCount(memberCount) : "Unavailable"}
                 label="Citizens"
-                sub="And growing daily"
+                sub={statsLoading ? "Verifying data" : statsError ? "Could not verify" : "Verified live data"}
               />
               <StatCard value="0" label="Ads Shown" sub="No ad economy" />
               <StatCard value="AI" label="Companion" sub="Cassie (OpenAI) guides you" />
@@ -414,11 +471,22 @@ export default function Index() {
               </span>
               <span>
                 {statsLoading
-                  ? "Loading..."
-                  : memberCount !== null
-                    ? `${formatCount(memberCount)} members`
-                    : "Community active"}
+                  ? "Loading verified statistics..."
+                  : statsError
+                    ? statsError
+                    : memberCount !== null
+                      ? `${formatCount(memberCount)} members`
+                      : "Statistics unavailable"}
               </span>
+              {statsError && !statsLoading && (
+                <button
+                  type="button"
+                  onClick={retryStats}
+                  className="ml-1 rounded-full border border-border px-2 py-1 text-cosmic-gold transition-colors hover:border-cosmic-gold/50"
+                >
+                  Retry
+                </button>
+              )}
             </div>
 
             {/* ── Feed preview: blurred sneak peek ── */}
@@ -519,9 +587,9 @@ export default function Index() {
               </p>
             </div>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <GameCard icon={Brain} name="Trivia Battle" desc="Race through knowledge rounds against the community. Categories from tech to culture." players={`${statsLoading ? "..." : statsError ? "Stats unavailable" : gamesPlayed !== null ? `${formatCount(gamesPlayed)} played` : "2.4K playing"}`} />
-              <GameCard icon={Zap} name="Snake Rivals" desc="Classic snake - upgraded with multiplier streaks and daily high-score boards." players={`${statsLoading ? "..." : statsError ? "Stats unavailable" : gamesPlayed !== null ? `${formatCount(gamesPlayed)} played` : "1.8K playing"}`} />
-              <GameCard icon={Layers} name="Memory Match" desc="Flip cards, beat the clock, and unlock rare badge tiers with perfect rounds." players={`${statsLoading ? "..." : statsError ? "Stats unavailable" : gamesPlayed !== null ? `${formatCount(gamesPlayed)} played` : "3.1K playing"}`} />
+              <GameCard icon={Brain} name="Trivia Battle" desc="Race through knowledge rounds against the community. Categories from tech to culture." players={statsLoading ? "Loading statistics" : statsError ? "Statistics unavailable" : gamesPlayed !== null ? `${formatCount(gamesPlayed)} entries` : "Statistics unavailable"} />
+              <GameCard icon={Zap} name="Snake Rivals" desc="Classic snake - upgraded with multiplier streaks and daily high-score boards." players={statsLoading ? "Loading statistics" : statsError ? "Statistics unavailable" : gamesPlayed !== null ? `${formatCount(gamesPlayed)} entries` : "Statistics unavailable"} />
+              <GameCard icon={Layers} name="Memory Match" desc="Flip cards, beat the clock, and unlock rare badge tiers with perfect rounds." players={statsLoading ? "Loading statistics" : statsError ? "Statistics unavailable" : gamesPlayed !== null ? `${formatCount(gamesPlayed)} entries` : "Statistics unavailable"} />
             </div>
             <div className="mt-8 flex justify-center">
                 <GlassButton variant="gradient" onClick={goJoin} className="h-11 px-6 font-semibold">

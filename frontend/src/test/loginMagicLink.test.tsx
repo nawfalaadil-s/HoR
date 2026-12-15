@@ -42,6 +42,7 @@ describe("Login Magic Link & Email OTP", () => {
       </MemoryRouter>
     );
 
+    expect(screen.getByText(/Local password login is not supported for Supabase-bridged accounts/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Google/i })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Apple/i })).not.toBeInTheDocument();
 
