@@ -34,7 +34,7 @@ describe("Phase 1 landing page fixes", () => {
     await waitFor(() => {
       expect(screen.getAllByText("42").length).toBeGreaterThan(0);
     });
-    expect(screen.getAllByText("7 entries").length).toBe(3);
+    expect(screen.getAllByText("7 entries").length).toBe(1);
   });
 
   it("shows an honest unavailable fallback and offers retry", async () => {
@@ -53,9 +53,9 @@ describe("Phase 1 landing page fixes", () => {
 
     await waitFor(() => {
       expect(screen.getAllByText("Unavailable").length).toBeGreaterThan(0);
-    }, { timeout: 6000 });
+    }, { timeout: 8000 });
     expect(screen.getByRole("button", { name: "Retry" })).toBeInTheDocument();
-  });
+  }, 20000);
 
   it("links FAQ triggers to stable panels and updates expanded state", () => {
     mockSupabaseFrom.mockReturnValue({

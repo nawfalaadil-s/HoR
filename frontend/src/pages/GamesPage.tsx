@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/services/supabaseClient";
 import { useAuth } from "@/context/AuthContext";
 import { Gamepad2, Sparkles, Trophy, Award, Medal, Zap, Brain, Keyboard, Timer, Loader2, AlertCircle } from "lucide-react";
-import { SnakeGame, MemoryMatch, TriviaGame } from "@/games";
+import { SnakeGame, SimonSays, DrunkenRunner, CrazyGoat, MischiefGoose, MemeBattle } from "@/games";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import type { Achievement, LeaderboardEntry } from "@/types";
 
@@ -27,7 +27,7 @@ export default function GamesPage() {
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const [tab, setTab] = useState<Tab>("games");
-  const [selectedGame, setSelectedGame] = useState<"snake" | "memory" | "trivia" | null>(null);
+  const [selectedGame, setSelectedGame] = useState<"snake" | "simon" | "runner" | "goat" | "goose" | "meme" | null>(null);
   const [lastScore, setLastScore] = useState<number | null>(null);
 
   const { data: achievements, isLoading: achievementsLoading, isError: achievementsError } = useQuery({
@@ -72,6 +72,12 @@ export default function GamesPage() {
     setTimeout(() => setLastScore(null), 3000);
   }, [queryClient]);
 
+  const tabIds: Record<Tab, string> = {
+    games: "games-tab",
+    achievements: "achievements-tab",
+    leaderboard: "leaderboard-tab",
+  };
+
   const GameSelector = () => (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
       <button
@@ -97,51 +103,33 @@ export default function GamesPage() {
         </div>
       </button>
 
-      <button
-        onClick={() => setSelectedGame("memory")}
-        className="post-card p-6 text-left hover:border-primary/30 transition-colors group"
-      >
-        <div className="flex items-center gap-3 mb-3">
-          <div className="w-12 h-12 rounded-xl bg-cosmic-terracotta/20 flex items-center justify-center">
-            <Sparkles size={24} className="text-cosmic-terracotta" />
+      {[
+        { id: "simon", name: "Simon Says", desc: "Repeat an ever-growing sequence of glowing kingdom colors.", icon: Brain, detail: "Levels · Lives · Speed" },
+        { id: "runner", name: "Drunken Runner", desc: "Counter an absurd wobble and reach the finish without tumbling.", icon: Zap, detail: "Keyboard · Touch" },
+        { id: "goat", name: "Crazy Goat", desc: "Jump, headbutt props, and build ridiculous destruction combos.", icon: Sparkles, detail: "30 seconds · Combos" },
+        { id: "goose", name: "Mischief Goose", desc: "Steal requested objects while sneaking past increasingly alert guards.", icon: Gamepad2, detail: "3 levels · Objectives" },
+        { id: "meme", name: "Meme Battle", desc: "Pick the funniest deterministic caption and outscore the kingdom computer.", icon: Trophy, detail: "5 rounds · Timer" },
+      ].map(game => {
+        const Icon = game.icon;
+        return (
+        <button
+          key={game.id}
+          onClick={() => setSelectedGame(game.id as "simon" | "runner" | "goat" | "goose" | "meme")}
+          className="post-card p-6 text-left hover:border-primary/30 transition-colors group"
+        >
+          <div className="flex items-center gap-3 mb-3">
+            <div className="w-12 h-12 rounded-xl bg-cosmic-gold/10 flex items-center justify-center">
+              <Icon size={24} className="text-cosmic-gold" />
+            </div>
+            <div>
+              <h3 className="font-bold text-lg">{game.name}</h3>
+              <p className="text-sm text-muted-foreground">{game.detail}</p>
+            </div>
           </div>
-          <div>
-            <h3 className="font-bold text-lg">Memory Match</h3>
-            <p className="text-sm text-muted-foreground">Find the pairs</p>
-          </div>
-        </div>
-        <p className="text-sm text-muted-foreground">
-          Flip cards and match pairs of emojis. The fewer moves you need, the more points you earn!
-        </p>
-        <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
-          <span>8 pairs to match</span>
-          <span>·</span>
-          <span className="inline-flex items-center gap-1"><Timer size={12} aria-hidden="true" /> Timer-based scoring</span>
-        </div>
-      </button>
-
-      <button
-        onClick={() => setSelectedGame("trivia")}
-        className="post-card p-6 text-left hover:border-primary/30 transition-colors group sm:col-span-2"
-      >
-        <div className="flex items-center gap-3 mb-3">
-          <div className="w-12 h-12 rounded-xl bg-cosmic-gold/10 flex items-center justify-center">
-            <Brain size={24} className="text-cosmic-gold" />
-          </div>
-          <div>
-            <h3 className="font-bold text-lg">Trivia</h3>
-            <p className="text-sm text-muted-foreground">Test your knowledge</p>
-          </div>
-        </div>
-        <p className="text-sm text-muted-foreground">
-          Answer questions across science, geography, tech, and House of Ravana lore. Speed bonuses for quick answers!
-        </p>
-        <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
-          <span>5 random questions</span>
-          <span>·</span>
-          <span>Speed bonus: up to +5 pts for instant answers, less for slower ones</span>
-        </div>
-      </button>
+          <p className="text-sm text-muted-foreground">{game.desc}</p>
+        </button>
+        );
+      })}
     </div>
   );
 
@@ -160,11 +148,28 @@ export default function GamesPage() {
         <h1 className="text-xl font-bold">Games & Achievements</h1>
       </div>
 
-      <div className="flex gap-1 p-1 bg-muted rounded-xl mb-5 w-fit">
+      <div className="flex gap-1 p-1 bg-muted rounded-xl mb-5 w-fit" role="tablist" aria-label="Games sections">
         {(["games", "achievements", "leaderboard"] as const).map(t => (
           <button
             key={t}
+            id={tabIds[t]}
+            type="button"
+            role="tab"
+            aria-selected={tab === t}
+            aria-controls={`${tabIds[t]}-panel`}
+            tabIndex={tab === t ? 0 : -1}
             onClick={() => { setTab(t); setSelectedGame(null); }}
+            onKeyDown={(event) => {
+              const tabs: Tab[] = ["games", "achievements", "leaderboard"];
+              const index = tabs.indexOf(t);
+              if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+                event.preventDefault();
+                const next = (index + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+                setTab(tabs[next]);
+                setSelectedGame(null);
+                document.getElementById(tabIds[tabs[next]])?.focus();
+              }
+            }}
             className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-colors capitalize ${
               tab === t ? "bg-card text-foreground " : "text-muted-foreground"
             }`}
@@ -174,7 +179,11 @@ export default function GamesPage() {
         ))}
       </div>
 
-      {tab === "games" && !selectedGame && <GameSelector />}
+      {tab === "games" && !selectedGame && (
+        <div id="games-tab-panel" role="tabpanel" aria-labelledby="games-tab">
+          <GameSelector />
+        </div>
+      )}
 
       {tab === "games" && selectedGame === "snake" && (
         <div className="post-card p-4">
@@ -193,42 +202,28 @@ export default function GamesPage() {
         </div>
       )}
 
-      {tab === "games" && selectedGame === "memory" && (
+      {tab === "games" && selectedGame && selectedGame !== "snake" && (
         <div className="post-card p-4">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="font-bold"> Memory Match</h3>
-            <button
-              onClick={() => setSelectedGame(null)}
-              className="text-xs text-muted-foreground hover:text-foreground transition-colors"
-            >
+            <h3 className="font-bold capitalize">
+              {{ simon: "Simon Says", runner: "Drunken Runner", goat: "Crazy Goat", goose: "Mischief Goose", meme: "Meme Battle" }[selectedGame]}
+            </h3>
+            <button onClick={() => setSelectedGame(null)} className="text-xs text-muted-foreground hover:text-foreground transition-colors">
               ← Back to games
             </button>
           </div>
           <ErrorBoundary>
-            <MemoryMatch onScoreUpdate={handleScoreUpdate} />
-          </ErrorBoundary>
-        </div>
-      )}
-
-      {tab === "games" && selectedGame === "trivia" && (
-        <div className="post-card p-4">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="font-bold"> Trivia</h3>
-            <button
-              onClick={() => setSelectedGame(null)}
-              className="text-xs text-muted-foreground hover:text-foreground transition-colors"
-            >
-              ← Back to games
-            </button>
-          </div>
-          <ErrorBoundary>
-            <TriviaGame onScoreUpdate={handleScoreUpdate} />
+            {selectedGame === "simon" && <SimonSays onScoreUpdate={handleScoreUpdate} />}
+            {selectedGame === "runner" && <DrunkenRunner onScoreUpdate={handleScoreUpdate} />}
+            {selectedGame === "goat" && <CrazyGoat onScoreUpdate={handleScoreUpdate} />}
+            {selectedGame === "goose" && <MischiefGoose onScoreUpdate={handleScoreUpdate} />}
+            {selectedGame === "meme" && <MemeBattle onScoreUpdate={handleScoreUpdate} />}
           </ErrorBoundary>
         </div>
       )}
 
       {tab === "achievements" && (
-        <div>
+        <div id="achievements-tab-panel" role="tabpanel" aria-labelledby="achievements-tab">
           {achievementsLoading ? (
             <div className="flex items-center justify-center py-12">
               <Loader2 size={24} className="animate-spin text-primary" />
@@ -266,7 +261,7 @@ export default function GamesPage() {
       )}
 
       {tab === "leaderboard" && (
-        <div>
+        <div id="leaderboard-tab-panel" role="tabpanel" aria-labelledby="leaderboard-tab">
           {leaderboardLoading ? (
             <div className="flex items-center justify-center py-12">
               <Loader2 size={24} className="animate-spin text-primary" />

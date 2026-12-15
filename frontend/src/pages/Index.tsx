@@ -587,9 +587,9 @@ export default function Index() {
               </p>
             </div>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <GameCard icon={Brain} name="Trivia Battle" desc="Race through knowledge rounds against the community. Categories from tech to culture." players={statsLoading ? "Loading statistics" : statsError ? "Statistics unavailable" : gamesPlayed !== null ? `${formatCount(gamesPlayed)} entries` : "Statistics unavailable"} />
-              <GameCard icon={Zap} name="Snake Rivals" desc="Classic snake - upgraded with multiplier streaks and daily high-score boards." players={statsLoading ? "Loading statistics" : statsError ? "Statistics unavailable" : gamesPlayed !== null ? `${formatCount(gamesPlayed)} entries` : "Statistics unavailable"} />
-              <GameCard icon={Layers} name="Memory Match" desc="Flip cards, beat the clock, and unlock rare badge tiers with perfect rounds." players={statsLoading ? "Loading statistics" : statsError ? "Statistics unavailable" : gamesPlayed !== null ? `${formatCount(gamesPlayed)} entries` : "Statistics unavailable"} />
+              <GameCard icon={Brain} name="Simon Says" desc="Repeat growing color sequences and chase a new personal best." players="Memory & reaction" />
+              <GameCard icon={Zap} name="Snake" desc="Classic snake - upgraded with multiplier streaks and daily high-score boards." players={statsLoading ? "Loading statistics" : statsError ? "Statistics unavailable" : gamesPlayed !== null ? `${formatCount(gamesPlayed)} entries` : "Statistics unavailable"} />
+              <GameCard icon={Layers} name="Crazy Goat" desc="Jump, headbutt props, and build ridiculous destruction combos." players="Arcade chaos" />
             </div>
             <div className="mt-8 flex justify-center">
                 <GlassButton variant="gradient" onClick={goJoin} className="h-11 px-6 font-semibold">
@@ -619,10 +619,10 @@ export default function Index() {
               </div>
               <div className="grid gap-3">
                 <AchievementCard icon={Star} name="First Creation" desc="Published your very first creation" rarity="common" />
-                <AchievementCard icon={Zap} name="Speed Thinker" desc="Answered 10 trivia questions in under 5s each" rarity="rare" />
+                <AchievementCard icon={Zap} name="Sequence Sage" desc="Completed five progressively faster Simon Says levels" rarity="rare" />
                 <AchievementCard icon={Crown} name="Community Pillar" desc="Received 500 reactions on your content" rarity="legendary" />
                 <AchievementCard icon={Trophy} name="Snake Champion" desc="Reached top 3 on the Snake leaderboard" rarity="legendary" />
-                <AchievementCard icon={Medal} name="Memory Master" desc="Completed a Memory Match with zero mistakes" rarity="rare" />
+                <AchievementCard icon={Medal} name="Greatest Mischief" desc="Completed a Mischief Goose mission without being caught" rarity="rare" />
               </div>
             </div>
           </div>
@@ -640,7 +640,7 @@ export default function Index() {
                 </p>
                 <div className="mt-6 grid gap-3">
                   <FeatureChip icon={Trophy} text="Global XP rankings updated every 24 hours" />
-                  <FeatureChip icon={Gamepad2} text="Per-game boards for Trivia, Snake, and Memory" />
+                  <FeatureChip icon={Gamepad2} text="Per-game boards for the House of Ravana lineup" />
                   <FeatureChip icon={Users} text="Friend leaderboards to compete with your circle" />
                 </div>
                 <div className="mt-6">
@@ -694,7 +694,7 @@ export default function Index() {
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <ContributionCard icon={FileText} title="Content" desc="Write dispatches, share insights, spark discussions. Each creation adds to your written legacy." examples={["Publish your first dispatch", "Receive 100 ignitions", "Get featured by the curators"]} />
-              <ContributionCard icon={Gamepad2} title="Skill" desc="Play Trivia, Snake, Memory Match, and more. Every game session earns XP and proves mastery." examples={["Win a Trivia round", "Set a Snake high score", "Complete Memory Match perfectly"]} />
+              <ContributionCard icon={Gamepad2} title="Skill" desc="Play Simon Says, Snake, Drunken Runner, and more. Every game session earns XP and proves mastery." examples={["Complete a Simon sequence", "Set a Snake high score", "Finish a runner mission"]} />
               <ContributionCard icon={MessageCircle} title="Community" desc="Help others, contribute to guilds, moderate discussions. Community service is the highest reputation signal." examples={["Answer a question helpfully", "Moderate a guild channel", "Mentor a new member"]} />
               <ContributionCard icon={Medal} title="Achievements" desc="Unlock badges across all categories. Rare and legendary badges display prominently on your profile." examples={["Earn your first badge", "Complete an achievement set", "Unlock a legendary badge"]} />
             </div>

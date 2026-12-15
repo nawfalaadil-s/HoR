@@ -8,6 +8,7 @@ and admin RLS policies.
 
 import os
 import sys
+import threading
 import uuid
 import psycopg
 
@@ -357,6 +358,137 @@ def run_tests():
             "SELECT public.award_game_xp(%s, 'snake', 40, %s);", (alice, uuid.uuid4())
         ))
 
+        # Concurrent submissions sharing one session ID must award only once.
+        concurrent_session = uuid.uuid4()
+        concurrent_results = []
+        start_barrier = threading.Barrier(2)
+
+        def submit_concurrent_session():
+            try:
+                start_barrier.wait(timeout=5)
+                with psycopg.connect(
+                    dsn,
+                    connect_timeout=5,
+                    options="-c statement_timeout=5000",
+                ) as thread_conn:
+                    with thread_conn.cursor() as thread_cur:
+                        set_actor(thread_cur, "authenticated", bob)
+                        thread_cur.execute(
+                            "SELECT public.award_game_xp(%s, 'trivia', 30, %s);",
+                            (bob, concurrent_session),
+                        )
+                        concurrent_results.append("ok")
+            except Exception as exc:
+                concurrent_results.append(type(exc).__name__)
+
+        bob_before = None
+        with conn.cursor() as cur:
+            cur.execute("SELECT xp FROM public.profiles WHERE user_id = %s;", (bob,))
+            bob_before = cur.fetchone()[0]
+
+        threads = [threading.Thread(target=submit_concurrent_session) for _ in range(2)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join(timeout=10)
+
+        assert all(not thread.is_alive() for thread in threads), "Concurrent session submissions timed out"
+
+        with conn.cursor() as cur:
+            cur.execute("SELECT xp FROM public.profiles WHERE user_id = %s;", (bob,))
+            bob_after = cur.fetchone()[0]
+        assert bob_after - bob_before == 30, (
+            f"Concurrent duplicate session should award exactly 30 XP once, got {bob_after - bob_before}"
+        )
+
+        # A failed transaction must roll back XP, and a retry with the same session must award once.
+        rollback_session = uuid.uuid4()
+        with conn.cursor() as cur:
+            cur.execute("SELECT xp FROM public.profiles WHERE user_id = %s;", (bob,))
+            bob_before_rollback = cur.fetchone()[0]
+        with psycopg.connect(dsn) as admin_conn:
+            with admin_conn.cursor() as admin_cur:
+                admin_cur.execute(
+                    "UPDATE public.xp_transactions SET created_at = now() - interval '11 seconds' "
+                    "WHERE user_id = %s AND action_type = 'game';",
+                    (bob,),
+                )
+
+        try:
+            with conn.transaction():
+                with conn.cursor() as cur:
+                    set_actor(cur, "authenticated", bob)
+                    cur.execute(
+                        "SELECT public.award_game_xp(%s, 'memory', 40, %s);",
+                        (bob, rollback_session),
+                    )
+                    raise RuntimeError("intentional verification rollback")
+        except RuntimeError:
+            pass
+
+        with conn.cursor() as cur:
+            cur.execute("SELECT xp FROM public.profiles WHERE user_id = %s;", (bob,))
+            bob_after_rollback = cur.fetchone()[0]
+        assert bob_after_rollback == bob_before_rollback, "Rolled-back award should not persist XP"
+
+        with conn.transaction():
+            with conn.cursor() as cur:
+                set_actor(cur, "authenticated", bob)
+                cur.execute(
+                    "SELECT public.award_game_xp(%s, 'memory', 40, %s);",
+                    (bob, rollback_session),
+                )
+                cur.execute(
+                    "SELECT public.award_game_xp(%s, 'memory', 40, %s);",
+                    (bob, rollback_session),
+                )
+
+        with conn.cursor() as cur:
+            cur.execute("SELECT xp FROM public.profiles WHERE user_id = %s;", (bob,))
+            bob_after_retry = cur.fetchone()[0]
+        assert bob_after_retry - bob_before_rollback == 40, "Retry should award once after rollback"
+
+        # Explicitly verify the authenticated-user 500 XP daily game cap.
+        cap_session_1 = uuid.uuid4()
+        cap_session_2 = uuid.uuid4()
+        cap_session_3 = uuid.uuid4()
+        with psycopg.connect(dsn) as admin_conn:
+            with admin_conn.cursor() as admin_cur:
+                admin_cur.execute(
+                    "DELETE FROM public.xp_transactions WHERE user_id = %s AND action_type = 'game';",
+                    (bob,),
+                )
+                admin_cur.execute("UPDATE public.profiles SET xp = 0, level = 1 WHERE user_id = %s;", (bob,))
+                admin_cur.execute("UPDATE public.leaderboard_entries SET points = 0 WHERE user_id = %s;", (bob,))
+
+        with conn.transaction():
+            with conn.cursor() as cur:
+                set_actor(cur, "authenticated", bob)
+                cur.execute("SELECT public.award_game_xp(%s, 'snake', 300, %s);", (bob, cap_session_1))
+            with psycopg.connect(dsn) as admin_conn:
+                with admin_conn.cursor() as admin_cur:
+                    admin_cur.execute(
+                        "UPDATE public.xp_transactions SET created_at = now() - interval '11 seconds' "
+                        "WHERE user_id = %s AND action_type = 'game';",
+                        (bob,),
+                    )
+            with conn.cursor() as cur:
+                set_actor(cur, "authenticated", bob)
+                cur.execute("SELECT public.award_game_xp(%s, 'snake', 300, %s);", (bob, cap_session_2))
+            with psycopg.connect(dsn) as admin_conn:
+                with admin_conn.cursor() as admin_cur:
+                    admin_cur.execute(
+                        "UPDATE public.xp_transactions SET created_at = now() - interval '11 seconds' "
+                        "WHERE user_id = %s AND action_type = 'game';",
+                        (bob,),
+                    )
+            with conn.cursor() as cur:
+                set_actor(cur, "authenticated", bob)
+                cur.execute("SELECT public.award_game_xp(%s, 'snake', 300, %s);", (bob, cap_session_3))
+                cur.execute("SELECT xp FROM public.profiles WHERE user_id = %s;", (bob,))
+                bob_xp_after_cap = cur.fetchone()[0]
+        assert bob_xp_after_cap == 500, f"Expected daily game XP cap 500, got {bob_xp_after_cap}"
+
     print("ALL POSTGRESQL MIGRATIONS (01..28) AND RLS SECURITY ASSERTIONS PASSED!")
 
 
@@ -364,5 +496,7 @@ if __name__ == "__main__":
     try:
         run_tests()
     except Exception as exc:
+        import traceback
+        traceback.print_exc()
         print(f"RLS TEST FAILED: {exc}", file=sys.stderr)
         sys.exit(1)

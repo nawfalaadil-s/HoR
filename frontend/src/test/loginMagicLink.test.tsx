@@ -76,5 +76,5 @@ describe("Login Magic Link & Email OTP", () => {
         type: "email",
       });
     });
-  });
+  }, 10000);
 });

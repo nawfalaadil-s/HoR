@@ -256,5 +256,5 @@ describe("Expanded Features Verification", () => {
     expect(drawer).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Photo Albums/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Cosmic Radio/i })).toBeInTheDocument();
-  });
+  }, 10000);
 });

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useCallback, useState } from "react";
-import { supabase } from "@/services/supabaseClient";
 import { useAuth } from "@/context/AuthContext";
 import { RefreshCw, Trophy, Zap, Pause, Play, Loader2 } from "lucide-react";
+import { createGameSessionId, submitGameXp, type GameXpResult } from "./gameRewards";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface Pos { x: number; y: number; }
@@ -33,6 +33,15 @@ function randFood(snake: Pos[], gridCols: number): Pos {
 
 function opposite(a: Pos, b: Pos) { return a.x === -b.x && a.y === -b.y; }
 
+export function getNextDirection(current: Pos, requested: Pos): Pos | null {
+  return opposite(requested, current) ? null : requested;
+}
+
+export function hasCollision(snake: Pos[], head: Pos, gridCols: number): boolean {
+  if (head.x < 0 || head.x >= gridCols || head.y < 0 || head.y >= gridCols) return true;
+  return snake.some(seg => seg.x === head.x && seg.y === head.y);
+}
+
 // ── Component ─────────────────────────────────────────────────────────────────
 export default function SnakeGame({ onScoreUpdate }: SnakeGameProps) {
   const { user } = useAuth();
@@ -57,6 +66,9 @@ export default function SnakeGame({ onScoreUpdate }: SnakeGameProps) {
   const [score, setScore]     = useState(0);
   const [saving, setSaving]   = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [xpResult, setXpResult] = useState<GameXpResult | null>(null);
+  const [gameAnnouncement, setGameAnnouncement] = useState("");
+  const sessionIdRef = useRef<string | null>(null);
   const [highScore, setHighScore] = useState(() => {
     try { return parseInt(localStorage.getItem(LS_KEY) ?? "0", 10) || 0; } catch (_e) { return 0; }
   });
@@ -122,6 +134,7 @@ export default function SnakeGame({ onScoreUpdate }: SnakeGameProps) {
   const endGame = useCallback((finalScore: number) => {
     setPhase("over");
     setScore(finalScore);
+    setGameAnnouncement(`Game over. Score ${finalScore} points.`);
     draw();
 
     // High score
@@ -135,21 +148,23 @@ export default function SnakeGame({ onScoreUpdate }: SnakeGameProps) {
     if (user?.id && finalScore > 0) {
       setSaving(true);
       setSaveError(null);
-      const sessionId = typeof crypto !== "undefined" && typeof crypto.randomUUID === "function" ? crypto.randomUUID() : undefined;
-      supabase.rpc("award_game_xp", {
-        p_user_id:   user.id,
-        p_game_name: "snake",
-        p_score:     finalScore,
-        ...(sessionId ? { p_session_id: sessionId } : {}),
-      }).then(({ error }) => {
-        if (error) throw error;
-        onScoreUpdate(finalScore);
+      const sessionId = sessionIdRef.current ?? createGameSessionId();
+      sessionIdRef.current = sessionId;
+      submitGameXp(user.id, "snake", finalScore, sessionId).then((result) => {
+        setXpResult(result);
+        if (result.awardedXp > 0) onScoreUpdate(result.awardedXp);
+        if (result.status === "cooldown" || result.status === "daily_cap" || result.status === "unconfirmed") {
+          setSaveError(result.message);
+        }
         setSaving(false);
+        setGameAnnouncement(result.message);
       }).catch((err: unknown) => {
         console.error("Failed to save score:", err);
-        setSaveError("Score could not be saved.");
+        setSaveError("XP award could not be confirmed.");
         setSaving(false);
       });
+    } else if (!user?.id) {
+      setGameAnnouncement("Game complete. Sign in to save XP.");
     }
   }, [draw, user?.id, onScoreUpdate]);
 
@@ -164,14 +179,7 @@ export default function SnakeGame({ onScoreUpdate }: SnakeGameProps) {
     s.dir = s.nextDir;
     const head: Pos = { x: s.snake[0].x + s.dir.x, y: s.snake[0].y + s.dir.y };
 
-    // Wall collision
-    if (head.x < 0 || head.x >= s.gridCols || head.y < 0 || head.y >= s.gridCols) {
-      s.over = true; s.running = false;
-      endGameRef.current(s.score);
-      return;
-    }
-    // Self collision
-    if (s.snake.some(seg => seg.x === head.x && seg.y === head.y)) {
+    if (hasCollision(s.snake, head, s.gridCols)) {
       s.over = true; s.running = false;
       endGameRef.current(s.score);
       return;
@@ -215,6 +223,9 @@ export default function SnakeGame({ onScoreUpdate }: SnakeGameProps) {
     setScore(0);
     setPhase("playing");
     setSaveError(null);
+    setXpResult(null);
+    sessionIdRef.current = createGameSessionId();
+    setGameAnnouncement("Game started.");
 
     // Size canvas container to grid
     const canvas = canvasRef.current;
@@ -258,12 +269,29 @@ export default function SnakeGame({ onScoreUpdate }: SnakeGameProps) {
       const d = map[e.key];
       if (d && (s.running || s.paused)) {
         e.preventDefault();
-        if (!opposite(d, s.dir)) s.nextDir = d;
+        const next = getNextDirection(s.dir, d);
+        if (next) s.nextDir = next;
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [togglePause, startGame]);
+
+  useEffect(() => {
+    const recoverFromVisibilityOrFocus = () => {
+      if (document.hidden) {
+        const s = stateRef.current;
+        if (s.running && !s.paused) togglePause();
+        setGameAnnouncement("Game paused while the window was hidden.");
+      }
+    };
+    document.addEventListener("visibilitychange", recoverFromVisibilityOrFocus);
+    window.addEventListener("blur", recoverFromVisibilityOrFocus);
+    return () => {
+      document.removeEventListener("visibilitychange", recoverFromVisibilityOrFocus);
+      window.removeEventListener("blur", recoverFromVisibilityOrFocus);
+    };
+  }, [togglePause]);
 
   // ── Touch / swipe ────────────────────────────────────────────────────────────
   useEffect(() => {
@@ -305,6 +333,7 @@ export default function SnakeGame({ onScoreUpdate }: SnakeGameProps) {
 
   return (
     <div className="py-2 select-none">
+      <div className="sr-only" role="status" aria-live="polite">{gameAnnouncement}</div>
       {/* Score bar */}
       <div className="flex items-center justify-between mb-3 px-1">
         <div className="flex items-center gap-2">
@@ -389,6 +418,26 @@ export default function SnakeGame({ onScoreUpdate }: SnakeGameProps) {
             </p>
             {saving && <p className="text-xs text-muted-foreground flex items-center gap-1"><Loader2 size={12} className="animate-spin" /> Saving score...</p>}
             {saveError && <p className="text-xs text-red-400">{saveError}</p>}
+            {saveError && xpResult && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (!user?.id || score <= 0 || !sessionIdRef.current) return;
+                  setSaving(true);
+                  setSaveError(null);
+                  submitGameXp(user.id, "snake", score, sessionIdRef.current).then((result) => {
+                    setXpResult(result);
+                    if (result.awardedXp > 0) onScoreUpdate(result.awardedXp);
+                    setSaveError(result.status === "awarded" || result.status === "already_awarded" ? null : result.message);
+                    setGameAnnouncement(result.message);
+                    setSaving(false);
+                  });
+                }}
+                className="rounded-lg border border-primary/30 px-3 py-2 text-xs font-medium text-primary"
+              >
+                Retry XP award
+              </button>
+            )}
             <button
               onClick={startGame}
               className="px-8 py-3 rounded-xl bg-primary text-black font-bold hover:bg-primary/90 transition-colors flex items-center gap-2"

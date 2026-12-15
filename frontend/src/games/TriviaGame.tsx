@@ -1,13 +1,27 @@
 import { useState, useCallback, useEffect, useRef } from "react";
-import { supabase } from "@/services/supabaseClient";
 import { useAuth } from "@/context/AuthContext";
 import { RefreshCw, Trophy, Brain, Loader2 } from "lucide-react";
+import { createGameSessionId, submitGameXp, type GameXpResult } from "./gameRewards";
 
 interface Question {
   question: string;
   options: string[];
   correctIndex: number;
   category: string;
+}
+
+export function calculateTriviaPoints(answerTimeSeconds: number): number {
+  if (answerTimeSeconds < 3) return 15;
+  const speedBonus = Math.max(0, Math.floor(5 - answerTimeSeconds / 3));
+  return 10 + Math.min(5, speedBonus);
+}
+
+export function getTriviaQuestionCount(): number {
+  return QUESTIONS.length;
+}
+
+export function createTriviaRound(count = 5): Question[] {
+  return [...QUESTIONS].sort(() => Math.random() - 0.5).slice(0, count);
 }
 
 const QUESTIONS: Question[] = [
@@ -21,6 +35,21 @@ const QUESTIONS: Question[] = [
   { question: "What is the smallest continent?", options: ["Europe", "Australia", "Antarctica", "South America"], correctIndex: 1, category: "Geography" },
   { question: "What is Supabase?", options: ["A CSS library", "A backend-as-a-service", "A font", "A game engine"], correctIndex: 1, category: "Tech" },
   { question: "What does 'API' stand for?", options: ["Application Programming Interface", "Applied Program Integration", "Automatic Protocol Index", "Application Process Input"], correctIndex: 0, category: "Tech" },
+  { question: "Which ocean is the largest?", options: ["Atlantic", "Indian", "Pacific", "Arctic"], correctIndex: 2, category: "Geography" },
+  { question: "What is the hardest natural substance?", options: ["Gold", "Diamond", "Iron", "Quartz"], correctIndex: 1, category: "Science" },
+  { question: "How many continents are commonly recognized?", options: ["5", "6", "7", "8"], correctIndex: 2, category: "Geography" },
+  { question: "Which element has the symbol O?", options: ["Osmium", "Oxygen", "Gold", "Silver"], correctIndex: 1, category: "Science" },
+  { question: "What does CSS primarily control?", options: ["Database queries", "Presentation and layout", "Server security", "Network routing"], correctIndex: 1, category: "Tech" },
+  { question: "Which planet has the shortest day?", options: ["Mars", "Earth", "Jupiter", "Mercury"], correctIndex: 2, category: "Science" },
+  { question: "Which city is known as the Pink City of India?", options: ["Jaipur", "Delhi", "Agra", "Varanasi"], correctIndex: 0, category: "Geography" },
+  { question: "What is React primarily used for?", options: ["User interfaces", "SQL storage", "Network cables", "Image editing"], correctIndex: 0, category: "Tech" },
+  { question: "Which organ pumps blood through the body?", options: ["Lungs", "Liver", "Heart", "Kidneys"], correctIndex: 2, category: "Science" },
+  { question: "What is Cassie's role?", options: ["A payment processor", "An AI companion", "A file compressor", "A leaderboard"], correctIndex: 1, category: "House of Ravana" },
+  { question: "What is reputation in House of Ravana?", options: ["Purchased status", "Visible contribution-based status", "Advertisement reach", "Private likes only"], correctIndex: 1, category: "House of Ravana" },
+  { question: "Which language is used for Supabase SQL?", options: ["PostgreSQL", "Swift", "Ruby", "Kotlin"], correctIndex: 0, category: "Tech" },
+  { question: "Which river is commonly associated with Varanasi?", options: ["Ganges", "Amazon", "Nile", "Thames"], correctIndex: 0, category: "Geography" },
+  { question: "Which value is a programming boolean?", options: ["True", "\"hello\"", "42", "3.14"], correctIndex: 0, category: "Tech" },
+  { question: "What type of energy comes from sunlight?", options: ["Solar", "Hydraulic", "Geothermal", "Nuclear"], correctIndex: 0, category: "Science" },
 ];
 
 interface TriviaGameProps {
@@ -35,10 +64,15 @@ export default function TriviaGame({ onScoreUpdate }: TriviaGameProps) {
   const [selected, setSelected] = useState<number | null>(null);
   const [isCorrect, setIsCorrect] = useState(false);
   const [gameOver, setGameOver] = useState(false);
-  const [highScore, setHighScore] = useState(0);
+  const [highScore, setHighScore] = useState(() => {
+    try { return Number(localStorage.getItem("trivia_round_best") ?? "0") || 0; } catch { return 0; }
+  });
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [answerStart, setAnswerStart] = useState(0);
+  const [xpResult, setXpResult] = useState<GameXpResult | null>(null);
+  const [gameAnnouncement, setGameAnnouncement] = useState("");
+  const sessionIdRef = useRef<string>(createGameSessionId());
 
   // Shuffle questions on mount
   const [shuffled, setShuffled] = useState<Question[]>([]);
@@ -48,36 +82,36 @@ export default function TriviaGame({ onScoreUpdate }: TriviaGameProps) {
   const saveScoreRef = useRef<() => void>(() => {});
 
   useEffect(() => {
-    setShuffled([...QUESTIONS].sort(() => Math.random() - 0.5).slice(0, 5));
-    loadHighScore();
+    setShuffled(createTriviaRound(5));
     setAnswerStart(Date.now());
   }, []);
 
-  const loadHighScore = async () => {
-    if (!user?.id) return;
-    const { data } = await supabase
-      .from("leaderboard_entries")
-      .select("points")
-      .eq("user_id", user.id)
-      .single();
-    if (data) setHighScore(data.points);
-  };
-
   const saveScore = useCallback(async () => {
     const finalScore = scoreRef.current;
-    if (!user?.id || finalScore <= 0) return;
+    if (!user?.id) {
+      setGameAnnouncement(finalScore > 0 ? "Sign in to save XP." : "Round complete. No XP was earned.");
+      return;
+    }
+    if (finalScore <= 0) {
+      setXpResult({
+        attemptedXp: 0,
+        awardedXp: 0,
+        status: "unconfirmed",
+        message: "Round complete. No XP was earned.",
+      });
+      setGameAnnouncement("Round complete. No XP was earned.");
+      return;
+    }
     setSaving(true);
     setSaveError(null);
     try {
-      const sessionId = typeof crypto !== "undefined" && typeof crypto.randomUUID === "function" ? crypto.randomUUID() : undefined;
-      const { error } = await supabase.rpc("award_game_xp", {
-        p_user_id:   user.id,
-        p_game_name: "trivia",
-        p_score:     finalScore,
-        ...(sessionId ? { p_session_id: sessionId } : {}),
-      });
-      if (error) throw error;
-      onScoreUpdate(finalScore);
+      const result = await submitGameXp(user.id, "trivia", finalScore, sessionIdRef.current);
+      setXpResult(result);
+      if (result.awardedXp > 0) onScoreUpdate(result.awardedXp);
+      setGameAnnouncement(result.message);
+      if (result.status === "cooldown" || result.status === "daily_cap" || result.status === "unconfirmed") {
+        setSaveError(result.message);
+      }
     } catch (err: unknown) {
       console.error("Failed to save score:", err);
       setSaveError("Score could not be saved.");
@@ -98,11 +132,13 @@ export default function TriviaGame({ onScoreUpdate }: TriviaGameProps) {
     if (correct) {
       // Time-based bonus: faster = more points (max +5 for <3s, down to +0 for >12s)
       const answerTime = (Date.now() - answerStart) / 1000;
-      const speedBonus = Math.max(0, Math.floor(5 - answerTime / 3));
-      const points = 10 + Math.min(5, speedBonus);
+      const points = calculateTriviaPoints(answerTime);
       const newScore = scoreRef.current + points;
       scoreRef.current = newScore;
       setScore(newScore);
+      setGameAnnouncement(`Correct answer. ${points} points awarded for this question.`);
+    } else {
+      setGameAnnouncement("Incorrect answer.");
     }
   }, [selected, showResult, shuffled, currentQ, answerStart]);
 
@@ -114,6 +150,12 @@ export default function TriviaGame({ onScoreUpdate }: TriviaGameProps) {
       setAnswerStart(Date.now());
     } else {
       setGameOver(true);
+      const finalRoundScore = scoreRef.current;
+      setHighScore(prev => {
+        const next = Math.max(prev, finalRoundScore);
+        try { localStorage.setItem("trivia_round_best", String(next)); } catch { /* Best-effort local fallback. */ }
+        return next;
+      });
       // Use setTimeout to let React state settle, then save from ref
       setTimeout(() => saveScoreRef.current(), 0);
     }
@@ -127,13 +169,16 @@ export default function TriviaGame({ onScoreUpdate }: TriviaGameProps) {
     setSelected(null);
     setGameOver(false);
     setSaveError(null);
-    setShuffled([...QUESTIONS].sort(() => Math.random() - 0.5).slice(0, 5));
+    setXpResult(null);
+    sessionIdRef.current = createGameSessionId();
+    setShuffled(createTriviaRound(5));
     setAnswerStart(Date.now());
   }, []);
 
   if (gameOver) {
     return (
       <div className="text-center py-8">
+        <div className="sr-only" role="status" aria-live="polite">{gameAnnouncement}</div>
         <Trophy size={48} className="mx-auto text-yellow-400 mb-4" />
         <h3 className="text-xl font-bold mb-2">Game Over!</h3>
         <p className="text-3xl font-bold text-primary mb-2">{score} / {shuffled.length * 15}</p>
@@ -145,6 +190,15 @@ export default function TriviaGame({ onScoreUpdate }: TriviaGameProps) {
         </div>
         {saving && <p className="text-xs text-muted-foreground mt-3 flex items-center justify-center gap-1"><Loader2 size={12} className="animate-spin" /> Saving score...</p>}
         {saveError && <p className="text-xs text-red-400 mt-1">{saveError}</p>}
+        {saveError && xpResult && (
+          <button
+            type="button"
+            onClick={() => saveScoreRef.current()}
+            className="mt-2 rounded-lg border border-primary/30 px-3 py-2 text-xs font-medium text-primary"
+          >
+            Retry XP award
+          </button>
+        )}
         {highScore > 0 && (
           <p className="text-xs text-muted-foreground mt-2">Personal best: {highScore} pts</p>
         )}
@@ -157,6 +211,10 @@ export default function TriviaGame({ onScoreUpdate }: TriviaGameProps) {
 
   return (
     <div className="py-4">
+      <div className="sr-only" role="status" aria-live="polite">{gameAnnouncement}</div>
+      <p className="mb-3 text-center text-xs text-muted-foreground">
+        Scoring: 10 points per correct answer plus up to 5 speed points. Fast answers within 3 seconds earn the full bonus.
+      </p>
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
           <Brain size={18} className="text-primary" />
@@ -198,7 +256,7 @@ export default function TriviaGame({ onScoreUpdate }: TriviaGameProps) {
       </div>
 
       {showResult && (
-        <div className="mt-4 flex items-center justify-between">
+        <div className="mt-4 flex items-center justify-between" role="status" aria-live="polite">
           <span className={`text-sm ${isCorrect ? "text-green-400" : "text-red-400"}`}>
             {isCorrect ? " Correct!" : " Incorrect"}
           </span>
