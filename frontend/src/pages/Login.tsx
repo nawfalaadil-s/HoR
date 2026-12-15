@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef, type FormEvent } from "react";
 import { useNavigate, useLocation, useSearchParams } from "react-router-dom";
 import { supabase } from "@/services/supabaseClient";
+import { getAuthRedirectUrl, signInWithGoogleOAuth } from "@/services/nativeAuth";
 import { useAuth } from "@/context/AuthContext";
 import { Eye, EyeOff, Lock, Sparkles, Mail, User, ArrowRight, Shield, Globe, MessageCircle, AlertTriangle, CheckCircle2, type LucideIcon } from "lucide-react";
 import { GlassCard } from "@/components/GlassCard";
@@ -203,13 +204,16 @@ export default function Login() {
   }, [resendCooldown]);
 
   const handleGoogle = useCallback(async () => {
-    setError(""); setBusy(true);
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: window.location.origin },
-    });
-    if (error) {
-      setError(getAuthErrorMessage(error));
+    setError("");
+    setBusy(true);
+    try {
+      const { error } = await signInWithGoogleOAuth();
+      if (error) {
+        setError(getAuthErrorMessage(error));
+        setBusy(false);
+      }
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Google sign-in failed.");
       setBusy(false);
     }
   }, []);
@@ -297,7 +301,7 @@ export default function Login() {
         const { error } = await supabase.auth.signInWithOtp({
           email: emailValue,
           options: {
-            emailRedirectTo: window.location.origin,
+            emailRedirectTo: getAuthRedirectUrl(),
             shouldCreateUser: true,
           },
         });
@@ -310,7 +314,7 @@ export default function Login() {
 
       else {
         const { error } = await supabase.auth.resetPasswordForEmail(emailValue, {
-          redirectTo: `${window.location.origin}/reset-password`,
+          redirectTo: getAuthRedirectUrl("/reset-password"),
         });
         if (error) throw new Error(getAuthErrorMessage(error));
         setSuccess("Reset instructions sent to your address.");

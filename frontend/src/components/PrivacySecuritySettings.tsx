@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Shield, Lock, Download, Trash2, Sparkles, AlertTriangle, CheckCircle2 } from "lucide-react";
+import { Capacitor } from "@capacitor/core";
 import { useAuth } from "@/context/AuthContext";
 import {
   fetchPrivacyPreferences,
@@ -83,6 +84,14 @@ export function PrivacySecuritySettings({ mode }: Props) {
     setStatusMsg(null);
     try {
       const { blob, filename } = await exportMyData();
+      if (Capacitor.isNativePlatform() && navigator.share) {
+        const file = new File([blob], filename, { type: "application/json" });
+        if (navigator.canShare?.({ files: [file] })) {
+          await navigator.share({ title: "House of Ravana Data Export", files: [file] });
+          setStatusMsg({ type: "ok", text: `Prepared ${filename}` });
+          return;
+        }
+      }
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = url;

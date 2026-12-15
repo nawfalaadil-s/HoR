@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
+import { useMobileChrome } from "@/context/MobileChromeContext";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
   Sparkles, Heart, Users, Trophy, Compass, BookOpen,
@@ -241,9 +242,10 @@ function CassieAvatar({ isActive, onClick }: { isActive: boolean; onClick: () =>
 
 // ─── Main Proactive Cassie Component ─────────────────────────────────────────
 export default function CassieDigitalGuide() {
-  const { user, profile } = useAuth();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const { hideBottomNav, isKeyboardOpen } = useMobileChrome();
 
   const [activeGuidance, setActiveGuidance] = useState<GuidanceMessage[]>([]);
 
@@ -252,8 +254,27 @@ export default function CassieDigitalGuide() {
   const [activityCount, setActivityCount] = useState(0);
   const [connectionCount, setConnectionCount] = useState(0);
 
-  // Don't show on certain pages
-  const hidden = ["/login", "/", "/about", "/terms", "/privacy-policy", "/help", "/landing"].includes(location.pathname);
+  // Don't show on auth, legal, full-screen chat, messaging, or active game routes
+  const hidden =
+    [
+      "/login",
+      "/admin/login",
+      "/admin",
+      "/forgot-password",
+      "/reset-password",
+      "/",
+      "/about",
+      "/terms",
+      "/privacy-policy",
+      "/help",
+      "/landing",
+      "/cassie",
+      "/cassie-guide",
+      "/messages",
+      "/games",
+    ].includes(location.pathname) ||
+    hideBottomNav ||
+    isKeyboardOpen;
 
   // Track page visits as activity
   useEffect(() => {

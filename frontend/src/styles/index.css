@@ -18,6 +18,7 @@
     --cosmic-terracotta: #C97A63;
     --cosmic-gold: #E8DCC4;
     --cosmic-text: #F7F4EF;
+    --cosmic-amethyst: #9D7FEA;
 
     /* shadcn-style semantic roles */
     --background: 240 5% 4%;          /* #0B0C10 */
@@ -352,6 +353,26 @@
 
 .safe-area-pb {
   padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.safe-area-px {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+.touch-manipulation {
+  touch-action: manipulation;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  body {
+    overscroll-behavior-y: contain;
+  }
+  button,
+  [role="button"],
+  a {
+    touch-action: manipulation;
+  }
 }
 
 .custom-scroll::-webkit-scrollbar {

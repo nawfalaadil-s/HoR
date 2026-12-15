@@ -6,9 +6,9 @@ import tseslint from "@typescript-eslint/eslint-plugin";
 import tsParser from "@typescript-eslint/parser";
 
 export default [
-  { ignores: ["dist", "backup_unused"] },
+  { ignores: ["dist", "backup_unused", "android", "node_modules"] },
   {
-    files: ["vite.config.ts","vitest.config.ts","tailwind.config.ts"],
+    files: ["vite.config.ts","vitest.config.ts","tailwind.config.ts","capacitor.config.ts"],
     languageOptions: { ecmaVersion: 2020, globals: globals.node, parser: tsParser },
     plugins: { "@typescript-eslint": tseslint },
     rules: {
@@ -22,7 +22,7 @@ export default [
   },
   {
     files: ["**/*.{ts,tsx}"],
-    ignores: ["vite.config.ts","vitest.config.ts","tailwind.config.ts"],
+    ignores: ["vite.config.ts","vitest.config.ts","tailwind.config.ts","capacitor.config.ts"],
     languageOptions: {
       ecmaVersion: 2020,
       globals: { ...globals.browser, ...globals.node, React: "readonly" },

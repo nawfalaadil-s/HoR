@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorPrimary">#0B0C10</color>
+    <color name="colorPrimaryDark">#0B0C10</color>
+    <color name="colorAccent">#E8DCC4</color>
+    <color name="cosmicSpace">#0B0C10</color>
+    <color name="cosmicGold">#E8DCC4</color>
+    <color name="cosmicTerracotta">#C97A63</color>
+</resources>

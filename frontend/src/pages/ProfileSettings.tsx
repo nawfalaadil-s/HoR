@@ -1,7 +1,9 @@
 import { useState, useEffect, useCallback, type ChangeEvent } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/services/supabaseClient";
-import { Save, Upload, Loader2, Trash2, Palette } from "lucide-react";
+import { isNativeCameraAvailable, pickNativeImageFile } from "@/services/nativeCamera";
+import { triggerSuccessHaptic } from "@/services/haptics";
+import { Save, Upload, Loader2, Trash2, Palette, Camera } from "lucide-react";
 import { toast } from "sonner";
 
 interface ProfileForm {
@@ -114,35 +116,43 @@ export default function ProfileSettings() {
     });
   }, []);
 
-  // Handle file selection from input
-  const handleFileSelect = useCallback(async (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file || !profile) return;
-
-    // Validate type
+  const processSelectedAvatarFile = useCallback((file: File) => {
     const validTypes = ['image/jpeg', 'image/png', 'image/webp'];
     if (!validTypes.includes(file.type)) {
       toast.error('Invalid file type. Use JPG, PNG, or WebP.');
       return;
     }
 
-    // Validate size (5MB max)
     if (file.size > 5 * 1024 * 1024) {
       toast.error('Image must be under 5MB.');
       return;
     }
 
-    // Create preview and open crop modal
     setAvatarFile(file);
     setAvatarPreview(prev => {
       if (prev) URL.revokeObjectURL(prev);
       return URL.createObjectURL(file);
     });
     setCropModalOpen(true);
+  }, []);
 
-    // Reset input so same file can be selected again
+  // Handle file selection from input
+  const handleFileSelect = useCallback(async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !profile) return;
+    processSelectedAvatarFile(file);
     e.target.value = '';
-  }, [profile]);
+  }, [profile, processSelectedAvatarFile]);
+
+  const handleNativePhotoPick = useCallback(async () => {
+    if (!profile || busy) return;
+    try {
+      const file = await pickNativeImageFile("avatar");
+      if (file) processSelectedAvatarFile(file);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not open camera or photo library.");
+    }
+  }, [profile, busy, processSelectedAvatarFile]);
 
   // Confirm and upload cropped avatar
   const confirmAvatarUpload = useCallback(async () => {
@@ -184,6 +194,7 @@ export default function ProfileSettings() {
       if (updateError) throw updateError;
 
       await refreshProfile();
+      void triggerSuccessHaptic();
       toast.success('Avatar updated!');
 
       // Close modal and clear state on success
@@ -261,18 +272,30 @@ export default function ProfileSettings() {
           </div>
           <div className="flex-1 min-w-0">
             <p className="font-semibold text-foreground text-lg truncate">@{profile?.username}</p>
-            <div className="flex items-center gap-3 mt-2">
-              <label className="text-xs text-primary cursor-pointer hover:underline flex items-center gap-1 opacity-80 hover:opacity-100 transition-opacity">
-                {busy ? <Loader2 size={12} className="animate-spin" /> : <Upload size={12} />}
-                {busy ? "Uploading..." : "Change Photo"}
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  className="hidden"
-                  onChange={handleFileSelect}
+            <div className="flex flex-wrap items-center gap-3 mt-2">
+              {isNativeCameraAvailable() ? (
+                <button
+                  type="button"
+                  onClick={() => void handleNativePhotoPick()}
                   disabled={busy}
-                />
-              </label>
+                  className="text-xs text-primary hover:underline flex items-center gap-1 min-h-[36px] disabled:opacity-50"
+                >
+                  {busy ? <Loader2 size={12} className="animate-spin" /> : <Camera size={12} />}
+                  {busy ? "Uploading..." : "Take or Choose Photo"}
+                </button>
+              ) : (
+                <label className="text-xs text-primary cursor-pointer hover:underline flex items-center gap-1 opacity-80 hover:opacity-100 transition-opacity">
+                  {busy ? <Loader2 size={12} className="animate-spin" /> : <Upload size={12} />}
+                  {busy ? "Uploading..." : "Change Photo"}
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    className="hidden"
+                    onChange={handleFileSelect}
+                    disabled={busy}
+                  />
+                </label>
+              )}
               {profile?.avatar_url && !busy && (
                 <button
                   type="button"

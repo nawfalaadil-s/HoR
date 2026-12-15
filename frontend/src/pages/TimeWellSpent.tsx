@@ -122,12 +122,12 @@ export default function TimeWellSpent() {
   }
 
   return (
-    <div className="min-h-screen cosmic-bg p-6">
+    <div className="min-h-screen cosmic-bg px-3 sm:px-6 py-4 sm:py-6">
       <div className="max-w-6xl mx-auto">
         {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-4xl font-bold text-cosmic-text mb-2">Time Well Spent</h1>
-          <p className="text-cosmic-text/70">
+        <div className="mb-6 sm:mb-8">
+          <h1 className="text-2xl sm:text-4xl font-orbitron font-bold text-cosmic-text mb-2">Time Well Spent</h1>
+          <p className="text-sm text-cosmic-text/70">
             Track your digital wellness and practice mindful engagement
           </p>
         </div>
@@ -161,10 +161,10 @@ export default function TimeWellSpent() {
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-4 mb-6">
+        <div className="flex gap-2 sm:gap-4 mb-6 overflow-x-auto no-scrollbar">
           <button
             onClick={() => setActiveTab("sessions")}
-            className={`px-6 py-3 rounded-lg transition-all ${
+            className={`min-h-[44px] px-4 sm:px-6 py-2.5 rounded-xl text-sm whitespace-nowrap transition-all ${
               activeTab === "sessions"
                 ? "bg-cosmic-gold/20 text-cosmic-gold border border-border"
                 : "bg-card text-cosmic-text/70 hover:bg-card"
@@ -174,7 +174,7 @@ export default function TimeWellSpent() {
           </button>
           <button
             onClick={() => setActiveTab("reflections")}
-            className={`px-6 py-3 rounded-lg transition-all ${
+            className={`min-h-[44px] px-4 sm:px-6 py-2.5 rounded-xl text-sm whitespace-nowrap transition-all ${
               activeTab === "reflections"
                 ? "bg-cosmic-gold/20 text-cosmic-gold border border-border"
                 : "bg-card text-cosmic-text/70 hover:bg-card"
@@ -238,7 +238,7 @@ export default function TimeWellSpent() {
                     </div>
                   )}
 
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-sm text-cosmic-text/70 mb-2">
                         Mood Before

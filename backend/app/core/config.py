@@ -109,6 +109,7 @@ class Settings:
         default_factory=lambda: _get_csv(
             "CORS_ALLOWED_ORIGINS",
             "http://localhost:3000,http://localhost:4173,http://localhost:5173,http://localhost:8080,"
+            "https://localhost,http://localhost,capacitor://localhost,"
             "https://houseofravana.app,https://www.houseofravana.app,https://houseofravana.com,https://www.houseofravana.com",
         )
     )

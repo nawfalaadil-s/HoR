@@ -1,0 +1,153 @@
+workflows:
+  android-debug-preview:
+    name: House of Ravana - Android Debug APK
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    environment:
+      groups:
+        - hor_android_env
+      node: 20
+      java: 21
+      vars:
+        CAPACITOR_TELEMETRY: "off"
+    triggering:
+      events:
+        - pull_request
+        - push
+      branch_patterns:
+        - pattern: develop
+          include: true
+          source: true
+    scripts:
+      - name: Install frontend dependencies
+        script: |
+          cd frontend
+          npm ci
+      - name: Run TypeScript, lint, and Vitest checks
+        script: |
+          cd frontend
+          npx tsc --noEmit
+          npm run lint
+          npx vitest run
+      - name: Build Capacitor production web bundle
+        script: |
+          cd frontend
+          npm run build:capacitor
+      - name: Verify no backend secrets leaked into web bundle
+        script: |
+          if grep -rnE "sb_secret_|sk-proj-|SUPABASE_SERVICE_ROLE_KEY|BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY" frontend/dist/; then
+            echo "ERROR: Sensitive secret found in frontend/dist!"
+            exit 1
+          fi
+      - name: Sync Capacitor Android project
+        script: |
+          cd frontend
+          npx cap sync android
+      - name: Ensure Android SDK platform and build-tools
+        script: |
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager "platforms;android-37" "build-tools;37.0.0" || sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - name: Build Android Debug APK
+        script: |
+          cd frontend/android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+    artifacts:
+      - frontend/android/app/build/outputs/**/*.apk
+      - frontend/android/app/build/reports/**/*
+
+  android-play-release:
+    name: House of Ravana - Signed Play Store AAB & APK
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      groups:
+        - hor_android_env
+        - hor_android_signing
+      node: 20
+      java: 21
+      vars:
+        CAPACITOR_TELEMETRY: "off"
+        ANDROID_KEYSTORE_PATH: $CM_BUILD_DIR/release-keystore.jks
+    triggering:
+      events:
+        - push
+        - tag
+      branch_patterns:
+        - pattern: main
+          include: true
+          source: true
+      tag_patterns:
+        - pattern: "v*"
+          include: true
+    scripts:
+      - name: Decode signing keystore and optional Firebase config
+        script: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$ANDROID_KEYSTORE_PATH"
+          else
+            echo "ERROR: ANDROID_KEYSTORE_BASE64 is not set in Codemagic environment group."
+            exit 1
+          fi
+          if [ -n "$GOOGLE_SERVICES_JSON_BASE64" ]; then
+            echo "$GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > frontend/android/app/google-services.json
+          fi
+      - name: Validate required production frontend env vars
+        script: |
+          if [ -z "$VITE_SUPABASE_URL" ] || [ -z "$VITE_SUPABASE_PUBLISHABLE_KEY" ] || [ -z "$VITE_API_BASE" ]; then
+            echo "ERROR: VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY, and VITE_API_BASE must be set."
+            exit 1
+          fi
+          case "$VITE_API_BASE" in
+            https://*) ;;
+            *)
+              echo "ERROR: VITE_API_BASE must be an HTTPS URL for Android release builds (got: $VITE_API_BASE)"
+              exit 1
+              ;;
+          esac
+      - name: Install frontend dependencies
+        script: |
+          cd frontend
+          npm ci
+      - name: Run TypeScript, lint, and Vitest checks
+        script: |
+          cd frontend
+          npx tsc --noEmit
+          npm run lint
+          npx vitest run
+      - name: Build Capacitor production web bundle
+        script: |
+          cd frontend
+          npm run build:capacitor
+      - name: Verify no backend secrets leaked into web bundle
+        script: |
+          if grep -rnE "sb_secret_|sk-proj-|SUPABASE_SERVICE_ROLE_KEY|BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY" frontend/dist/; then
+            echo "ERROR: Sensitive secret found in frontend/dist!"
+            exit 1
+          fi
+      - name: Sync Capacitor Android project
+        script: |
+          cd frontend
+          npx cap sync android
+      - name: Ensure Android SDK platform and build-tools
+        script: |
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager "platforms;android-37" "build-tools;37.0.0" || sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - name: Build signed Android App Bundle (AAB) and Release APK
+        script: |
+          cd frontend/android
+          chmod +x gradlew
+          ./gradlew bundleRelease assembleRelease --no-daemon
+      - name: Clean up temporary keystore from runner
+        script: |
+          rm -f "$ANDROID_KEYSTORE_PATH" frontend/android/app/google-services.json
+    artifacts:
+      - frontend/android/app/build/outputs/**/*.aab
+      - frontend/android/app/build/outputs/**/*.apk
+      - frontend/android/app/build/outputs/**/mapping.txt
+    # Uncomment after uploading GCLOUD_SERVICE_ACCOUNT_CREDENTIALS in Codemagic:
+    # publishing:
+    #   google_play:
+    #     credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
+    #     track: internal
+    #     submit_as_draft: true

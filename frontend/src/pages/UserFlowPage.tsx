@@ -21,6 +21,14 @@ import {
   useUploadAlbumPhoto,
 } from "@/hooks";
 import { PrivacySecuritySettings } from "@/components/PrivacySecuritySettings";
+import { isNativeCameraAvailable, pickNativeImageFile } from "@/services/nativeCamera";
+import { isHapticsEnabled, setHapticsEnabled, triggerSuccessHaptic } from "@/services/haptics";
+import {
+  isPushEnabledPreference,
+  setPushEnabledPreference,
+  unregisterPushNotifications,
+} from "@/services/pushNotifications";
+import { getPublicWebOrigin } from "@/services/nativeAuth";
 import {
   Send,
   Globe,
@@ -162,19 +170,57 @@ function SettingsSection() {
   const navigate = useNavigate();
   const { signOut } = useAuth();
   const { t } = useLanguage();
+  const [hapticsOn, setHapticsOn] = useState(() => isHapticsEnabled());
+  const [pushOn, setPushOn] = useState(() => isPushEnabledPreference());
+
+  const toggleHaptics = () => {
+    const next = !hapticsOn;
+    setHapticsOn(next);
+    setHapticsEnabled(next);
+    if (next) void triggerSuccessHaptic();
+  };
+
+  const togglePush = () => {
+    const next = !pushOn;
+    setPushOn(next);
+    setPushEnabledPreference(next);
+    if (!next) {
+      void unregisterPushNotifications();
+      toast.success("Push notifications paused on this device.");
+    } else {
+      toast.success("Push notifications enabled.");
+    }
+  };
+
   return (
-    <div className="max-w-lg mx-auto px-4 py-6">
-      <h1 className="text-xl font-bold mb-5">{t("settings")}</h1>
+    <div className="max-w-lg mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-4">
+      <h1 className="text-xl font-bold">{t("settings")}</h1>
       <div className="post-card overflow-hidden divide-y divide-border/40">
         {SETTINGS_ITEMS.map(({ key, icon: Icon, to }) => (
           <button key={to} onClick={() => navigate(to)}
-            className="w-full flex items-center gap-3 px-4 py-3 hover:bg-muted transition-colors text-sm">
+            className="w-full min-h-[48px] flex items-center gap-3 px-4 py-3 hover:bg-muted transition-colors text-sm">
             <Icon size={16} className="text-muted-foreground shrink-0" />
             {t(key)}
           </button>
         ))}
+        <button
+          type="button"
+          onClick={toggleHaptics}
+          className="w-full min-h-[48px] flex items-center justify-between px-4 py-3 hover:bg-muted transition-colors text-sm"
+        >
+          <span>Haptic feedback</span>
+          <span className="text-xs font-medium text-cosmic-gold">{hapticsOn ? "On" : "Off"}</span>
+        </button>
+        <button
+          type="button"
+          onClick={togglePush}
+          className="w-full min-h-[48px] flex items-center justify-between px-4 py-3 hover:bg-muted transition-colors text-sm"
+        >
+          <span>Device push alerts</span>
+          <span className="text-xs font-medium text-cosmic-gold">{pushOn ? "Enabled" : "Muted"}</span>
+        </button>
         <button onClick={signOut}
-          className="w-full flex items-center gap-3 px-4 py-3 hover:bg-red-400/10 transition-colors text-sm text-red-400">
+          className="w-full min-h-[48px] flex items-center gap-3 px-4 py-3 hover:bg-red-400/10 transition-colors text-sm text-red-400">
           <LogOut size={16} className="shrink-0" /> {t("signOut")}
         </button>
       </div>
@@ -419,7 +465,7 @@ function InviteSection() {
   const navigate = useNavigate();
   const [copied, setCopied] = useState(false);
 
-  const origin = typeof window !== "undefined" ? window.location.origin : "";
+  const origin = getPublicWebOrigin();
   const refParam = profile?.username ? `&ref=${encodeURIComponent(profile.username)}` : "";
   const inviteUrl = `${origin}/login?mode=signup${refParam}`;
 
@@ -544,6 +590,24 @@ function AlbumsSection({ userId }: { userId?: string }) {
       setAsCover: !activeAlbum.cover_url,
     });
     setCaption("");
+  };
+
+  const handleNativeAlbumPick = async () => {
+    if (!activeAlbum || uploadPhoto.isPending) return;
+    try {
+      const file = await pickNativeImageFile("album-photo");
+      if (!file) return;
+      await uploadPhoto.mutateAsync({
+        albumId: activeAlbum.id,
+        file,
+        caption,
+        setAsCover: !activeAlbum.cover_url,
+      });
+      void triggerSuccessHaptic();
+      setCaption("");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not capture or select photo.");
+    }
   };
 
   return (
@@ -694,17 +758,29 @@ function AlbumsSection({ userId }: { userId?: string }) {
                 aria-label="Photo caption"
                 className="px-3 py-1.5 rounded-xl bg-muted border border-border text-xs"
               />
-              <label className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-cosmic-gold text-cosmic-space text-xs font-semibold cursor-pointer hover:opacity-90">
-                <Upload size={13} />
-                {uploadPhoto.isPending ? "Uploading..." : "Add Photo"}
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  onChange={(e) => void handleFileChange(e)}
+              {isNativeCameraAvailable() ? (
+                <button
+                  type="button"
+                  onClick={() => void handleNativeAlbumPick()}
                   disabled={uploadPhoto.isPending}
-                  className="sr-only"
-                />
-              </label>
+                  className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-1.5 rounded-xl bg-cosmic-gold text-cosmic-space text-xs font-semibold hover:opacity-90 disabled:opacity-50"
+                >
+                  <Upload size={13} />
+                  {uploadPhoto.isPending ? "Uploading..." : "Add Photo"}
+                </button>
+              ) : (
+                <label className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-cosmic-gold text-cosmic-space text-xs font-semibold cursor-pointer hover:opacity-90">
+                  <Upload size={13} />
+                  {uploadPhoto.isPending ? "Uploading..." : "Add Photo"}
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={(e) => void handleFileChange(e)}
+                    disabled={uploadPhoto.isPending}
+                    className="sr-only"
+                  />
+                </label>
+              )}
             </div>
           </div>
 

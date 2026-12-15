@@ -2,12 +2,14 @@ import { useState, useEffect, type ElementType, type ReactNode } from "react";
 import { NavLink, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
+import { MobileBottomNav } from "@/components/MobileBottomNav";
+import { useMobileChrome } from "@/context/MobileChromeContext";
 import type { TranslationKey } from "@/i18n/en";
 import {
   Home, Compass, Bell, MessageCircle, User, Plus,
   Gamepad2, Settings, Crown, Sparkles,
   Heart, BookOpen, Globe, Trophy, LogOut,
-  Menu, X, Search, Image, Music, Users,
+  Menu, X, Search, Image, Music, Users, Swords, Shield, Clock, Award,
 } from "lucide-react";
 
 const NAV: { to: string; icon: ElementType; key: TranslationKey }[] = [
@@ -26,10 +28,16 @@ const NAV: { to: string; icon: ElementType; key: TranslationKey }[] = [
 ];
 
 const EXTRA_MOBILE_LINKS = [
+  { to: "/kingdom/quest-grounds", label: "Quests", icon: Swords },
+  { to: "/guilds", label: "Guilds", icon: Shield },
+  { to: "/community-council", label: "Community Council", icon: Crown },
+  { to: "/contribution-economy", label: "Contributions", icon: Award },
+  { to: "/time-well-spent", label: "Wellbeing", icon: Clock },
   { to: "/friends", label: "Friends", icon: Users },
   { to: "/albums", label: "Photo Albums", icon: Image },
   { to: "/music", label: "Cosmic Radio", icon: Music },
   { to: "/invite", label: "Invite Friends", icon: Users },
+  { to: "/create", label: "Create", icon: Plus },
 ] as const;
 
 function NavItem({ to, icon: Icon, label }: { to: string; icon: ElementType; label: string }) {
@@ -56,6 +64,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const { t } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
+  const { hideBottomNav } = useMobileChrome();
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   useEffect(() => {
@@ -67,8 +76,16 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setDrawerOpen(false);
     };
+    const onNativeBack = (e: Event) => {
+      e.preventDefault();
+      setDrawerOpen(false);
+    };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    window.addEventListener("hor:android-back", onNativeBack);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("hor:android-back", onNativeBack);
+    };
   }, [drawerOpen]);
 
   return (
@@ -284,36 +301,12 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       </aside>
 
       {/* ── Main content ── */}
-      <main className="flex-1 min-w-0 pb-24 md:pb-6 px-3 sm:px-6 lg:px-10 xl:px-14">
+      <main className={`flex-1 min-w-0 ${hideBottomNav ? "pb-4" : "pb-24"} md:pb-6 px-3 sm:px-6 lg:px-10 xl:px-14`}>
         {children}
       </main>
 
-      {/* ── Mobile Bottom Nav (< md only, prevents tablet overlap) ── */}
-      <nav aria-label="Mobile navigation" className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-background/95 backdrop-blur border-t border-border/50 safe-area-pb">
-        <div className="flex items-center justify-around px-1 py-1.5 max-w-lg mx-auto">
-          {[
-            { to: "/home",          icon: Home,         label: "Home" },
-            { to: "/explore",       icon: Compass,      label: "Explore" },
-            { to: "/create",        icon: Plus,         label: "Create", special: true },
-            { to: "/notifications", icon: Bell,         label: "Alerts" },
-            { to: "/profile",       icon: User,         label: "Profile" },
-          ].map(({ to, icon: Icon, label, special }) => (
-            <NavLink key={to} to={to} className={({ isActive }) =>
-              `relative flex flex-col items-center justify-center gap-0.5 min-w-[52px] min-h-[48px] px-2 rounded-xl transition-colors
-               ${!special && isActive ? "text-foreground" : !special ? "text-muted-foreground" : ""}`
-            }>
-              {special ? (
-                <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center">
-                  <Icon size={20} className="text-primary-foreground" />
-                </div>
-              ) : (
-                <Icon size={20} />
-              )}
-              <span className="text-[11px] font-medium leading-none">{label}</span>
-            </NavLink>
-          ))}
-        </div>
-      </nav>
+      {/* ── Mobile Bottom Nav (< md only, 5 primary destinations) ── */}
+      <MobileBottomNav />
     </div>
   );
 }

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" fill="none">
+  <rect width="1024" height="1024" fill="#0B0C10"/>
+  <!-- Outer subtle sanctuary ring -->
+  <circle cx="512" cy="512" r="356" stroke="#E8DCC4" stroke-opacity="0.22" stroke-width="10"/>
+  <circle cx="512" cy="512" r="316" stroke="#9D7FEA" stroke-opacity="0.35" stroke-width="6"/>
+  <!-- Corner diamond stars -->
+  <path d="M512 126L524 156L554 168L524 180L512 210L500 180L470 168L500 156Z" fill="#E8DCC4"/>
+  <!-- Crown / Crest peak -->
+  <path d="M352 344L426 276L512 332L598 276L672 344L642 390H382L352 344Z" fill="#C97A63"/>
+  <!-- Stylized H Sanctuary Monogram -->
+  <rect x="336" y="420" width="76" height="316" rx="22" fill="#E8DCC4"/>
+  <rect x="612" y="420" width="76" height="316" rx="22" fill="#E8DCC4"/>
+  <path d="M412 544H612V612H412V544Z" fill="#C97A63"/>
+  <!-- Inner Cassie spark -->
+  <path d="M512 480L526 516L562 530L526 544L512 580L498 544L462 530L498 516Z" fill="#9D7FEA"/>
+</svg>

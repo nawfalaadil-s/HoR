@@ -29,6 +29,11 @@ venv/
 htmlcov/
 staticfiles/
 
+# Built Android APKs/AABs
+frontend/release-apk/
+*.apk
+*.aab
+
 # Logs
 *.log
 

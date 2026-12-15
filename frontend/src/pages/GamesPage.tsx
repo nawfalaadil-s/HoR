@@ -1,7 +1,9 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/services/supabaseClient";
 import { useAuth } from "@/context/AuthContext";
+import { useMobileChrome } from "@/context/MobileChromeContext";
+import { triggerAchievementHaptic } from "@/services/haptics";
 import { Gamepad2, Sparkles, Trophy, Award, Medal, Zap, Brain, Keyboard, Timer, Loader2, AlertCircle } from "lucide-react";
 import { SnakeGame, MemoryMatch, TriviaGame } from "@/games";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
@@ -26,9 +28,27 @@ type Tab = "games" | "achievements" | "leaderboard";
 export default function GamesPage() {
   const queryClient = useQueryClient();
   const { user } = useAuth();
+  const { setHideBottomNav } = useMobileChrome();
   const [tab, setTab] = useState<Tab>("games");
   const [selectedGame, setSelectedGame] = useState<"snake" | "memory" | "trivia" | null>(null);
   const [lastScore, setLastScore] = useState<number | null>(null);
+
+  // Hide mobile bottom navigation during full-screen game play
+  useEffect(() => {
+    setHideBottomNav(selectedGame !== null);
+    return () => setHideBottomNav(false);
+  }, [selectedGame, setHideBottomNav]);
+
+  // Allow hardware back button on Android to return from active game to game selector
+  useEffect(() => {
+    if (!selectedGame) return;
+    const onNativeBack = (e: Event) => {
+      e.preventDefault();
+      setSelectedGame(null);
+    };
+    window.addEventListener("hor:android-back", onNativeBack);
+    return () => window.removeEventListener("hor:android-back", onNativeBack);
+  }, [selectedGame]);
 
   const { data: achievements, isLoading: achievementsLoading, isError: achievementsError } = useQuery({
     queryKey: ["achievements"],
@@ -68,6 +88,7 @@ export default function GamesPage() {
 
   const handleScoreUpdate = useCallback((points: number) => {
     setLastScore(points);
+    void triggerAchievementHaptic();
     queryClient.invalidateQueries({ queryKey: ["leaderboard"] });
     setTimeout(() => setLastScore(null), 3000);
   }, [queryClient]);
@@ -146,26 +167,26 @@ export default function GamesPage() {
   );
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-6">
+    <div className="max-w-2xl mx-auto px-3 sm:px-4 py-4 sm:py-6">
       {lastScore && (
-        <div className="fixed top-4 right-4 z-50 ">
-          <div className="bg-primary text-black px-4 py-2 rounded-xl  font-bold flex items-center gap-2">
+        <div className="fixed top-16 right-4 z-50 safe-area-pt">
+          <div className="bg-primary text-black px-4 py-2 rounded-xl font-bold flex items-center gap-2">
             <Trophy size={16} /> +{lastScore} points earned!
           </div>
         </div>
       )}
 
-      <div className="flex items-center gap-2 mb-5">
+      <div className="flex items-center gap-2 mb-4">
         <Gamepad2 size={22} className="text-primary" />
         <h1 className="text-xl font-bold">Games & Achievements</h1>
       </div>
 
-      <div className="flex gap-1 p-1 bg-muted rounded-xl mb-5 w-fit">
+      <div className="flex gap-1 p-1 bg-muted rounded-xl mb-5 w-full sm:w-fit overflow-x-auto no-scrollbar">
         {(["games", "achievements", "leaderboard"] as const).map(t => (
           <button
             key={t}
             onClick={() => { setTab(t); setSelectedGame(null); }}
-            className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-colors capitalize ${
+            className={`min-h-[40px] flex-1 sm:flex-initial px-4 py-1.5 rounded-lg text-sm font-medium transition-colors capitalize whitespace-nowrap touch-manipulation ${
               tab === t ? "bg-card text-foreground " : "text-muted-foreground"
             }`}
           >

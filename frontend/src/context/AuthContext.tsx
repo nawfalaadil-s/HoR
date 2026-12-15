@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState, useCallback, useRef, ty
 import { useQueryClient } from "@tanstack/react-query";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase, isSupabaseConfigured } from "@/services/supabaseClient";
+import { clearSecureAuthStorage, purgePlaintextAuthTokensOnNative } from "@/services/secureStorage";
 import { SELF_PROFILE_COLUMNS } from "@/utils/profileSelect";
 import { setInMemoryAccessToken } from "@/utils/apiAuth";
 import type { Profile } from "@/types";
@@ -100,6 +101,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     presenceChannelRef.current = null;
     
     await supabase.auth.signOut();
+    await clearSecureAuthStorage();
     syncDjangoApiToken(null);
     setUser(null); setSession(null); setProfile(null);
     setIsOnline(false);
@@ -270,6 +272,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           
           if (Date.now() > expiresAt) {
             await supabase.auth.signOut();
+            await clearSecureAuthStorage();
             await clearSessionState();
             return;
           }
@@ -309,6 +312,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     };
 
     loadSession();
+    purgePlaintextAuthTokensOnNative();
 
     // Periodically check session validity
     sessionCheckInterval = setInterval(async () => {

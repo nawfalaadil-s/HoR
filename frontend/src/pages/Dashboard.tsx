@@ -9,6 +9,7 @@ import { MotionWrapper } from "@/components/MotionWrapper";
 import { GlassCard } from "@/components/GlassCard";
 import { GlassButton } from "@/components/GlassButton";
 import { BackgroundStars, FloatingOrbs } from "@/components/BackgroundElements";
+import { MobileBottomNav } from "@/components/MobileBottomNav";
 import {
   Bell, Bookmark, Camera, CheckCircle2,
   ChevronRight, ChevronUp, Compass, Crown, FileText,
@@ -774,37 +775,7 @@ export default function Dashboard() {
         </div>
 
         {/* Mobile Bottom Navigation */}
-        <nav className="lg:hidden fixed inset-x-0 bottom-0 z-50 safe-area-pb">
-          <div className="mx-3 mb-3 rounded-2xl border border-border bg-[#0B0C10]/90 ">
-            <div className="flex items-center justify-around py-1.5 max-w-lg mx-auto">
-              {[
-                { icon: Crown, label: "Home", path: "/dashboard" },
-                { icon: Compass, label: "Explore", path: "/explore" },
-                { icon: PlusCircle, label: "Create", path: "/create", accent: true },
-                { icon: Gamepad2, label: "Games", path: "/games" },
-                { icon: Bell, label: "Alerts", path: "/notifications", badge: unreadCount },
-              ].map((item) => (
-                <button
-                  key={item.label}
-                  onClick={() => goTo(item.path)}
-                  className={`relative flex flex-col items-center justify-center gap-0.5 w-14 h-14 rounded-xl transition-colors ${location.pathname === item.path ? "text-cosmic-gold" : "text-muted-foreground"}`}
-                >
-                  {item.accent ? (
-                    <div className="w-10 h-10 rounded-full bg-cosmic-terracotta flex items-center justify-center">
-                      <item.icon size={20} className="text-[#0B0C10]" />
-                    </div>
-                  ) : (
-                    <item.icon size={20} />
-                  )}
-                  <span className="text-[11px] font-sans tabular-nums  leading-none">{item.label}</span>
-                  {"badge" in item && item.badge ? (
-                    <span className="absolute -top-1 right-1 min-w-[14px] h-3.5 flex items-center justify-center rounded-full bg-cosmic-terracotta text-[11px] font-sans tabular-nums text-foreground px-1">{item.badge}</span>
-                  ) : null}
-                </button>
-              ))}
-            </div>
-          </div>
-        </nav>
+        <MobileBottomNav />
       </div>
     </MotionWrapper>
   );

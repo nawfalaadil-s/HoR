@@ -9,11 +9,33 @@ import { AccessibilityProvider } from "@/context/AccessibilityContext";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
 import { HappinessProvider } from "@/context/HappinessContext";
 import { LanguageProvider } from "@/context/LanguageContext";
+import { MobileChromeProvider } from "@/context/MobileChromeContext";
+import { NativeBridgeManager } from "@/components/NativeBridgeManager";
+import { OfflineBanner } from "@/components/OfflineBanner";
 import { AppRouter } from "@/routes/AppRouter";
 import { isSupabaseConfigured } from "@/services/supabaseClient";
 import { applyThemeToDOM } from "@/utils/theme";
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 60_000,
+      gcTime: 10 * 60_000,
+      refetchOnWindowFocus: false,
+      refetchOnReconnect: true,
+      retry: (failureCount, error: unknown) => {
+        const status = (error as { status?: number } | null)?.status;
+        if (status && [400, 401, 403, 404, 422, 429].includes(status)) {
+          return false;
+        }
+        return failureCount < 2;
+      },
+    },
+    mutations: {
+      retry: 0,
+    },
+  },
+});
 
 function ThemeSync() {
   const { profile } = useAuth();
@@ -55,16 +77,20 @@ const App = () => {
             <AccessibilityProvider>
               <LanguageProvider>
                 <HappinessProvider>
-                  <ThemeSync />
-                  <Sonner />
-                  <BrowserRouter
-                    future={{
-                      v7_startTransition: true,
-                      v7_relativeSplatPath: true,
-                    }}
-                  >
-                    <AppRouter />
-                  </BrowserRouter>
+                  <MobileChromeProvider>
+                    <ThemeSync />
+                    <Sonner />
+                    <BrowserRouter
+                      future={{
+                        v7_startTransition: true,
+                        v7_relativeSplatPath: true,
+                      }}
+                    >
+                      <NativeBridgeManager />
+                      <OfflineBanner />
+                      <AppRouter />
+                    </BrowserRouter>
+                  </MobileChromeProvider>
                 </HappinessProvider>
               </LanguageProvider>
             </AccessibilityProvider>

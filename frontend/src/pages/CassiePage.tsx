@@ -55,14 +55,14 @@ export default function CassiePage() {
           <div className="star" /><div className="star" /><div className="star" />
         </div>
 
-        <main className="max-w-4xl mx-auto px-4 py-8 relative z-10">
+        <main className="max-w-4xl mx-auto px-3 sm:px-4 py-4 sm:py-8 relative z-10">
           {/* Header */}
-          <div className="flex items-center gap-3 mb-6">
-            <div className="w-12 h-12 rounded-xl bg-cosmic-terracotta flex items-center justify-center">
+          <div className="flex items-center gap-3 mb-5">
+            <div className="w-12 h-12 rounded-xl bg-cosmic-terracotta flex items-center justify-center shrink-0">
               <MessageCircle size={24} className="text-cosmic-space" />
             </div>
             <div>
-              <h1 className="text-3xl font-orbitron font-bold    text-cosmic-text ">
+              <h1 className="text-2xl sm:text-3xl font-orbitron font-bold text-cosmic-text">
                 CASSIE
               </h1>
               <p className="text-xs text-muted-foreground font-sans tabular-nums">

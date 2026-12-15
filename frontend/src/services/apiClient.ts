@@ -2,6 +2,7 @@
  * Centralized REST API configuration and request helpers for FastAPI backend communication.
  */
 
+import { Capacitor } from "@capacitor/core";
 import { buildApiRequestInit, getCsrfToken, getStoredAccessToken } from "@/utils/apiAuth";
 
 /**
@@ -22,6 +23,22 @@ export const API_BASE = normalizeApiBase(
     (import.meta as any).env?.VITE_API_URL ||
     "/api/cassie"
 );
+
+if (
+  (() => {
+    try {
+      return Capacitor.isNativePlatform();
+    } catch {
+      return false;
+    }
+  })() &&
+  API_BASE.startsWith("/")
+) {
+  console.warn(
+    "[apiClient] Native Capacitor build has a relative VITE_API_BASE (%s). Set VITE_API_BASE to your HTTPS Render backend URL (e.g. https://your-service.onrender.com/api/cassie).",
+    API_BASE
+  );
+}
 
 export class ApiError extends Error {
   readonly status: number;
