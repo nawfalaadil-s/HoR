@@ -1,5 +1,7 @@
 # Vercel Frontend Deployment Guide (`frontend/`)
 
+**Author:** Nawfal Aadil
+
 ## 1. Project Import Settings in Vercel
 
 1. Go to <https://vercel.com/new> and import your GitHub repository.

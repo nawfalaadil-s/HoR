@@ -1,5 +1,7 @@
 # House of Ravana — Reconstructed Architecture (v2.0)
 
+**Author:** Nawfal Aadil
+
 ## Overview
 
 The codebase has been reconstructed from `House of Ravana/` into a clean, modular separation of concerns across `frontend/`, `backend/`, `docs/`, `scripts/`, and `docker-compose.yml` while preserving 100% of existing domain features and API compatibility.
