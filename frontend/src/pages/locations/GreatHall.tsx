@@ -1,3 +1,9 @@
+/**
+ * Great Hall Location Page
+ * @route /kingdom/great-hall
+ * Kingdom location for community gatherings, council updates, and open discussions.
+ */
+
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";

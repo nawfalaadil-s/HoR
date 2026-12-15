@@ -1,3 +1,9 @@
+/**
+ * Journey Garden Location Page
+ * @route /kingdom/journey-garden
+ * Kingdom location reflecting personal growth, reflection, and mindful progress.
+ */
+
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";

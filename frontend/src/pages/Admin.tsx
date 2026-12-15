@@ -1,3 +1,9 @@
+/**
+ * Admin Dashboard Page
+ * @route /admin
+ * Provides platform moderation, user/content oversight, and administrative analytics.
+ */
+
 import { useState, useCallback, useDeferredValue, useEffect, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";

@@ -1,3 +1,9 @@
+/**
+ * Profile Settings Page
+ * @route /settings/profile
+ * Allows updating display name, bio, avatar, and personal account details.
+ */
+
 import { useState, useEffect, useCallback, type ChangeEvent } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/services/supabaseClient";

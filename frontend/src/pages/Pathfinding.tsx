@@ -1,6 +1,7 @@
 /**
  * Pathfinding Page - Path Selection and Discovery
- * Shows user's chosen path and available discoveries
+ * @route /explore
+ * Shows the user's chosen path and available sanctuary discoveries.
  */
 
 import { useLivingDashboard, useUserSummary, useRecommendations } from "@/hooks/useLivingEngine";

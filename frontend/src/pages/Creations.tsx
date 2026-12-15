@@ -1,3 +1,9 @@
+/**
+ * Creations Page
+ * @route /creations
+ * Browse, create, bookmark, and engage with community posts and creative works.
+ */
+
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { 

@@ -1,6 +1,7 @@
 /**
  * Cassie Page - AI Companion with Living Memory
- * Enhanced with Living Experience Engine
+ * @route /cassie
+ * Enhanced with the Living Experience Engine for memory and companion insights.
  */
 
 import { useNavigate } from "react-router-dom";

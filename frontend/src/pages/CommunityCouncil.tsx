@@ -1,3 +1,9 @@
+/**
+ * Community Council Page
+ * @route /community-council
+ * Displays council members, community events, and mentorship relationships.
+ */
+
 import { useState, useEffect } from "react";
 import { GlassCard } from "@/components/GlassCard";
 import { GlassButton } from "@/components/GlassButton";

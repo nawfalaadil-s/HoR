@@ -1,3 +1,9 @@
+/**
+ * Messages Page
+ * @route /messages
+ * Provides real-time direct and group messaging between members.
+ */
+
 import { useState, useEffect, useRef, useCallback, type KeyboardEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";

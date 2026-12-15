@@ -1,3 +1,9 @@
+/**
+ * Council Messages Page
+ * @route /notifications
+ * Displays daily briefings, notifications, announcements, and activity updates.
+ */
+
 import { useNotifications } from "@/hooks";
 import { formatRelativeTime } from "@/utils/utils";
 import {

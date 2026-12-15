@@ -1,3 +1,9 @@
+/**
+ * Admin Login Page
+ * @route /admin/login
+ * Handles authentication for privileged administrator accounts.
+ */
+
 import { useState, useEffect, useCallback, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/services/supabaseClient";

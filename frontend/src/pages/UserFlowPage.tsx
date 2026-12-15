@@ -1,3 +1,9 @@
+/**
+ * User Flow Page
+ * @route /create, /friends, /groups, /events, /invite, /settings, and section routes
+ * Unified section-driven page for social, creation, collection, and account workflows.
+ */
+
 import { useNavigate, Navigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { useLanguage, SUPPORTED_LANGUAGES } from "@/context/LanguageContext";

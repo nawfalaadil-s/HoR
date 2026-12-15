@@ -1,3 +1,9 @@
+/**
+ * Guilds Directory Page
+ * @route /guilds
+ * Discover, filter, create, and join community guilds.
+ */
+
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";

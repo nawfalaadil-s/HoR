@@ -1,3 +1,9 @@
+/**
+ * Public Info Page
+ * @route /help, /report, /terms, /privacy-policy, /about
+ * Renders public help, reporting, terms, privacy policy, and about sections.
+ */
+
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Sparkles, Shield, FileText, HelpCircle, AlertTriangle, Globe, Lock, Users, Heart, type LucideIcon } from "lucide-react";
 import { GlassCard } from "@/components/GlassCard";

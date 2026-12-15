@@ -1,3 +1,9 @@
+/**
+ * Sanctuary Experience Page
+ * @route /, /home, /sanctuary
+ * Authenticated home hub with welcome overview, world events, guilds, and daily actions.
+ */
+
 import { useState, useCallback, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";

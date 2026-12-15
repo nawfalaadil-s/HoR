@@ -1,3 +1,9 @@
+/**
+ * Search Results Page
+ * @route /search
+ * Searches across creations, members, and sanctuary content.
+ */
+
 import { useState } from "react";
 import { useSearch } from "@/hooks";
 import { useNavigate } from "react-router-dom";

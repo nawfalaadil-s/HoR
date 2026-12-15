@@ -1,3 +1,9 @@
+/**
+ * Post Detail Page
+ * @route /post/:postId
+ * Displays full creation details, comments, likes, and bookmark actions.
+ */
+
 import { useState, useRef, type FormEvent } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { toast } from "sonner";

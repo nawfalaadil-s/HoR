@@ -1,3 +1,9 @@
+/**
+ * Landing Page
+ * @route /, /landing
+ * Public entry page introducing House of Ravana, features, live stats, and sign-in paths.
+ */
+
 import { useEffect, useState, useCallback, useMemo, useId } from "react";
 import type { ReactNode, ElementType } from "react";
 import { useNavigate } from "react-router-dom";

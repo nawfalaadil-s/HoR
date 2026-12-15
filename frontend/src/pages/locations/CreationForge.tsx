@@ -1,3 +1,9 @@
+/**
+ * Creation Forge Location Page
+ * @route /kingdom/creation-forge
+ * Kingdom location dedicated to creative crafting and collaborative building.
+ */
+
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";

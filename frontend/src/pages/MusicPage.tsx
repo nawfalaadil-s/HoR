@@ -1,3 +1,9 @@
+/**
+ * Cosmic Radio Page
+ * @route /music
+ * Offers ambient focus soundscapes and audio playback controls.
+ */
+
 import { useState, useEffect, useRef, useCallback } from "react";
 import { Music, Play, Pause, Volume2, Clock, Sparkles, Waves } from "lucide-react";
 import { MotionWrapper } from "@/components/MotionWrapper";

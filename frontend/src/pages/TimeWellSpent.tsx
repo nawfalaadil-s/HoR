@@ -1,3 +1,9 @@
+/**
+ * Time Well Spent Page
+ * @route /time-well-spent
+ * Tracks usage sessions and daily wellbeing reflections.
+ */
+
 import { useState, useEffect } from "react";
 import { GlassCard } from "@/components/GlassCard";
 import { GlassButton } from "@/components/GlassButton";

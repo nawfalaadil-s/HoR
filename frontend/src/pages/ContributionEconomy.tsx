@@ -1,3 +1,9 @@
+/**
+ * Contribution Economy Page
+ * @route /contribution-economy
+ * Tracks member contributions, impact metrics, and skill progression.
+ */
+
 import { useState, useEffect } from "react";
 import { GlassCard } from "@/components/GlassCard";
 import { GlassButton } from "@/components/GlassButton";

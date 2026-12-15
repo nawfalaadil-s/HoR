@@ -1,3 +1,9 @@
+/**
+ * Accessibility Settings Page
+ * @route /accessibility
+ * Allows users to configure display, motion, contrast, and assistive preferences.
+ */
+
 import { useState, useEffect } from "react";
 import { GlassCard } from "@/components/GlassCard";
 import { GlassButton } from "@/components/GlassButton";

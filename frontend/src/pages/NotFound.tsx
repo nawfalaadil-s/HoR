@@ -1,3 +1,9 @@
+/**
+ * Not Found Page
+ * @route *
+ * Fallback 404 page with navigation back to the sanctuary.
+ */
+
 import { useNavigate } from "react-router-dom";
 import { Home } from "lucide-react";
 

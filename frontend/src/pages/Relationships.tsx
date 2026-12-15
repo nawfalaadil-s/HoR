@@ -1,6 +1,7 @@
 /**
  * Relationships Page - Living Relationship Dashboard
- * Shows connections, trust levels, and shared experiences
+ * @route /relationships
+ * Shows connections, trust levels, and shared experiences.
  */
 
 import { useLivingDashboard, useRelationshipUpdates } from "@/hooks/useLivingEngine";

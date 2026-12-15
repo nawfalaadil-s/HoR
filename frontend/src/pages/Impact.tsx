@@ -1,3 +1,9 @@
+/**
+ * Impact Page
+ * @route /impact
+ * Showcases personal and community kingdom milestones, metrics, and progress.
+ */
+
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { 

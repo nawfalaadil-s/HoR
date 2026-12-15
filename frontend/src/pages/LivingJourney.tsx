@@ -1,3 +1,9 @@
+/**
+ * Living Journey Page
+ * @route /journey
+ * Displays the user's legacy timeline and personal growth milestones.
+ */
+
 import { useState, useEffect } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useNavigate } from "react-router-dom";

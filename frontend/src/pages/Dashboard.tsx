@@ -1,3 +1,9 @@
+/**
+ * Dashboard Page
+ * @route /dashboard
+ * Member feed featuring creations, activity stats, trending topics, and notifications.
+ */
+
 import { useState, useEffect, useCallback } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";

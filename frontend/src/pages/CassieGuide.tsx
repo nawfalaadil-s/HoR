@@ -1,3 +1,9 @@
+/**
+ * Cassie Guide Page
+ * @route /cassie-guide
+ * Interactive AI guide view displaying active quests, prompts, and sanctuary navigation.
+ */
+
 import { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useNavigate } from "react-router-dom";

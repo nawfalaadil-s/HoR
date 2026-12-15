@@ -1,3 +1,9 @@
+/**
+ * Theme Selector Page
+ * @route /theme
+ * Allows selecting and previewing visual themes across the application.
+ */
+
 import { Check, Palette, Sparkles, Moon, Sun, Leaf, Flower2 } from "lucide-react";
 import { GlassCard } from "@/components/GlassCard";
 import { BackgroundStars, FloatingOrbs } from "@/components/BackgroundElements";

@@ -1,3 +1,9 @@
+/**
+ * Login & Signup Page
+ * @route /login
+ * Handles email/password, magic link/OTP, and Google OAuth authentication.
+ */
+
 import { useState, useEffect, useCallback, useRef, type FormEvent } from "react";
 import { useNavigate, useLocation, useSearchParams } from "react-router-dom";
 import { supabase } from "@/services/supabaseClient";

@@ -1,3 +1,9 @@
+/**
+ * Celebration Square Location Page
+ * @route /kingdom/celebration-square
+ * Kingdom location highlighting community festivals, milestones, and shared joy.
+ */
+
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";

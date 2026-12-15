@@ -1,3 +1,9 @@
+/**
+ * Friend Requests Page
+ * @route /friend-requests
+ * Displays incoming connection requests with accept and decline actions.
+ */
+
 import { useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";

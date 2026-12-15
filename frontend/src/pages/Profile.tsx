@@ -1,3 +1,9 @@
+/**
+ * Profile Page
+ * @route /profile
+ * Displays the current member's profile, stats, badges, and published creations.
+ */
+
 import { useState, useEffect } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useUserCreations } from "@/hooks";

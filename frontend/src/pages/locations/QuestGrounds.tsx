@@ -1,3 +1,9 @@
+/**
+ * Quest Grounds Location Page
+ * @route /kingdom/quest-grounds
+ * Kingdom location featuring challenges, quests, and skill-building activities.
+ */
+
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";

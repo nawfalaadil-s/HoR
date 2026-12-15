@@ -1,3 +1,9 @@
+/**
+ * Guild District Location Page
+ * @route /kingdom/guild-district
+ * Kingdom location showcasing guild halls, alliances, and group collaboration.
+ */
+
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";

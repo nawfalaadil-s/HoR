@@ -1,3 +1,9 @@
+/**
+ * Sanctuary Gate Location Page
+ * @route /kingdom/sanctuary-gate
+ * Kingdom entrance welcoming arrivals with daily check-ins and orientation.
+ */
+
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";

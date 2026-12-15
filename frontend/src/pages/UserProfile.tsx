@@ -1,3 +1,9 @@
+/**
+ * User Profile Page
+ * @route /profile/:userId
+ * Displays another member's public profile, creations, follow/friend, and moderation actions.
+ */
+
 import { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";

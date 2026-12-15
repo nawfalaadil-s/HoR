@@ -1,3 +1,9 @@
+/**
+ * Followers & Following Page
+ * @route /followers/:userId, /following/:userId
+ * Lists a member's followers and followed connections.
+ */
+
 import { useState, useEffect } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";

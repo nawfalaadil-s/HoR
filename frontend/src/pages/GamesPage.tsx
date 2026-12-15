@@ -1,3 +1,9 @@
+/**
+ * Games & Achievements Page
+ * @route /games
+ * Hosts interactive mini-games, XP rewards, achievements, and leaderboards.
+ */
+
 import { useState, useCallback } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/services/supabaseClient";

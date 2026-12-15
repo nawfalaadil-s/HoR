@@ -1,3 +1,9 @@
+/**
+ * Cassie's Library Location Page
+ * @route /kingdom/cassies-library
+ * Kingdom location focused on wisdom, lore, and guided knowledge.
+ */
+
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";

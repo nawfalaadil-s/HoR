@@ -1,3 +1,9 @@
+/**
+ * Reset Password Page
+ * @route /reset-password
+ * Allows setting a new password after opening a recovery link.
+ */
+
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { supabase } from '@/services/supabaseClient';
