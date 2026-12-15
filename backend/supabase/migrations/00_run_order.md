@@ -32,6 +32,7 @@ Run these files in the Supabase SQL Editor in this exact order:
 | 26 | `26_logic_corrections.sql` | high-confidence SQL corrections: restrictive messaging/comment/group-member policies, immutable message/participant columns, group-owner membership and counts, role-log/profile fixes, `security_invoker` views, moderation UPDATE grants, and least-privilege XP function grants (idempotent) |
 | 27 | `27_remediation_rls_and_security.sql` | remediation pass: restores `admin_role_log` in `update_user_role()`, restricts `profiles` SELECT columns + adds `get_my_profile()`/`admin_list_profiles()`, adds `user_blocks`, `create_direct_conversation()` RPC, `is_private`/Cassie consent columns, server-side `is_banned` RLS enforcement, and indexes (idempotent; rollback in `rollback/27_rollback.sql`) |
 | 28 | `28_search_and_privilege_hardening.sql` | search privacy & RLS (`search_posts`/`search_profiles` `security_invoker`, `search_all` private/blocked/removed/banned filtering & anon revoke), revokes `profiles` direct `INSERT`, enforces NFKC/case-insensitive/reserved username integrity, hardens `award_game_xp()` allowlist/bounds/cooldown/daily-cap/idempotency, locks down `get_user_upcoming_events()` & moderation RPC grants (idempotent; rollback in `rollback/28_rollback.sql`) |
+| 29 | `29_leaderboard_anon_read.sql` | `GRANT SELECT ON public.leaderboard_entries TO anon` so the logged-out landing page can read the public leaderboard the RLS policy already exposes (idempotent) |
 
 ## Notes
 
@@ -44,6 +45,7 @@ Run these files in the Supabase SQL Editor in this exact order:
 - `25` must run after `09` (creates `conversations` / `conversation_participants`), after `11` (creates `groups` / `events`), and after `22`/`23`, whose participant and message policies it builds on.
 - `24` and `25` touch disjoint objects (`profiles` + two functions vs. messaging + groups/events), so their relative order does not matter. Both are idempotent and safe to re-run.
 - `26` must run after `09`, `11`, `14`/`15`, `18`, `19`, and `21`–`25`: it recreates policies, functions, and views defined by those migrations and depends on their current columns and helpers. It is idempotent and safe to re-run.
+- `29` must run after `12` (creates `leaderboard_entries`) and after `21`/`22` (which define the `authenticated` grants it complements). It only adds a read grant for `anon` and does not touch any other object.
 
 ## Deployment status
 
@@ -57,6 +59,7 @@ Run these files in the Supabase SQL Editor in this exact order:
 | `26_logic_corrections.sql` | yes (tracked) | **NO — repository-only; not applied** |
 | `27_remediation_rls_and_security.sql` | yes (tracked) | **NO — verified locally in PG18/CI; staged cloud rollout pending** |
 | `28_search_and_privilege_hardening.sql` | yes (tracked) | **NO — verified locally in PG18/CI; staged cloud rollout pending** |
+| `29_leaderboard_anon_read.sql` | yes (tracked) | **YES — applied to the live project on 2026-12-15 and verified (anon `SELECT` returns 200)** |
 
 `25` is confirmed unapplied by live testing: an authenticated `INSERT` into `public.conversations` fails with `42501 new row violates row-level security policy`, no creator→participant trigger exists on `public.conversations`, and `INSERT` into `groups`/`events` with `is_private = true` fails with `403 42501` while the same payload with `is_private = false` succeeds.
 
