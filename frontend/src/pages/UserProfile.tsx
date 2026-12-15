@@ -63,7 +63,7 @@ export default function UserProfile() {
   const { userId } = useParams<{ userId: string }>();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { data: profile, isLoading } = useProfile(userId);
+  const { data: profile, isLoading, isError: profileError, refetch: refetchProfile } = useProfile(userId);
   const { data: creations } = useUserCreations(userId);
   const { data: achievements } = useUserAchievements(userId);
   const { isFollowing, toggle, busy } = useFollow(userId);
@@ -141,6 +141,19 @@ export default function UserProfile() {
             <div className="skeleton h-40 rounded-2xl" />
           </div>
         </div>
+      </div>
+    );
+  }
+
+  if (profileError) {
+    return (
+      <div className="min-h-screen cosmic-bg flex items-center justify-center px-6">
+        <GlassCard className="p-8 text-center max-w-md space-y-3">
+          <Sparkles className="mx-auto text-cosmic-terracotta" />
+          <p className="font-orbitron text-lg text-cosmic-text">Unable to load profile</p>
+          <p className="text-sm text-muted-foreground">Check your connection and try again.</p>
+          <GlassButton variant="secondary" onClick={() => void refetchProfile()}>Retry</GlassButton>
+        </GlassCard>
       </div>
     );
   }
@@ -455,11 +468,20 @@ export default function UserProfile() {
                 </div>
               </div>
               <div className="p-5 space-y-3">
-                {["Invite to innovation roundtables", "Recommend for trusted discussions", "Boost creations with high reply quality"].map((item) => (
-                  <div key={item} className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-3 py-2">
-                    <span className="text-sm text-cosmic-text/65">{item}</span>
+                {[
+                  { label: "Explore Community Guilds", to: "/guilds" },
+                  { label: "Browse Recent Creations", to: "/creations" },
+                  { label: "Open Sanctuary Search", to: "/search" },
+                ].map((item) => (
+                  <button
+                    key={item.to}
+                    type="button"
+                    onClick={() => navigate(item.to)}
+                    className="w-full flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-3 py-2 hover:border-cosmic-gold/40 transition-colors text-left"
+                  >
+                    <span className="text-sm text-cosmic-text/75">{item.label}</span>
                     <ChevronRight size={14} className="text-cosmic-gold" />
-                  </div>
+                  </button>
                 ))}
               </div>
             </GlassCard>
@@ -470,37 +492,22 @@ export default function UserProfile() {
                   <Bot size={20} className="text-cosmic-gold" />
                 </div>
                 <div>
-                  <p className="font-orbitron text-base text-cosmic-text">Ravana AI Guide</p>
-                  <p className="text-xs text-muted-foreground">Personalized profile intelligence</p>
+                  <p className="font-orbitron text-base text-cosmic-text">Member Signals</p>
+                  <p className="text-xs text-muted-foreground">Verified profile summary</p>
                 </div>
               </div>
-              <AnimatedGIF src={profileMedia.innovationGif} alt="Technology interface animation" className="h-32 mb-4 border border-border" cinematic />
               <div className="space-y-3">
-                <p className="text-sm leading-relaxed text-cosmic-text/65">
-                  {displayName} is strongest in community resonance. Recommend deeper threads, leadership prompts, and security-minded discussions to grow trust.
+                <p className="text-sm leading-relaxed text-cosmic-text/70">
+                  @{profile.username} has published {profile.posts_count || 0} creations and earned {(profile.xp || 0).toLocaleString()} XP across the sanctuary.
                 </p>
-                <div className="rounded-xl bg-cosmic-gold/10 border border-border p-3">
-                  <p className="text-[11px] font-sans tabular-nums   text-cosmic-gold">Next best action</p>
-                  <p className="text-sm text-cosmic-text/70 mt-1">Invite to a high-signal innovation circle this week.</p>
-                </div>
-              </div>
-            </GlassCard>
-
-            <GlassCard className="p-0 overflow-hidden" glow>
-              <div className="relative h-44">
-                <img src={profileMedia.leadership} alt="Leadership team meeting" className="h-full w-full object-cover hdr-enhanced" />
-                <div className="absolute inset-0 bg-cosmic-space/60" />
-              </div>
-              <div className="p-5">
-                <p className="font-sans tabular-nums text-[11px]   text-cosmic-gold">Recommended Rooms</p>
-                <div className="mt-4 space-y-3">
-                  {["Leadership Council", "Security Forum", "Creator Innovation Lab"].map((room, index) => (
-                    <div key={room} className="flex items-center justify-between">
-                      <span className="text-sm text-cosmic-text/70">{room}</span>
-                      <span className="text-[11px] font-sans tabular-nums text-cosmic-gold">{94 - index * 7}% match</span>
-                    </div>
-                  ))}
-                </div>
+                <button
+                  type="button"
+                  onClick={() => navigate("/cassie-guide")}
+                  className="w-full text-left rounded-xl bg-cosmic-gold/10 border border-border p-3 hover:border-cosmic-gold/40 transition-colors"
+                >
+                  <p className="text-[11px] font-sans tabular-nums text-cosmic-gold">Ask Cassie</p>
+                  <p className="text-sm text-cosmic-text/75 mt-1">Discover shared guilds and community events →</p>
+                </button>
               </div>
             </GlassCard>
           </aside>

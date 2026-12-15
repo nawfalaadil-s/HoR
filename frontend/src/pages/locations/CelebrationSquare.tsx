@@ -11,21 +11,34 @@ import {
   PartyPopper, Music, Trophy, Star, Heart, Gift,
   ChevronRight, Sparkles, Zap
 } from "lucide-react";
+import { getKingdomDashboard, getWorldEvents, type WorldEvent } from "@/services/kingdomApi";
 
 export default function CelebrationSquare() {
   const navigate = useNavigate();
-  const [celebrationCount, setCelebrationCount] = useState(847);
-  const [festivalEnergy, setFestivalEnergy] = useState(92);
+  const [festivalEnergy, setFestivalEnergy] = useState<number>(0);
+  const [worldEvents, setWorldEvents] = useState<WorldEvent[]>([]);
+  const [totalCelebrations, setTotalCelebrations] = useState<number>(0);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setCelebrationCount(prev => prev + Math.floor(Math.random() * 3));
-      setFestivalEnergy(prev => {
-        const change = Math.random() * 10 - 5;
-        return Math.max(70, Math.min(100, prev + change));
+    let active = true;
+    Promise.allSettled([getKingdomDashboard(), getWorldEvents()])
+      .then(([dashRes, eventsRes]) => {
+        if (!active) return;
+        if (dashRes.status === "fulfilled") {
+          setFestivalEnergy(Math.max(0, Math.min(100, dashRes.value.kingdom.world_energy || 0)));
+          setTotalCelebrations(dashRes.value.kingdom.total_quests_completed || 0);
+        }
+        if (eventsRes.status === "fulfilled") {
+          setWorldEvents(eventsRes.value.slice(0, 4));
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
       });
-    }, 2000);
-    return () => clearInterval(interval);
+    return () => {
+      active = false;
+    };
   }, []);
 
   return (
@@ -139,16 +152,16 @@ export default function CelebrationSquare() {
                   <Zap size={32} className="text-cosmic-terracotta" />
                 </motion.div>
                 <div>
-                  <h3 className="text-lg font-orbitron font-bold text-cosmic-text">Festival Energy</h3>
-                  <p className="text-sm text-muted-foreground">Collective celebration level</p>
+                  <h3 className="text-lg font-orbitron font-bold text-cosmic-text">Kingdom World Energy</h3>
+                  <p className="text-sm text-muted-foreground">Live kingdom momentum across {totalCelebrations.toLocaleString()} completed milestones</p>
                 </div>
               </div>
               
               <div className="text-right">
                 <div className="text-3xl font-orbitron font-bold text-cosmic-terracotta">
-                  {Math.round(festivalEnergy)}%
+                  {loading ? "—" : `${Math.round(festivalEnergy)}%`}
                 </div>
-                <div className="text-xs text-muted-foreground">Electric</div>
+                <div className="text-xs text-muted-foreground">Live Metric</div>
               </div>
             </div>
 
@@ -264,7 +277,7 @@ export default function CelebrationSquare() {
           ))}
         </motion.div>
 
-        {/* Live Celebrations Feed */}
+        {/* Live World Events Feed */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -275,32 +288,32 @@ export default function CelebrationSquare() {
             <div className="flex items-center gap-3 mb-4">
               <PartyPopper size={20} className="text-cosmic-terracotta" />
               <h3 className="text-lg font-orbitron font-bold text-cosmic-text">
-                Live Celebrations
+                Kingdom Celebrations & Events
               </h3>
             </div>
             
-            <div className="space-y-3">
-              {[
-                { user: "Alex", celebration: "earned the Creative Master badge", time: "now" },
-                { user: "Jordan", celebration: "completed 100 quests", time: "2m ago" },
-                { user: "Sam", celebration: "hosted a community event", time: "5m ago" },
-                { user: "Riley", celebration: "reached Level 50", time: "8m ago" }
-              ].map((celebration, i) => (
-                <div key={i} className="flex items-center gap-3 text-sm">
-                  <motion.div
-                    animate={{ rotate: [0, 360] }}
-                    transition={{ duration: 3, ease: "linear" }}
-                  >
-                    <PartyPopper size={16} className="text-cosmic-terracotta" />
-                  </motion.div>
-                  <span className="text-cosmic-text/80">
-                    <span className="font-semibold text-cosmic-text">{celebration.user}</span>
-                    {" "}{celebration.celebration}
-                  </span>
-                  <span className="text-xs text-muted-foreground ml-auto">{celebration.time}</span>
-                </div>
-              ))}
-            </div>
+            {loading ? (
+              <p className="text-sm text-muted-foreground">Loading community events…</p>
+            ) : worldEvents.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                No active world events at this moment. Check Community Council for upcoming gatherings.
+              </p>
+            ) : (
+              <div className="space-y-3">
+                {worldEvents.map((ev) => (
+                  <div key={ev.id} className="flex items-center gap-3 text-sm">
+                    <PartyPopper size={16} className="text-cosmic-terracotta shrink-0" />
+                    <span className="text-cosmic-text/80 truncate">
+                      <span className="font-semibold text-cosmic-text">{ev.title}</span>
+                      {" · "}{ev.event_type_display || ev.status_display}
+                    </span>
+                    <span className="text-xs text-muted-foreground ml-auto shrink-0">
+                      {ev.participants_count} joined
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </motion.div>
 
@@ -323,7 +336,7 @@ export default function CelebrationSquare() {
               <PartyPopper size={16} className="text-cosmic-gold" />
             </motion.div>
             <p className="text-sm text-cosmic-text/70">
-              <span className="text-cosmic-gold font-semibold">{celebrationCount.toLocaleString()}</span> celebrations and counting
+              <span className="text-cosmic-gold font-semibold">{totalCelebrations.toLocaleString()}</span> milestones celebrated across the kingdom
             </p>
           </div>
         </motion.div>

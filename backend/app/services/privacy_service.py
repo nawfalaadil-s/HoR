@@ -17,18 +17,26 @@ from app.core.config import settings
 from app.core.security import InputSanitizer, JWTManager, verify_password
 from app.models.kingdom import Guild, GuildMembership, UserDiscovery
 from app.models.legacy import (
+    CollaborativeMission,
     LegacyPassing,
     LegacyProject,
     MemberLegacy,
+    MentorshipGraduation,
+    RemembranceEvent,
     RitualParticipation,
+    WelcomeCeremony,
     WisdomTeaching,
 )
 from app.models.memory import (
+    AccessibilityAudit,
     AccessibilityPreference,
     Anniversary,
     BreakReminder,
+    CommunityEvent,
     Contribution,
     ContributionMetric,
+    CouncilMember,
+    CouncilProposal,
     DailyReflection,
     ImpactMetric,
     LanguagePreference,
@@ -42,7 +50,15 @@ from app.models.memory import (
     UserSkill,
 )
 from app.models.onboarding import CompanionMatch, OnboardingJourney, Relationship
-from app.models.quest import BehaviorReward, GhostModePreference, GhostModeSession, UserQuest
+from app.models.personalization import AnonymousIdentity, UserPersonalization
+from app.models.quest import (
+    BehaviorReward,
+    GhostModePreference,
+    GhostModeSession,
+    QuestCompletion,
+    QuestStreak,
+    UserQuest,
+)
 from app.models.user import SupabaseIdentity, User, UserPrivacyPreference
 from app.models.wellbeing import (
     BurnoutIndicator,
@@ -190,8 +206,11 @@ def build_user_export(db: Session, user: User, auth_payload: Optional[dict]) -> 
     pref = get_or_create_privacy_preference(db, user.id)
 
     backend_data = {
+        "anonymous_identity": _dump_rows(db, select(AnonymousIdentity).where(AnonymousIdentity.user_id == user.id)),
+        "personalization": _dump_rows(db, select(UserPersonalization).where(UserPersonalization.user_id == user.id)),
         "privacy_preferences": serialize_privacy(pref),
         "accessibility_preferences": _dump_rows(db, select(AccessibilityPreference).where(AccessibilityPreference.user_id == user.id)),
+        "accessibility_audits": _dump_rows(db, select(AccessibilityAudit).where(AccessibilityAudit.reported_by_id == user.id)),
         "language_preferences": _dump_rows(db, select(LanguagePreference).where(LanguagePreference.user_id == user.id)),
         "ghost_mode_preferences": _dump_rows(db, select(GhostModePreference).where(GhostModePreference.user_id == user.id)),
         "ghost_mode_sessions": _dump_rows(db, select(GhostModeSession).where(GhostModeSession.user_id == user.id)),
@@ -209,7 +228,12 @@ def build_user_export(db: Session, user: User, auth_payload: Optional[dict]) -> 
         "contribution_metrics": _dump_rows(db, select(ContributionMetric).where(ContributionMetric.user_id == user.id)),
         "user_skills": _dump_rows(db, select(UserSkill).where(UserSkill.user_id == user.id)),
         "quests": _dump_rows(db, select(UserQuest).where(UserQuest.user_id == user.id)),
+        "quest_completions": _dump_rows(db, select(QuestCompletion).where(QuestCompletion.user_id == user.id)),
+        "quest_streaks": _dump_rows(db, select(QuestStreak).where(QuestStreak.user_id == user.id)),
         "behavior_rewards": _dump_rows(db, select(BehaviorReward).where(BehaviorReward.user_id == user.id)),
+        "council_memberships": _dump_rows(db, select(CouncilMember).where(CouncilMember.user_id == user.id)),
+        "council_proposals": _dump_rows(db, select(CouncilProposal).where(CouncilProposal.proposer_id == user.id)),
+        "community_events_organized": _dump_rows(db, select(CommunityEvent).where(CommunityEvent.organizer_id == user.id)),
         "onboarding_journey": _dump_rows(db, select(OnboardingJourney).where(OnboardingJourney.user_id == user.id)),
         "relationships": _dump_rows(
             db, select(Relationship).where(or_(Relationship.user_a_id == user.id, Relationship.user_b_id == user.id))
@@ -230,6 +254,17 @@ def build_user_export(db: Session, user: User, auth_payload: Optional[dict]) -> 
         "legacy_projects": _dump_rows(db, select(LegacyProject).where(LegacyProject.creator_id == user.id)),
         "wisdom_teachings": _dump_rows(db, select(WisdomTeaching).where(WisdomTeaching.teacher_id == user.id)),
         "ritual_participations": _dump_rows(db, select(RitualParticipation).where(RitualParticipation.user_id == user.id)),
+        "mentorship_graduations": _dump_rows(
+            db,
+            select(MentorshipGraduation).where(
+                or_(MentorshipGraduation.mentor_id == user.id, MentorshipGraduation.mentee_id == user.id)
+            ),
+        ),
+        "welcome_ceremonies": _dump_rows(db, select(WelcomeCeremony).where(WelcomeCeremony.new_member_id == user.id)),
+        "remembrance_events": _dump_rows(db, select(RemembranceEvent).where(RemembranceEvent.organizer_id == user.id)),
+        "collaborative_missions": _dump_rows(
+            db, select(CollaborativeMission).where(CollaborativeMission.mission_leader_id == user.id)
+        ),
         "mentorships": _dump_rows(
             db,
             select(MentorshipRelationship).where(
@@ -397,12 +432,17 @@ def delete_user_account(
     user_id = user.id
     username = user.username
 
+    role_priority = {"leader": 0, "elder": 1, "member": 2}
     for guild in db.scalars(select(Guild).where(Guild.founder_id == user_id)).all():
-        successor = db.scalar(
-            select(GuildMembership)
-            .where(GuildMembership.guild_id == guild.id, GuildMembership.is_active.is_(True), GuildMembership.user_id != user_id)
-            .order_by(GuildMembership.role, GuildMembership.joined_at)
-        )
+        candidates = db.scalars(
+            select(GuildMembership).where(
+                GuildMembership.guild_id == guild.id,
+                GuildMembership.is_active.is_(True),
+                GuildMembership.user_id != user_id,
+            )
+        ).all()
+        candidates.sort(key=lambda m: (role_priority.get(m.role, 9), m.joined_at))
+        successor = candidates[0] if candidates else None
         if successor is not None:
             guild.founder_id = successor.user_id
             if successor.role != "leader":

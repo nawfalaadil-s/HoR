@@ -11,20 +11,26 @@ import {
   Hammer, Palette, Code, Image, Music,
   ChevronRight, Sparkles, Zap, Layers
 } from "lucide-react";
+import { getKingdomDashboard } from "@/services/kingdomApi";
 
 export default function CreationForge() {
   const navigate = useNavigate();
-  const [activeProjects] = useState(47);
-  const [forgeTemperature, setForgeTemperature] = useState(2400);
+  const [forgeTemperature, setForgeTemperature] = useState(2000);
+  const [totalCreations, setTotalCreations] = useState(0);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setForgeTemperature(prev => {
-        const change = Math.random() * 100 - 50;
-        return Math.max(2000, Math.min(2800, prev + change));
-      });
-    }, 2000);
-    return () => clearInterval(interval);
+    let active = true;
+    getKingdomDashboard()
+      .then((dash) => {
+        if (!active) return;
+        const energy = Math.max(0, Math.min(100, dash.kingdom.world_energy || 0));
+        setForgeTemperature(Math.round(2000 + energy * 8));
+        setTotalCreations(dash.kingdom.total_creations || 0);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, []);
 
   return (
@@ -265,7 +271,7 @@ export default function CreationForge() {
               <Sparkles size={16} className="text-cosmic-gold" />
             </motion.div>
             <p className="text-sm text-cosmic-text/70">
-              <span className="text-cosmic-gold font-semibold">{activeProjects}</span> active projects in the forge
+              <span className="text-cosmic-gold font-semibold">{totalCreations.toLocaleString()}</span> creations forged in the kingdom
             </p>
           </div>
         </motion.div>

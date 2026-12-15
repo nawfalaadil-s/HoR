@@ -57,6 +57,7 @@ export default function PostDetailPage() {
   const [editContent, setEditContent] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [reporting, setReporting] = useState(false);
+  const [reportingCommentId, setReportingCommentId] = useState<string | null>(null);
   const commentInputRef = useRef<HTMLInputElement>(null);
 
   const isOwner = Boolean(user?.id && post?.user_id && user.id === post.user_id);
@@ -89,35 +90,51 @@ export default function PostDetailPage() {
   const handleSaveEdit = async (e: FormEvent) => {
     e.preventDefault();
     if (!post || !editContent.trim()) return;
-    await editCreation.mutateAsync({ creationId: post.id, content: editContent });
-    setEditing(false);
+    try {
+      await editCreation.mutateAsync({ creationId: post.id, content: editContent });
+      setEditing(false);
+    } catch {
+      toast.error("Unable to save changes.");
+    }
   };
 
   const handlePublishDraft = async (contentOverride?: string) => {
     if (!post) return;
     const text = (contentOverride ?? post.content).trim();
     if (!text) return;
-    await editCreation.mutateAsync({
-      creationId: post.id,
-      content: text,
-      is_draft: false,
-    });
-    setEditing(false);
-    toast.success("Draft published to the sanctuary!");
+    try {
+      await editCreation.mutateAsync({
+        creationId: post.id,
+        content: text,
+        is_draft: false,
+      });
+      setEditing(false);
+      toast.success("Draft published to the sanctuary!");
+    } catch {
+      toast.error("Unable to publish draft.");
+    }
   };
 
   const handleDeletePost = async () => {
     if (!post) return;
-    await deleteCreation.mutateAsync(post.id);
-    toast.success("Post deleted");
-    navigate("/creations");
+    try {
+      await deleteCreation.mutateAsync(post.id);
+      toast.success("Post deleted");
+      navigate("/creations");
+    } catch {
+      toast.error("Unable to delete post.");
+    }
   };
 
   const handleAddComment = async (e: FormEvent) => {
     e.preventDefault();
     if (!postId || !commentText.trim()) return;
-    await createComment.mutateAsync({ postId, content: commentText });
-    setCommentText("");
+    try {
+      await createComment.mutateAsync({ postId, content: commentText });
+      setCommentText("");
+    } catch {
+      toast.error("Unable to post comment.");
+    }
   };
 
   const handleReply = (username?: string) => {
@@ -164,6 +181,9 @@ export default function PostDetailPage() {
 
       {reporting && (
         <ReportModal creationId={post.id} onClose={() => setReporting(false)} />
+      )}
+      {reportingCommentId && (
+        <ReportModal commentId={reportingCommentId} onClose={() => setReportingCommentId(null)} />
       )}
 
       <main className="relative z-10 max-w-2xl mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-5">
@@ -438,6 +458,16 @@ export default function PostDetailPage() {
                             className="inline-flex items-center gap-1 hover:text-cosmic-gold"
                           >
                             <Reply size={12} /> Reply
+                          </button>
+                        )}
+                        {user && !isOwnComment && (
+                          <button
+                            type="button"
+                            onClick={() => setReportingCommentId(c.id)}
+                            aria-label="Report comment"
+                            className="hover:text-cosmic-terracotta"
+                          >
+                            <Flag size={12} />
                           </button>
                         )}
                         {isOwnComment && (

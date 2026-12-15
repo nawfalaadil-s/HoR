@@ -25,6 +25,7 @@ import {
   useLikedPosts,
   useMyAlbums,
   useUploadAlbumPhoto,
+  useUserAchievements,
 } from "@/hooks";
 import { PrivacySecuritySettings } from "@/components/PrivacySecuritySettings";
 import {
@@ -129,12 +130,12 @@ function PostList({ queryKey, userId, isDraft, title, emptyMsg }: {
   isDraft?: boolean; title: string; emptyMsg: string;
 }) {
   const navigate = useNavigate();
-  const { data: posts } = useQuery({
+  const { data: posts, isLoading, isError, refetch } = useQuery({
     queryKey: [queryKey, userId],
     staleTime: 60_000,
     queryFn: async (): Promise<Post[]> => {
       if (!userId) return [];
-      let q = supabase.from("posts").select("*").eq("user_id", userId);
+      let q = supabase.from("posts").select("*").eq("user_id", userId).eq("is_removed", false);
       if (isDraft !== undefined) q = q.eq("is_draft", isDraft);
       const { data, error } = await q.order("created_at", { ascending: false }).limit(50);
       if (error) throw error;
@@ -146,7 +147,22 @@ function PostList({ queryKey, userId, isDraft, title, emptyMsg }: {
   return (
     <div className="max-w-2xl mx-auto px-4 py-6">
       <h1 className="text-xl font-bold mb-5">{title}</h1>
-      {!posts?.length && <p className="text-center text-muted-foreground text-sm py-12">{emptyMsg}</p>}
+      {isLoading && <p className="text-center text-muted-foreground text-sm py-12">Loading…</p>}
+      {isError && (
+        <div className="post-card p-5 text-center space-y-2 mb-4">
+          <p className="text-sm text-red-400">Could not load your items.</p>
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            className="px-4 py-1.5 rounded-lg border border-border text-xs hover:border-cosmic-gold"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+      {!isLoading && !isError && !posts?.length && (
+        <p className="text-center text-muted-foreground text-sm py-12">{emptyMsg}</p>
+      )}
       <div className="space-y-3">
         {posts?.map(p => (
           <button
@@ -365,24 +381,46 @@ function SavedPostsSection({ mode, userId }: { mode: "bookmarks" | "liked"; user
 
 function AchievementsSection({ userId }: { userId?: string }) {
   const { data: all = [], isLoading } = useAllAchievements();
+  const { data: earned = [] } = useUserAchievements(userId);
+  const earnedIds = new Set(earned.map((item) => item.id));
   return (
     <div className="max-w-2xl mx-auto px-4 py-6 space-y-4">
-      <div className="flex items-center gap-2">
-        <Award size={20} className="text-cosmic-gold" />
-        <h1 className="text-xl font-bold">Achievements</h1>
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <Award size={20} className="text-cosmic-gold" />
+          <h1 className="text-xl font-bold">Achievements</h1>
+        </div>
+        {userId && (
+          <span className="text-xs text-muted-foreground">
+            {earned.length} / {all.length} unlocked
+          </span>
+        )}
       </div>
       {isLoading && <p className="text-sm text-muted-foreground py-8 text-center">Loading achievements…</p>}
       {!isLoading && all.length === 0 && (
         <p className="text-sm text-muted-foreground py-8 text-center">No catalog achievements found yet.</p>
       )}
       <div className="grid sm:grid-cols-2 gap-3">
-        {all.map((a) => (
-          <div key={a.id} className="post-card p-4 space-y-1">
-            <p className="font-semibold text-sm">{a.name}</p>
-            <p className="text-xs text-muted-foreground">{a.description}</p>
-            <p className="text-[11px] text-cosmic-gold">{a.points} XP{userId ? "" : ""}</p>
-          </div>
-        ))}
+        {all.map((a) => {
+          const isUnlocked = earnedIds.has(a.id);
+          return (
+            <div
+              key={a.id}
+              className={`post-card p-4 space-y-1 ${isUnlocked ? "border-cosmic-gold/60 bg-cosmic-gold/5" : "opacity-80"}`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <p className="font-semibold text-sm">{a.name}</p>
+                {isUnlocked && (
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-cosmic-gold/20 text-cosmic-gold font-semibold">
+                    Unlocked
+                  </span>
+                )}
+              </div>
+              <p className="text-xs text-muted-foreground">{a.description}</p>
+              <p className="text-[11px] text-cosmic-gold">{a.points} XP</p>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
@@ -397,24 +435,38 @@ function LeaderboardsSection({ userId }: { userId?: string }) {
         <Trophy size={20} className="text-cosmic-gold" />
         <h1 className="text-xl font-bold">Leaderboards</h1>
       </div>
+      {data?.myEntry && (
+        <div className="post-card p-3.5 border-cosmic-gold/50 bg-cosmic-gold/5 flex items-center justify-between">
+          <span className="text-xs text-muted-foreground">Your current rank</span>
+          <span className="text-sm font-bold text-cosmic-gold">
+            #{data.myEntry.rank} · {data.myEntry.points.toLocaleString()} pts
+          </span>
+        </div>
+      )}
       {isLoading && <p className="text-sm text-muted-foreground py-8 text-center">Loading leaderboard…</p>}
       {!isLoading && (!data?.top || data.top.length === 0) && (
         <p className="text-sm text-muted-foreground py-8 text-center">No leaderboard entries yet.</p>
       )}
       <div className="space-y-2">
-        {data?.top.map((entry) => (
-          <button
-            key={entry.user_id}
-            type="button"
-            onClick={() => navigate(`/profile/${entry.user_id}`)}
-            className="w-full post-card p-3.5 flex items-center justify-between text-left hover:border-cosmic-gold/40"
-          >
-            <span className="text-sm font-medium">
-              #{entry.rank} {entry.profiles?.display_name || entry.profiles?.username || "Citizen"}
-            </span>
-            <span className="text-xs font-bold text-cosmic-gold">{entry.points.toLocaleString()} pts</span>
-          </button>
-        ))}
+        {data?.top.map((entry) => {
+          const isMe = Boolean(userId && entry.user_id === userId);
+          return (
+            <button
+              key={entry.user_id}
+              type="button"
+              onClick={() => navigate(`/profile/${entry.user_id}`)}
+              className={`w-full post-card p-3.5 flex items-center justify-between text-left hover:border-cosmic-gold/40 ${
+                isMe ? "border-cosmic-gold bg-cosmic-gold/10" : ""
+              }`}
+            >
+              <span className="text-sm font-medium">
+                #{entry.rank} {entry.profiles?.display_name || entry.profiles?.username || "Citizen"}
+                {isMe ? " (You)" : ""}
+              </span>
+              <span className="text-xs font-bold text-cosmic-gold">{entry.points.toLocaleString()} pts</span>
+            </button>
+          );
+        })}
       </div>
     </div>
   );
@@ -775,6 +827,9 @@ export default function UserFlowPage({ section }: { section: Section }) {
     case "privacy":       return <PrivacySecuritySettings mode="privacy" />;
     case "security":      return <PrivacySecuritySettings mode="security" />;
     case "language":      return <LanguageSection />;
+    case "messages":      return <Navigate to="/messages" replace />;
+    case "games":         return <Navigate to="/games" replace />;
+    case "accessibility": return <Navigate to="/accessibility" replace />;
     case "friends":       return <FriendsSection />;
     case "groups":        return <Navigate to="/guilds" replace />;
     case "events":        return <Navigate to="/kingdom/great-hall" replace />;

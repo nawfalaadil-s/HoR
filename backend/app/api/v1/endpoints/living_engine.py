@@ -902,13 +902,14 @@ def evolve_kingdom(
 
 
 @router.get("/evolution-status")
-def evolution_status(current_user: User = Depends(get_current_user)):
-    now = utcnow()
+def evolution_status(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    kingdom = db.query(Kingdom).order_by(Kingdom.updated_at.desc()).first()
+    last_ts = kingdom.updated_at.isoformat() if kingdom and kingdom.updated_at else None
     return {
         "status": "active",
-        "last_evolution": now.isoformat(),
-        "next_evolution": (now + timedelta(hours=1)).isoformat(),
-        "evolution_frequency": "hourly",
+        "last_evolution": last_ts,
+        "next_evolution": None,
+        "evolution_frequency": "on_demand",
         "features": {
             "season_evolution": True,
             "world_event_evolution": True,

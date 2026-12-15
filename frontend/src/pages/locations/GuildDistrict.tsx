@@ -4,18 +4,45 @@
  * Kingdom location showcasing guild halls, alliances, and group collaboration.
  */
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { 
   Users, Shield, Network, UserPlus, MessageCircle,
   ChevronRight, Star, Heart
 } from "lucide-react";
+import { getGuilds, getKingdomDashboard, type Guild } from "@/services/kingdomApi";
 
 export default function GuildDistrict() {
   const navigate = useNavigate();
-  const [guildCount] = useState(24);
-  const [activeNetworks] = useState(156);
+  const [guilds, setGuilds] = useState<Guild[]>([]);
+  const [friendCount, setFriendCount] = useState<number>(0);
+  const [memberCount, setMemberCount] = useState<number>(0);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    Promise.allSettled([getGuilds(), getKingdomDashboard()])
+      .then(([guildsRes, dashRes]) => {
+        if (!active) return;
+        if (guildsRes.status === "fulfilled") {
+          setGuilds(guildsRes.value);
+        }
+        if (dashRes.status === "fulfilled") {
+          setFriendCount(dashRes.value.kingdom.total_friendships || 0);
+          setMemberCount(dashRes.value.kingdom.total_members || 0);
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const guildCount = guilds.length;
+  const activeNetworks = memberCount;
 
   return (
     <div className="min-h-screen cosmic-bg relative overflow-hidden">
@@ -86,9 +113,9 @@ export default function GuildDistrict() {
           className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8"
         >
           {[
-            { label: "Active Guilds", value: guildCount, icon: Shield },
-            { label: "Social Networks", value: activeNetworks, icon: Network },
-            { label: "New Friends", value: "12", icon: UserPlus }
+            { label: "Active Guilds", value: loading ? "—" : guildCount, icon: Shield },
+            { label: "Kingdom Citizens", value: loading ? "—" : activeNetworks, icon: Network },
+            { label: "Friendships", value: loading ? "—" : friendCount, icon: UserPlus }
           ].map((stat, i) => (
             <motion.div
               key={i}
@@ -197,7 +224,7 @@ export default function GuildDistrict() {
           ))}
         </motion.div>
 
-        {/* Social Activity Feed */}
+        {/* Active Guilds Directory Preview */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -205,33 +232,49 @@ export default function GuildDistrict() {
           className="mt-8"
         >
           <div className="rounded-2xl bg-cosmic-space/20 border border-border p-6">
-            <div className="flex items-center gap-3 mb-4">
-              <Heart size={20} className="text-cosmic-terracotta" />
-              <h3 className="text-lg font-orbitron font-bold text-cosmic-text">
-                Recent Connections
-              </h3>
+            <div className="flex items-center justify-between gap-3 mb-4">
+              <div className="flex items-center gap-3">
+                <Heart size={20} className="text-cosmic-terracotta" />
+                <h3 className="text-lg font-orbitron font-bold text-cosmic-text">
+                  Featured Active Guilds
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => navigate("/guilds")}
+                className="text-xs text-cosmic-gold hover:underline font-orbitron"
+              >
+                View All Guilds
+              </button>
             </div>
             
-            <div className="space-y-3">
-              {[
-                { user: "Alex", action: "joined", target: "Creative Guild", time: "2m ago" },
-                { user: "Jordan", action: "started", target: "a new project", time: "5m ago" },
-                { user: "Sam", action: "invited", target: "3 friends", time: "8m ago" }
-              ].map((activity, i) => (
-                <div key={i} className="flex items-center gap-3 text-sm">
-                  <div className="w-8 h-8 rounded-full bg-blue-500/20
-                    border border-blue-500/30 flex items-center justify-center">
-                    <Users size={14} className="text-blue-400" />
-                  </div>
-                  <span className="text-cosmic-text/80">
-                    <span className="font-semibold text-cosmic-text">{activity.user}</span>
-                    {" "}{activity.action}{" "}
-                    <span className="text-cosmic-gold">{activity.target}</span>
-                  </span>
-                  <span className="text-xs text-muted-foreground ml-auto">{activity.time}</span>
-                </div>
-              ))}
-            </div>
+            {loading ? (
+              <p className="text-sm text-muted-foreground">Loading guild directory…</p>
+            ) : guilds.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                No guilds created yet. Visit Guilds to found the first community hall.
+              </p>
+            ) : (
+              <div className="space-y-3">
+                {guilds.slice(0, 4).map((g) => (
+                  <button
+                    key={g.id}
+                    type="button"
+                    onClick={() => navigate(`/guilds/${g.slug}`)}
+                    className="w-full flex items-center gap-3 text-sm text-left hover:bg-card/40 p-2 rounded-xl transition-colors"
+                  >
+                    <div className="w-8 h-8 rounded-full bg-blue-500/20 border border-blue-500/30 flex items-center justify-center shrink-0">
+                      <Users size={14} className="text-blue-400" />
+                    </div>
+                    <span className="text-cosmic-text/80 truncate">
+                      <span className="font-semibold text-cosmic-text">{g.name}</span>
+                      {" · "}{g.guild_type_display}
+                    </span>
+                    <span className="text-xs text-muted-foreground ml-auto shrink-0">{g.member_count} members</span>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </motion.div>
       </div>

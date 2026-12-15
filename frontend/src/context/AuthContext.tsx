@@ -4,6 +4,7 @@ import type { Session, User } from "@supabase/supabase-js";
 import { supabase, isSupabaseConfigured } from "@/services/supabaseClient";
 import { SELF_PROFILE_COLUMNS } from "@/utils/profileSelect";
 import { setInMemoryAccessToken } from "@/utils/apiAuth";
+import { applyThemeToDOM } from "@/utils/theme";
 import type { Profile } from "@/types";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -14,13 +15,14 @@ interface AuthContextType {
   loading:        boolean;
   isBanned:       boolean;
   isOnline:       boolean;
+  onlineUserIds:  string[];
   signOut:        () => Promise<void>;
   refreshProfile: () => Promise<void>;
   updateTheme:    (_theme: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType>({
-  user: null, session: null, profile: null, loading: true, isBanned: false, isOnline: false,
+  user: null, session: null, profile: null, loading: true, isBanned: false, isOnline: false, onlineUserIds: [],
   signOut: async () => {}, refreshProfile: async () => {}, updateTheme: async () => {},
 });
 
@@ -37,6 +39,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(isSupabaseConfigured);
   const [isOnline, setIsOnline] = useState(false);
+  const [onlineUserIds, setOnlineUserIds] = useState<string[]>([]);
   const presenceChannelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
   const presenceCleanupRef = useRef<(() => void) | null>(null);
   const isInitialLoad = useRef(true);
@@ -103,74 +106,28 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     syncDjangoApiToken(null);
     setUser(null); setSession(null); setProfile(null);
     setIsOnline(false);
+    setOnlineUserIds([]);
   }, [queryClient]);
 
-  // Apply theme to document
+  // Apply theme to document via shared utility
   const applyTheme = useCallback((theme: string) => {
-    const root = document.documentElement;
-    
-    // Remove all theme classes
-    root.classList.remove('light', 'dark', 'cosmic', 'aurora', 'sakura');
-    root.classList.add(theme);
-    
-    if (theme === 'light') {
-      root.style.setProperty('--background', '0 0% 100%');
-      root.style.setProperty('--foreground', '222 20% 6%');
-      root.style.setProperty('--cosmic-space', '#F7F4EF');
-      root.style.setProperty('--cosmic-text', '#0B0C10');
-      root.style.setProperty('--cosmic-terracotta', '#C97A63');
-      root.style.setProperty('--cosmic-gold', '#E8DCC4');
-    } else if (theme === 'dark') {
-      root.style.setProperty('--background', '222 20% 6%');
-      root.style.setProperty('--foreground', '210 40% 96%');
-      root.style.setProperty('--cosmic-space', '#0B0C10');
-      root.style.setProperty('--cosmic-text', '#F7F4EF');
-      root.style.setProperty('--cosmic-terracotta', '#C97A63');
-      root.style.setProperty('--cosmic-gold', '#E8DCC4');
-    } else if (theme === 'cosmic') {
-      root.classList.add('dark');
-      root.style.setProperty('--background', '222 20% 6%');
-      root.style.setProperty('--foreground', '210 40% 96%');
-      root.style.setProperty('--cosmic-space', '#0B0C10');
-      root.style.setProperty('--cosmic-terracotta', '#C97A63');
-      root.style.setProperty('--cosmic-gold', '#E8DCC4');
-      root.style.setProperty('--cosmic-text', '#F7F4EF');
-    } else if (theme === 'aurora') {
-      root.style.setProperty('--background', '160 30% 6%');
-      root.style.setProperty('--foreground', '150 20% 92%');
-      root.style.setProperty('--cosmic-space', '#0A1A10');
-      root.style.setProperty('--cosmic-terracotta', '#5B8C6A');
-      root.style.setProperty('--cosmic-gold', '#A8E6C0');
-      root.style.setProperty('--cosmic-text', '#E0F0E4');
-    } else if (theme === 'sakura') {
-      root.style.setProperty('--background', '330 25% 8%');
-      root.style.setProperty('--foreground', '340 15% 92%');
-      root.style.setProperty('--cosmic-space', '#1A0A12');
-      root.style.setProperty('--cosmic-terracotta', '#D4748A');
-      root.style.setProperty('--cosmic-gold', '#F4A8B8');
-      root.style.setProperty('--cosmic-text', '#FCE4EC');
-    }
-    
-    localStorage.setItem('theme', theme);
+    applyThemeToDOM(theme);
   }, []);
 
   // Update theme in database
   const updateTheme = useCallback(async (theme: string) => {
+    applyTheme(theme);
     if (!user) return;
-    
-    try {
-      const { error } = await supabase
-        .from('profiles')
-        .update({ theme })
-        .eq('user_id', user.id);
-      
-      if (!error) {
-        setProfile(prev => prev ? { ...prev, theme } : null);
-        applyTheme(theme);
-      }
-    } catch (err) {
-      console.error('Failed to update theme:', err);
+
+    const { error } = await supabase
+      .from('profiles')
+      .update({ theme })
+      .eq('user_id', user.id);
+
+    if (error) {
+      throw new Error(error.message || 'Failed to save theme preference');
     }
+    setProfile(prev => prev ? { ...prev, theme } : null);
   }, [user, applyTheme]);
 
   // Setup online presence
@@ -194,6 +151,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     channel.on('presence', { event: 'sync' }, () => {
       const state = channel.presenceState();
+      const keys = Object.keys(state);
+      setOnlineUserIds(keys);
       setIsOnline(!!state[userId]);
     });
 
@@ -402,7 +361,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   return (
     <AuthContext.Provider value={{ 
-      user, session, profile, loading, isBanned, isOnline, 
+      user, session, profile, loading, isBanned, isOnline, onlineUserIds,
       signOut, refreshProfile, updateTheme 
     }}>
       {children}

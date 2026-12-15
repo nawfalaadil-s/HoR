@@ -212,7 +212,7 @@ export default function GreatHall() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5 + i * 0.1 }}
               whileHover={{ scale: 1.03, y: -5 }}
-              onClick={() => navigate(i === 2 ? "/achievements" : i === 3 ? "/community-council" : "/kingdom")}
+              onClick={() => navigate(i === 0 ? "/create" : i === 1 ? "/cassie-guide" : i === 2 ? "/achievements" : i === 3 ? "/community-council" : "/legacy")}
               className={`relative rounded-2xl ${feature.color}
                 border ${feature.borderColor} p-6 group overflow-hidden cursor-pointer`}
             >

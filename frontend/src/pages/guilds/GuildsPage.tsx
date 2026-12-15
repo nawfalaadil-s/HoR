@@ -51,8 +51,8 @@ function GuildCard({ guild }: { guild: Guild }) {
         <div className="flex items-start justify-between mb-3">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-xl bg-blue-500/20
-              flex items-center justify-center text-2xl ">
-              {guild.guild_type_display?.[0] ?? "🏛️"}
+              flex items-center justify-center text-lg font-orbitron font-bold text-cosmic-gold">
+              {guild.name.charAt(0).toUpperCase()}
             </div>
             <div>
               <h3 className="text-base font-orbitron font-bold text-cosmic-text group-hover:text-cosmic-gold transition-colors">
@@ -198,8 +198,9 @@ export default function GuildsPage() {
 
     const matchesCategory =
       selectedCategory === "all" ||
-      (selectedCategory === "tech" && guild.guild_type === "tech") ||
-      guild.guild_type === selectedCategory;
+      guild.guild_type === selectedCategory ||
+      (selectedCategory === "tech" && guild.guild_type === "innovation") ||
+      (selectedCategory === "support" && guild.guild_type === "wellness");
 
     return matchesSearch && matchesCategory;
   });
@@ -273,6 +274,8 @@ export default function GuildsPage() {
                   </div>
                   <button
                     onClick={() => setShowFilters(!showFilters)}
+                    aria-label="Toggle category filters"
+                    aria-expanded={showFilters}
                     className={`p-2.5 rounded-xl border transition-all ${
                       showFilters
                         ? "bg-cosmic-gold/20 border-border text-cosmic-gold"

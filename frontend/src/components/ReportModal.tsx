@@ -54,7 +54,7 @@ export default function ReportModal({ creationId, userId, commentId, onClose }: 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 "
       role="dialog" aria-modal="true" aria-label="Report content">
-      <div className="bg-card border border-border/50 rounded-2xl w-full max-w-md  ">
+      <div className="bg-card border border-border/50 rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto">
 
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-border/40">

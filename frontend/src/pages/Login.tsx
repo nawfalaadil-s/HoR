@@ -5,13 +5,17 @@
  */
 
 import { useState, useEffect, useCallback, useRef, type FormEvent } from "react";
-import { useNavigate, useLocation, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useLocation, useSearchParams } from "react-router-dom";
 import { supabase } from "@/services/supabaseClient";
 import { useAuth } from "@/context/AuthContext";
-import { Eye, EyeOff, Lock, Sparkles, Mail, User, ArrowRight, Shield, Globe, MessageCircle, AlertTriangle, CheckCircle2, type LucideIcon } from "lucide-react";
+import { Eye, EyeOff, Lock, Sparkles, Mail, User, ArrowRight, Shield, Globe, MessageCircle, AlertTriangle, CheckCircle2, RefreshCw, type LucideIcon } from "lucide-react";
 import { GlassCard } from "@/components/GlassCard";
 import { GlassButton } from "@/components/GlassButton";
 import { BackgroundStars, FloatingOrbs } from "@/components/BackgroundElements";
+import { AnonymousAvatar } from "@/components/AnonymousAvatar";
+import { checkUsernameAvailability, generateAnonymousUsernames } from "@/services/identityApi";
+import { encodeAvatarUrl, randomAvatarSetup, AVATAR_STYLES } from "@/utils/avatarGenerator";
+import { generateUsername, validateUsername as validateHandle } from "@/utils/username";
 
 type Mode = "login" | "signup" | "magic" | "forgot";
 
@@ -40,8 +44,6 @@ const FOOT_LINKS = [
   { label: "Privacy Policy", href: "/privacy-policy" },
   { label: "Help", href: "/help" },
 ] as const;
-
-const USERNAME_RE = /^[a-zA-Z0-9_]{3,30}$/;
 
 const TEST_USER_EMAIL = (import.meta.env.VITE_TEST_USER_EMAIL as string | undefined) || "";
 const TEST_USER_PASSWORD = (import.meta.env.VITE_TEST_USER_PASSWORD as string | undefined) || "";
@@ -118,7 +120,10 @@ export default function Login() {
   );
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [username, setUsername] = useState("");
+  const [username, setUsername] = useState(() => generateUsername());
+  const [avatarSetup, setAvatarSetup] = useState(() => randomAvatarSetup());
+  const [usernameChecking, setUsernameChecking] = useState(false);
+  const [usernameAvailable, setUsernameAvailable] = useState<boolean | null>(null);
   const [otpCode, setOtpCode] = useState("");
   const [otpSentEmail, setOtpSentEmail] = useState("");
   const [showPw, setShowPw] = useState(false);
@@ -133,13 +138,13 @@ export default function Login() {
 
   useEffect(() => {
     if (!loading && user && !justLoggedIn.current) {
-      if (profile?.is_admin) {
+      if (profile?.is_admin && from === "/home") {
         navigate('/admin', { replace: true });
       } else {
-        navigate('/home', { replace: true });
+        navigate(from, { replace: true });
       }
     }
-  }, [user, loading, profile, navigate]);
+  }, [user, loading, profile, navigate, from]);
 
   useEffect(() => {
     const hash = window.location.hash;
@@ -189,18 +194,23 @@ export default function Login() {
   }, [confirmationEmail, resendCooldown, doResend]);
 
   const handleRequestNewLink = useCallback(async () => {
-    if (!confirmationEmail) return;
+    const targetEmail = (confirmationEmail || email).trim().toLowerCase();
+    if (!targetEmail || !targetEmail.includes("@")) {
+      setError("Enter your email address below first, then request a new verification link.");
+      return;
+    }
     setError(""); setBusy(true);
-    const error = await doResend(confirmationEmail);
+    const error = await doResend(targetEmail);
     if (error) {
       setError(getAuthErrorMessage(error));
     } else {
+      setConfirmationEmail(targetEmail);
       setSuccess("New verification link sent. Please check your inbox.");
       setLinkExpired(false);
     }
     setBusy(false);
     setResendCooldown(60);
-  }, [confirmationEmail, doResend]);
+  }, [confirmationEmail, email, doResend]);
 
   useEffect(() => {
     if (resendCooldown <= 0) return;
@@ -221,16 +231,72 @@ export default function Login() {
   }, []);
 
   const validateUsername = useCallback((value: string): string => {
-    if (!value) return "";
-    if (value.length < 3) return "Username must be at least 3 characters.";
-    if (value.length > 30) return "Username must be 30 characters or fewer.";
-    if (!/^[a-zA-Z0-9_]+$/.test(value)) return "Only letters, numbers, and underscores allowed.";
-    return "";
+    if (!value) return "Choose or generate an anonymous username.";
+    const check = validateHandle(value);
+    return check.valid ? "" : (check.reason || "Invalid username.");
+  }, []);
+
+  const checkAvailability = useCallback(async (candidate: string) => {
+    const err = validateUsername(candidate);
+    if (err) {
+      setUsernameAvailable(null);
+      return;
+    }
+    setUsernameChecking(true);
+    try {
+      const res = await checkUsernameAvailability(candidate);
+      setUsernameAvailable(res.available);
+      if (!res.available) {
+        setUsernameError(res.reason || "That anonymous handle is already claimed.");
+      }
+    } catch {
+      // Fallback to Supabase RPC check if FastAPI unreachable
+      try {
+        if (typeof supabase.rpc === "function") {
+          const { data, error: rpcErr } = await supabase.rpc("check_username_available", { p_username: candidate });
+          if (!rpcErr && typeof data === "boolean") {
+            setUsernameAvailable(data);
+            if (!data) setUsernameError("That anonymous handle is already claimed.");
+            return;
+          }
+        }
+        setUsernameAvailable(null);
+      } catch {
+        setUsernameAvailable(null);
+      }
+    } finally {
+      setUsernameChecking(false);
+    }
+  }, [validateUsername]);
+
+  useEffect(() => {
+    if (mode !== "signup" || !username.trim()) return;
+    const handleTimer = setTimeout(() => {
+      void checkAvailability(username.trim());
+    }, 350);
+    return () => clearTimeout(handleTimer);
+  }, [mode, username, checkAvailability]);
+
+  const handleRegenerateUsername = useCallback(async () => {
+    setUsernameError("");
+    setUsernameAvailable(null);
+    try {
+      const suggestions = await generateAnonymousUsernames(1);
+      if (suggestions[0]) {
+        setUsername(suggestions[0]);
+        setUsernameAvailable(true);
+        return;
+      }
+    } catch {
+      // Fallback to local combinatorial generator
+    }
+    setUsername(generateUsername());
   }, []);
 
   const handleUsernameChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
     setUsername(value);
+    setUsernameAvailable(null);
     setUsernameError(validateUsername(value));
   }, [validateUsername]);
 
@@ -277,14 +343,28 @@ export default function Login() {
       } 
       
       else if (mode === "signup") {
-        if (!USERNAME_RE.test(usernameValue)) {
-          throw new Error("Username must be 3-30 characters and use only letters, numbers, or underscores.");
+        const validation = validateHandle(usernameValue);
+        if (!validation.valid) {
+          throw new Error(validation.reason || "Invalid anonymous username.");
+        }
+        if (usernameAvailable === false) {
+          throw new Error("That anonymous handle is already taken. Generate another one.");
         }
         setUsernameError("");
+        const avatarUrl = encodeAvatarUrl(avatarSetup.style, avatarSetup.seed, avatarSetup.config);
         const { data, error } = await supabase.auth.signUp({
           email: emailValue, 
           password, 
-          options: { data: { username: usernameValue } },
+          options: {
+            data: {
+              username: usernameValue,
+              avatar_url: avatarUrl,
+              avatar_style: avatarSetup.style,
+              avatar_seed: avatarSetup.seed,
+              avatar_config: avatarSetup.config,
+              ...(invitedBy ? { referred_by: invitedBy } : {}),
+            },
+          },
         });
         if (error) throw new Error(getAuthErrorMessage(error));
         const needsEmailConfirmation = !data?.session;
@@ -331,7 +411,7 @@ export default function Login() {
     } finally {
       setBusy(false);
     }
-  }, [mode, email, password, username, navigate, from, validateUsername]);
+  }, [mode, email, password, username, usernameAvailable, avatarSetup, invitedBy, navigate, from, validateUsername]);
 
   const handleVerifyOtp = useCallback(async (e: FormEvent) => {
     e.preventDefault();
@@ -355,6 +435,8 @@ export default function Login() {
       }
       justLoggedIn.current = true;
       navigate(from, { replace: true });
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Failed to verify OTP code.");
     } finally {
       setBusy(false);
     }
@@ -548,32 +630,87 @@ export default function Login() {
 
                 <form onSubmit={handle} className="space-y-4">
                   {mode === "signup" && (
-                    <div>
-                      <label htmlFor="signup-username" className="block font-sans tabular-nums text-sm font-medium text-cosmic-gold mb-2">
-                        Username
-                      </label>
-                      <div className="relative">
-                        <User size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-                        <input
-                          id="signup-username"
-                          type="text"
-                          value={username}
-                          onChange={handleUsernameChange}
-                          className={`w-full pl-12 pr-4 rounded-lg glass-input auth-control ${usernameError ? 'border-cosmic-terracotta/50' : ''}`}
-                          placeholder="your_pen_name"
-                          required
-                          minLength={3}
-                          maxLength={30}
+                    <div className="space-y-4">
+                      {/* Anonymous Avatar Studio */}
+                      <div className="flex flex-col sm:flex-row items-center gap-4 rounded-xl border border-border bg-background/40 p-3.5">
+                        <AnonymousAvatar
+                          username={username}
+                          style={avatarSetup.style}
+                          seed={avatarSetup.seed}
+                          config={avatarSetup.config}
+                          size={60}
                         />
+                        <div className="flex-1 text-center sm:text-left">
+                          <p className="text-xs font-medium text-cosmic-gold">Anonymous Avatar (No personal photo required)</p>
+                          <div className="mt-2 flex flex-wrap justify-center sm:justify-start gap-1.5">
+                            {AVATAR_STYLES.map((s) => (
+                              <button
+                                key={s.id}
+                                type="button"
+                                onClick={() => setAvatarSetup((prev) => ({ ...prev, style: s.id }))}
+                                className={`rounded-md px-2 py-1 text-[11px] border transition-colors ${
+                                  avatarSetup.style === s.id
+                                    ? "border-cosmic-gold bg-cosmic-gold/15 text-cosmic-gold"
+                                    : "border-border text-muted-foreground hover:text-cosmic-text"
+                                }`}
+                              >
+                                {s.label}
+                              </button>
+                            ))}
+                            <button
+                              type="button"
+                              onClick={() => setAvatarSetup(randomAvatarSetup())}
+                              className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-[11px] text-cosmic-terracotta hover:bg-cosmic-terracotta/10"
+                            >
+                              <RefreshCw size={11} /> Regenerate Avatar
+                            </button>
+                          </div>
+                        </div>
                       </div>
-                      <div className="h-5 mt-1">
-                        {usernameError && (
-                          <p className="text-cosmic-terracotta text-xs">{usernameError}</p>
-                        )}
-                        {!usernameError && username && (
-                          <p className="text-cosmic-gold text-xs">Username available</p>
-                        )}
+
+                      <div>
+                        <div className="flex items-center justify-between mb-2">
+                          <label htmlFor="signup-username" className="block font-sans tabular-nums text-sm font-medium text-cosmic-gold">
+                            Anonymous Username
+                          </label>
+                          <button
+                            type="button"
+                            onClick={handleRegenerateUsername}
+                            className="inline-flex items-center gap-1 text-xs text-cosmic-terracotta hover:underline"
+                          >
+                            <RefreshCw size={12} /> Generate New Handle
+                          </button>
+                        </div>
+                        <div className="relative">
+                          <User size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+                          <input
+                            id="signup-username"
+                            type="text"
+                            value={username}
+                            onChange={handleUsernameChange}
+                            className={`w-full pl-12 pr-4 rounded-lg glass-input auth-control ${usernameError ? 'border-cosmic-terracotta/50' : ''}`}
+                            placeholder="SilentPhoenix"
+                            required
+                            minLength={3}
+                            maxLength={30}
+                          />
+                        </div>
+                        <div className="h-5 mt-1">
+                          {usernameError && (
+                            <p className="text-cosmic-terracotta text-xs">{usernameError}</p>
+                          )}
+                          {!usernameError && usernameChecking && (
+                            <p className="text-muted-foreground text-xs">Checking availability...</p>
+                          )}
+                          {!usernameError && !usernameChecking && username && usernameAvailable === true && (
+                            <p className="text-cosmic-gold text-xs">Anonymous handle is available</p>
+                          )}
+                        </div>
                       </div>
+
+                      <p className="text-[11px] leading-relaxed text-muted-foreground">
+                        No real-world display name is required. While House of Ravana isolates your public handle from your credentials, operational security logs and legal obligations mean no service can promise absolute anonymity.
+                      </p>
                     </div>
                   )}
 
@@ -750,13 +887,13 @@ export default function Login() {
         <div className="mx-auto flex w-full max-w-[1200px] flex-col px-6 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
           <div className="flex flex-wrap justify-center gap-2 sm:gap-4">
             {FOOT_LINKS.map(({ label, href }) => (
-              <a
+              <Link
                 key={href}
-                href={href}
+                to={href}
                 className="font-sans tabular-nums text-sm text-muted-foreground hover:text-cosmic-gold transition-colors whitespace-nowrap"
               >
                 {label}
-              </a>
+              </Link>
             ))}
           </div>
           <div className="flex items-center gap-2 sm:gap-2">

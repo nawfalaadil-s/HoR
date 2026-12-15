@@ -4,6 +4,7 @@
  * Shows connections, trust levels, and shared experiences.
  */
 
+import { useNavigate } from "react-router-dom";
 import { useLivingDashboard, useRelationshipUpdates } from "@/hooks/useLivingEngine";
 import { 
   Users, 
@@ -85,7 +86,8 @@ function MilestoneCard({ milestone }: { milestone: { id: string; title: string; 
 }
 
 export default function Relationships() {
-  const { data: dashboard } = useLivingDashboard();
+  const navigate = useNavigate();
+  const { data: dashboard, isLoading, isError, refetch } = useLivingDashboard();
   const relationshipUpdates = useRelationshipUpdates(dashboard?.dashboard);
 
   return (
@@ -154,8 +156,28 @@ export default function Relationships() {
             </div>
           )}
 
+          {/* Loading / Error State */}
+          {isLoading && (
+            <div className="cosmic-card p-8 text-center text-sm text-muted-foreground mb-6">
+              Loading relationships...
+            </div>
+          )}
+
+          {isError && (
+            <div className="cosmic-card p-6 mb-6 border border-red-500/30 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-red-400">Could not load relationship data.</p>
+              <button
+                type="button"
+                onClick={() => void refetch()}
+                className="px-4 py-2 rounded-xl bg-card border border-border text-xs text-cosmic-text hover:border-cosmic-gold"
+              >
+                Retry
+              </button>
+            </div>
+          )}
+
           {/* Empty State */}
-          {(!relationshipUpdates?.relationships || relationshipUpdates.relationships.length === 0) && (
+          {!isLoading && (!relationshipUpdates?.relationships || relationshipUpdates.relationships.length === 0) && (
             <div className="cosmic-card p-12 text-center">
               <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-cosmic-terracotta/20 flex items-center justify-center">
                 <UserPlus size={32} className="text-cosmic-gold" />
@@ -164,8 +186,24 @@ export default function Relationships() {
                 No connections yet
               </h3>
               <p className="text-sm text-muted-foreground mb-6">
-                Start building relationships by completing quests and exploring the kingdom
+                Start building relationships by joining guilds and connecting with fellow members.
               </p>
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => navigate("/friends")}
+                  className="px-4 py-2 rounded-xl bg-cosmic-terracotta text-cosmic-space text-xs font-semibold hover:opacity-90"
+                >
+                  Find Friends
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate("/guilds")}
+                  className="px-4 py-2 rounded-xl bg-card border border-border text-cosmic-text text-xs hover:border-cosmic-gold"
+                >
+                  Browse Guilds
+                </button>
+              </div>
             </div>
           )}
         </main>

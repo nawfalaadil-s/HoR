@@ -11,6 +11,9 @@ import {
   Sword, Shield, Trophy, Medal, Award, Target, Zap, Flame,
   ChevronRight, Star, Heart
 } from "lucide-react";
+import { getKingdomDashboard } from "@/services/kingdomApi";
+import { useAuth } from "@/context/AuthContext";
+import { useLeaderboard } from "@/hooks";
 
 function LeaderboardBadge({ rank }: { rank: number }) {
   const Icon = rank === 1 ? Trophy : rank === 2 ? Medal : Award;
@@ -20,17 +23,25 @@ function LeaderboardBadge({ rank }: { rank: number }) {
 
 export default function QuestGrounds() {
   const navigate = useNavigate();
-  const [activeQuests] = useState(23);
-  const [battleEnergy, setBattleEnergy] = useState(850);
+  const { user } = useAuth();
+  const { data: leaderboardData, isLoading: leaderboardLoading } = useLeaderboard(user?.id);
+  const [activeQuests, setActiveQuests] = useState(0);
+  const [battleEnergy, setBattleEnergy] = useState(0);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setBattleEnergy(prev => {
-        const change = Math.random() * 100 - 50;
-        return Math.max(500, Math.min(1000, prev + change));
+    let active = true;
+    getKingdomDashboard()
+      .then((dash) => {
+        if (!active) return;
+        setActiveQuests(dash.kingdom.total_quests_completed || 0);
+        setBattleEnergy(Math.round((dash.kingdom.world_energy || 0) * 10));
+      })
+      .catch(() => {
+        // Leave zeroed fallback when backend is unreachable
       });
-    }, 1500);
-    return () => clearInterval(interval);
+    return () => {
+      active = false;
+    };
   }, []);
 
   return (
@@ -258,7 +269,7 @@ export default function QuestGrounds() {
                   {questType.description}
                 </p>
 
-                <div className="flex items-between justify-between">
+                <div className="flex items-center justify-between">
                   <div className="text-xs text-muted-foreground">
                     <span className="text-cosmic-gold font-semibold">{questType.quests}</span> available
                   </div>
@@ -280,29 +291,51 @@ export default function QuestGrounds() {
           className="mt-8"
         >
           <div className="rounded-2xl bg-cosmic-space/20 border border-border p-6">
-            <div className="flex items-center gap-3 mb-4">
-              <Trophy size={20} className="text-cosmic-gold" />
-              <h3 className="text-lg font-orbitron font-bold text-cosmic-text">
-                Top Adventurers
-              </h3>
+            <div className="flex items-center justify-between gap-3 mb-4">
+              <div className="flex items-center gap-3">
+                <Trophy size={20} className="text-cosmic-gold" />
+                <h3 className="text-lg font-orbitron font-bold text-cosmic-text">
+                  Top Adventurers
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => navigate("/leaderboards")}
+                className="text-xs text-cosmic-gold hover:underline font-orbitron"
+              >
+                Full Leaderboard
+              </button>
             </div>
             
-            <div className="space-y-3">
-              {[
-                { rank: 1, name: "DragonSlayer", quests: 156 },
-                { rank: 2, name: "ShadowHunter", quests: 142 },
-                { rank: 3, name: "MysticBlade", quests: 138 }
-              ].map((adventurer, i) => (
-                <div key={i} className="flex items-center gap-3 p-3 rounded-xl bg-cosmic-space/20 border border-cosmic-terracotta/30">
-                  <LeaderboardBadge rank={adventurer.rank} />
-                  <div className="flex-1">
-                    <div className="text-sm font-semibold text-cosmic-text">{adventurer.name}</div>
-                    <div className="text-xs text-muted-foreground">{adventurer.quests} quests completed</div>
-                  </div>
-                  <Star size={14} className="text-cosmic-gold" />
-                </div>
-              ))}
-            </div>
+            {leaderboardLoading ? (
+              <p className="text-sm text-muted-foreground">Loading leaderboard…</p>
+            ) : !leaderboardData?.top?.length ? (
+              <p className="text-sm text-muted-foreground">
+                No ranked adventurers yet. Complete quests or creations to earn points.
+              </p>
+            ) : (
+              <div className="space-y-3">
+                {leaderboardData.top.slice(0, 3).map((adventurer) => (
+                  <button
+                    key={adventurer.user_id}
+                    type="button"
+                    onClick={() => navigate(`/profile/${adventurer.user_id}`)}
+                    className="w-full text-left flex items-center gap-3 p-3 rounded-xl bg-cosmic-space/20 border border-cosmic-terracotta/30 hover:border-cosmic-gold/50 transition-colors"
+                  >
+                    <LeaderboardBadge rank={adventurer.rank} />
+                    <div className="flex-1 min-w-0">
+                      <div className="text-sm font-semibold text-cosmic-text truncate">
+                        {adventurer.profiles?.display_name || adventurer.profiles?.username || `Citizen #${adventurer.rank}`}
+                      </div>
+                      <div className="text-xs text-muted-foreground">
+                        {adventurer.points.toLocaleString()} legacy points
+                      </div>
+                    </div>
+                    <Star size={14} className="text-cosmic-gold shrink-0" />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </motion.div>
 

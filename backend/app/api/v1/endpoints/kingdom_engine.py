@@ -354,7 +354,7 @@ def living_places(
             "purpose": (ritual.purpose or "")[:200],
             "times_held": ritual.times_held,
             "attendance_count": ritual.attendance_count,
-            "is_active": ritual.is_active,
+            "is_active": ritual.is_tradition,
         })
 
     legacies = (

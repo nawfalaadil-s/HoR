@@ -5,11 +5,13 @@
  */
 
 import { useState, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/services/supabaseClient";
 import { useAuth } from "@/context/AuthContext";
-import { Gamepad2, Sparkles, Trophy, Award, Medal, Zap, Brain, Keyboard, Timer, Loader2, AlertCircle } from "lucide-react";
-import { SnakeGame, SimonSays, DrunkenRunner, CrazyGoat, MischiefGoose, MemeBattle } from "@/games";
+import { Gamepad2, Sparkles, Trophy, Award, Medal, Zap, Brain, Keyboard, Loader2, AlertCircle } from "lucide-react";
+import { SnakeGame, SimonSays, DrunkenRunner, CrazyGoat, MischiefGoose, MemeBattle, MemoryMatch, TriviaGame } from "@/games";
+import { AnonymousAvatar } from "@/components/AnonymousAvatar";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import type { Achievement, LeaderboardEntry } from "@/types";
 
@@ -31,22 +33,26 @@ type Tab = "games" | "achievements" | "leaderboard";
 
 export default function GamesPage() {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const { user } = useAuth();
   const [tab, setTab] = useState<Tab>("games");
-  const [selectedGame, setSelectedGame] = useState<"snake" | "simon" | "runner" | "goat" | "goose" | "meme" | null>(null);
+  const [selectedGame, setSelectedGame] = useState<"snake" | "simon" | "runner" | "goat" | "goose" | "meme" | "memory" | "trivia" | null>(null);
   const [lastScore, setLastScore] = useState<number | null>(null);
 
   const { data: achievements, isLoading: achievementsLoading, isError: achievementsError } = useQuery({
     queryKey: ["achievements"],
     staleTime: 3_600_000,
     queryFn: async (): Promise<Achievement[]> => {
-      const { data, error } = await supabase.from("achievements").select("*").order("points", { ascending: false });
+      const { data, error } = await supabase
+        .from("achievements")
+        .select("id, name, description, icon, rarity, points, category")
+        .order("points", { ascending: false });
       if (error) throw error;
       return (data ?? []) as Achievement[];
     },
   });
 
-  const { data: earnedSet, isLoading: earnedLoading } = useQuery({
+  const { data: earnedSet } = useQuery({
     queryKey: ["user-achievements", user?.id],
     staleTime: 120_000,
     queryFn: async (): Promise<Set<string>> => {
@@ -115,12 +121,14 @@ export default function GamesPage() {
         { id: "goat", name: "Crazy Goat", desc: "Jump, headbutt props, and build ridiculous destruction combos.", icon: Sparkles, detail: "30 seconds · Combos" },
         { id: "goose", name: "Mischief Goose", desc: "Steal requested objects while sneaking past increasingly alert guards.", icon: Gamepad2, detail: "3 levels · Objectives" },
         { id: "meme", name: "Meme Battle", desc: "Pick the funniest deterministic caption and outscore the kingdom computer.", icon: Trophy, detail: "5 rounds · Timer" },
+        { id: "memory", name: "Memory Match", desc: "Flip cards and match all cosmic pairs in as few moves as possible.", icon: Brain, detail: "Moves · Pairs" },
+        { id: "trivia", name: "Kingdom Trivia", desc: "Test your knowledge across sanctuary lore, science, and culture.", icon: Sparkles, detail: "Timed · Streaks" },
       ].map(game => {
         const Icon = game.icon;
         return (
         <button
           key={game.id}
-          onClick={() => setSelectedGame(game.id as "simon" | "runner" | "goat" | "goose" | "meme")}
+          onClick={() => setSelectedGame(game.id as "simon" | "runner" | "goat" | "goose" | "meme" | "memory" | "trivia")}
           className="post-card p-6 text-left hover:border-primary/30 transition-colors group"
         >
           <div className="flex items-center gap-3 mb-3">
@@ -212,7 +220,7 @@ export default function GamesPage() {
         <div className="post-card p-4">
           <div className="flex items-center justify-between mb-3">
             <h3 className="font-bold capitalize">
-              {{ simon: "Simon Says", runner: "Drunken Runner", goat: "Crazy Goat", goose: "Mischief Goose", meme: "Meme Battle" }[selectedGame]}
+              {{ simon: "Simon Says", runner: "Drunken Runner", goat: "Crazy Goat", goose: "Mischief Goose", meme: "Meme Battle", memory: "Memory Match", trivia: "Kingdom Trivia" }[selectedGame]}
             </h3>
             <button onClick={() => setSelectedGame(null)} className="text-xs text-muted-foreground hover:text-foreground transition-colors">
               ← Back to games
@@ -224,6 +232,8 @@ export default function GamesPage() {
             {selectedGame === "goat" && <CrazyGoat onScoreUpdate={handleScoreUpdate} />}
             {selectedGame === "goose" && <MischiefGoose onScoreUpdate={handleScoreUpdate} />}
             {selectedGame === "meme" && <MemeBattle onScoreUpdate={handleScoreUpdate} />}
+            {selectedGame === "memory" && <MemoryMatch onScoreUpdate={handleScoreUpdate} />}
+            {selectedGame === "trivia" && <TriviaGame onScoreUpdate={handleScoreUpdate} />}
           </ErrorBoundary>
         </div>
       )}
@@ -285,15 +295,16 @@ export default function GamesPage() {
           ) : (
             <div className="space-y-2 stagger">
               {leaderboard.map((entry, i) => (
-                <div key={entry.user_id} className={`post-card p-3 flex items-center gap-3 ${i === 0 ? "border-yellow-400/30 bg-yellow-400/5" : ""}`}>
+                <button
+                  type="button"
+                  key={entry.user_id}
+                  onClick={() => navigate(`/profile/${entry.user_id}`)}
+                  className={`w-full text-left post-card p-3 flex items-center gap-3 hover:border-primary/40 transition-colors ${i === 0 ? "border-yellow-400/30 bg-yellow-400/5" : ""}`}
+                >
                   <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${i < 3 ? "bg-transparent" : "bg-muted text-muted-foreground"}`}>
                     {i < 3 ? <RankMedal rank={i} /> : i + 1}
                   </div>
-                  <div className="w-8 h-8 rounded-full bg-primary/20 overflow-hidden shrink-0">
-                    {entry.profiles?.avatar_url
-                      ? <img src={entry.profiles.avatar_url} className="w-full h-full object-cover" alt="" />
-                      : <div className="w-full h-full flex items-center justify-center text-primary text-xs font-bold">{entry.profiles?.username?.[0]?.toUpperCase()}</div>}
-                  </div>
+                  <AnonymousAvatar username={entry.profiles?.username} avatarUrl={entry.profiles?.avatar_url} size={32} />
                   <div className="flex-1">
                     <p className="text-sm font-semibold">{entry.profiles?.display_name || entry.profiles?.username}</p>
                     <p className="text-xs text-muted-foreground">@{entry.profiles?.username}</p>
@@ -302,7 +313,7 @@ export default function GamesPage() {
                     <p className="text-sm font-bold text-primary">{entry.points}</p>
                     <p className="text-xs text-muted-foreground">pts</p>
                   </div>
-                </div>
+                </button>
               ))}
             </div>
           )}

@@ -10,12 +10,14 @@ import { GlassButton } from "@/components/GlassButton";
 import { getUsageSessions, createUsageSession, getDailyReflections, createDailyReflection } from "@/services/memoryApi";
 import type { UsageSession, DailyReflection } from "@/types";
 import { useAuth } from "@/context/AuthContext";
+import { toast } from "sonner";
 
 export default function TimeWellSpent() {
   const { user } = useAuth();
   const [sessions, setSessions] = useState<UsageSession[]>([]);
   const [reflections, setReflections] = useState<DailyReflection[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<"sessions" | "reflections">("sessions");
 
   // New session form
@@ -43,12 +45,18 @@ export default function TimeWellSpent() {
 
   useEffect(() => {
     if (user?.id) {
-      loadData();
+      void loadData();
+    } else {
+      setLoading(false);
     }
   }, [user?.id]);
 
   const loadData = async () => {
-    if (!user?.id) return;
+    if (!user?.id) {
+      setLoading(false);
+      return;
+    }
+    setLoadError(null);
     try {
       const [sessionsRes, reflectionsRes] = await Promise.all([
         getUsageSessions(user.id, { limit: 30 }),
@@ -58,6 +66,7 @@ export default function TimeWellSpent() {
       setReflections(reflectionsRes.reflections);
     } catch (error) {
       console.error("Failed to load time well spent data:", error);
+      setLoadError("Unable to load your wellbeing logs.");
     } finally {
       setLoading(false);
     }
@@ -84,8 +93,10 @@ export default function TimeWellSpent() {
         mood_after: "",
         reflection: "",
       });
+      toast.success("Usage session logged!");
     } catch (error) {
       console.error("Failed to create session:", error);
+      toast.error("Failed to save session.");
     }
   };
 
@@ -167,7 +178,13 @@ export default function TimeWellSpent() {
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-4 mb-6">
+        {loadError && (
+          <div className="mb-4 rounded-xl border border-cosmic-terracotta/40 bg-cosmic-terracotta/10 p-3 flex items-center justify-between text-xs text-cosmic-terracotta">
+            <span>{loadError}</span>
+            <button type="button" onClick={() => void loadData()} className="underline">Retry</button>
+          </div>
+        )}
+        <div className="flex flex-wrap gap-3 mb-6">
           <button
             onClick={() => setActiveTab("sessions")}
             className={`px-6 py-3 rounded-lg transition-all ${
@@ -244,7 +261,7 @@ export default function TimeWellSpent() {
                     </div>
                   )}
 
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-sm text-cosmic-text/70 mb-2">
                         Mood Before
@@ -300,6 +317,11 @@ export default function TimeWellSpent() {
             )}
 
             <div className="space-y-4">
+              {sessions.length === 0 && (
+                <GlassCard className="p-8 text-center text-sm text-muted-foreground">
+                  No usage sessions logged yet. Track your first mindful session above.
+                </GlassCard>
+              )}
               {sessions.map((session) => (
                 <GlassCard key={session.id}>
                   <div className="flex justify-between items-start">
@@ -352,7 +374,7 @@ export default function TimeWellSpent() {
                     </label>
                     <textarea
                       value={reflectionData.highlights.join('\n')}
-                      onChange={(e) => setReflectionData({ ...reflectionData, highlights: e.target.value.split('\n').filter(h => h.trim()) })}
+                      onChange={(e) => setReflectionData({ ...reflectionData, highlights: e.target.value.split('\n') })}
                       className="w-full px-4 py-2 rounded-lg bg-card border border-border text-cosmic-text"
                       rows={3}
                       placeholder="What went well today?"
@@ -365,7 +387,7 @@ export default function TimeWellSpent() {
                     </label>
                     <textarea
                       value={reflectionData.challenges.join('\n')}
-                      onChange={(e) => setReflectionData({ ...reflectionData, challenges: e.target.value.split('\n').filter(c => c.trim()) })}
+                      onChange={(e) => setReflectionData({ ...reflectionData, challenges: e.target.value.split('\n') })}
                       className="w-full px-4 py-2 rounded-lg bg-card border border-border text-cosmic-text"
                       rows={3}
                       placeholder="What was difficult?"

@@ -6,7 +6,7 @@
 
 import { useEffect, useState, useCallback, useMemo, useId } from "react";
 import type { ReactNode, ElementType } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowRight,
   Bot,
@@ -658,19 +658,18 @@ export default function Index() {
 
               <GlassCard className="p-6" glow>
                 <div className="mb-4 flex items-center justify-between">
-                  <h3 className="font-orbitron text-base text-cosmic-text"> Top Players This Week</h3>
-                  <span className="text-[11px] font-sans tabular-nums text-muted-foreground border border-border rounded-full px-2 py-1">Live</span>
+                  <h3 className="font-orbitron text-base text-cosmic-text">Example Legacy Tiers</h3>
+                  <span className="text-[11px] font-sans tabular-nums text-muted-foreground border border-border rounded-full px-2 py-1">Preview</span>
                 </div>
                 <div className="space-y-1">
-                  <LeaderRow rank={1} name="Arjun Sharma" score="4,820 XP" avatar="‍" />
-                  <LeaderRow rank={2} name="Priya Nair" score="4,310 XP" avatar="‍" />
-                  <LeaderRow rank={3} name="Rohan Mehta" score="3,990 XP" avatar="‍" />
-                  <LeaderRow rank={4} name="Sana Malik" score="3,450 XP" avatar="‍" />
-                  <LeaderRow rank={5} name="Kiran Das" score="3,120 XP" avatar="‍" />
-                  <LeaderRow rank={6} name="Aditi Rao" score="2,880 XP" avatar="‍" />
+                  <LeaderRow rank={1} name="Mythic Luminary" score="5,000+ XP" avatar="✦" />
+                  <LeaderRow rank={2} name="Royal Architect" score="1,800+ XP" avatar="♛" />
+                  <LeaderRow rank={3} name="Trusted Vanguard" score="650+ XP" avatar="◈" />
+                  <LeaderRow rank={4} name="Eternal Contributor" score="300+ XP" avatar="✧" />
+                  <LeaderRow rank={5} name="Rising Voice" score="0+ XP" avatar="◇" />
                 </div>
                 <div className="mt-4 rounded-xl bg-cosmic-gold/5 border border-border p-3 text-center">
-                  <p className="text-xs text-muted-foreground">Your rank: <span className="font-orbitron text-cosmic-gold">#--</span> · <button type="button" onClick={goJoin} className="inline-flex min-h-11 items-center text-cosmic-gold hover:underline">Join to compete</button></p>
+                  <p className="text-xs text-muted-foreground">Anonymous handle generated on signup · <button type="button" onClick={goJoin} className="inline-flex min-h-11 items-center text-cosmic-gold hover:underline">Join to begin</button></p>
                 </div>
               </GlassCard>
             </div>
@@ -724,10 +723,10 @@ export default function Index() {
               </p>
             </div>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <GuildCard name="Innovators' Atelier" desc="For creators, builders, and product minds." members="240" icon={Zap} />
-              <GuildCard name="Bards' Circle" desc="Writers, poets, storytellers. Dispatch your craft." members="180" icon={ScrollText} />
-              <GuildCard name="Strategists' Keep" desc="Analysts, thinkers, debaters." members="120" icon={Shield} />
-              <GuildCard name="Wayfarers' Lodge" desc="Help onboard new citizens." members="310" icon={Compass} />
+              <GuildCard name="Innovators' Atelier" desc="For creators, builders, and product minds." members="Open" icon={Zap} />
+              <GuildCard name="Bards' Circle" desc="Writers, poets, storytellers. Dispatch your craft." members="Open" icon={ScrollText} />
+              <GuildCard name="Strategists' Keep" desc="Analysts, thinkers, debaters." members="Open" icon={Shield} />
+              <GuildCard name="Wayfarers' Lodge" desc="Help onboard new citizens." members="Open" icon={Compass} />
             </div>
             <div className="mt-6 text-center">
               <GlassButton variant="gradient" onClick={goJoin} className="h-11 px-6 font-semibold">
@@ -750,7 +749,7 @@ export default function Index() {
                     Cassie is not a chatbot. She is your personal court chronicler — she knows your reputation, your guilds, your achievements, and your goals.
                   </p>
                   <div className="mt-6 grid gap-3">
-                    <FeatureChip icon={Bot} text="" />
+                    <FeatureChip icon={Bot} text="Consent-first personal memory & zero ad tracking" />
                     {[
                       "Which achievement should I pursue next?",
                       "What's happening in the Innovators' Atelier today?",
@@ -775,22 +774,22 @@ export default function Index() {
                   <div className="space-y-4">
                     <div className="rounded-lg border border-border bg-cosmic-gold/10 p-6">
                       <p className="text-sm text-cosmic-text/70 leading-relaxed">
-                        "Welcome to the kingdom, correspondent. You have 3 unread missives, your Snake score is within striking distance of the top 10, and the Innovators' Atelier has a new challenge. Shall I brief you?"
+                        "Welcome to the sanctuary. Your personal journey, quests, and reflections stay private and under your control."
                       </p>
                     </div>
                     <div className="rounded-lg border border-border bg-card p-6">
                       <div className="flex items-center gap-2 mb-2">
                         <span className="w-1.5 h-1.5 rounded-full bg-cosmic-gold " />
-                        <span className="text-[11px] font-sans tabular-nums   text-cosmic-gold">Reputation Snapshot</span>
+                        <span className="text-[11px] font-sans tabular-nums text-cosmic-gold">Legacy Progression</span>
                       </div>
                       <div className="grid grid-cols-2 gap-2 text-center">
                         <div>
-                          <p className="font-orbitron text-lg font-bold text-cosmic-text">Rising Voice</p>
-                          <p className="text-[11px] font-sans tabular-nums text-muted-foreground">Current Tier</p>
+                          <p className="font-orbitron text-lg font-bold text-cosmic-text">Beginning</p>
+                          <p className="text-[11px] font-sans tabular-nums text-muted-foreground">Starting Tier</p>
                         </div>
                         <div>
-                          <p className="font-orbitron text-lg font-bold text-cosmic-text">92 XP</p>
-                          <p className="text-[11px] font-sans tabular-nums text-muted-foreground">To Next Tier</p>
+                          <p className="font-orbitron text-lg font-bold text-cosmic-text">Private</p>
+                          <p className="text-[11px] font-sans tabular-nums text-muted-foreground">Identity Mode</p>
                         </div>
                       </div>
                     </div>
@@ -931,19 +930,18 @@ export default function Index() {
           <div className="mt-6 flex flex-col gap-2 border-t border-border/8 pt-6 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-[11px] font-sans tabular-nums   text-cosmic-text/22">© {year} House of Ravana. Legacy over vanity.</p>
             <div className="flex gap-4">
-              {["Privacy", "Terms", "Cookies"].map((l) => (
-                <button
-                  key={l}
-                  type="button"
-                  onClick={() => {
-                    if (l === "Privacy") window.location.href = "/privacy-policy";
-                    else if (l === "Terms") window.location.href = "/terms";
-                    else window.location.href = "/privacy-policy";
-                  }}
-                  className="inline-flex min-h-11 items-center text-[11px] font-sans tabular-nums   text-cosmic-text/22 hover:text-cosmic-gold transition-colors duration-150"
+              {[
+                { label: "Privacy", to: "/privacy-policy" },
+                { label: "Terms", to: "/terms" },
+                { label: "About", to: "/about" },
+              ].map((item) => (
+                <Link
+                  key={item.label}
+                  to={item.to}
+                  className="inline-flex min-h-11 items-center text-[11px] font-sans tabular-nums text-cosmic-text/22 hover:text-cosmic-gold transition-colors duration-150"
                 >
-                  {l}
-                </button>
+                  {item.label}
+                </Link>
               ))}
             </div>
           </div>

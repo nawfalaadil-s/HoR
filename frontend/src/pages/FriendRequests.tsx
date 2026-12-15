@@ -17,36 +17,36 @@ export default function FriendRequests() {
   const navigate = useNavigate();
   const qc = useQueryClient();
 
-  const { data: incoming, isLoading: incomingLoading } = useQuery({
+  const { data: incoming, isLoading: incomingLoading, isError: incomingError } = useQuery({
     queryKey: ["friend-requests", "incoming", user?.id],
     staleTime: 30_000,
     queryFn: async (): Promise<FriendRequest[]> => {
       if (!user?.id) return [];
       const { data, error } = await supabase
         .from("friend_requests")
-        .select("*, sender:profiles!sender_id(user_id, username, display_name, avatar_url)")
+        .select("id, sender_id, receiver_id, status, created_at, sender:profiles!sender_id(user_id, username, display_name, avatar_url)")
         .eq("receiver_id", user.id)
         .eq("status", "pending")
         .order("created_at", { ascending: false });
       if (error) throw error;
-      return (data ?? []) as FriendRequest[];
+      return (data ?? []) as unknown as FriendRequest[];
     },
     enabled: !!user,
   });
 
-  const { data: outgoing, isLoading: outgoingLoading } = useQuery({
+  const { data: outgoing, isLoading: outgoingLoading, isError: outgoingError } = useQuery({
     queryKey: ["friend-requests", "outgoing", user?.id],
     staleTime: 30_000,
     queryFn: async (): Promise<FriendRequest[]> => {
       if (!user?.id) return [];
       const { data, error } = await supabase
         .from("friend_requests")
-        .select("*, receiver:profiles!receiver_id(user_id, username, display_name, avatar_url)")
+        .select("id, sender_id, receiver_id, status, created_at, receiver:profiles!receiver_id(user_id, username, display_name, avatar_url)")
         .eq("sender_id", user.id)
         .eq("status", "pending")
         .order("created_at", { ascending: false });
       if (error) throw error;
-      return (data ?? []) as FriendRequest[];
+      return (data ?? []) as unknown as FriendRequest[];
     },
     enabled: !!user,
   });
@@ -108,7 +108,8 @@ export default function FriendRequests() {
           Received
         </h2>
         {incomingLoading && <p className="text-xs text-muted-foreground py-4">Loading…</p>}
-        {!incomingLoading && (!incoming || incoming.length === 0) && (
+        {incomingError && <p className="text-xs text-cosmic-terracotta py-4">Failed to load incoming requests.</p>}
+        {!incomingLoading && !incomingError && (!incoming || incoming.length === 0) && (
           <p className="text-center text-muted-foreground py-8 text-sm">No incoming requests.</p>
         )}
         {incoming?.map((r) => (
@@ -160,6 +161,7 @@ export default function FriendRequests() {
           Sent Requests
         </h2>
         {outgoingLoading && <p className="text-xs text-muted-foreground py-4">Loading…</p>}
+        {outgoingError && <p className="text-xs text-cosmic-terracotta py-4">Failed to load sent requests.</p>}
         {!outgoingLoading && (!outgoing || outgoing.length === 0) && (
           <p className="text-center text-muted-foreground py-6 text-sm">No pending sent requests.</p>
         )}

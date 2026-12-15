@@ -46,7 +46,7 @@ function CassieMemoriesSection({ memories }: { memories: any[] }) {
 
 export default function CassiePage() {
   const navigate = useNavigate();
-  const { data: dashboard } = useLivingDashboard();
+  const { data: dashboard, isLoading, isError, refetch } = useLivingDashboard();
   const memories = useCassieMemories(dashboard?.dashboard);
 
   return (
@@ -72,8 +72,27 @@ export default function CassiePage() {
             </div>
           </div>
 
+          {isLoading && (
+            <div className="cosmic-card p-6 mb-6 text-sm text-muted-foreground">
+              Loading your memories with Cassie...
+            </div>
+          )}
+
+          {isError && (
+            <div className="cosmic-card p-5 mb-6 border border-red-500/30 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-red-400">Could not load stored Cassie memories.</p>
+              <button
+                type="button"
+                onClick={() => void refetch()}
+                className="px-4 py-2 rounded-xl bg-card border border-border text-xs text-cosmic-text hover:border-cosmic-gold"
+              >
+                Retry
+              </button>
+            </div>
+          )}
+
           {/* Cassie Memories */}
-          <CassieMemoriesSection memories={memories || []} />
+          {!isLoading && <CassieMemoriesSection memories={memories || []} />}
 
           {/* Chat entry + honest AI disclosures */}
           <div className="cosmic-card p-6 space-y-4">

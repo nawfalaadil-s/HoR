@@ -18,7 +18,8 @@ import { BackgroundStars, FloatingOrbs } from "@/components/BackgroundElements";
 import { MotionWrapper } from "@/components/MotionWrapper";
 import HappinessEngine from "@/components/HappinessEngine";
 import AdaptiveContent from "@/components/AdaptiveContent";
-import type { Profile, Creation, Quest, Relationship, KingdomEvent } from "@/types";
+import { DashboardWidgets } from "@/components/widgets/DashboardWidgets";
+import type { Profile, Creation, Quest, Relationship, KingdomEvent, KingdomDashboard } from "@/types";
 import { getKingdomDashboard, getWorldEvents, getGuilds } from "@/services/kingdomApi";
 
 // ─── Welcome Card ─────────────────────────────────────────────────────────────
@@ -174,7 +175,7 @@ function HelpNeededCard({ helpRequests, friends }: { helpRequests: Creation[]; f
         {helpRequests.slice(0, 2).map((request) => (
           <div 
             key={request.id}
-            onClick={() => navigate(`/create/${request.id}`)}
+            onClick={() => navigate("/creations")}
             className="p-2.5 rounded-xl bg-cosmic-terracotta/5 border border-cosmic-terracotta/10 cursor-pointer hover:border-cosmic-terracotta/30 transition-all duration-300"
           >
             <div className="flex items-start gap-2.5">
@@ -483,6 +484,7 @@ export default function SanctuaryExperience() {
   const [friends, setFriends] = useState<Relationship[]>([]);
   const [personSuggestion, setPersonSuggestion] = useState<Profile | null>(null);
   const [cassieMessage, setCassieMessage] = useState<string | null>(null);
+  const [kingdomDashboard, setKingdomDashboard] = useState<KingdomDashboard | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -503,6 +505,7 @@ export default function SanctuaryExperience() {
 
         if (!active) return;
 
+        setKingdomDashboard(dashboard);
         const currentSeason = dashboard.current_season;
         const firstEvent = events[0];
 
@@ -645,9 +648,14 @@ export default function SanctuaryExperience() {
             <div className="md:col-span-2">
               <AdaptiveContent />
             </div>
+
+            {/* 3b. Customizable Drag-and-Drop Sanctuary Widgets */}
+            <div className="md:col-span-2">
+              <DashboardWidgets kingdomDashboard={kingdomDashboard} />
+            </div>
             
             {/* 4. Today's Purpose */}
-            <DailyPurposeCard quests={[]} onQuestClick={handleQuestClick} />
+            <DailyPurposeCard quests={activeQuest ? [activeQuest] : []} onQuestClick={handleQuestClick} />
             
             {/* 5. Someone Needs Your Help */}
             <HelpNeededCard 

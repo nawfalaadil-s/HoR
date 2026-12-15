@@ -27,12 +27,18 @@ export default function AccessibilitySettings() {
 
   useEffect(() => {
     if (user?.id) {
-      loadData();
+      void loadData();
+    } else {
+      setLoading(false);
     }
   }, [user?.id]);
 
   const loadData = async () => {
-    if (!user?.id) return;
+    if (!user?.id) {
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
     try {
       const prefsRes = await getAccessibilityPreferences(user.id);
       setPreferences(prefsRes.accessibility_preferences);
@@ -58,6 +64,11 @@ export default function AccessibilitySettings() {
         reduced_motion: preferences.reduced_motion,
         simplified_interface: preferences.simplified_interface,
         focus_indicators: preferences.focus_indicators,
+        screen_reader_optimized: preferences.screen_reader_optimized,
+        keyboard_navigation: preferences.keyboard_navigation,
+        voice_control: preferences.voice_control,
+        reading_guide: preferences.reading_guide,
+        content_warnings: preferences.content_warnings,
         text_size: preferences.text_size,
       });
       if (preferences.language === "en" || preferences.language === "hi") {
@@ -85,6 +96,11 @@ export default function AccessibilitySettings() {
       key === "reduced_motion" ||
       key === "simplified_interface" ||
       key === "focus_indicators" ||
+      key === "screen_reader_optimized" ||
+      key === "keyboard_navigation" ||
+      key === "voice_control" ||
+      key === "reading_guide" ||
+      key === "content_warnings" ||
       key === "text_size"
     ) {
       applyPreferences({ [key]: value } as Partial<AccessibilityPreferences>);
@@ -101,8 +117,15 @@ export default function AccessibilitySettings() {
 
   if (!preferences) {
     return (
-      <div className="min-h-screen cosmic-bg flex items-center justify-center">
+      <div className="min-h-screen cosmic-bg flex flex-col items-center justify-center gap-3 p-6">
         <div className="text-cosmic-text">Failed to load preferences</div>
+        <button
+          type="button"
+          onClick={() => void loadData()}
+          className="px-4 py-2 rounded-lg bg-cosmic-terracotta text-cosmic-space text-xs font-medium"
+        >
+          Retry
+        </button>
       </div>
     );
   }

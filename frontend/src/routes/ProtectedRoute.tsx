@@ -26,7 +26,7 @@ export const AdminRoute = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     let active = true;
     const verifyAal = async () => {
-      if (!user || !profile?.is_admin || typeof supabase.auth.mfa?.getAuthenticatorAssuranceLevel !== "function") {
+      if (!user || (!profile?.is_admin && !profile?.is_moderator) || typeof supabase.auth.mfa?.getAuthenticatorAssuranceLevel !== "function") {
         if (active) {
           setMfaAllowed(true);
           setMfaChecked(true);
@@ -35,13 +35,13 @@ export const AdminRoute = ({ children }: { children: ReactNode }) => {
       }
       const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
       if (!active) return;
-      // Fail closed for administrators: AAL2 is always required, forcing enrollment/challenge when not verified.
+      // Fail closed for both administrators and moderators: AAL2 MFA is required.
       setMfaAllowed(data?.currentLevel === "aal2");
       setMfaChecked(true);
     };
     verifyAal();
     return () => { active = false; };
-  }, [user, profile?.is_admin]);
+  }, [user, profile?.is_admin, profile?.is_moderator]);
 
   if (loading) return <Spinner />;
   if (!user) return <Navigate to="/admin/login" state={{ from: location }} replace />;

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { Shield, Lock, Download, Trash2, Sparkles, AlertTriangle, CheckCircle2 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
@@ -29,6 +29,7 @@ export function PrivacySecuritySettings({ mode }: Props) {
     updated_at: null,
   });
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [clearingCassie, setClearingCassie] = useState(false);
@@ -39,27 +40,24 @@ export function PrivacySecuritySettings({ mode }: Props) {
   const [password, setPassword] = useState("");
   const [deleting, setDeleting] = useState(false);
 
-  useEffect(() => {
-    let active = true;
-    fetchPrivacyPreferences()
-      .then((data) => {
-        if (active) setPrefs(data);
-      })
-      .catch((err) => {
-        if (active) {
-          setStatusMsg({
-            type: "err",
-            text: err instanceof Error ? err.message : "Could not load privacy preferences.",
-          });
-        }
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
+  const loadPrefs = useCallback(async () => {
+    setLoading(true);
+    setLoadError(null);
+    try {
+      const data = await fetchPrivacyPreferences();
+      setPrefs(data);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Could not load privacy preferences.";
+      setLoadError(msg);
+      setStatusMsg({ type: "err", text: msg });
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    void loadPrefs();
+  }, [loadPrefs]);
 
   const savePatch = async (patch: Partial<Omit<PrivacyPreferences, "updated_at">>) => {
     setSaving(true);
@@ -175,6 +173,41 @@ export function PrivacySecuritySettings({ mode }: Props) {
         </div>
       )}
 
+      {loadError && (
+        <div className="post-card p-4 border-red-500/30 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-xs text-red-300">
+            Controls are locked until your saved preferences finish loading.
+          </p>
+          <button
+            type="button"
+            onClick={() => void loadPrefs()}
+            className="px-3 py-1.5 rounded-lg border border-border text-xs font-medium hover:border-cosmic-gold"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
+      {mode === "security" && (
+        <div className="post-card p-5 space-y-2 border-cosmic-gold/30">
+          <div className="flex items-center gap-2 text-cosmic-gold">
+            <Lock size={15} />
+            <h2 className="text-sm font-semibold font-orbitron">Session & Account Protection</h2>
+          </div>
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            Your authentication credentials remain isolated from your public anonymous profile.
+            Use Data Export and Account Deletion below to exercise your data portability and erasure rights.
+          </p>
+          <button
+            type="button"
+            onClick={() => navigate("/reset-password")}
+            className="px-3.5 py-1.5 rounded-lg border border-border text-xs font-medium hover:border-cosmic-gold"
+          >
+            Update / Reset Password
+          </button>
+        </div>
+      )}
+
       {/* Privacy & Messaging Controls */}
       <div className="post-card p-5 space-y-4">
         <h2 className="text-sm font-semibold font-orbitron text-cosmic-gold">Profile & Messaging Privacy</h2>
@@ -189,7 +222,7 @@ export function PrivacySecuritySettings({ mode }: Props) {
           <input
             type="checkbox"
             checked={prefs.is_private}
-            disabled={loading || saving}
+            disabled={loading || saving || Boolean(loadError)}
             onChange={(e) => void savePatch({ is_private: e.target.checked })}
             className="mt-1 h-4 w-4 accent-amber-400"
             aria-label="Private account"
@@ -203,7 +236,7 @@ export function PrivacySecuritySettings({ mode }: Props) {
           <select
             id="allow-messages-select"
             value={prefs.allow_messages_from}
-            disabled={loading || saving}
+            disabled={loading || saving || Boolean(loadError)}
             onChange={(e) =>
               void savePatch({ allow_messages_from: e.target.value as AllowMessagesPolicy })
             }
@@ -242,11 +275,11 @@ export function PrivacySecuritySettings({ mode }: Props) {
           <input
             type="checkbox"
             checked={prefs.cassie_memory_consent}
-            disabled={loading || saving}
+            disabled={loading || saving || Boolean(loadError)}
             onChange={(e) =>
               void savePatch({
                 cassie_memory_consent: e.target.checked,
-                ai_provider_disclosure_accepted: true,
+                ...(e.target.checked ? { ai_provider_disclosure_accepted: true } : {}),
               })
             }
             className="mt-1 h-4 w-4 accent-amber-400"
@@ -264,7 +297,7 @@ export function PrivacySecuritySettings({ mode }: Props) {
           <select
             id="cassie-retention-select"
             value={prefs.cassie_retention_days}
-            disabled={loading || saving}
+            disabled={loading || saving || Boolean(loadError)}
             onChange={(e) => void savePatch({ cassie_retention_days: Number(e.target.value) })}
             className="px-3 py-2 rounded-lg bg-card border border-border text-sm"
           >

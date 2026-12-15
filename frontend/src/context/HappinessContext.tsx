@@ -1,6 +1,31 @@
-import { createContext, useContext, useState, useCallback, type ReactNode } from "react";
+import { createContext, useContext, useState, useCallback, useEffect, type ReactNode } from "react";
 import type { Mood, Intent, MoodState, MoodResponse } from "@/types/happiness";
 import { getMoodResponse } from "@/types/happiness";
+
+const STORAGE_KEY = "hor_happiness_state";
+
+const EMPTY_STATE: MoodState = {
+  currentMood: null,
+  currentIntent: null,
+  lastUpdated: null,
+  history: [],
+};
+
+function readStoredMood(): MoodState {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return EMPTY_STATE;
+    const parsed = JSON.parse(raw) as Partial<MoodState>;
+    return {
+      currentMood: parsed.currentMood ?? null,
+      currentIntent: parsed.currentIntent ?? null,
+      lastUpdated: parsed.lastUpdated ?? null,
+      history: Array.isArray(parsed.history) ? parsed.history.slice(-50) : [],
+    };
+  } catch {
+    return EMPTY_STATE;
+  }
+}
 
 interface HappinessContextType {
   moodState: MoodState;
@@ -12,7 +37,7 @@ interface HappinessContextType {
 }
 
 const HappinessContext = createContext<HappinessContextType>({
-  moodState: { currentMood: null, currentIntent: null, lastUpdated: null, history: [] },
+  moodState: EMPTY_STATE,
   moodResponse: null,
   setMood: () => {},
   setIntent: () => {},
@@ -23,12 +48,15 @@ const HappinessContext = createContext<HappinessContextType>({
 export const useHappiness = () => useContext(HappinessContext);
 
 export function HappinessProvider({ children }: { children: ReactNode }) {
-  const [moodState, setMoodState] = useState<MoodState>({
-    currentMood: null,
-    currentIntent: null,
-    lastUpdated: null,
-    history: [],
-  });
+  const [moodState, setMoodState] = useState<MoodState>(readStoredMood);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(moodState));
+    } catch {
+      // Non-fatal if storage restricted
+    }
+  }, [moodState]);
 
   const moodResponse = moodState.currentMood
     ? getMoodResponse(moodState.currentMood, moodState.currentIntent)
@@ -40,7 +68,7 @@ export function HappinessProvider({ children }: { children: ReactNode }) {
       currentMood: mood,
       lastUpdated: new Date().toISOString(),
       history: [
-        ...prev.history,
+        ...prev.history.slice(-49),
         { mood, intent: prev.currentIntent, timestamp: new Date().toISOString(), context: null },
       ],
     }));

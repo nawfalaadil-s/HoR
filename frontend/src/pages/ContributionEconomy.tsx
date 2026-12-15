@@ -19,13 +19,15 @@ export default function ContributionEconomy() {
   const [skills, setSkills] = useState<Skill[]>([]);
   const [userSkills, setUserSkills] = useState<UserSkill[]>([]);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<"contributions" | "skills" | "leaderboard">("contributions");
+  const [error, setError] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<"contributions" | "skills" | "types">("contributions");
 
   useEffect(() => {
-    loadData();
+    void loadData();
   }, []);
 
   const loadData = async () => {
+    setError(null);
     try {
       const [typesRes, skillsRes] = await Promise.all([
         getContributionTypes(),
@@ -33,19 +35,29 @@ export default function ContributionEconomy() {
       ]);
       setContributionTypes(typesRes.contribution_types);
       setSkills(skillsRes.skills);
-    } catch (error) {
-      console.error("Failed to load contribution data:", error);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load contribution catalog.");
+    } finally {
+      if (!user?.id) {
+        setLoading(false);
+      }
     }
   };
 
   useEffect(() => {
     if (user?.id) {
-      loadUserData();
+      void loadUserData();
+    } else {
+      setLoading(false);
     }
   }, [user?.id, activeTab]);
 
   const loadUserData = async () => {
-    if (!user?.id) return;
+    if (!user?.id) {
+      setLoading(false);
+      return;
+    }
+    setError(null);
     try {
       if (activeTab === "contributions") {
         const [contributionsRes, metricsRes] = await Promise.all([
@@ -58,8 +70,8 @@ export default function ContributionEconomy() {
         const res = await getUserSkills(user.id);
         setUserSkills(res.user_skills);
       }
-    } catch (error) {
-      console.error("Failed to load user data:", error);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load your contribution history.");
     } finally {
       setLoading(false);
     }
@@ -177,8 +189,20 @@ export default function ContributionEconomy() {
           </GlassCard>
         )}
 
+        {/* Error Banner */}
+        {error && (
+          <GlassCard className="mb-6 border-red-500/30">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-red-400">{error}</p>
+              <GlassButton onClick={() => { setLoading(true); void loadData(); void loadUserData(); }}>
+                Retry
+              </GlassButton>
+            </div>
+          </GlassCard>
+        )}
+
         {/* Tabs */}
-        <div className="flex gap-4 mb-6">
+        <div className="flex flex-wrap gap-3 mb-6">
           <button
             onClick={() => setActiveTab("contributions")}
             className={`px-6 py-3 rounded-lg transition-all ${
@@ -200,9 +224,9 @@ export default function ContributionEconomy() {
             Skills
           </button>
           <button
-            onClick={() => setActiveTab("leaderboard")}
+            onClick={() => setActiveTab("types")}
             className={`px-6 py-3 rounded-lg transition-all ${
-              activeTab === "leaderboard"
+              activeTab === "types"
                 ? "bg-cosmic-gold/20 text-cosmic-gold border border-border"
                 : "bg-card text-cosmic-text/70 hover:bg-card"
             }`}
@@ -285,17 +309,39 @@ export default function ContributionEconomy() {
             </div>
 
             {userSkills.length === 0 && (
-              <GlassCard>
+              <GlassCard className="mb-6">
                 <div className="text-center text-cosmic-text/70 py-8">
-                  No skills learned yet. Explore skills to begin your journey!
+                  No skills learned yet. Explore available kingdom skills below to begin your journey!
                 </div>
               </GlassCard>
+            )}
+
+            {skills.length > 0 && (
+              <div className="mt-8">
+                <h2 className="text-xl font-semibold text-cosmic-text mb-4">Available Kingdom Skills</h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {skills.map((skill) => (
+                    <GlassCard key={skill.id}>
+                      <div className="flex justify-between items-start gap-3">
+                        <div className="flex-1">
+                          <div className="text-lg font-semibold text-cosmic-text mb-1">{skill.name}</div>
+                          <div className="text-xs text-muted-foreground mb-2">{skill.category}</div>
+                          <p className="text-sm text-cosmic-text/70">{skill.description}</p>
+                        </div>
+                        <span className={`text-xs font-semibold ${getDifficultyColor(skill.difficulty)}`}>
+                          {skill.difficulty.toUpperCase()}
+                        </span>
+                      </div>
+                    </GlassCard>
+                  ))}
+                </div>
+              </div>
             )}
           </div>
         )}
 
-        {/* Leaderboard Tab */}
-        {activeTab === "leaderboard" && (
+        {/* Contribution Types Tab */}
+        {activeTab === "types" && (
           <div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {contributionTypes.map((type) => (

@@ -7,12 +7,14 @@ from app.api.v1.endpoints import (
     auth,
     chat,
     health,
+    identity,
     kingdom,
     kingdom_engine,
     legacy,
     living_engine,
     memory,
     onboarding,
+    personalization,
     privacy,
     unified_living,
     wellbeing,
@@ -22,6 +24,8 @@ api_v1_router = APIRouter()
 
 api_v1_router.include_router(health.router)
 api_v1_router.include_router(auth.router)
+api_v1_router.include_router(identity.router)
+api_v1_router.include_router(personalization.router)
 api_v1_router.include_router(chat.router)
 api_v1_router.include_router(privacy.router)
 api_v1_router.include_router(admin.router)

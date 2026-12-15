@@ -15,6 +15,8 @@ import { MotionWrapper } from "@/components/MotionWrapper";
 import { GlassCard } from "@/components/GlassCard";
 import { GlassButton } from "@/components/GlassButton";
 import { BackgroundStars, FloatingOrbs } from "@/components/BackgroundElements";
+import { DashboardWidgets } from "@/components/widgets/DashboardWidgets";
+import { toast } from "sonner";
 import {
   Bell, Bookmark, Camera, CheckCircle2,
   ChevronRight, ChevronUp, Compass, Crown, FileText,
@@ -28,11 +30,13 @@ import {
 // ─── Animated counter ─────────────────────────────────────────────────────────
 // ─── Stat Pill ─────────────────────────────────────────────────────────────────
 // ─── Trending Topic ────────────────────────────────────────────────────────────
-function TrendingTopic({ topic, posts, trend }: { topic: string; posts: string; trend: string }) {
+function TrendingTopic({ topic, posts, trend, onClick }: { topic: string; posts: string; trend: string; onClick: () => void }) {
   const [isHovered, setIsHovered] = useState(false);
   return (
-    <div
-      className="flex items-center justify-between p-2 rounded-lg transition-all duration-300 cursor-pointer"
+    <button
+      type="button"
+      onClick={onClick}
+      className="w-full text-left flex items-center justify-between p-2 rounded-lg transition-all duration-300 cursor-pointer"
       style={{ background: isHovered ? 'rgba(232, 220, 196, 0.05)' : 'transparent' }}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
@@ -47,16 +51,18 @@ function TrendingTopic({ topic, posts, trend }: { topic: string; posts: string; 
       <span className={`text-[11px] font-sans tabular-nums transition-all duration-300 ${isHovered ? 'text-cosmic-gold' : 'text-muted-foreground'}`}>
         {trend}
       </span>
-    </div>
+    </button>
   );
 }
 
 // ─── Activity Card ─────────────────────────────────────────────────────────────
-function ActivityCard({ icon: Icon, label, value, change, color }: { icon: LucideIcon; label: string; value: string; change: string; color: string }) {
+function ActivityCard({ icon: Icon, label, value, change, color, onClick }: { icon: LucideIcon; label: string; value: string; change: string; color: string; onClick: () => void }) {
   const [isHovered, setIsHovered] = useState(false);
   return (
-    <div
-      className="p-3 rounded-xl glass-morphism transition-all duration-300 cursor-pointer"
+    <button
+      type="button"
+      onClick={onClick}
+      className="w-full text-left p-3 rounded-xl glass-morphism transition-all duration-300 cursor-pointer"
       style={{ borderColor: isHovered ? `rgba(232, 220, 196, 0.3)` : 'rgba(232, 220, 196, 0.08)' }}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
@@ -69,7 +75,7 @@ function ActivityCard({ icon: Icon, label, value, change, color }: { icon: Lucid
       </div>
       <p className="font-orbitron text-xl font-bold text-cosmic-text">{value}</p>
       <p className="text-muted-foreground text-[11px] font-sans tabular-nums ">{label}</p>
-    </div>
+    </button>
   );
 }
 
@@ -107,10 +113,17 @@ function MiniCreation({ creation, index, onAuthorClick }: {
   const { liked, toggle: toggleLike } = useLike(creation.id);
   const shareCreation = useCallback(async () => {
     const url = `${window.location.origin}/post/${creation.id}`;
-    if (navigator.share) {
-      await navigator.share({ title: "House of Ravana dispatch", text: creation.content.slice(0, 120), url });
-    } else {
-      await navigator.clipboard?.writeText(url);
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: "House of Ravana dispatch", text: creation.content.slice(0, 120), url });
+      } else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(url);
+        toast.success("Link copied to clipboard!");
+      } else {
+        toast.info(url);
+      }
+    } catch {
+      toast.error("Unable to share right now.");
     }
   }, [creation.content, creation.id]);
 
@@ -181,7 +194,7 @@ function NavItem({ icon: Icon, label, active, onClick, badge }: { icon: LucideIc
     >
       <Icon size={18} className={active ? 'text-cosmic-gold' : ''} />
       <span className="font-sans tabular-nums text-sm tracking-wide">{label}</span>
-      {badge && badge > 0 && (
+      {typeof badge === "number" && badge > 0 && (
         <span className="ml-auto text-[11px] px-1.5 py-0.5 rounded-full bg-cosmic-terracotta/30 text-cosmic-terracotta">
           {badge}
         </span>
@@ -525,7 +538,7 @@ export default function Dashboard() {
                       >
                         <item.icon size={18} />
                         <span className="font-sans tabular-nums text-sm tracking-wide">{item.label}</span>
-                        {item.badge && item.badge > 0 && (
+                        {typeof item.badge === "number" && item.badge > 0 && (
                           <span className="ml-auto text-[11px] px-1.5 py-0.5 rounded-full bg-cosmic-terracotta/30 text-cosmic-terracotta">
                             {item.badge}
                           </span>
@@ -583,7 +596,7 @@ export default function Dashboard() {
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   {activities.map((activity, idx) => (
-                    <ActivityCard key={idx} {...activity} />
+                    <ActivityCard key={idx} {...activity} onClick={() => goTo("/activity")} />
                   ))}
                 </div>
               </GlassCard>
@@ -599,7 +612,7 @@ export default function Dashboard() {
                     <p className="text-muted-foreground text-xs italic py-2">No hashtags trending yet.</p>
                   )}
                   {trendingTopics.map((topic, idx) => (
-                    <TrendingTopic key={idx} {...topic} />
+                    <TrendingTopic key={idx} {...topic} onClick={() => navigate(`/search?q=${encodeURIComponent(topic.topic)}`)} />
                   ))}
                 </div>
               </GlassCard>
@@ -668,6 +681,9 @@ export default function Dashboard() {
                   <MiniCreation creation={featuredCreation} index={0} onAuthorClick={onAuthorClick} />
                 </GlassCard>
               )}
+
+              {/* Customizable Widgets */}
+              <DashboardWidgets />
 
               {/* Feed */}
               <GlassCard className="p-5">
@@ -756,7 +772,7 @@ export default function Dashboard() {
                     <p className="text-muted-foreground text-xs italic py-3">No notifications yet.</p>
                   ) : (
                     notifications.map((notif, idx) => (
-                      <NotificationItem key={idx} {...notif} onClick={() => notif.postId ? navigate("/home") : navigate("/notifications")} />
+                      <NotificationItem key={idx} {...notif} onClick={() => notif.postId ? navigate(`/post/${notif.postId}`) : navigate("/notifications")} />
                     ))
                   )}
                 </div>

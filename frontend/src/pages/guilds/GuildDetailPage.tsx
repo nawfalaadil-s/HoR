@@ -39,7 +39,7 @@ function GuildHallSection({ guild, members }: { guild: Guild; members: GuildMemb
         <div className="absolute inset-0 bg-cosmic-space/50" />
         <div className="relative z-10">
           <div className="flex items-center gap-3 mb-3">
-            <span className="text-3xl"></span>
+            <Shield size={28} className="text-cosmic-gold shrink-0" aria-hidden="true" />
             <div>
               <h2 className="text-xl font-orbitron font-bold text-cosmic-text">Welcome to {guild.name}</h2>
               <p className="text-xs text-muted-foreground">{guild.guild_type_display}</p>
@@ -138,7 +138,9 @@ function CouncilSection({ guild, members }: { guild: Guild; members: GuildMember
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2">
                 <h4 className="text-sm font-semibold text-cosmic-text truncate">{member.username}</h4>
-                {member.role === "leader" && <Crown size={12} className="text-cosmic-gold shrink-0" />}
+                {(member.role === "leader" || member.role === "founder" || member.username === guild.founder_username) && (
+                  <Crown size={12} className="text-cosmic-gold shrink-0" />
+                )}
               </div>
               <div className="text-xs text-muted-foreground">{member.role_display}</div>
             </div>
@@ -272,10 +274,12 @@ export default function GuildDetailPage() {
   }, [loadGuild]);
 
   const members = guild?.members ?? [];
-  const isFounder = Boolean(profile?.username && guild?.founder_username === profile.username);
+  const normalizedUsername = profile?.username?.trim().toLowerCase();
+  const isFounder = Boolean(normalizedUsername && guild?.founder_username?.trim().toLowerCase() === normalizedUsername);
   const isMember = Boolean(
     isFounder ||
-      (profile?.username && members.some((m) => m.username === profile.username && m.is_active))
+      (normalizedUsername &&
+        members.some((m) => m.username?.trim().toLowerCase() === normalizedUsername && m.is_active))
   );
 
   const handleJoin = async () => {
@@ -308,9 +312,15 @@ export default function GuildDetailPage() {
 
   const handleShareGuild = async () => {
     const url = window.location.href;
-    if (navigator.clipboard) {
+    if (!navigator.clipboard) {
+      toast.error("Clipboard sharing is unavailable in this browser.");
+      return;
+    }
+    try {
       await navigator.clipboard.writeText(url);
       toast.success("Guild link copied");
+    } catch {
+      toast.error("Could not copy guild link.");
     }
   };
 
@@ -324,12 +334,21 @@ export default function GuildDetailPage() {
 
   if (error || !guild) {
     return (
-      <div className="min-h-screen cosmic-bg flex items-center justify-center">
-        <div className="text-center">
-          <p className="text-cosmic-terracotta mb-4">{error ?? "Guild not found"}</p>
-          <button onClick={() => navigate("/guilds")} className="text-cosmic-gold text-sm hover:underline">
-            ← Back to Guilds
-          </button>
+      <div className="min-h-screen cosmic-bg flex items-center justify-center p-4">
+        <div className="text-center space-y-4">
+          <p className="text-cosmic-terracotta">{error ?? "Guild not found"}</p>
+          <div className="flex items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => void loadGuild()}
+              className="px-4 py-2 rounded-xl bg-card border border-border text-cosmic-text text-sm hover:border-cosmic-gold transition-colors"
+            >
+              Retry
+            </button>
+            <button onClick={() => navigate("/guilds")} className="text-cosmic-gold text-sm hover:underline">
+              ← Back to Guilds
+            </button>
+          </div>
         </div>
       </div>
     );

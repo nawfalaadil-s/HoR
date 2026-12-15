@@ -10,7 +10,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session, joinedload
 
-from app.core.security import AuthorizationManager, InputSanitizer, get_current_user
+from app.core.security import AuthorizationManager, InputSanitizer, get_current_user, require_any_role
 from app.db.session import get_db
 from app.models.legacy import (
     CollaborativeMission,
@@ -27,7 +27,8 @@ from app.models.legacy import (
     WisdomTeaching,
 )
 from app.models.memory import MentorshipRelationship
-from app.models.user import User
+from app.models.user import User, UserPrivacyPreference
+from app.services.legacy_overview_service import build_personal_legacy_overview
 from app.services.supabase_service import resolve_user_identifier
 from app.utils.helpers import parse_iso_datetime, parse_json_body, parse_uuid, resolve_authorized_user
 from app.utils.pagination import paginate_query
@@ -430,8 +431,17 @@ async def create_legacy_project(
     return {"legacy_project": _serialize_legacy_project(project)}
 
 
+@router.get("/legacy/overview")
+def get_personal_legacy_overview(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Return real DB-computed Personal Legacy progression, achievements, milestones, collections, and timeline."""
+    return build_personal_legacy_overview(db, current_user)
+
+
 @router.get("/legacy-projects/{project_id}")
-def get_legacy_project(project_id: str, _current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def get_legacy_project(project_id: str, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     project = db.scalar(
         select(LegacyProject)
         .options(joinedload(LegacyProject.creator), joinedload(LegacyProject.successor), joinedload(LegacyProject.stewards))
@@ -439,6 +449,10 @@ def get_legacy_project(project_id: str, _current_user: User = Depends(get_curren
     )
     if project is None:
         return JSONResponse({"error": "Legacy project not found"}, status_code=404)
+    steward_ids = {s.id for s in (project.stewards or [])}
+    is_admin = AuthorizationManager.has_any_role(db, current_user, ("admin", "superadmin", "moderator"))
+    if not project.is_public and project.creator_id != current_user.id and current_user.id not in steward_ids and not is_admin:
+        return JSONResponse({"error": "Forbidden"}, status_code=403)
     return {"legacy_project": _serialize_legacy_project(project)}
 
 
@@ -613,16 +627,17 @@ def list_ritual_participations(
     request: Request,
     ritual_id: str | None = None,
     user_id: str | None = None,
-    _current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
     stmt = select(RitualParticipation).options(joinedload(RitualParticipation.user), joinedload(RitualParticipation.ritual))
     if ritual_id:
         stmt = stmt.where(RitualParticipation.ritual_id == parse_uuid(ritual_id, "ritual_id"))
     if user_id:
-        u = resolve_user_identifier(db, user_id)
-        if u is not None:
-            stmt = stmt.where(RitualParticipation.user_id == u.id)
+        u = resolve_authorized_user(db, request, current_user, user_id)
+        stmt = stmt.where(RitualParticipation.user_id == u.id)
+    elif not AuthorizationManager.has_any_role(db, current_user, ("admin", "superadmin", "moderator")):
+        stmt = stmt.where(RitualParticipation.user_id == current_user.id)
     stmt = stmt.order_by(RitualParticipation.participated_at.desc())
     items, total, limit, offset = paginate_query(db, stmt, request, default_limit=25)
     data = [_serialize_ritual_participation(p) for p in items]
@@ -681,7 +696,7 @@ def list_kingdom_traditions(
 @router.post("/kingdom-traditions", status_code=201)
 async def create_kingdom_tradition(
     request: Request,
-    _current_user: User = Depends(get_current_user),
+    _actor: User = Depends(require_any_role("council", "admin", "superadmin")),
     db: Session = Depends(get_db),
 ):
     body = await parse_json_body(request)
@@ -702,20 +717,21 @@ def list_mentorship_graduations(
     request: Request,
     mentor_id: str | None = None,
     mentee_id: str | None = None,
-    _current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
     stmt = select(MentorshipGraduation).options(
         joinedload(MentorshipGraduation.mentor), joinedload(MentorshipGraduation.mentee), joinedload(MentorshipGraduation.witnesses)
     )
+    is_admin = AuthorizationManager.has_any_role(db, current_user, ("admin", "superadmin", "moderator"))
     if mentor_id:
-        u = resolve_user_identifier(db, mentor_id)
-        if u is not None:
-            stmt = stmt.where(MentorshipGraduation.mentor_id == u.id)
+        u = resolve_authorized_user(db, request, current_user, mentor_id)
+        stmt = stmt.where(MentorshipGraduation.mentor_id == u.id)
     if mentee_id:
-        u = resolve_user_identifier(db, mentee_id)
-        if u is not None:
-            stmt = stmt.where(MentorshipGraduation.mentee_id == u.id)
+        u = resolve_authorized_user(db, request, current_user, mentee_id)
+        stmt = stmt.where(MentorshipGraduation.mentee_id == u.id)
+    if not mentor_id and not mentee_id and not is_admin:
+        stmt = stmt.where(or_(MentorshipGraduation.mentor_id == current_user.id, MentorshipGraduation.mentee_id == current_user.id))
     stmt = stmt.order_by(MentorshipGraduation.graduated_at.desc())
     items, total, limit, offset = paginate_query(db, stmt, request, default_limit=25)
     data = [_serialize_graduation(g) for g in items]
@@ -725,7 +741,7 @@ def list_mentorship_graduations(
 @router.post("/mentorship-graduations", status_code=201)
 async def create_mentorship_graduation(
     request: Request,
-    _current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
     body = await parse_json_body(request)
@@ -741,15 +757,20 @@ async def create_mentorship_graduation(
     mentee = resolve_user_identifier(db, mentee_id)
     if mentor is None or mentee is None:
         return JSONResponse({"error": "Mentor or mentee not found"}, status_code=404)
+    if current_user.id not in (mentor.id, mentee.id) and not AuthorizationManager.has_any_role(db, current_user, ("admin", "superadmin")):
+        return JSONResponse({"error": "Forbidden"}, status_code=403)
     rel = db.get(MentorshipRelationship, parse_uuid(rel_id, "mentorship_relationship_id"))
-    if rel is None:
+    if rel is None or rel.mentor_id != mentor.id or rel.mentee_id != mentee.id:
         return JSONResponse({"error": "Mentorship relationship not found"}, status_code=404)
+    clean_days = InputSanitizer.sanitize_integer(duration_days, min_val=1, max_val=36500)
+    if clean_days is None:
+        return JSONResponse({"error": "duration_days must be a positive integer"}, status_code=400)
 
     grad = MentorshipGraduation(
         mentor_id=mentor.id,
         mentee_id=mentee.id,
         mentorship_relationship_id=rel.id,
-        duration_days=int(duration_days),
+        duration_days=clean_days,
         skills_learned=body.get("skills_learned", []),
         goals_achieved=body.get("goals_achieved", []),
         transformations=body.get("transformations", []),
@@ -769,7 +790,7 @@ def list_welcome_ceremonies(
     request: Request,
     new_member_id: str | None = None,
     host_id: str | None = None,
-    _current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
     stmt = select(WelcomeCeremony).options(
@@ -781,13 +802,13 @@ def list_welcome_ceremonies(
         joinedload(WelcomeCeremony.first_friend),
     )
     if new_member_id:
-        u = resolve_user_identifier(db, new_member_id)
-        if u is not None:
-            stmt = stmt.where(WelcomeCeremony.new_member_id == u.id)
+        u = resolve_authorized_user(db, request, current_user, new_member_id)
+        stmt = stmt.where(WelcomeCeremony.new_member_id == u.id)
     if host_id:
-        u = resolve_user_identifier(db, host_id)
-        if u is not None:
-            stmt = stmt.join(WelcomeCeremony.hosts).where(User.id == u.id)
+        u = resolve_authorized_user(db, request, current_user, host_id)
+        stmt = stmt.join(WelcomeCeremony.hosts).where(User.id == u.id)
+    if not new_member_id and not host_id and not AuthorizationManager.has_any_role(db, current_user, ("admin", "superadmin", "moderator")):
+        stmt = stmt.where(WelcomeCeremony.new_member_id == current_user.id)
     stmt = stmt.order_by(WelcomeCeremony.celebrated_at.desc())
     items, total, limit, offset = paginate_query(db, stmt, request, default_limit=25)
     data = [_serialize_welcome_ceremony(c) for c in items]
@@ -797,16 +818,14 @@ def list_welcome_ceremonies(
 @router.post("/welcome-ceremonies", status_code=201)
 async def create_welcome_ceremony(
     request: Request,
-    _current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
     body = await parse_json_body(request)
     new_member_id, ceremony_name, description = body.get("new_member_id"), body.get("ceremony_name"), body.get("description")
     if not all([new_member_id, ceremony_name, description]):
         return JSONResponse({"error": "Missing required fields"}, status_code=400)
-    new_member = resolve_user_identifier(db, new_member_id)
-    if new_member is None:
-        return JSONResponse({"error": "New member not found"}, status_code=404)
+    new_member = resolve_authorized_user(db, request, current_user, new_member_id)
     ceremony = WelcomeCeremony(
         new_member_id=new_member.id,
         ceremony_name=ceremony_name,
@@ -850,20 +869,23 @@ def list_seasonal_festivals(
 @router.post("/seasonal-festivals", status_code=201)
 async def create_seasonal_festival(
     request: Request,
-    _current_user: User = Depends(get_current_user),
+    _actor: User = Depends(require_any_role("council", "admin", "superadmin")),
     db: Session = Depends(get_db),
 ):
     body = await parse_json_body(request)
     req_fields = ("title", "festival_type", "description", "theme", "season", "year")
     if not all(body.get(f) for f in req_fields):
         return JSONResponse({"error": "Missing required fields"}, status_code=400)
+    clean_year = InputSanitizer.sanitize_integer(body["year"], min_val=2000, max_val=2200)
+    if clean_year is None:
+        return JSONResponse({"error": "Invalid year"}, status_code=400)
     fest = SeasonalFestival(
         title=body["title"],
         festival_type=body["festival_type"],
         description=body["description"],
         theme=body["theme"],
         season=body["season"],
-        year=int(body["year"]),
+        year=clean_year,
         activities=body.get("activities", []),
         started_at=parse_iso_datetime(body.get("started_at")),
     )
@@ -883,7 +905,7 @@ def list_remembrance_events(
     remembrance_type: str | None = None,
     organizer_id: str | None = None,
     honoree_id: str | None = None,
-    _current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
     stmt = select(RemembranceEvent).options(
@@ -892,13 +914,13 @@ def list_remembrance_events(
     if remembrance_type:
         stmt = stmt.where(RemembranceEvent.remembrance_type == remembrance_type)
     if organizer_id:
-        u = resolve_user_identifier(db, organizer_id)
-        if u is not None:
-            stmt = stmt.where(RemembranceEvent.organizer_id == u.id)
+        u = resolve_authorized_user(db, request, current_user, organizer_id)
+        stmt = stmt.where(RemembranceEvent.organizer_id == u.id)
     if honoree_id:
-        u = resolve_user_identifier(db, honoree_id)
-        if u is not None:
-            stmt = stmt.where(RemembranceEvent.honoree_id == u.id)
+        u = resolve_authorized_user(db, request, current_user, honoree_id)
+        stmt = stmt.where(RemembranceEvent.honoree_id == u.id)
+    if not organizer_id and not honoree_id and not AuthorizationManager.has_any_role(db, current_user, ("admin", "superadmin", "moderator")):
+        stmt = stmt.where(or_(RemembranceEvent.organizer_id == current_user.id, RemembranceEvent.honoree_id == current_user.id))
     stmt = stmt.order_by(RemembranceEvent.occurred_at.desc())
     items, total, limit, offset = paginate_query(db, stmt, request, default_limit=25)
     data = [_serialize_remembrance(e) for e in items]
@@ -908,16 +930,14 @@ def list_remembrance_events(
 @router.post("/remembrance-events", status_code=201)
 async def create_remembrance_event(
     request: Request,
-    _current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
     body = await parse_json_body(request)
     req_fields = ("organizer_id", "title", "remembrance_type", "description", "significance", "occurred_at")
     if not all(body.get(f) for f in req_fields):
         return JSONResponse({"error": "Missing required fields"}, status_code=400)
-    organizer = resolve_user_identifier(db, body["organizer_id"])
-    if organizer is None:
-        return JSONResponse({"error": "Organizer not found"}, status_code=404)
+    organizer = resolve_authorized_user(db, request, current_user, body["organizer_id"])
     try:
         occ_dt = datetime.fromisoformat(str(body["occurred_at"]))
     except ValueError:
@@ -968,16 +988,14 @@ def list_collaborative_missions(
 @router.post("/collaborative-missions", status_code=201)
 async def create_collaborative_mission(
     request: Request,
-    _current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
     body = await parse_json_body(request)
     leader_id, title, description, mission_type = body.get("leader_id"), body.get("title"), body.get("description"), body.get("mission_type")
     if not all([leader_id, title, description, mission_type]):
         return JSONResponse({"error": "Missing required fields"}, status_code=400)
-    leader = resolve_user_identifier(db, leader_id)
-    if leader is None:
-        return JSONResponse({"error": "Leader not found"}, status_code=404)
+    leader = resolve_authorized_user(db, request, current_user, leader_id)
     deadline_dt = parse_iso_datetime(body.get("deadline")) if body.get("deadline") else None
     mission = CollaborativeMission(
         mission_leader_id=leader.id,
@@ -1021,7 +1039,7 @@ def list_kingdom_cultures(
 @router.post("/kingdom-cultures", status_code=201)
 async def create_kingdom_culture(
     request: Request,
-    _current_user: User = Depends(get_current_user),
+    _actor: User = Depends(require_any_role("council", "admin", "superadmin")),
     db: Session = Depends(get_db),
 ):
     body = await parse_json_body(request)
@@ -1065,8 +1083,14 @@ def get_legacy_leaderboard(
 ):
     cl = InputSanitizer.sanitize_integer(limit, 1, 100) or 50
     co = InputSanitizer.sanitize_integer(offset, 0, 100_000) or 0
+    private_user_ids = select(UserPrivacyPreference.user_id).where(UserPrivacyPreference.is_private.is_(True))
     rows = db.scalars(
-        select(MemberLegacy).options(joinedload(MemberLegacy.user)).order_by(MemberLegacy.total_impact_score.desc()).offset(co).limit(cl)
+        select(MemberLegacy)
+        .options(joinedload(MemberLegacy.user))
+        .where(~MemberLegacy.user_id.in_(private_user_ids))
+        .order_by(MemberLegacy.total_impact_score.desc())
+        .offset(co)
+        .limit(cl)
     ).all()
     data = [_serialize_member_legacy(l) for l in rows]
     return {"legacy_leaderboard": data, "count": len(data)}

@@ -381,6 +381,20 @@ async def create_world_event(
     return {"world_event": _serialize_world_event(ev)}
 
 
+@router.get("/world-events/{event_id}")
+def get_world_event(
+    event_id: str,
+    _current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    ev = db.scalar(
+        select(WorldEvent).options(joinedload(WorldEvent.participants)).where(WorldEvent.id == parse_uuid(event_id, "event_id"))
+    )
+    if ev is None:
+        return JSONResponse({"error": "World event not found"}, status_code=404)
+    return {"world_event": _serialize_world_event(ev)}
+
+
 @router.patch("/world-events/{event_id}")
 async def update_world_event(
     event_id: str,
@@ -620,7 +634,7 @@ def list_discoveries(
     rarity: str | None = None,
     discovered: bool = False,
     user_id: str | None = None,
-    _current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
     stmt = select(HiddenDiscovery)
@@ -629,9 +643,8 @@ def list_discoveries(
     if rarity:
         stmt = stmt.where(HiddenDiscovery.rarity == rarity)
     if discovered and user_id:
-        u = resolve_user_identifier(db, user_id)
-        if u is not None:
-            stmt = stmt.join(HiddenDiscovery.discovered_by).where(User.id == u.id)
+        u = resolve_authorized_user(db, request, current_user, user_id)
+        stmt = stmt.join(HiddenDiscovery.discovered_by).where(User.id == u.id)
     stmt = stmt.order_by(HiddenDiscovery.rarity.desc(), HiddenDiscovery.times_discovered.desc())
     items, total, limit, offset = paginate_query(db, stmt, request, default_limit=25)
     data = [_serialize_discovery(d) for d in items]

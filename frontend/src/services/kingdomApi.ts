@@ -237,8 +237,7 @@ export async function updateKingdom(updates: Partial<Kingdom>): Promise<Kingdom>
 }
 
 export async function getKingdomDashboard(): Promise<KingdomDashboard> {
-  const data = await fetchApi<{ kingdom: KingdomDashboard }>('kingdom/dashboard');
-  return data.kingdom;
+  return fetchApi<KingdomDashboard>('kingdom/dashboard');
 }
 
 // ── Season API ────────────────────────────────────────────────────────────────

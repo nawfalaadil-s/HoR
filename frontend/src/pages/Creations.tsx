@@ -380,7 +380,7 @@ export default function Creations() {
   const [activeFilter, setActiveFilter] = useState<CreationType | "all">("all");
   const [searchQuery, setSearchQuery] = useState("");
   const { data: feedCreations = [], isLoading, error } = useFeedCreations();
-  const { mutate: createCreation, isPending } = useCreateCreation();
+  const { mutateAsync: createCreation, isPending } = useCreateCreation();
 
   const creations: Creation[] = (feedCreations ?? []).map((post) => {
     const parsed = parseCreationContent(post.content);
@@ -410,12 +410,17 @@ export default function Creations() {
     return matchesType && matchesSearch;
   });
 
-  const handleCreateCreation = (data: { type: CreationType; title: string; content: string }) => {
+  const handleCreateCreation = async (data: { type: CreationType; title: string; content: string }) => {
     const content = data.content.trim();
     if (!content) return;
 
-    createCreation({ content, type: data.type, title: data.title });
-    setShowCreateModal(false);
+    try {
+      await createCreation({ content, type: data.type, title: data.title });
+      setShowCreateModal(false);
+      toast.success("Creation shared!");
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Failed to publish creation.");
+    }
   };
 
   return (

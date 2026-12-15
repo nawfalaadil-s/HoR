@@ -17,13 +17,17 @@ export default function CommunityCouncil() {
   const [events, setEvents] = useState<CommunityEvent[]>([]);
   const [mentorships, setMentorships] = useState<MentorshipRelationship[]>([]);
   const [loading, setLoading] = useState(true);
+  const [mentorshipLoading, setMentorshipLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<"council" | "events" | "mentorship">("council");
 
   useEffect(() => {
-    loadData();
+    void loadData();
   }, []);
 
   const loadData = async () => {
+    setLoading(true);
+    setError(null);
     try {
       const [councilRes, eventsRes] = await Promise.all([
         getCouncilMembers({ active_only: true }),
@@ -31,8 +35,8 @@ export default function CommunityCouncil() {
       ]);
       setCouncilMembers(councilRes.council_members);
       setEvents(eventsRes.events);
-    } catch (error) {
-      console.error("Failed to load council data:", error);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load council data.");
     } finally {
       setLoading(false);
     }
@@ -40,11 +44,15 @@ export default function CommunityCouncil() {
 
   const loadMentorships = async () => {
     if (!user?.id) return;
+    setMentorshipLoading(true);
+    setError(null);
     try {
       const res = await getMentorshipRelationships(user.id);
       setMentorships(res.relationships);
-    } catch (error) {
-      console.error("Failed to load mentorships:", error);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load mentorship relationships.");
+    } finally {
+      setMentorshipLoading(false);
     }
   };
 
@@ -73,8 +81,28 @@ export default function CommunityCouncil() {
           </p>
         </div>
 
+        {/* Error Banner */}
+        {error && (
+          <GlassCard className="mb-6 border-red-500/30">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-red-400">{error}</p>
+              <GlassButton
+                onClick={() => {
+                  if (activeTab === "mentorship") {
+                    void loadMentorships();
+                  } else {
+                    void loadData();
+                  }
+                }}
+              >
+                Retry
+              </GlassButton>
+            </div>
+          </GlassCard>
+        )}
+
         {/* Tabs */}
-        <div className="flex gap-4 mb-6">
+        <div className="flex flex-wrap gap-3 mb-6">
           <button
             onClick={() => setActiveTab("council")}
             className={`px-6 py-3 rounded-lg transition-all ${
@@ -236,12 +264,18 @@ export default function CommunityCouncil() {
               ))}
             </div>
 
-            {mentorships.length === 0 && (
+            {mentorshipLoading ? (
+              <GlassCard>
+                <div className="text-center text-cosmic-text/70 py-8">Loading mentorships...</div>
+              </GlassCard>
+            ) : (
+              mentorships.length === 0 && (
               <GlassCard>
                 <div className="text-center text-cosmic-text/70 py-8">
                   No mentorship relationships yet. Connect with a mentor to get started!
                 </div>
               </GlassCard>
+              )
             )}
           </div>
         )}

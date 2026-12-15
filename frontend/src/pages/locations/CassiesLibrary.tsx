@@ -11,20 +11,25 @@ import {
   BookOpen, Sparkles, Wand2, ScrollText, Lightbulb,
   ChevronRight, Star, Zap, Heart
 } from "lucide-react";
+import { getKingdomDashboard } from "@/services/kingdomApi";
 
 export default function CassiesLibrary() {
   const navigate = useNavigate();
-  const [wisdomLevel, setWisdomLevel] = useState(87);
-  const [magicBooks] = useState(234);
+  const [wisdomLevel, setWisdomLevel] = useState(0);
+  const [discoveriesCount, setDiscoveriesCount] = useState(0);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setWisdomLevel(prev => {
-        const change = Math.random() * 10 - 5;
-        return Math.max(0, Math.min(100, prev + change));
-      });
-    }, 3000);
-    return () => clearInterval(interval);
+    let active = true;
+    getKingdomDashboard()
+      .then((dash) => {
+        if (!active) return;
+        setWisdomLevel(Math.max(0, Math.min(100, dash.kingdom.world_energy || 0)));
+        setDiscoveriesCount(Array.isArray(dash.kingdom.discoveries_made) ? dash.kingdom.discoveries_made.length : 0);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, []);
 
   return (
@@ -299,7 +304,7 @@ export default function CassiesLibrary() {
               <BookOpen size={16} className="text-cosmic-gold" />
             </motion.div>
             <p className="text-sm text-cosmic-text/70">
-              <span className="text-cosmic-gold font-semibold">{magicBooks}</span> magical texts in the collection
+              <span className="text-cosmic-gold font-semibold">{discoveriesCount}</span> sanctuary discoveries archived
             </p>
           </div>
         </motion.div>

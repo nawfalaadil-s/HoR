@@ -56,6 +56,10 @@
   }
 
   .light {
+    --cosmic-space: #F7F4EF;
+    --cosmic-terracotta: #B85D43;
+    --cosmic-gold: #4A3728;
+    --cosmic-text: #141418;
     --background: 40 25% 98%;
     --foreground: 240 6% 8%;
     --card: 0 0% 100%;
@@ -89,6 +93,10 @@
   }
 
   .aurora {
+    --cosmic-space: #0A1A10;
+    --cosmic-terracotta: #5B8C6A;
+    --cosmic-gold: #A8E6C0;
+    --cosmic-text: #E0F0E4;
     --background: 160 30% 6%;
     --foreground: 150 20% 92%;
     --card: 160 25% 9%;
@@ -118,6 +126,10 @@
   }
 
   .sakura {
+    --cosmic-space: #1A0A12;
+    --cosmic-terracotta: #D4748A;
+    --cosmic-gold: #F4A8B8;
+    --cosmic-text: #FCE4EC;
     --background: 330 25% 8%;
     --foreground: 340 15% 92%;
     --card: 330 22% 11%;
@@ -146,15 +158,49 @@
     --text-3: 340 8% 64%;
   }
 
-  /* Light theme is applied by class; the inline --background/--foreground
-     values in App.tsx remain authoritative for those two roles. */
+  .royal {
+    --cosmic-space: #110B1C;
+    --cosmic-terracotta: #B8860B;
+    --cosmic-gold: #F3D98B;
+    --cosmic-text: #FAF5E8;
+    --background: 262 42% 8%;
+    --foreground: 44 65% 95%;
+    --card: 262 34% 12%;
+    --card-foreground: 44 65% 95%;
+    --popover: 262 34% 13%;
+    --popover-foreground: 44 65% 95%;
+    --primary: 44 76% 65%;
+    --primary-foreground: 262 42% 8%;
+    --secondary: 274 38% 36%;
+    --secondary-foreground: 44 65% 95%;
+    --muted: 262 24% 17%;
+    --muted-foreground: 44 24% 74%;
+    --accent: 262 26% 20%;
+    --accent-foreground: 44 65% 95%;
+    --destructive: 355 58% 58%;
+    --destructive-foreground: 44 65% 95%;
+    --border: 262 24% 24%;
+    --input: 262 24% 19%;
+    --ring: 44 76% 65%;
+    --surface-1: 262 34% 12%;
+    --surface-2: 262 28% 16%;
+    --surface-3: 262 24% 20%;
+    --line: 262 24% 24%;
+    --line-strong: 44 50% 45%;
+    --text-2: 44 24% 74%;
+    --text-3: 44 16% 64%;
+  }
+
+  /* Light theme is applied by class */
   .light {
     color-scheme: light;
   }
   .dark,
   .cosmic,
   .aurora,
-  .sakura {
+  .sakura,
+  .royal,
+  .custom {
     color-scheme: dark;
   }
 

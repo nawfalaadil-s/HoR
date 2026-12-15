@@ -111,19 +111,21 @@ function CassieMessageBubble({ message }: { message: CassieMessage }) {
   const navigate = useNavigate();
 
   const handleSuggestionClick = (suggestion: string) => {
-    // Parse suggestion and navigate accordingly
-if (suggestion.includes("quest")) {
+    const normalized = suggestion.toLowerCase();
+    if (normalized.includes("quest")) {
       navigate("/kingdom/quest-grounds");
-    } else if (suggestion.includes("guild")) {
+    } else if (normalized.includes("guild")) {
       navigate("/guilds");
-    } else if (suggestion.includes("collaborat")) {
+    } else if (normalized.includes("collaborat") || normalized.includes("project") || normalized.includes("creation")) {
       navigate("/create");
-    } else if (suggestion.includes("project") || suggestion.includes("creation")) {
-      navigate("/create");
-    } else if (suggestion.includes("people") || suggestion.includes("discover")) {
+    } else if (normalized.includes("people") || normalized.includes("discover") || normalized.includes("explore")) {
       navigate("/explore");
-    } else if (suggestion.includes("help") || suggestion.includes("mentor")) {
+    } else if (normalized.includes("help") || normalized.includes("mentor") || normalized.includes("friend")) {
       navigate("/friends");
+    } else if (normalized.includes("event")) {
+      navigate("/events");
+    } else if (normalized.includes("legacy") || normalized.includes("journey")) {
+      navigate("/legacy");
     }
   };
 
@@ -391,6 +393,7 @@ export default function CassieGuide() {
   };
 
   const handleSendMessage = () => {
+    if (isTyping) return;
     const text = inputValue;
     if (!text.trim()) return;
     setInputValue("");
@@ -516,7 +519,7 @@ export default function CassieGuide() {
                     />
                     <button
                       onClick={handleSendMessage}
-                      disabled={!inputValue.trim()}
+                      disabled={isTyping || !inputValue.trim()}
                       aria-label="Send message to Cassie"
                       className="p-3 rounded-xl bg-cosmic-terracotta text-cosmic-space   transition-all duration-300 disabled:opacity-50"
                     >

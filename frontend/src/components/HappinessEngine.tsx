@@ -191,9 +191,24 @@ function MoodConfirmation({
           <p className="text-xs font-sans text-muted-foreground   mb-2">
             Suggested for you
           </p>
-          {moodResponse.recommendedActions.map((action, i) => (
+          {moodResponse.recommendedActions.map((action, i) => {
+            const lower = action.toLowerCase();
+            const targetRoute = lower.includes("cassie") || lower.includes("talk") || lower.includes("chat")
+              ? "/cassie-guide"
+              : lower.includes("creat") || lower.includes("write") || lower.includes("share")
+                ? "/creations"
+                : lower.includes("guild") || lower.includes("friend") || lower.includes("connect") || lower.includes("help")
+                  ? "/guilds"
+                  : lower.includes("game") || lower.includes("play")
+                    ? "/games"
+                    : lower.includes("reflect") || lower.includes("breathe") || lower.includes("rest")
+                      ? "/time-well-spent"
+                      : "/explore";
+            return (
             <motion.button
               key={action}
+              type="button"
+              onClick={() => navigate(targetRoute)}
               initial={{ opacity: 0, x: -10 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.2 + i * 0.05 }}
@@ -209,7 +224,8 @@ function MoodConfirmation({
                 {action}
               </span>
             </motion.button>
-          ))}
+            );
+          })}
         </div>
 
         {/* Quick Links */}

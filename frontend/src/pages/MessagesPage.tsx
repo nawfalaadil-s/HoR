@@ -20,29 +20,8 @@ import { BackgroundStars, FloatingOrbs } from "@/components/BackgroundElements";
 
 // ─── Online Status Hook ───────────────────────────────────────────────────────
 function useOnlineStatus(userId: string) {
-  const [isOnline, setIsOnline] = useState(false);
-
-  useEffect(() => {
-    if (!userId) return;
-    const channel = supabase.channel('online-users');
-    const handlePresenceSync = () => {
-      const state = channel.presenceState();
-      setIsOnline(!!state[userId]);
-    };
-    if (channel.state !== 'joined' && channel.state !== 'joining') {
-      channel.on('presence', { event: 'sync' }, handlePresenceSync);
-      channel.subscribe();
-    } else {
-      handlePresenceSync();
-    }
-    return () => {
-      channel.bindings.presence = (channel.bindings.presence || []).filter(
-        (binding) => binding.callback !== handlePresenceSync
-      );
-    };
-  }, [userId]);
-
-  return isOnline;
+  const { onlineUserIds } = useAuth();
+  return onlineUserIds.includes(userId);
 }
 
 // ─── Conversation Item Component ─────────────────────────────────────────────
@@ -197,7 +176,7 @@ export default function MessagesPage() {
   }, [searchParams, activeConv]);
 
   // Fetch conversations
-  const { data: conversations, refetch: refetchConvs, isLoading: convsLoading } = useQuery({
+  const { data: conversations, refetch: refetchConvs, isLoading: convsLoading, isError: convsError } = useQuery({
     queryKey: ["conversations", user?.id],
     staleTime: 30_000,
     queryFn: async () => {
@@ -209,33 +188,39 @@ export default function MessagesPage() {
           last_read_at,
           conversations:conversations(id, updated_at, created_at)
         `)
-        .eq("user_id", user.id)
-        .order("conversations(updated_at)", { ascending: false });
+        .eq("user_id", user.id);
       if (error) throw error;
-      return data || [];
+      return (data || []).sort((a, b) => {
+        const aTime = (a.conversations as { updated_at?: string } | null)?.updated_at || "";
+        const bTime = (b.conversations as { updated_at?: string } | null)?.updated_at || "";
+        return bTime.localeCompare(aTime);
+      });
     },
     enabled: !!user,
   });
 
   // Fetch messages for active conversation
-  const { data: messages, refetch: refetchMsgs, isLoading: msgsLoading } = useQuery({
+  const { data: messages, refetch: refetchMsgs, isLoading: msgsLoading, isError: msgsError } = useQuery({
     queryKey: ["messages", activeConv],
     staleTime: 10_000,
     queryFn: async () => {
       if (!activeConv) return [];
       const { data, error } = await supabase
         .from("messages")
-        .select("*, sender:profiles!sender_id(username, avatar_url, display_name)")
+        .select("id, conversation_id, sender_id, content, created_at, sender:profiles!sender_id(username, avatar_url, display_name)")
         .eq("conversation_id", activeConv)
-        .order("created_at", { ascending: true });
+        .order("created_at", { ascending: true })
+        .limit(200);
       if (error) throw error;
-      return (data ?? []) as Message[];
+      return (data ?? []) as unknown as Message[];
     },
     enabled: !!activeConv,
   });
 
+  const conversationIdsKey = (conversations ?? []).map((c) => c.conversation_id).join(",");
+
   const { data: latestMessages } = useQuery({
-    queryKey: ["latest-messages", user?.id, conversations],
+    queryKey: ["latest-messages", user?.id, conversationIdsKey],
     staleTime: 10_000,
     queryFn: async () => {
       const conversationIds = (conversations ?? []).map((conv) => conv.conversation_id);
@@ -244,7 +229,8 @@ export default function MessagesPage() {
         .from("messages")
         .select("conversation_id, sender_id, content, created_at")
         .in("conversation_id", conversationIds)
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .limit(Math.max(50, conversationIds.length * 4));
       if (error) throw error;
       return data || [];
     },
@@ -511,6 +497,21 @@ export default function MessagesPage() {
             <div className="w-8 h-8 border-2 border-border border-t-transparent rounded-full animate-spin" />
           </div>
         </div>
+      </div>
+    );
+  }
+
+  if (convsError || msgsError) {
+    return (
+      <div className="min-h-screen cosmic-bg flex items-center justify-center px-4">
+        <GlassCard className="p-8 text-center max-w-md space-y-3">
+          <MessageCircle size={28} className="mx-auto text-cosmic-terracotta" />
+          <h2 className="font-orbitron text-lg font-bold text-cosmic-text">Unable to Load Messages</h2>
+          <p className="text-xs text-muted-foreground">Check your connection and try again.</p>
+          <GlassButton variant="secondary" onClick={() => void refetchConvs()}>
+            Retry
+          </GlassButton>
+        </GlassCard>
       </div>
     );
   }

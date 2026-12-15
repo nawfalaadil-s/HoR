@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter } from "react-router-dom";
 
@@ -6,25 +5,14 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AccessibilityProvider } from "@/context/AccessibilityContext";
-import { AuthProvider, useAuth } from "@/context/AuthContext";
+import { AuthProvider } from "@/context/AuthContext";
 import { HappinessProvider } from "@/context/HappinessContext";
 import { LanguageProvider } from "@/context/LanguageContext";
+import { PersonalizationProvider } from "@/context/PersonalizationContext";
 import { AppRouter } from "@/routes/AppRouter";
 import { isSupabaseConfigured } from "@/services/supabaseClient";
-import { applyThemeToDOM } from "@/utils/theme";
 
 const queryClient = new QueryClient();
-
-function ThemeSync() {
-  const { profile } = useAuth();
-
-  useEffect(() => {
-    const theme = profile?.theme || localStorage.getItem("theme") || "cosmic";
-    applyThemeToDOM(theme);
-  }, [profile?.theme]);
-
-  return null;
-}
 
 const SupabaseConfigError = () => (
   <div className="min-h-screen cosmic-bg flex items-center justify-center p-6">
@@ -52,22 +40,23 @@ const App = () => {
       <QueryClientProvider client={queryClient}>
         <TooltipProvider>
           <AuthProvider>
-            <AccessibilityProvider>
-              <LanguageProvider>
-                <HappinessProvider>
-                  <ThemeSync />
-                  <Sonner />
-                  <BrowserRouter
-                    future={{
-                      v7_startTransition: true,
-                      v7_relativeSplatPath: true,
-                    }}
-                  >
-                    <AppRouter />
-                  </BrowserRouter>
-                </HappinessProvider>
-              </LanguageProvider>
-            </AccessibilityProvider>
+            <PersonalizationProvider>
+              <AccessibilityProvider>
+                <LanguageProvider>
+                  <HappinessProvider>
+                    <Sonner />
+                    <BrowserRouter
+                      future={{
+                        v7_startTransition: true,
+                        v7_relativeSplatPath: true,
+                      }}
+                    >
+                      <AppRouter />
+                    </BrowserRouter>
+                  </HappinessProvider>
+                </LanguageProvider>
+              </AccessibilityProvider>
+            </PersonalizationProvider>
           </AuthProvider>
         </TooltipProvider>
       </QueryClientProvider>

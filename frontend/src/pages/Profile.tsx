@@ -6,7 +6,9 @@
 
 import { useState, useEffect } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { useUserCreations } from "@/hooks";
+import { useLike, useUserCreations } from "@/hooks";
+import { AnonymousAvatar } from "@/components/AnonymousAvatar";
+import { toast } from "sonner";
 import { formatRelativeTime } from "@/utils/utils";
 import { useNavigate, useParams } from "react-router-dom";
 import { supabase } from "@/services/supabaseClient";
@@ -35,38 +37,12 @@ const profileMedia = {
 
 // ─── Online Status Indicator Component ───────────────────────────────────────
 function OnlineStatus({ userId }: { userId: string }) {
-  const [online, setOnline] = useState(false);
-
-  useEffect(() => {
-    const channel = supabase.channel('online-users');
-    
-    const handlePresenceSync = () => {
-      const state = channel.presenceState();
-      setOnline(!!state[userId]);
-    };
-
-    if (channel.state !== 'joined' && channel.state !== 'joining') {
-      channel.on('presence', { event: 'sync' }, handlePresenceSync);
-      channel.subscribe();
-    } else {
-      handlePresenceSync();
-    }
-
-    return () => {
-      channel.bindings.presence = (channel.bindings.presence || []).filter(
-        (binding) => binding.callback !== handlePresenceSync
-      );
-    };
-  }, [userId]);
+  const { onlineUserIds } = useAuth();
+  const online = onlineUserIds.includes(userId);
 
   return (
     <div className="flex items-center gap-1.5">
-      <div className={`relative ${online ? '' : ''}`}>
-        <div className={`w-2.5 h-2.5 rounded-full ${online ? 'bg-green-500' : 'bg-gray-500'}`} />
-        {online && (
-          <div className="absolute inset-0 w-2.5 h-2.5 rounded-full bg-green-500  opacity-75" />
-        )}
-      </div>
+      <div className={`w-2.5 h-2.5 rounded-full ${online ? 'bg-green-500' : 'bg-gray-500'}`} />
       <span className="text-[11px] font-sans tabular-nums text-muted-foreground">
         {online ? 'Online' : 'Offline'}
       </span>
@@ -75,11 +51,26 @@ function OnlineStatus({ userId }: { userId: string }) {
 }
 
 // ─── Creation Card Component ─────────────────────────────────────────────────
-function ProfileCreationCard({ creation, onLike, isLiked }: { 
-  creation: { created_at: string; content: string; likes_count?: number; comments_count?: number }; 
-  onLike: () => void; 
-  isLiked: boolean;
+function ProfileCreationCard({ creation }: { 
+  creation: { id: string; created_at: string; content: string; likes_count?: number; comments_count?: number }; 
 }) {
+  const navigate = useNavigate();
+  const { liked, toggle: toggleLike } = useLike(creation.id);
+
+  const handleShare = async () => {
+    const url = `${window.location.origin}/post/${creation.id}`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: "House of Ravana", text: creation.content.slice(0, 120), url });
+      } else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(url);
+        toast.success("Post link copied!");
+      }
+    } catch {
+      toast.error("Unable to share link.");
+    }
+  };
+
   return (
     <GlassCard 
       className="p-4 transition-all duration-300 group"
@@ -91,28 +82,46 @@ function ProfileCreationCard({ creation, onLike, isLiked }: {
             {formatRelativeTime(creation.created_at)}
           </span>
         </div>
-        <button className="opacity-0 group-hover:opacity-100 transition-opacity">
+        <button
+          type="button"
+          aria-label="View creation details"
+          onClick={() => navigate(`/post/${creation.id}`)}
+          className="opacity-70 group-hover:opacity-100 transition-opacity"
+        >
           <MoreHorizontal size={14} className="text-muted-foreground hover:text-cosmic-gold" />
         </button>
       </div>
       
-      <p className="text-cosmic-text/80 text-sm leading-relaxed mb-3 transition-all duration-300 group-hover:text-cosmic-text">
+      <p
+        onClick={() => navigate(`/post/${creation.id}`)}
+        className="text-cosmic-text/80 text-sm leading-relaxed mb-3 transition-all duration-300 group-hover:text-cosmic-text cursor-pointer"
+      >
         {creation.content}
       </p>
       
       <div className="flex items-center gap-4 text-muted-foreground">
         <button 
-          onClick={onLike}
-          className={`flex items-center gap-1.5 text-xs transition-all duration-300  ${isLiked ? 'text-cosmic-terracotta' : 'hover:text-cosmic-terracotta'}`}
+          type="button"
+          onClick={() => void toggleLike()}
+          className={`flex items-center gap-1.5 text-xs transition-all duration-300 ${liked ? 'text-cosmic-terracotta' : 'hover:text-cosmic-terracotta'}`}
         >
-          <Heart size={14} className={isLiked ? 'fill-current' : ''} />
-          <span>{(creation.likes_count || 0) + (isLiked ? 1 : 0)}</span>
+          <Heart size={14} className={liked ? 'fill-current' : ''} />
+          <span>{creation.likes_count || 0}</span>
         </button>
-        <button className="flex items-center gap-1.5 text-xs hover:text-cosmic-gold transition-all duration-300 ">
+        <button
+          type="button"
+          onClick={() => navigate(`/post/${creation.id}`)}
+          className="flex items-center gap-1.5 text-xs hover:text-cosmic-gold transition-all duration-300"
+        >
           <MessageCircle size={14} />
           <span>{creation.comments_count || 0}</span>
         </button>
-        <button className="flex items-center gap-1.5 text-xs hover:text-cosmic-gold transition-all duration-300 ">
+        <button
+          type="button"
+          onClick={() => void handleShare()}
+          aria-label="Share creation"
+          className="flex items-center gap-1.5 text-xs hover:text-cosmic-gold transition-all duration-300"
+        >
           <Share2 size={14} />
         </button>
       </div>
@@ -160,7 +169,6 @@ export default function Profile() {
   const [profileLoading, setProfileLoading] = useState(true);
   const [profileError, setProfileError] = useState(false);
   const [isOwnProfile, setIsOwnProfile] = useState(false);
-  const [likedCreations, setLikedCreations] = useState<Set<string>>(new Set());
 
   const targetUserId = userId || currentProfile?.user_id;
 
@@ -250,26 +258,6 @@ export default function Profile() {
     refetch();
   };
 
-  const handleLike = async (creationId: string) => {
-    if (!currentProfile?.user_id || likedCreations.has(creationId)) return;
-    
-    setLikedCreations(prev => new Set(prev).add(creationId));
-    try {
-      const { error } = await supabase
-        .from("likes")
-        .insert({ post_id: creationId, user_id: currentProfile.user_id });
-      if (error) throw error;
-      refetch();
-    } catch (error) {
-      setLikedCreations(prev => {
-        const next = new Set(prev);
-        next.delete(creationId);
-        return next;
-      });
-      console.error('Error liking creation:', error);
-    }
-  };
-
   // Show spinner while profile is loading
   if (profileLoading) {
     return (
@@ -356,16 +344,8 @@ export default function Profile() {
           <div className="relative px-4 sm:px-6 pb-5 sm:pb-6">
             <div className="flex flex-col md:flex-row gap-4 sm:gap-6 -mt-10 sm:-mt-12">
               <div className="relative w-fit">
-                <div className="w-20 h-20 sm:w-28 sm:h-28 rounded-full overflow-hidden border-4 border-cosmic-space bg-cosmic-terracotta/30">
-                  {profileUser.avatar_url ? (
-                    <img src={profileUser.avatar_url} className="w-full h-full object-cover" alt="" />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center">
-                      <span className="font-orbitron text-4xl font-bold text-cosmic-gold">
-                        {profileUser.username?.[0]?.toUpperCase()}
-                      </span>
-                    </div>
-                  )}
+                <div className="w-20 h-20 sm:w-28 sm:h-28 rounded-full overflow-hidden border-4 border-cosmic-space bg-cosmic-terracotta/30 flex items-center justify-center">
+                  <AnonymousAvatar username={profileUser.username} avatarUrl={profileUser.avatar_url} size={104} />
                 </div>
                 {/* Online Status Indicator */}
                 <div className="absolute -bottom-1 -right-1">
@@ -468,15 +448,15 @@ export default function Profile() {
                 </div>
                 <div className="grid sm:grid-cols-2 gap-3">
                   {[
-                    { label: "Reputation", value: `${((profileUser.followers_count || 0) * 7 + (profileUser.posts_count || 0) * 18).toLocaleString()} pts`, icon: Star },
-                    { label: "Creator Streak", value: "Active", icon: Zap },
-                    { label: "Trust Layer", value: profileUser.is_verified ? "Verified" : "Building", icon: Shield },
-                    { label: "Network Rank", value: "Rising", icon: Users },
+                    { label: "XP Earned", value: `${(profileUser.xp || 0).toLocaleString()} XP`, icon: Star },
+                    { label: "Level", value: `Level ${profileUser.level || 1}`, icon: Zap },
+                    { label: "Trust Layer", value: profileUser.is_verified ? "Verified" : "Standard", icon: Shield },
+                    { label: "Login Streak", value: `${profileUser.login_streak || 0} days`, icon: Users },
                   ].map(({ label, value, icon: Icon }) => (
-                    <div key={label} className="rounded-2xl border border-border bg-card p-3 transition-all  hover:border-border">
+                    <div key={label} className="rounded-2xl border border-border bg-card p-3 transition-all hover:border-border">
                       <Icon size={15} className="text-cosmic-gold mb-2" />
                       <p className="font-orbitron text-sm text-cosmic-text">{value}</p>
-                      <p className="text-[11px] font-sans tabular-nums   text-muted-foreground">{label}</p>
+                      <p className="text-[11px] font-sans tabular-nums text-muted-foreground">{label}</p>
                     </div>
                   ))}
                 </div>
@@ -490,17 +470,25 @@ export default function Profile() {
                 <Sparkles size={20} className="text-cosmic-gold" />
               </div>
               <div>
-                <p className="font-orbitron text-base text-cosmic-text">Ravana AI Guide</p>
-                <p className="text-xs text-muted-foreground">Personalized momentum and recommendations</p>
+                <p className="font-orbitron text-base text-cosmic-text">Legacy & Sanctuary Actions</p>
+                <p className="text-xs text-muted-foreground">Jump directly to your progression and tools</p>
               </div>
             </div>
-            <AnimatedGIF src={profileMedia.innovationGif} alt="Technology interface animation" className="h-28 mb-4 border border-border" cinematic />
             <div className="space-y-3">
-              {["Post a leadership prompt for your followers.", "Join Creator Innovation Lab this week.", "Highlight security and trust topics for stronger authority."].map((item) => (
-                <div key={item} className="flex items-center gap-3 rounded-xl border border-border bg-card p-3">
+              {[
+                { label: "Open Personal Legacy & Progression", to: "/journey" },
+                { label: "Customize Anonymous Avatar & Handle", to: "/settings/profile" },
+                { label: "Open Appearance & Widget Studio", to: "/theme" },
+              ].map((item) => (
+                <button
+                  key={item.to}
+                  type="button"
+                  onClick={() => navigate(item.to)}
+                  className="w-full flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-3 hover:border-cosmic-gold/40 transition-colors text-left"
+                >
+                  <span className="text-xs text-cosmic-text/80">{item.label}</span>
                   <ChevronRight size={14} className="text-cosmic-gold shrink-0" />
-                  <span className="text-xs text-cosmic-text/65">{item}</span>
-                </div>
+                </button>
               ))}
             </div>
           </GlassCard>
@@ -543,8 +531,6 @@ export default function Profile() {
                 <ProfileCreationCard 
                   key={creation.id} 
                   creation={creation} 
-                  onLike={() => handleLike(creation.id)}
-                  isLiked={likedCreations.has(creation.id)}
                 />
               ))}
             </div>

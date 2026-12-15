@@ -580,13 +580,13 @@ class InputSanitizer:
         return int_val
 
     @staticmethod
-    def sanitize_json(data: Any) -> Any:
+    def sanitize_json(data: Any, max_length: int = 1000) -> Any:
         if isinstance(data, str):
-            return InputSanitizer.sanitize_string(data)
+            return InputSanitizer.sanitize_string(data, max_length=max_length)
         if isinstance(data, dict):
-            return {key: InputSanitizer.sanitize_json(value) for key, value in data.items()}
+            return {key: InputSanitizer.sanitize_json(value, max_length=max_length) for key, value in data.items()}
         if isinstance(data, list):
-            return [InputSanitizer.sanitize_json(item) for item in data]
+            return [InputSanitizer.sanitize_json(item, max_length=max_length) for item in data]
         return data
 
 

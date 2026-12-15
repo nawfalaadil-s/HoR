@@ -25,11 +25,11 @@ export default {
         accent: { DEFAULT: "hsl(var(--accent))", foreground: "hsl(var(--accent-foreground))" },
         popover: { DEFAULT: "hsl(var(--popover))", foreground: "hsl(var(--popover-foreground))" },
         card: { DEFAULT: "hsl(var(--card))", foreground: "hsl(var(--card-foreground))" },
-        // Cosmic Glass Colors
-        'cosmic-space': '#0B0C10',
-        'cosmic-terracotta': '#C97A63',
-        'cosmic-gold': '#E8DCC4',
-        'cosmic-text': '#F7F4EF',
+        // Cosmic Glass Colors (backed by theme CSS variables)
+        'cosmic-space': 'var(--cosmic-space)',
+        'cosmic-terracotta': 'var(--cosmic-terracotta)',
+        'cosmic-gold': 'var(--cosmic-gold)',
+        'cosmic-text': 'var(--cosmic-text)',
         'glass-white': 'rgba(255, 255, 255, 0.04)',
         'glass-border': 'rgba(232, 220, 196, 0.08)',
       },

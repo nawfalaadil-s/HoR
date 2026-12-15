@@ -62,6 +62,12 @@ from app.models.onboarding import (
     StrengthDiscovery,
     TrustLevel,
 )
+from app.models.personalization import (
+    AdminAuditLog,
+    AnonymousIdentity,
+    ModerationCase,
+    UserPersonalization,
+)
 from app.models.quest import (
     BehaviorReward,
     GhostModePreference,
@@ -160,4 +166,8 @@ __all__ = [
     "KingdomCulture",
     "LegacyPassing",
     "MemberLegacy",
+    "AnonymousIdentity",
+    "UserPersonalization",
+    "ModerationCase",
+    "AdminAuditLog",
 ]

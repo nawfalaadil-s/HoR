@@ -542,7 +542,7 @@ class UnifiedLivingExperience:
         if rel_ids:
             milestones = (
                 self.db.query(RelationshipMilestone)
-                .options(joinedload(RelationshipMilestone.relationship))
+                .options(joinedload(RelationshipMilestone.relationship_obj))
                 .filter(
                     RelationshipMilestone.relationship_id.in_(rel_ids),
                     RelationshipMilestone.occurred_at >= now - timedelta(days=7),
@@ -552,7 +552,7 @@ class UnifiedLivingExperience:
                 .all()
             )
             for m in milestones:
-                rel = m.relationship
+                rel = m.relationship_obj
                 other = rel.user_b if rel.user_a_id == self.user.id else rel.user_a
                 if other:
                     surprises.append({

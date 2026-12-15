@@ -383,12 +383,17 @@ class LegacyContinuationSystem:
                 legacy_project = self.db.query(LegacyProject).filter(LegacyProject.id == project_id).first()
                 if not legacy_project:
                     return {"success": False, "error": "Legacy project not found"}
+                steward_ids = {s.id for s in (legacy_project.stewards or [])}
+                if legacy_project.creator_id != self.user.id and self.user.id not in steward_ids:
+                    return {"success": False, "error": "Not authorized to pass this legacy project"}
 
             wisdom_teaching = None
             if wisdom_teaching_id:
                 wisdom_teaching = self.db.query(WisdomTeaching).filter(WisdomTeaching.id == wisdom_teaching_id).first()
                 if not wisdom_teaching:
                     return {"success": False, "error": "Wisdom teaching not found"}
+                if wisdom_teaching.teacher_id != self.user.id:
+                    return {"success": False, "error": "Not authorized to pass this wisdom teaching"}
 
             passing = LegacyPassing(
                 from_member_id=self.user.id,
@@ -428,7 +433,7 @@ class LegacyContinuationSystem:
         except Exception as exc:
             self.db.rollback()
             logger.error("Error creating legacy handoff: %s", exc)
-            return {"success": False, "error": str(exc)}
+            return {"success": False, "error": "Unable to complete legacy handoff"}
 
     def get_legacy_impact_report(self) -> dict[str, Any]:
         report: dict[str, Any] = {

@@ -125,10 +125,10 @@ export default function PublicInfoPage({ section }: { section: keyof typeof CONT
   }, []);
 
   const stats = [
-    { icon: Users, label: "ACTIVE USERS", value: "10K+" },
-    { icon: Globe, label: "COUNTRIES", value: "50+" },
-    { icon: Lock, label: "PRIVACY FIRST", value: "100%" },
-    { icon: Heart, label: "COMMUNITY", value: "GROWING" },
+    { icon: Users, label: "ANONYMOUS BY DESIGN", value: "Private" },
+    { icon: Globe, label: "EDITIONS", value: "EN · HI" },
+    { icon: Lock, label: "TRACKERS & ADS", value: "Zero" },
+    { icon: Heart, label: "LEGACY ENGINE", value: "Active" },
   ];
 
   return (
@@ -241,7 +241,7 @@ export default function PublicInfoPage({ section }: { section: keyof typeof CONT
         {(section === "terms" || section === "privacy-policy") && (
           <div className="text-center mt-6">
             <p className="text-muted-foreground text-[11px] font-sans tabular-nums">
-              Last updated: {new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+              Charter Revision: December 2026
             </p>
           </div>
         )}

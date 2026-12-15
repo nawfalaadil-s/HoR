@@ -4,6 +4,7 @@
  * Shows the user's chosen path and available sanctuary discoveries.
  */
 
+import { useNavigate } from "react-router-dom";
 import { useLivingDashboard, useUserSummary, useRecommendations } from "@/hooks/useLivingEngine";
 import { 
   Compass, 
@@ -11,7 +12,8 @@ import {
   Sparkles, 
   Trophy,
   Eye,
-  Lock
+  Lock,
+  ArrowRight
 } from "lucide-react";
 import { MotionWrapper } from "@/components/MotionWrapper";
 
@@ -169,7 +171,8 @@ function QuestOpportunities({ recommendations }: { recommendations: Array<{ type
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default function Pathfinding() {
-  const { data: dashboard } = useLivingDashboard();
+  const navigate = useNavigate();
+  const { data: dashboard, isLoading, isError, refetch } = useLivingDashboard();
   const summary = useUserSummary(dashboard?.dashboard);
   const recommendations = useRecommendations(dashboard?.dashboard);
 
@@ -210,8 +213,28 @@ export default function Pathfinding() {
           {/* Exploration Section */}
           <ExplorationSection recommendations={recommendations || []} />
 
+          {/* Loading / Error State */}
+          {isLoading && (
+            <div className="cosmic-card p-8 text-center text-sm text-muted-foreground mb-6">
+              Loading your pathfinding insights...
+            </div>
+          )}
+
+          {isError && (
+            <div className="cosmic-card p-6 mb-6 border border-red-500/30 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-red-400">Could not load your pathfinding profile.</p>
+              <button
+                type="button"
+                onClick={() => void refetch()}
+                className="px-4 py-2 rounded-xl bg-card border border-border text-xs text-cosmic-text hover:border-cosmic-gold"
+              >
+                Retry
+              </button>
+            </div>
+          )}
+
           {/* Empty State */}
-          {!summary?.path_type && (
+          {!isLoading && !summary?.path_type && (
             <div className="cosmic-card p-12 text-center">
               <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-cosmic-terracotta/20 flex items-center justify-center">
                 <Lock size={32} className="text-cosmic-gold" />
@@ -220,8 +243,16 @@ export default function Pathfinding() {
                 Path not yet chosen
               </h3>
               <p className="text-sm text-muted-foreground mb-6">
-                Complete your onboarding journey to discover your unique path in the kingdom
+                Talk with Cassie or explore the Kingdom to discover your unique path.
               </p>
+              <button
+                type="button"
+                onClick={() => navigate("/cassie-guide")}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-cosmic-terracotta text-cosmic-space font-semibold text-sm hover:opacity-90 transition-opacity"
+              >
+                Explore Paths with Cassie
+                <ArrowRight size={15} />
+              </button>
             </div>
           )}
         </main>

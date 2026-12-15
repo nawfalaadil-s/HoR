@@ -13,7 +13,7 @@ export interface PrivacyPreferences {
 
 export interface DeleteAccountResult {
   deleted: boolean;
-  django_deleted: boolean;
+  backend_deleted: boolean;
   supabase_deleted: boolean;
   message: string;
 }

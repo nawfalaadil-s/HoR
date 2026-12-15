@@ -76,6 +76,9 @@ class SecurityPipelineMiddleware(BaseHTTPMiddleware):
                     )
 
                 body_bytes = await request.body()
+                if len(body_bytes) > settings.MAX_REQUEST_SIZE:
+                    logger.warning("Request body too large: %s bytes", len(body_bytes))
+                    return JSONResponse({"error": "Request too large"}, status_code=413)
                 if body_bytes:
                     decoded_lower = body_bytes.decode("utf-8", errors="ignore").lower()
                     for pattern in SUSPICIOUS_PATTERNS:
@@ -87,7 +90,7 @@ class SecurityPipelineMiddleware(BaseHTTPMiddleware):
                         try:
                             parsed = json.loads(body_bytes.decode("utf-8", errors="ignore"))
                             if isinstance(parsed, dict):
-                                request.state.sanitized_payload = InputSanitizer.sanitize_json(parsed)
+                                request.state.sanitized_payload = InputSanitizer.sanitize_json(parsed, max_length=10000)
                         except (json.JSONDecodeError, ValueError):
                             return JSONResponse({"error": "Invalid JSON payload"}, status_code=400)
 

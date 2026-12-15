@@ -44,6 +44,7 @@ MIGRATION_ORDER = [
     "26_logic_corrections.sql",
     "27_remediation_rls_and_security.sql",
     "28_search_and_privilege_hardening.sql",
+    "29_anonymous_identity_personalization_admin.sql",
 ]
 
 BOOTSTRAP_SUPABASE_SHIM = """

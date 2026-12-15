@@ -206,8 +206,9 @@ function GuidanceCard({ guidance, onDismiss, onAction }: {
 // ─── Cassie Avatar Component ──────────────────────────────────────────────────
 function CassieAvatar({ isActive, onClick }: { isActive: boolean; onClick: () => void }) {
   return (
-    <motion.button
+      <motion.button
       onClick={onClick}
+      aria-label="Toggle Cassie digital guide"
       whileHover={{ scale: 1.1 }}
       whileTap={{ scale: 0.95 }}
       className="relative group"
@@ -355,21 +356,21 @@ export default function CassieDigitalGuide() {
             className="space-y-2 mb-2"
           >
             <button
-onClick={() => navigate("/kingdom/quest-grounds")}
+              onClick={() => { setIsOpen(false); navigate("/kingdom/quest-grounds"); }}
               className="flex items-center gap-2 px-4 py-2 rounded-full bg-cosmic-space/80  border border-border text-xs text-cosmic-text/80 hover:border-border hover:text-cosmic-gold transition-all duration-300 w-full"
             >
               <Trophy size={12} className="text-yellow-400" />
               View Quests
             </button>
             <button
-              onClick={() => navigate("/relationships")}
+              onClick={() => { setIsOpen(false); navigate("/relationships"); }}
               className="flex items-center gap-2 px-4 py-2 rounded-full bg-cosmic-space/80  border border-border text-xs text-cosmic-text/80 hover:border-border hover:text-cosmic-gold transition-all duration-300 w-full"
             >
               <Heart size={12} className="text-cosmic-terracotta" />
               Check Relationships
             </button>
             <button
-              onClick={() => navigate("/create")}
+              onClick={() => { setIsOpen(false); navigate("/create"); }}
               className="flex items-center gap-2 px-4 py-2 rounded-full bg-cosmic-space/80  border border-border text-xs text-cosmic-text/80 hover:border-border hover:text-cosmic-gold transition-all duration-300 w-full"
             >
               <BookOpen size={12} className="text-orange-400" />
@@ -395,9 +396,7 @@ onClick={() => navigate("/kingdom/quest-grounds")}
           )}
         </AnimatePresence>
         
-        <div onClick={() => setIsOpen(!isOpen)}>
-          <CassieAvatar isActive={activeGuidance.length > 0} onClick={() => setIsOpen(!isOpen)} />
-        </div>
+        <CassieAvatar isActive={activeGuidance.length > 0} onClick={() => setIsOpen((prev) => !prev)} />
       </div>
 
       {/* Notification Badge */}

@@ -52,10 +52,11 @@ export function ResetPassword() {
           return;
         }
 
-        // No hash — detectSessionInUrl may have already processed and cleared it.
-        // If we have a session, we're on /reset-password, so enter recovery mode.
+        // No hash — check if URL has ?type=recovery or session was established via recovery flow.
+        const searchParams = new URLSearchParams(window.location.search);
+        const isRecoveryQuery = searchParams.get("type") === "recovery" || searchParams.has("code");
         const { data: { session } } = await supabase.auth.getSession();
-        if (session?.user) {
+        if (session?.user && isRecoveryQuery) {
           if (!cancelled) {
             setIsRecoveryMode(true);
             setCheckingToken(false);
@@ -96,8 +97,8 @@ export function ResetPassword() {
       return;
     }
 
-    if (newPassword.length < 6) {
-      setError('Password must be at least 6 characters');
+    if (newPassword.length < 8) {
+      setError('Password must be at least 8 characters');
       setIsLoading(false);
       return;
     }

@@ -61,7 +61,7 @@ export default function AdminLogin() {
     let active = true;
     const checkAdminSession = async () => {
       if (authLoading || !user || (!profile?.is_admin && !profile?.is_moderator)) return;
-      if (profile?.is_admin && typeof supabase.auth.mfa?.getAuthenticatorAssuranceLevel === "function") {
+      if ((profile?.is_admin || profile?.is_moderator) && typeof supabase.auth.mfa?.getAuthenticatorAssuranceLevel === "function") {
         const { data: aalData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
         if (!active) return;
         if (aalData?.currentLevel !== "aal2") {
@@ -70,7 +70,11 @@ export default function AdminLogin() {
           if (verifiedTotp) {
             setMfaFactorId(verifiedTotp.id);
             setMfaStep("verify");
-          } else {
+          } else if (!mfaFactorId) {
+            const unverifiedTotp = factors?.totp?.find((f) => f.status === "unverified");
+            if (unverifiedTotp) {
+              await supabase.auth.mfa.unenroll({ factorId: unverifiedTotp.id }).catch(() => {});
+            }
             const { data: enrolled } = await supabase.auth.mfa.enroll({
               factorType: "totp",
               friendlyName: "House of Ravana Admin",
@@ -89,7 +93,7 @@ export default function AdminLogin() {
     };
     checkAdminSession();
     return () => { active = false; };
-  }, [user, profile?.is_admin, profile?.is_moderator, authLoading, navigate]);
+  }, [user, profile?.is_admin, profile?.is_moderator, authLoading, navigate, mfaFactorId]);
 
   const handle = useCallback(async (e: FormEvent) => {
     e.preventDefault();
@@ -121,7 +125,7 @@ export default function AdminLogin() {
         throw new Error("This account does not have administrator or moderator privileges.");
       }
 
-      if (typedAdmin.is_admin && typeof supabase.auth.mfa?.listFactors === "function") {
+      if ((typedAdmin.is_admin || typedAdmin.is_moderator) && typeof supabase.auth.mfa?.listFactors === "function") {
         const { data: aalData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
         if (aalData?.currentLevel !== "aal2") {
           const { data: factorsData, error: factorsErr } = await supabase.auth.mfa.listFactors();
@@ -223,8 +227,8 @@ export default function AdminLogin() {
               </div>
             </div>
             <div>
- <span className="block max-w-[180px] truncate font-orbitron font-bold text-sm text-cosmic-text sm:max-w-none sm:text-xl">
-                █HOUSE OF RAVANA
+              <span className="block max-w-[180px] truncate font-orbitron font-bold text-sm text-cosmic-text sm:max-w-none sm:text-xl">
+                HOUSE OF RAVANA
               </span>
               <p className="hidden text-[11px] text-muted-foreground font-sans tabular-nums  items-center gap-2 sm:flex">
                 <span className="w-1 h-1 rounded-full bg-cosmic-gold " />

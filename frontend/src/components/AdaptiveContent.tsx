@@ -67,10 +67,25 @@ function QuickActions() {
         <Sparkles size={10} className={moodResponse.adaptiveTheme.accent} />
         Mood-matched suggestions
       </p>
-      <div className="grid grid-cols-2 gap-2">
-        {moodResponse.recommendedActions.slice(0, 4).map((action, i) => (
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        {moodResponse.recommendedActions.slice(0, 4).map((action, i) => {
+          const lower = action.toLowerCase();
+          const targetRoute = lower.includes("cassie") || lower.includes("talk") || lower.includes("chat")
+            ? "/cassie-guide"
+            : lower.includes("creat") || lower.includes("write") || lower.includes("share")
+              ? "/creations"
+              : lower.includes("guild") || lower.includes("friend") || lower.includes("connect") || lower.includes("help")
+                ? "/guilds"
+                : lower.includes("game") || lower.includes("play")
+                  ? "/games"
+                  : lower.includes("reflect") || lower.includes("breathe") || lower.includes("rest")
+                    ? "/time-well-spent"
+                    : "/explore";
+          return (
           <motion.button
             key={action}
+            type="button"
+            onClick={() => navigate(targetRoute)}
             initial={{ opacity: 0, y: 5 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.05 }}
@@ -87,7 +102,8 @@ function QuickActions() {
               </span>
             </div>
           </motion.button>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

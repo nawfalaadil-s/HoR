@@ -266,10 +266,10 @@ export default function LivingKingdom() {
               key={i}
               className="star"
               style={{
-                left: `${Math.random() * 100}%`,
-                top: `${Math.random() * 100}%`,
-                animationDelay: `${Math.random() * 3}s`,
-                animationDuration: `${2 + Math.random() * 3}s`,
+                left: `${(i * 37) % 100}%`,
+                top: `${(i * 53) % 100}%`,
+                animationDelay: `${(i % 6) * 0.5}s`,
+                animationDuration: `${2 + (i % 4) * 0.75}s`,
               }}
             />
           ))}
@@ -309,7 +309,7 @@ export default function LivingKingdom() {
           </p>
 
           {/* Kingdom Stats */}
-          <div className="flex items-center justify-center gap-6 text-xs font-orbitron">
+          <div className="flex flex-wrap items-center justify-center gap-3 md:gap-6 text-xs font-orbitron">
             <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-card border border-border">
               <Map size={14} className="text-cosmic-gold" />
               <span className="text-cosmic-text/70">8 Locations</span>

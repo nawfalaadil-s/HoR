@@ -9,6 +9,11 @@ export interface A11yDomPrefs {
   reduced_motion: boolean;
   simplified_interface: boolean;
   focus_indicators: boolean;
+  screen_reader_optimized: boolean;
+  keyboard_navigation: boolean;
+  voice_control: boolean;
+  reading_guide: boolean;
+  content_warnings: boolean;
   text_size: "small" | "medium" | "large" | "extra_large";
 }
 
@@ -18,6 +23,11 @@ const DEFAULT_A11Y: A11yDomPrefs = {
   reduced_motion: false,
   simplified_interface: false,
   focus_indicators: true,
+  screen_reader_optimized: false,
+  keyboard_navigation: true,
+  voice_control: false,
+  reading_guide: false,
+  content_warnings: true,
   text_size: "medium",
 };
 
@@ -40,7 +50,12 @@ function applyDomClasses(prefs: A11yDomPrefs) {
   root.classList.toggle("a11y-reduced-motion", Boolean(prefs.reduced_motion));
   root.classList.toggle("a11y-simplified", Boolean(prefs.simplified_interface));
   root.classList.toggle("a11y-focus-indicators", Boolean(prefs.focus_indicators));
+  root.classList.toggle("a11y-keyboard-nav", Boolean(prefs.keyboard_navigation));
+  root.classList.toggle("a11y-screen-reader", Boolean(prefs.screen_reader_optimized));
+  root.classList.toggle("a11y-reading-guide", Boolean(prefs.reading_guide));
   root.dataset.textSize = prefs.text_size || "medium";
+  root.dataset.contentWarnings = prefs.content_warnings ? "on" : "off";
+  root.dataset.voiceControl = prefs.voice_control ? "on" : "off";
 }
 
 interface AccessibilityContextValue {
@@ -64,6 +79,7 @@ export function AccessibilityProvider({ children }: { children: ReactNode }) {
     if (typeof document !== "undefined") applyDomClasses(initial);
     return initial;
   });
+  const [guideY, setGuideY] = useState<number>(220);
 
   const applyPreferences = useCallback((next: Partial<A11yDomPrefs>) => {
     setPrefs((prev) => {
@@ -83,6 +99,13 @@ export function AccessibilityProvider({ children }: { children: ReactNode }) {
   }, [prefs]);
 
   useEffect(() => {
+    if (!prefs.reading_guide) return;
+    const onMove = (e: MouseEvent) => setGuideY(e.clientY);
+    window.addEventListener("mousemove", onMove, { passive: true });
+    return () => window.removeEventListener("mousemove", onMove);
+  }, [prefs.reading_guide]);
+
+  useEffect(() => {
     if (!user?.id) return;
     let active = true;
     getAccessibilityPreferences(user.id)
@@ -95,6 +118,11 @@ export function AccessibilityProvider({ children }: { children: ReactNode }) {
           reduced_motion: Boolean(p.reduced_motion),
           simplified_interface: Boolean(p.simplified_interface),
           focus_indicators: Boolean(p.focus_indicators),
+          screen_reader_optimized: Boolean(p.screen_reader_optimized),
+          keyboard_navigation: Boolean(p.keyboard_navigation),
+          voice_control: Boolean(p.voice_control),
+          reading_guide: Boolean(p.reading_guide),
+          content_warnings: Boolean(p.content_warnings),
           text_size: (p.text_size as A11yDomPrefs["text_size"]) || "medium",
         });
       })
@@ -110,6 +138,13 @@ export function AccessibilityProvider({ children }: { children: ReactNode }) {
     <AccessibilityContext.Provider value={{ prefs, applyPreferences }}>
       <MotionConfig reducedMotion={prefs.reduced_motion ? "always" : "user"}>
         {children}
+        {prefs.reading_guide && (
+          <div
+            aria-hidden="true"
+            style={{ top: Math.max(0, guideY - 18) }}
+            className="pointer-events-none fixed inset-x-0 z-[90] h-9 border-y border-cosmic-gold/30 bg-cosmic-gold/5 transition-[top] duration-75"
+          />
+        )}
       </MotionConfig>
     </AccessibilityContext.Provider>
   );

@@ -161,7 +161,7 @@ export default function CouncilMessages() {
                   return (
                     <div
                       key={msg.id}
-                      onClick={() => msg.post_id && navigate(`/home`)}
+                      onClick={() => msg.post_id ? navigate(`/post/${msg.post_id}`) : msg.actor_id ? navigate(`/profile/${msg.actor_id}`) : undefined}
                       className="p-4 rounded-xl bg-cosmic-gold/5 border border-border cursor-pointer hover:border-border transition-all duration-300"
                     >
                       <div className="flex items-start gap-3">
@@ -206,7 +206,7 @@ export default function CouncilMessages() {
                   return (
                     <div
                       key={msg.id}
-                      onClick={() => msg.post_id && navigate(`/home`)}
+                      onClick={() => msg.post_id ? navigate(`/post/${msg.post_id}`) : msg.actor_id ? navigate(`/profile/${msg.actor_id}`) : undefined}
                       className="p-4 rounded-xl bg-card border border-border cursor-pointer hover:border-border hover:bg-cosmic-gold/5 transition-all duration-300"
                     >
                       <div className="flex items-start gap-3">

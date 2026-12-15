@@ -92,6 +92,7 @@ export function useFeedCreations() {
         .select("*, profiles!posts_user_id_fkey(username, display_name, avatar_url, is_verified)")
         .eq("is_draft", false)
         .eq("is_archived", false)
+        .eq("is_removed", false)
         .order("created_at", { ascending: false })
         .limit(30);
       if (error) throw error;
@@ -115,6 +116,7 @@ export function useFeedCreationsInfinite(filter: FeedFilter = "all") {
         .select("*, profiles!posts_user_id_fkey(username, display_name, avatar_url, is_verified)")
         .eq("is_draft", false)
         .eq("is_archived", false)
+        .eq("is_removed", false)
         .limit(PAGE_SIZE);
 
       if (filter === "trending") {
@@ -141,10 +143,11 @@ export function useFeedCreationsInfinite(filter: FeedFilter = "all") {
 
   const fetchFollowingIds = useCallback(async (): Promise<string[]> => {
     if (!user?.id || filter !== "following") return [];
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("follows")
       .select("following_id")
       .eq("follower_id", user.id);
+    if (error) throw error;
     return (data ?? []).map((r) => r.following_id);
   }, [user?.id, filter]);
 
@@ -161,6 +164,7 @@ export function useFeedCreationsInfinite(filter: FeedFilter = "all") {
           .select("*, profiles!posts_user_id_fkey(username, display_name, avatar_url, is_verified)")
           .eq("is_draft", false)
           .eq("is_archived", false)
+          .eq("is_removed", false)
           .in("user_id", followingIds)
           .order("created_at", { ascending: false })
           .limit(PAGE_SIZE);
@@ -264,8 +268,9 @@ export function useUserCreations(userId?: string, includeDrafts = false, limit =
       let q = supabase
         .from("posts")
         .select("*, profiles!posts_user_id_fkey(username, display_name, avatar_url)")
-        .eq("user_id", userId!);
-      if (!includeDrafts) q = q.eq("is_draft", false);
+        .eq("user_id", userId!)
+        .eq("is_removed", false);
+      if (!includeDrafts) q = q.eq("is_draft", false).eq("is_archived", false);
       const { data, error } = await q.order("created_at", { ascending: false }).limit(upperLimit);
       if (error) throw error;
       return (data ?? []) as Post[];
@@ -1120,19 +1125,38 @@ export function useAdminReports(status = "pending") {
     queryKey: ["admin-reports", status],
     staleTime: 30_000,
     queryFn: async (): Promise<Report[]> => {
+      if (typeof supabase.rpc === "function") {
+        const { data: rpcData, error: rpcErr } = await supabase.rpc("admin_list_reports", {
+          p_status: status,
+          p_limit: 50,
+          p_offset: 0,
+        });
+        if (!rpcErr && Array.isArray(rpcData)) {
+          return rpcData.map((row: Record<string, unknown>) => ({
+            ...(row as unknown as Report),
+            user: row.reported_username
+              ? {
+                  username: String(row.reported_username),
+                  avatar_url: null,
+                  is_banned: Boolean(row.reported_is_banned),
+                }
+              : undefined,
+          }));
+        }
+      }
       const { data, error } = await supabase
         .from("reports")
         .select(`
-          *,
+          id, reporter_id, reported_user_id, reported_post_id, reported_comment_id, reason, description, status, created_at, updated_at,
           reporter:profiles!reporter_id(username, avatar_url),
           post:posts!reported_post_id(content, user_id),
-          user:profiles!reported_user_id(username, avatar_url, is_banned)
+          user:profiles!reported_user_id(username, avatar_url)
         `)
         .eq("status", status)
         .order("created_at", { ascending: false })
         .limit(50);
       if (error) throw error;
-      return (data ?? []) as Report[];
+      return (data ?? []) as unknown as Report[];
     },
   });
 }
@@ -1265,8 +1289,8 @@ export function useAdminSession(options: UseAdminSessionOptions = {}): UseAdminS
     setRemainingMs(timeoutMs);
   }, [timeoutMs]);
 
-  const isAdmin = profile?.is_admin ?? false;
-  const shouldEnforce = !adminOnly || isAdmin;
+  const isPrivileged = (profile?.is_admin || profile?.is_moderator) ?? false;
+  const shouldEnforce = !adminOnly || isPrivileged;
 
   useEffect(() => {
     if (!shouldEnforce || !user) return;
@@ -1290,8 +1314,8 @@ export function useAdminSession(options: UseAdminSessionOptions = {}): UseAdminS
         setShowWarning(false);
         setRemainingMs(0);
         if (timerRef.current) clearInterval(timerRef.current);
-        forceLogout();
-      } else if (remaining <= warningMs && !showWarning) {
+        void forceLogout();
+      } else if (remaining <= warningMs) {
         setShowWarning(true);
         setRemainingMs(remaining);
       } else {
@@ -1305,7 +1329,7 @@ export function useAdminSession(options: UseAdminSessionOptions = {}): UseAdminS
       });
       if (timerRef.current) clearInterval(timerRef.current);
     };
-  }, [shouldEnforce, user, timeoutMs, warningMs, showWarning, forceLogout]);
+  }, [shouldEnforce, user, timeoutMs, warningMs, forceLogout]);
 
   return { remainingMs, showWarning, expired, resetTimer, forceLogout };
 }
