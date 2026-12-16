@@ -389,14 +389,13 @@ export default function Index() {
       </div>
 
       {/* ── NAV ── */}
-      <header className="relative z-50 h-16 w-full border-b border-border">
+      <header className="sticky top-0 z-50 h-16 w-full border-b border-border/70 bg-background/85 backdrop-blur-md">
         <div className="mx-auto flex h-full w-full max-w-[1200px] items-center justify-between gap-4 px-6">
             <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="flex h-11 items-center gap-3" aria-label="Scroll to top">
-              <span className="relative flex h-11 w-11 items-center justify-center rounded-full bg-cosmic-terracotta">
-                <span className="absolute inset-0 rounded-full bg-cosmic-gold/20 " />
-                <Crown size={18} className="relative text-[#0B0C10]" />
+              <span className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-primary/15 border border-primary/35 text-primary">
+                <Crown size={17} />
               </span>
-              <span className="hidden sm:inline font-orbitron text-lg font-bold gradient-text">HOUSE OF RAVANA</span>
+              <span className="hidden sm:inline font-display text-base font-bold tracking-tight text-foreground">House of Ravana</span>
             </button>
 
             <nav className="hidden lg:flex items-center gap-6">
@@ -406,17 +405,17 @@ export default function Index() {
                   href={href}
                   aria-current={activeSection === href ? "location" : undefined}
                   onClick={() => setActiveSection(href)}
-                  className={`text-[11px] font-sans tabular-nums transition-colors duration-150 hover:text-cosmic-gold focus-visible:ring-2 focus-visible:ring-ring/30 ${activeSection === href ? "text-cosmic-gold" : "text-muted-foreground"}`}
+                  className={`text-xs font-medium transition-colors duration-150 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/30 ${activeSection === href ? "text-primary" : "text-muted-foreground"}`}
                 >
                   {label}
                 </a>
               ))}
             </nav>
 
-            <div className="flex items-center gap-2">
-              <GlassButton variant="secondary" onClick={goJoin} className="hidden h-11 px-6 text-sm sm:inline-flex">Enter the Kingdom</GlassButton>
-              <GlassButton variant="gradient" onClick={goJoin} className="h-11 px-6 text-sm font-semibold">
-                Build Your Legacy <ArrowRight size={14} />
+            <div className="flex items-center gap-2.5">
+              <GlassButton variant="secondary" onClick={goJoin} className="hidden h-10 px-4 text-sm sm:inline-flex">Sign In</GlassButton>
+              <GlassButton variant="primary" onClick={goJoin} className="h-10 px-5 text-sm font-semibold">
+                Enter Kingdom <ArrowRight size={14} />
               </GlassButton>
             </div>
           </div>

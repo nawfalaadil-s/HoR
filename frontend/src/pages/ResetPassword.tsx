@@ -166,17 +166,13 @@ export function ResetPassword() {
       <FloatingOrbs />
       <div className="relative z-10 min-h-screen flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-md">
-          <GlassCard className="p-8" glow>
-            {/* Header */}
-            <div className="text-center mb-6">
-              <div className="relative w-16 h-16 mx-auto mb-4">
-                <div className="absolute inset-0 rounded-full bg-cosmic-gold/20 " />
-                <div className="relative w-16 h-16 rounded-full bg-cosmic-terracotta flex items-center justify-center">
-                  <Lock size={24} className="text-cosmic-space" />
-                </div>
+          <GlassCard className="p-6 sm:p-8" hover={false}>
+            <div className="text-center mb-6 space-y-2">
+              <div className="w-12 h-12 mx-auto rounded-2xl bg-primary/15 border border-primary/30 text-primary flex items-center justify-center">
+                <Lock size={22} />
               </div>
-              <h1 className="font-orbitron text-2xl font-bold gradient-text">Create New Password</h1>
-              <p className="text-muted-foreground text-sm mt-2">Enter your new password below</p>
+              <h1 className="font-display text-2xl font-bold text-foreground">Create New Password</h1>
+              <p className="text-muted-foreground text-sm">Enter your new password below</p>
             </div>
 
             {message && (

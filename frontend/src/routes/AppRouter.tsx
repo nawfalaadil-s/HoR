@@ -56,13 +56,13 @@ const MusicPage = lazy(() => import("@/pages/MusicPage"));
 const PostDetailPage = lazy(() => import("@/pages/PostDetailPage"));
 
 export const PageLoader = () => (
-  <div className="min-h-screen cosmic-bg flex items-center justify-center">
-    <div className="relative">
-      <div className="w-16 h-16 rounded-2xl glass-morphism flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-border border-t-transparent rounded-full animate-spin" />
+  <div className="min-h-screen cosmic-bg flex items-center justify-center px-4" role="status" aria-label="Loading">
+    <div className="flex flex-col items-center gap-4">
+      <div className="w-12 h-12 rounded-2xl bg-card border border-border flex items-center justify-center shadow-sm">
+        <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
       </div>
-      <p className="absolute -bottom-8 left-1/2 -translate-x-1/2 text-muted-foreground text-xs font-sans tabular-nums whitespace-nowrap">
-        Loading cosmos...
+      <p className="text-muted-foreground text-xs font-medium tracking-wide">
+        Loading sanctuary...
       </p>
     </div>
   </div>

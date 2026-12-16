@@ -42,9 +42,13 @@ export default function SearchResults() {
   const trimmed = query.trim();
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-6">
-      <h1 className="text-xl font-bold mb-4">Search</h1>
-      <div className="relative mb-5">
+    <div className="max-w-3xl mx-auto py-5 md:py-7 space-y-5">
+      <header className="border-b border-border/60 pb-4 space-y-1">
+        <p className="text-xs font-medium text-secondary">Directory</p>
+        <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">Search</h1>
+        <p className="text-sm text-muted-foreground">Find people, creations, and discussions across House of Ravana.</p>
+      </header>
+      <div className="relative">
         <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
         <input
           value={query}
@@ -52,7 +56,7 @@ export default function SearchResults() {
           placeholder="Search posts and people…"
           autoFocus
           aria-label="Search query"
-          className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-muted border border-border/50 text-sm focus:outline-none focus:border-primary/50 transition-colors"
+          className="input-field pl-10"
         />
       </div>
       {isLoading && <div className="text-muted-foreground text-sm text-center py-8">Searching…</div>}

@@ -48,71 +48,62 @@ export function ForgotPassword() {
 
       <div className="relative z-10 min-h-screen flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-md">
-          {/* Back Button */}
-          <button 
+          <button
+            type="button"
             onClick={() => navigate("/login")}
-            className="flex items-center gap-2 text-muted-foreground hover:text-cosmic-gold transition-colors mb-6 group"
+            className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors mb-6"
           >
-            <ArrowLeft size={16} className=" transition-transform" />
+            <ArrowLeft size={16} />
             Back to Sign In
           </button>
 
-          <GlassCard className="p-8" glow>
-            {/* Header */}
-            <div className="text-center mb-6">
-              <div className="relative w-16 h-16 mx-auto mb-4">
-                <div className="absolute inset-0 rounded-full bg-cosmic-gold/20 " />
-                <div className="absolute inset-0 rounded-full border border-border " />
-                <div className="relative w-16 h-16 rounded-full bg-cosmic-terracotta flex items-center justify-center">
-                  <Mail size={24} className="text-cosmic-space" />
-                </div>
+          <GlassCard className="p-6 sm:p-8" hover={false}>
+            <div className="text-center mb-6 space-y-2">
+              <div className="w-12 h-12 mx-auto rounded-2xl bg-primary/15 border border-primary/30 text-primary flex items-center justify-center">
+                <Mail size={22} />
               </div>
-              <h1 className="font-orbitron text-2xl font-bold gradient-text">Reset Password</h1>
-              <p className="text-muted-foreground text-sm mt-2">
+              <h1 className="font-display text-2xl font-bold text-foreground">Reset Password</h1>
+              <p className="text-muted-foreground text-sm">
                 Enter your email to receive a password reset link
               </p>
             </div>
 
-            {/* Success Message */}
             {message && (
-              <div className="mb-4 p-3 rounded-xl bg-cosmic-gold/20 border border-border text-cosmic-gold text-sm flex items-start gap-2">
-                <Sparkles size={14} className="mt-0.5" />
+              <div role="status" className="mb-4 p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-sm flex items-start gap-2.5">
+                <Sparkles size={16} className="mt-0.5 shrink-0" />
                 <span>{message}</span>
               </div>
             )}
 
-            {/* Error Message */}
             {error && (
-              <div className="mb-4 p-3 rounded-xl bg-cosmic-terracotta/20 border border-cosmic-terracotta/50 text-cosmic-terracotta text-sm flex items-start gap-2">
-                <span></span>
-                <span>{error}</span>
+              <div role="alert" className="mb-4 p-3.5 rounded-xl bg-destructive/10 border border-destructive/30 text-destructive text-sm">
+                {error}
               </div>
             )}
 
-            {/* Form */}
             <form onSubmit={handleResetPassword} className="space-y-5">
-              <div>
-                <label htmlFor="forgot-email" className="block font-sans tabular-nums text-sm font-medium text-cosmic-gold mb-2">
+              <div className="space-y-1.5">
+                <label htmlFor="forgot-email" className="block text-xs font-medium text-foreground">
                   Email Address
                 </label>
                 <div className="relative">
-                  <Mail size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+                  <Mail size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
                   <input
                     id="forgot-email"
                     type="email"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full pl-10 pr-4 py-3 rounded-xl glass-input"
+                    className="input-field pl-10"
                     placeholder="reader@example.com"
                   />
                 </div>
               </div>
 
-              <GlassButton 
-                type="submit" 
-                variant="gradient" 
-                disabled={isLoading} 
+              <GlassButton
+                type="submit"
+                variant="primary"
+                disabled={isLoading}
                 className="w-full"
               >
                 {isLoading ? (

@@ -81,10 +81,10 @@ function TabButton({ active, onClick, children }: { active: boolean; onClick: ()
       aria-pressed={active}
       onClick={onClick}
       className={`
-        flex h-11 items-center px-4 sm:px-6 font-sans tabular-nums text-sm transition-colors duration-150 shrink-0
-        ${active 
-          ? 'bg-cosmic-terracotta/30 text-cosmic-gold border-b-2 border-cosmic-gold'
-          : 'text-muted-foreground hover:text-cosmic-text/70 border-b-2 border-transparent'
+        flex h-10 items-center px-3.5 sm:px-4 rounded-xl text-xs sm:text-sm font-medium transition-all duration-150 shrink-0
+        ${active
+          ? 'bg-primary text-primary-foreground shadow-sm'
+          : 'text-muted-foreground hover:text-foreground hover:bg-[hsl(var(--surface-2))]'
         }
       `}
     >
@@ -516,8 +516,8 @@ export default function Login() {
             <GlassCard className="relative flex h-full flex-col overflow-hidden p-6" glow>
               <div className="relative z-10 flex flex-1 flex-col">
                 {/* Tab Navigation */}
-                <div className="flex justify-start sm:justify-center border-b border-border mb-4 overflow-x-auto -mx-1 px-1 no-scrollbar">
-                  <div className="flex shrink-0">
+                <div className="flex justify-start sm:justify-center mb-6 overflow-x-auto no-scrollbar">
+                  <div className="inline-flex items-center gap-1 rounded-2xl border border-border bg-[hsl(var(--surface-2))] p-1 shrink-0">
                     <TabButton active={mode === "login"} onClick={() => switchMode("login")}>Sign In</TabButton>
                     <TabButton active={mode === "magic"} onClick={() => switchMode("magic")}>Magic Link</TabButton>
                     <TabButton active={mode === "signup"} onClick={() => switchMode("signup")}>New Subscriber</TabButton>

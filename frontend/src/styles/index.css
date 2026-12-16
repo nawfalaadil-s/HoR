@@ -345,27 +345,56 @@
   }
 }
 
-/* ── Flat component surfaces ─────────────────────────────────────────────────
+/* ── Refined Obsidian Sanctuary surfaces ─────────────────────────────────────
    Class names are preserved so existing call sites keep working. */
+.cosmic-bg {
+  background-color: hsl(var(--background));
+  background-image: radial-gradient(ellipse 80% 50% at 50% -15%, hsl(var(--primary) / 0.06), transparent 70%);
+}
+
+.glass-morphism {
+  background: hsl(var(--surface-1) / 0.92);
+  border: 1px solid hsl(var(--border));
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
 .cosmic-card,
 .post-card {
   background: hsl(var(--surface-1));
   border: 1px solid hsl(var(--border));
   border-radius: 16px;
-  box-shadow: none;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.025);
+  transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
 }
 .post-card:hover {
   background: hsl(var(--surface-2));
   border-color: hsl(var(--line-strong));
+  box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.35);
 }
 
-/* Loading is a flat bar at the final size — no shimmer. */
+.input-field,
+.glass-input {
+  width: 100%;
+  min-height: 42px;
+  border-radius: 0.75rem;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--surface-1));
+  padding: 0.5rem 0.875rem;
+  font-size: 0.875rem;
+  color: hsl(var(--foreground));
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.input-field:focus,
+.glass-input:focus {
+  outline: none;
+  border-color: hsl(var(--ring));
+  box-shadow: 0 0 0 2px hsl(var(--ring) / 0.2);
+}
+
 .skeleton {
   background: hsl(var(--surface-2));
-  border-radius: 6px;
-  animation: none;
+  border-radius: 8px;
 }
 
 /* Legacy decorative classes are deliberately inert. */

@@ -3,19 +3,12 @@ import { ReactNode } from 'react';
 interface GlassButtonProps {
   children: ReactNode;
   onClick?: () => void;
-  variant?: 'primary' | 'secondary' | 'gradient';
+  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'destructive' | 'gradient';
   className?: string;
   disabled?: boolean;
   type?: 'button' | 'submit' | 'reset';
 }
 
-/**
- * Flat button primitive.
- *
- * One filled primary; secondary is a surface with a structural line.
- * `gradient` is kept as an alias of `primary` so call sites do not break.
- * Padding and text size are unchanged.
- */
 export function GlassButton({
   children,
   onClick,
@@ -26,11 +19,17 @@ export function GlassButton({
 }: GlassButtonProps) {
   const variants = {
     primary:
-      'bg-primary text-primary-foreground border border-primary hover:bg-primary/90 hover:border-primary/90',
+      'bg-primary text-primary-foreground border border-primary/90 shadow-sm hover:bg-primary/90 active:scale-[0.99]',
     secondary:
-      'bg-card text-foreground border border-border hover:bg-[hsl(var(--surface-2))] hover:border-[hsl(var(--line-strong))]',
+      'bg-[hsl(var(--surface-2))] text-foreground border border-border hover:bg-[hsl(var(--surface-3))] hover:border-[hsl(var(--line-strong))] active:scale-[0.99]',
+    outline:
+      'bg-transparent text-foreground border border-border hover:bg-[hsl(var(--surface-2))] hover:border-[hsl(var(--line-strong))]',
+    ghost:
+      'bg-transparent text-muted-foreground border border-transparent hover:bg-[hsl(var(--surface-2))] hover:text-foreground',
+    destructive:
+      'bg-destructive/15 text-destructive border border-destructive/30 hover:bg-destructive hover:text-destructive-foreground',
     gradient:
-      'bg-primary text-primary-foreground border border-primary hover:bg-primary/90 hover:border-primary/90',
+      'bg-primary text-primary-foreground border border-primary/90 shadow-sm hover:bg-primary/90 active:scale-[0.99]',
   };
 
   return (
@@ -39,10 +38,10 @@ export function GlassButton({
       onClick={onClick}
       disabled={disabled}
       className={`
-        relative px-6 py-2.5 rounded-lg font-medium text-sm
-        transition-colors duration-150
+        relative inline-flex items-center justify-center min-h-[40px] px-5 py-2 rounded-xl font-medium text-sm
+        transition-all duration-150 cursor-pointer
         focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background
-        disabled:opacity-50 disabled:cursor-not-allowed
+        disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none
         ${variants[variant]}
         ${className}
       `}
