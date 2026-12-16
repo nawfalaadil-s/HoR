@@ -30,11 +30,11 @@ import {
 import { GlassCard } from "@/components/GlassCard";
 import { useAuth } from "@/context/AuthContext";
 import { useHappiness } from "@/context/HappinessContext";
-import { usePersonalization } from "@/context/PersonalizationContext";
+import { LAYOUT_PRESETS, usePersonalization } from "@/context/PersonalizationContext";
 import { useFeedCreations, useNotifications } from "@/hooks";
 import { fetchPersonalLegacyOverview, type LegacyOverviewResponse } from "@/services/legacyOverviewApi";
 import { createDailyReflection } from "@/services/memoryApi";
-import type { DashboardWidgetConfig, WidgetSize } from "@/services/personalizationApi";
+import type { DashboardWidgetConfig, LayoutPresetId, WidgetSize } from "@/services/personalizationApi";
 import type { KingdomDashboard } from "@/types";
 import { toast } from "sonner";
 
@@ -64,7 +64,17 @@ const WIDGET_ICONS: Record<string, typeof Trophy> = {
 export function DashboardWidgets({ kingdomDashboard }: DashboardWidgetsProps) {
   const { user, profile } = useAuth();
   const { moodState } = useHappiness();
-  const { personalization, updateLayout, resetPersonalization, saving } = usePersonalization();
+  const {
+    personalization,
+    updateLayout,
+    applyLayoutPreset,
+    resetPersonalization,
+    undo,
+    redo,
+    canUndo,
+    canRedo,
+    saving,
+  } = usePersonalization();
   const navigate = useNavigate();
 
   const [customizing, setCustomizing] = useState(false);
@@ -399,14 +409,22 @@ export function DashboardWidgets({ kingdomDashboard }: DashboardWidgetsProps) {
         <div className="flex items-center gap-2">
           <button
             type="button"
+            aria-label={customizing ? "Done Customizing" : "Customize Widgets"}
             onClick={() => setCustomizing((v) => !v)}
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-medium transition-colors ${
               customizing
-                ? "border-cosmic-gold bg-cosmic-gold/15 text-cosmic-gold"
-                : "border-border bg-card text-cosmic-text hover:border-cosmic-gold/40"
+                ? "border-primary bg-primary/15 text-primary"
+                : "border-border bg-card text-foreground hover:border-[hsl(var(--line-strong))]"
             }`}
           >
-            <SlidersHorizontal size={13} /> {customizing ? "Done Customizing" : "Customize Widgets"}
+            <SlidersHorizontal size={13} /> {customizing ? "Done Customizing" : "Customize Layout"}
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate("/theme")}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <Sparkles size={13} /> Theme Studio
           </button>
           {customizing && (
             <button
@@ -423,10 +441,40 @@ export function DashboardWidgets({ kingdomDashboard }: DashboardWidgetsProps) {
 
       {/* Widget Library Toggle Panel */}
       {customizing && (
-        <GlassCard className="p-4 border border-cosmic-gold/30 space-y-3">
-          <p className="text-xs font-semibold text-cosmic-gold">
-            Widget Library (Show / Hide, Resize & Reorder)
-          </p>
+        <GlassCard className="p-4 border border-primary/35 space-y-3" hover={false}>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs font-semibold text-primary">
+              Widget Library (Show / Hide, Resize &amp; Reorder)
+            </p>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(Object.keys(LAYOUT_PRESETS) as Array<Exclude<LayoutPresetId, "custom">>).map((presetKey) => (
+                <button
+                  key={presetKey}
+                  type="button"
+                  onClick={() => void applyLayoutPreset(presetKey)}
+                  className="px-2.5 py-1 rounded-lg border border-border bg-background/60 text-[11px] font-medium text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors"
+                >
+                  {LAYOUT_PRESETS[presetKey].name.replace(" Layout", "")}
+                </button>
+              ))}
+              <button
+                type="button"
+                disabled={!canUndo || saving}
+                onClick={() => void undo()}
+                className="px-2 py-1 rounded-lg border border-border text-[11px] text-muted-foreground hover:text-foreground disabled:opacity-40"
+              >
+                Undo
+              </button>
+              <button
+                type="button"
+                disabled={!canRedo || saving}
+                onClick={() => void redo()}
+                className="px-2 py-1 rounded-lg border border-border text-[11px] text-muted-foreground hover:text-foreground disabled:opacity-40"
+              >
+                Redo
+              </button>
+            </div>
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
             {widgets.map((w, index) => (
               <div
@@ -492,7 +540,11 @@ export function DashboardWidgets({ kingdomDashboard }: DashboardWidgetsProps) {
                 draggedId === w.id ? "opacity-50" : "opacity-100"
               }`}
             >
-              <GlassCard className={`${cardPad} h-full border border-border/80 flex flex-col justify-between gap-3`}>
+              <GlassCard
+                className={`${cardPad} h-full flex flex-col justify-between gap-3 ${
+                  customizing ? "border-dashed border-primary/50" : "border-border/80"
+                }`}
+              >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
                     <span

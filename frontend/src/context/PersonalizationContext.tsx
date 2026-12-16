@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -14,17 +15,22 @@ import {
   saveMyPersonalization,
   type CustomThemeColors,
   type DashboardLayoutConfig,
+  type LayoutPresetId,
   type PersonalizationState,
   type SavedThemeEntry,
 } from "@/services/personalizationApi";
 import {
+  applyStudioVisualPrefsToDOM,
   applyThemeToDOM,
   computeContrastRatio,
   DEFAULT_CUSTOM_COLORS,
+  DEFAULT_STUDIO_PREFS,
   THEME_PRESETS,
+  type StudioVisualPreferences,
 } from "@/utils/theme";
 
 const STORAGE_KEY = "hor_personalization_v1";
+const STUDIO_PREFS_PREFIX = "hor_studio_prefs_v1";
 
 export const DEFAULT_LAYOUT: DashboardLayoutConfig = {
   widgets: [
@@ -45,6 +51,88 @@ export const DEFAULT_LAYOUT: DashboardLayoutConfig = {
   density: "comfortable",
 };
 
+export const LAYOUT_PRESETS: Record<
+  Exclude<LayoutPresetId, "custom">,
+  { name: string; description: string; build: (current: DashboardLayoutConfig) => DashboardLayoutConfig }
+> = {
+  default: {
+    name: "Default Layout",
+    description: "Balanced sanctuary workspace with sidebar and all core widgets.",
+    build: () => ({ ...DEFAULT_LAYOUT, widgets: DEFAULT_LAYOUT.widgets.map((w) => ({ ...w })) }),
+  },
+  compact: {
+    name: "Compact Layout",
+    description: "High-density grid with collapsed sidebar and compact widget cards.",
+    build: (current) => ({
+      ...current,
+      sidebarVisible: true,
+      sidebarCollapsed: true,
+      navLayout: "sidebar",
+      density: "compact",
+      widgets: current.widgets.map((w) => ({ ...w, visible: true, size: "compact" })),
+    }),
+  },
+  expanded: {
+    name: "Expanded Layout",
+    description: "Spacious wide-format cards with top navigation for deep focus.",
+    build: (current) => ({
+      ...current,
+      sidebarVisible: true,
+      sidebarCollapsed: false,
+      navLayout: "top",
+      density: "spacious",
+      widgets: current.widgets.map((w, idx) => ({
+        ...w,
+        visible: true,
+        size: idx % 3 === 0 ? "wide" : "standard",
+      })),
+    }),
+  },
+  minimal: {
+    name: "Minimal Layout",
+    description: "Focused essentials only — Legacy, AI Companion, Daily Reflection, and Alerts.",
+    build: (current) => {
+      const keep = new Set(["personal_legacy", "ai_companion", "daily_reflection", "notifications"]);
+      return {
+        ...current,
+        sidebarVisible: true,
+        sidebarCollapsed: false,
+        navLayout: "sidebar",
+        density: "spacious",
+        widgets: current.widgets.map((w) => ({ ...w, visible: keep.has(w.id), size: "standard" })),
+      };
+    },
+  },
+  analytics: {
+    name: "Analytics Layout",
+    description: "Prioritizes Kingdom Progress, Achievements, Legacy, and Activity Timeline.",
+    build: (current) => {
+      const priority = ["kingdom_progress", "personal_legacy", "achievements", "activity_timeline"];
+      const sorted = [...current.widgets].sort((a, b) => {
+        const ai = priority.indexOf(a.id);
+        const bi = priority.indexOf(b.id);
+        if (ai !== -1 && bi !== -1) return ai - bi;
+        if (ai !== -1) return -1;
+        if (bi !== -1) return 1;
+        return a.order - b.order;
+      });
+      return {
+        ...current,
+        sidebarVisible: true,
+        sidebarCollapsed: false,
+        navLayout: "sidebar",
+        density: "compact",
+        widgets: sorted.map((w, idx) => ({
+          ...w,
+          visible: true,
+          order: idx,
+          size: priority.includes(w.id) ? "wide" : "compact",
+        })),
+      };
+    },
+  },
+};
+
 const DEFAULT_STATE: PersonalizationState = {
   active_theme_id: "cosmic",
   custom_colors: { ...DEFAULT_CUSTOM_COLORS },
@@ -54,13 +142,22 @@ const DEFAULT_STATE: PersonalizationState = {
 
 interface PersonalizationContextValue {
   personalization: PersonalizationState;
+  studioPrefs: StudioVisualPreferences;
   loading: boolean;
   saving: boolean;
+  canUndo: boolean;
+  canRedo: boolean;
   selectTheme: (themeId: string) => Promise<void>;
   updateCustomColors: (colors: Partial<CustomThemeColors>, persist?: boolean) => Promise<void>;
   saveNamedTheme: (name: string, colors: CustomThemeColors) => Promise<void>;
+  renameSavedTheme: (id: string, newName: string) => Promise<void>;
   deleteSavedTheme: (id: string) => Promise<void>;
   updateLayout: (layout: Partial<DashboardLayoutConfig>) => Promise<void>;
+  applyLayoutPreset: (presetId: Exclude<LayoutPresetId, "custom">) => Promise<void>;
+  updateStudioPrefs: (patch: Partial<StudioVisualPreferences>) => void;
+  resetStudioPrefs: () => void;
+  undo: () => Promise<void>;
+  redo: () => Promise<void>;
   resetPersonalization: (scope: "all" | "theme" | "layout") => Promise<void>;
   contrastReport: {
     textOnBackground: number;
@@ -97,11 +194,27 @@ function loadLocalPersonalization(): PersonalizationState {
   }
 }
 
+function loadStudioPrefs(userId?: string): StudioVisualPreferences {
+  try {
+    const key = `${STUDIO_PREFS_PREFIX}:${userId || "guest"}`;
+    const raw = localStorage.getItem(key);
+    if (!raw) return DEFAULT_STUDIO_PREFS;
+    return { ...DEFAULT_STUDIO_PREFS, ...(JSON.parse(raw) as Partial<StudioVisualPreferences>) };
+  } catch {
+    return DEFAULT_STUDIO_PREFS;
+  }
+}
+
 export function PersonalizationProvider({ children }: { children: ReactNode }) {
   const { user, profile } = useAuth();
   const [state, setState] = useState<PersonalizationState>(loadLocalPersonalization);
+  const [studioPrefs, setStudioPrefs] = useState<StudioVisualPreferences>(() => loadStudioPrefs(user?.id));
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [past, setPast] = useState<PersonalizationState[]>([]);
+  const [future, setFuture] = useState<PersonalizationState[]>([]);
+  const stateRef = useRef(state);
+  stateRef.current = state;
 
   const persistLocal = useCallback((next: PersonalizationState) => {
     try {
@@ -111,6 +224,11 @@ export function PersonalizationProvider({ children }: { children: ReactNode }) {
       // Non-fatal
     }
   }, []);
+
+  // Re-load per-user browser-local studio visual preferences when user changes
+  useEffect(() => {
+    setStudioPrefs(loadStudioPrefs(user?.id));
+  }, [user?.id]);
 
   // Apply theme & custom colors dynamically on every change
   useEffect(() => {
@@ -125,7 +243,17 @@ export function PersonalizationProvider({ children }: { children: ReactNode }) {
     }
   }, [state.active_theme_id, state.custom_colors, state.saved_themes]);
 
-  // Hydrate from backend when authenticated
+  // Apply studio visual preferences dynamically
+  useEffect(() => {
+    applyStudioVisualPrefsToDOM(studioPrefs);
+    try {
+      localStorage.setItem(`${STUDIO_PREFS_PREFIX}:${user?.id || "guest"}`, JSON.stringify(studioPrefs));
+    } catch {
+      // Non-fatal
+    }
+  }, [studioPrefs, user?.id]);
+
+  // Hydrate account-synced preferences from backend when authenticated
   useEffect(() => {
     if (!user?.id) return;
     let active = true;
@@ -137,7 +265,6 @@ export function PersonalizationProvider({ children }: { children: ReactNode }) {
         persistLocal(remote);
       })
       .catch(() => {
-        // Fallback smoothly to Supabase profile theme or local cache
         if (!active) return;
         if (profile?.theme && profile.theme in THEME_PRESETS) {
           setState((prev) => ({ ...prev, active_theme_id: profile.theme || prev.active_theme_id }));
@@ -151,11 +278,18 @@ export function PersonalizationProvider({ children }: { children: ReactNode }) {
     };
   }, [user?.id, profile?.theme, persistLocal]);
 
+  const pushHistory = useCallback((prev: PersonalizationState) => {
+    setPast((p) => [...p.slice(-19), prev]);
+    setFuture([]);
+  }, []);
+
   const commitRemote = useCallback(
     async (
       next: PersonalizationState,
       patch: Parameters<typeof saveMyPersonalization>[0],
+      recordHistory = true,
     ) => {
+      if (recordHistory) pushHistory(stateRef.current);
       setState(next);
       persistLocal(next);
       if (!user?.id) return;
@@ -168,7 +302,7 @@ export function PersonalizationProvider({ children }: { children: ReactNode }) {
         setSaving(false);
       }
     },
-    [user?.id, persistLocal],
+    [user?.id, persistLocal, pushHistory],
   );
 
   const selectTheme = useCallback(
@@ -200,6 +334,7 @@ export function PersonalizationProvider({ children }: { children: ReactNode }) {
         active_theme_id: "custom",
         custom_colors: merged,
       };
+      if (persist) pushHistory(stateRef.current);
       setState(next);
       persistLocal(next);
       if (persist && user?.id) {
@@ -216,7 +351,7 @@ export function PersonalizationProvider({ children }: { children: ReactNode }) {
         }
       }
     },
-    [state, user?.id, persistLocal],
+    [state, user?.id, persistLocal, pushHistory],
   );
 
   const saveNamedTheme = useCallback(
@@ -239,6 +374,19 @@ export function PersonalizationProvider({ children }: { children: ReactNode }) {
         custom_colors: colors,
         saved_themes: updatedSaved,
       });
+    },
+    [state, commitRemote],
+  );
+
+  const renameSavedTheme = useCallback(
+    async (id: string, newName: string) => {
+      const cleanName = newName.trim().slice(0, 40);
+      if (!cleanName) return;
+      const updatedSaved = state.saved_themes.map((t) =>
+        t.id === id ? { ...t, name: cleanName } : t,
+      );
+      const next: PersonalizationState = { ...state, saved_themes: updatedSaved };
+      await commitRemote(next, { saved_themes: updatedSaved });
     },
     [state, commitRemote],
   );
@@ -275,8 +423,59 @@ export function PersonalizationProvider({ children }: { children: ReactNode }) {
     [state, commitRemote],
   );
 
+  const applyLayoutPreset = useCallback(
+    async (presetId: Exclude<LayoutPresetId, "custom">) => {
+      const nextLayout = LAYOUT_PRESETS[presetId].build(state.dashboard_layout);
+      await updateLayout(nextLayout);
+    },
+    [state.dashboard_layout, updateLayout],
+  );
+
+  const updateStudioPrefs = useCallback((patch: Partial<StudioVisualPreferences>) => {
+    setStudioPrefs((prev) => ({ ...prev, ...patch }));
+  }, []);
+
+  const resetStudioPrefs = useCallback(() => {
+    setStudioPrefs(DEFAULT_STUDIO_PREFS);
+  }, []);
+
+  const undo = useCallback(async () => {
+    if (past.length === 0) return;
+    const previous = past[past.length - 1];
+    setPast((p) => p.slice(0, -1));
+    setFuture((f) => [stateRef.current, ...f.slice(0, 19)]);
+    await commitRemote(
+      previous,
+      {
+        active_theme_id: previous.active_theme_id,
+        custom_colors: previous.custom_colors,
+        saved_themes: previous.saved_themes,
+        dashboard_layout: previous.dashboard_layout,
+      },
+      false,
+    );
+  }, [past, commitRemote]);
+
+  const redo = useCallback(async () => {
+    if (future.length === 0) return;
+    const nextState = future[0];
+    setFuture((f) => f.slice(1));
+    setPast((p) => [...p.slice(-19), stateRef.current]);
+    await commitRemote(
+      nextState,
+      {
+        active_theme_id: nextState.active_theme_id,
+        custom_colors: nextState.custom_colors,
+        saved_themes: nextState.saved_themes,
+        dashboard_layout: nextState.dashboard_layout,
+      },
+      false,
+    );
+  }, [future, commitRemote]);
+
   const resetPersonalization = useCallback(
     async (scope: "all" | "theme" | "layout") => {
+      pushHistory(stateRef.current);
       const next: PersonalizationState = {
         ...state,
         ...(scope !== "layout"
@@ -286,6 +485,9 @@ export function PersonalizationProvider({ children }: { children: ReactNode }) {
       };
       setState(next);
       persistLocal(next);
+      if (scope !== "layout") {
+        setStudioPrefs(DEFAULT_STUDIO_PREFS);
+      }
       if (user?.id) {
         setSaving(true);
         try {
@@ -297,7 +499,7 @@ export function PersonalizationProvider({ children }: { children: ReactNode }) {
         }
       }
     },
-    [state, user?.id, persistLocal],
+    [state, user?.id, persistLocal, pushHistory],
   );
 
   const contrastReport = useMemo(() => {
@@ -317,13 +519,22 @@ export function PersonalizationProvider({ children }: { children: ReactNode }) {
     <PersonalizationContext.Provider
       value={{
         personalization: state,
+        studioPrefs,
         loading,
         saving,
+        canUndo: past.length > 0,
+        canRedo: future.length > 0,
         selectTheme,
         updateCustomColors,
         saveNamedTheme,
+        renameSavedTheme,
         deleteSavedTheme,
         updateLayout,
+        applyLayoutPreset,
+        updateStudioPrefs,
+        resetStudioPrefs,
+        undo,
+        redo,
         resetPersonalization,
         contrastReport,
       }}
@@ -338,13 +549,22 @@ export function usePersonalization(): PersonalizationContextValue {
   if (!ctx) {
     return {
       personalization: DEFAULT_STATE,
+      studioPrefs: DEFAULT_STUDIO_PREFS,
       loading: false,
       saving: false,
+      canUndo: false,
+      canRedo: false,
       selectTheme: async () => {},
       updateCustomColors: async () => {},
       saveNamedTheme: async () => {},
+      renameSavedTheme: async () => {},
       deleteSavedTheme: async () => {},
       updateLayout: async () => {},
+      applyLayoutPreset: async () => {},
+      updateStudioPrefs: () => {},
+      resetStudioPrefs: () => {},
+      undo: async () => {},
+      redo: async () => {},
       resetPersonalization: async () => {},
       contrastReport: { textOnBackground: 15.6, textOnCard: 13.8, wcagAaOk: true },
     };
