@@ -106,16 +106,16 @@ export function randomAvatarSetup(): {
   config: AvatarConfig;
 } {
   const seed = randomAvatarSeed();
-  const h = hashSeed(seed);
+  const h = hashSeed(seed) >>> 0;
   const style = AVATAR_STYLES[h % AVATAR_STYLES.length].id;
   const palettes = Object.keys(AVATAR_PALETTES) as AvatarPaletteId[];
-  const palette = palettes[(h >> 3) % palettes.length];
-  const frame = AVATAR_FRAMES[(h >> 6) % AVATAR_FRAMES.length];
-  const emblem = AVATAR_EMBLEMS[(h >> 9) % AVATAR_EMBLEMS.length];
+  const palette = palettes[(h >>> 3) % palettes.length];
+  const frame = AVATAR_FRAMES[(h >>> 6) % AVATAR_FRAMES.length];
+  const emblem = AVATAR_EMBLEMS[(h >>> 9) % AVATAR_EMBLEMS.length];
   return {
     style,
     seed,
-    config: { palette, frame, emblem, complexity: 3 + ((h >> 12) % 5) },
+    config: { palette, frame, emblem, complexity: 3 + ((h >>> 12) % 5) },
   };
 }
 

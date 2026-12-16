@@ -5,16 +5,16 @@ import CassieDigitalGuide from "@/components/CassieDigitalGuide";
 import { useAuth } from "@/context/AuthContext";
 import { GuildProvider } from "@/context/GuildContext";
 import DashboardLayout from "@/layouts/DashboardLayout";
-import AdminLogin from "@/pages/AdminLogin";
-import { ForgotPassword } from "@/pages/ForgotPassword";
-import Login from "@/pages/Login";
-import NotFound from "@/pages/NotFound";
-import PublicInfoPage from "@/pages/PublicInfoPage";
-import { ResetPassword } from "@/pages/ResetPassword";
 import { AdminRoute, ProtectedRoute } from "@/routes/ProtectedRoute";
 import RouteMetadata from "@/routes/RouteMetadata";
 
 // Lazy imports
+const AdminLogin = lazy(() => import("@/pages/AdminLogin"));
+const ForgotPassword = lazy(() => import("@/pages/ForgotPassword").then((m) => ({ default: m.ForgotPassword })));
+const Login = lazy(() => import("@/pages/Login"));
+const NotFound = lazy(() => import("@/pages/NotFound"));
+const PublicInfoPage = lazy(() => import("@/pages/PublicInfoPage"));
+const ResetPassword = lazy(() => import("@/pages/ResetPassword").then((m) => ({ default: m.ResetPassword })));
 const Dashboard = lazy(() => import("@/pages/Dashboard"));
 const Admin = lazy(() => import("@/pages/Admin"));
 const Profile = lazy(() => import("@/pages/Profile"));

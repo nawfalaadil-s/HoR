@@ -10,7 +10,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session, joinedload
 
-from app.core.security import AuthorizationManager, InputSanitizer, assert_record_owner, get_current_user
+from app.core.security import AuthorizationManager, assert_record_owner, get_current_user
 from app.db.session import get_db
 from app.models.onboarding import (
     CompanionMatch,

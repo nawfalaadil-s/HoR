@@ -9,6 +9,7 @@ import { useSearch } from "@/hooks";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Search } from "lucide-react";
 import { AnonymousAvatar } from "@/components/AnonymousAvatar";
+import { PageContainer, PageHeader } from "@/components/ui/primitives";
 import type { SearchResult } from "@/types";
 
 export default function SearchResults() {
@@ -42,12 +43,12 @@ export default function SearchResults() {
   const trimmed = query.trim();
 
   return (
-    <div className="max-w-3xl mx-auto py-5 md:py-7 space-y-5">
-      <header className="border-b border-border/60 pb-4 space-y-1">
-        <p className="text-xs font-medium text-secondary">Directory</p>
-        <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">Search</h1>
-        <p className="text-sm text-muted-foreground">Find people, creations, and discussions across House of Ravana.</p>
-      </header>
+    <PageContainer size="narrow">
+      <PageHeader
+        eyebrow="Directory"
+        title="Search"
+        subtitle="Find people, creations, and discussions across House of Ravana."
+      />
       <div className="relative">
         <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
         <input
@@ -106,6 +107,6 @@ export default function SearchResults() {
           </button>
         ))}
       </div>
-    </div>
+    </PageContainer>
   );
 }

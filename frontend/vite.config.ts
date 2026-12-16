@@ -12,6 +12,8 @@ export default defineConfig((_env) => ({
           vendor: ["react", "react-dom", "react-router-dom"],
           motion: ["framer-motion"],
           query: ["@tanstack/react-query"],
+          supabase: ["@supabase/supabase-js"],
+          icons: ["lucide-react"],
         },
       },
     },

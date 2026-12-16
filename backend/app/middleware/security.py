@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import logging
+import re
+import uuid
 
 from fastapi import Request
 from fastapi.responses import JSONResponse, Response
@@ -49,6 +51,9 @@ class SecurityPipelineMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next) -> Response:
         path = request.url.path
         method = request.method.upper()
+        raw_req_id = request.headers.get("x-request-id", "").strip()
+        request_id = raw_req_id if re.fullmatch(r"[A-Za-z0-9_-]{8,64}", raw_req_id) else uuid.uuid4().hex[:16]
+        request.state.request_id = request_id
 
         # Skip strict API checks on docs/health/OPTIONS
         if method != "OPTIONS" and not _is_health_or_docs(path):
@@ -120,7 +125,8 @@ class SecurityPipelineMiddleware(BaseHTTPMiddleware):
 
         response = await call_next(request)
 
-        # Attach security headers
+        # Attach security & correlation headers
+        response.headers["X-Request-ID"] = request_id
         for header, value in settings.SECURITY_HEADERS.items():
             response.headers[header] = value
         if path.startswith(("/docs", "/redoc")):
