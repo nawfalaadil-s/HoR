@@ -1,9 +1,25 @@
 import { apiRequest } from "@/services/apiClient";
 
-export type ThemePresetId = "cosmic" | "dark" | "light" | "aurora" | "sakura" | "royal" | "custom";
+export type ThemePresetId =
+  | "cosmic"
+  | "dark"
+  | "light"
+  | "aurora"
+  | "sakura"
+  | "royal"
+  | "midnight_galaxy"
+  | "royal_nebula"
+  | "emerald_enchantment"
+  | "arctic_aurora"
+  | "obsidian_luxe"
+  | "crimson_eclipse"
+  | "celestial_light"
+  | "mystic_amethyst"
+  | "custom";
 export type DashboardDensity = "compact" | "comfortable" | "spacious";
 export type NavLayout = "sidebar" | "top";
 export type WidgetSize = "compact" | "standard" | "wide";
+export type LayoutPresetId = "default" | "compact" | "expanded" | "minimal" | "analytics" | "custom";
 
 export interface CustomThemeColors {
   primary: string;
@@ -17,6 +33,12 @@ export interface CustomThemeColors {
   button: string;
   sidebar: string;
   navigation: string;
+  textSecondary?: string;
+  activeNav?: string;
+  hover?: string;
+  success?: string;
+  warning?: string;
+  error?: string;
 }
 
 export interface SavedThemeEntry {

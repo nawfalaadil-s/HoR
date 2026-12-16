@@ -497,3 +497,33 @@ html.a11y-focus-indicators :focus-visible {
 html.a11y-simplified .stars-container {
   display: none !important;
 }
+
+/* ── Customization Studio Visual Preferences ──────────────────────────────── */
+html[data-font-family] body {
+  font-family: var(--hor-font-family, 'Inter', system-ui, sans-serif);
+}
+html[data-ambient-lighting="false"] .cosmic-bg {
+  background-image: none;
+}
+html[data-gradient-intensity="rich"] .cosmic-bg {
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -15%, hsl(var(--primary) / 0.14), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 85% 90%, hsl(var(--accent) / 0.08), transparent 65%);
+}
+html[data-surface-opacity="glass"] .cosmic-card,
+html[data-surface-opacity="glass"] .post-card {
+  background: hsl(var(--surface-1) / 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+html[data-shadow-intensity="none"] .cosmic-card,
+html[data-shadow-intensity="none"] .post-card {
+  box-shadow: none;
+}
+html[data-shadow-intensity="deep"] .cosmic-card,
+html[data-shadow-intensity="deep"] .post-card {
+  box-shadow: 0 14px 36px -12px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+html[data-hover-animations="false"] .post-card:hover {
+  transform: none;
+}
