@@ -18,7 +18,7 @@ from fastapi import Depends, HTTPException, Request, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 
-from app.core.cache import cache, cache_rate_limit
+from app.core.cache import cache
 from app.core.config import settings
 from app.db.session import get_db
 from app.models.memory import CouncilMember

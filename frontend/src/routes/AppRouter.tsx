@@ -5,16 +5,16 @@ import CassieDigitalGuide from "@/components/CassieDigitalGuide";
 import { useAuth } from "@/context/AuthContext";
 import { GuildProvider } from "@/context/GuildContext";
 import DashboardLayout from "@/layouts/DashboardLayout";
-import AdminLogin from "@/pages/AdminLogin";
-import { ForgotPassword } from "@/pages/ForgotPassword";
-import Login from "@/pages/Login";
-import NotFound from "@/pages/NotFound";
-import PublicInfoPage from "@/pages/PublicInfoPage";
-import { ResetPassword } from "@/pages/ResetPassword";
 import { AdminRoute, ProtectedRoute } from "@/routes/ProtectedRoute";
 import RouteMetadata from "@/routes/RouteMetadata";
 
 // Lazy imports
+const AdminLogin = lazy(() => import("@/pages/AdminLogin"));
+const ForgotPassword = lazy(() => import("@/pages/ForgotPassword").then((m) => ({ default: m.ForgotPassword })));
+const Login = lazy(() => import("@/pages/Login"));
+const NotFound = lazy(() => import("@/pages/NotFound"));
+const PublicInfoPage = lazy(() => import("@/pages/PublicInfoPage"));
+const ResetPassword = lazy(() => import("@/pages/ResetPassword").then((m) => ({ default: m.ResetPassword })));
 const Dashboard = lazy(() => import("@/pages/Dashboard"));
 const Admin = lazy(() => import("@/pages/Admin"));
 const Profile = lazy(() => import("@/pages/Profile"));
@@ -56,13 +56,13 @@ const MusicPage = lazy(() => import("@/pages/MusicPage"));
 const PostDetailPage = lazy(() => import("@/pages/PostDetailPage"));
 
 export const PageLoader = () => (
-  <div className="min-h-screen cosmic-bg flex items-center justify-center">
-    <div className="relative">
-      <div className="w-16 h-16 rounded-2xl glass-morphism flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-border border-t-transparent rounded-full animate-spin" />
+  <div className="min-h-screen cosmic-bg flex items-center justify-center px-4" role="status" aria-label="Loading">
+    <div className="flex flex-col items-center gap-4">
+      <div className="w-12 h-12 rounded-2xl bg-card border border-border flex items-center justify-center shadow-sm">
+        <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
       </div>
-      <p className="absolute -bottom-8 left-1/2 -translate-x-1/2 text-muted-foreground text-xs font-sans tabular-nums whitespace-nowrap">
-        Loading cosmos...
+      <p className="text-muted-foreground text-xs font-medium tracking-wide">
+        Loading sanctuary...
       </p>
     </div>
   </div>

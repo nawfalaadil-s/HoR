@@ -24,16 +24,18 @@ export function GlassCard({
   cinematic = false,
   onClick,
 }: GlassCardProps) {
-  void glow;
   void cinematic;
 
   return (
     <div
       className={`
         relative overflow-hidden rounded-2xl
-        bg-card border border-border
-        transition-colors duration-150
-        ${hover ? 'hover:bg-[hsl(var(--surface-2))] hover:border-[hsl(var(--line-strong))]' : ''}
+        bg-card/95 border border-border/80
+        shadow-[0_1px_2px_rgba(0,0,0,0.22),inset_0_1px_0_rgba(255,255,255,0.03)]
+        transition-all duration-200
+        ${hover ? 'hover:bg-[hsl(var(--surface-2))] hover:border-[hsl(var(--line-strong))] hover:shadow-[0_8px_24px_-8px_rgba(0,0,0,0.35)]' : ''}
+        ${glow ? 'border-primary/30' : ''}
+        ${onClick ? 'cursor-pointer' : ''}
         ${className}
       `}
       onClick={onClick}

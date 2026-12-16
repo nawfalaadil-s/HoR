@@ -148,19 +148,24 @@ export default function GamesPage() {
   );
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-6">
+    <div className="max-w-4xl mx-auto py-5 md:py-7 space-y-6">
       {lastScore && (
-        <div className="fixed top-4 right-4 z-50 ">
-          <div className="bg-primary text-black px-4 py-2 rounded-xl  font-bold flex items-center gap-2">
+        <div className="fixed top-4 right-4 z-50">
+          <div className="bg-primary text-primary-foreground px-4 py-2.5 rounded-xl font-semibold text-sm flex items-center gap-2 shadow-lg">
             <Trophy size={16} /> +{lastScore} points earned!
           </div>
         </div>
       )}
 
-      <div className="flex items-center gap-2 mb-5">
-        <Gamepad2 size={22} className="text-primary" />
-        <h1 className="text-xl font-bold">Games & Achievements</h1>
-      </div>
+      <header className="border-b border-border/60 pb-5 space-y-1">
+        <p className="text-xs font-medium text-secondary">Arcade & Mastery</p>
+        <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+          Games & Achievements
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          Play skill games, unlock badges, and climb the sanctuary leaderboard.
+        </p>
+      </header>
 
       <div className="flex gap-1 p-1 bg-muted rounded-xl mb-5 w-fit" role="tablist" aria-label="Games sections">
         {(["games", "achievements", "leaderboard"] as const).map(t => (

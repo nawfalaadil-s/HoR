@@ -13,7 +13,6 @@ from app.models.kingdom import (
     Guild,
     GuildMembership,
     HiddenDiscovery,
-    Kingdom,
     WorldEvent,
 )
 from app.models.legacy import (

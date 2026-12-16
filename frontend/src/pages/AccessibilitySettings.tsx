@@ -131,18 +131,19 @@ export default function AccessibilitySettings() {
   }
 
   return (
-    <div className="min-h-screen cosmic-bg p-6">
-      <div className="max-w-4xl mx-auto">
+    <div className="min-h-screen py-5 md:py-7">
+      <div className="max-w-4xl mx-auto space-y-6">
         {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-4xl font-bold text-cosmic-text mb-2">Accessibility Settings</h1>
-          <p className="text-cosmic-text/70">
-            Customize your experience for optimal comfort and accessibility
+        <header className="border-b border-border/60 pb-5 space-y-1">
+          <p className="text-xs font-medium text-secondary">Preferences</p>
+          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">Accessibility Settings</h1>
+          <p className="text-sm text-muted-foreground">
+            Customize your experience for optimal comfort and accessibility.
           </p>
-        </div>
+        </header>
 
         {/* Visual Settings */}
-        <GlassCard className="mb-6">
+        <GlassCard className="p-5 sm:p-6" hover={false}>
           <h2 className="text-2xl font-semibold text-cosmic-text mb-4">Visual</h2>
           <div className="space-y-4">
             <div className="flex items-center justify-between">

@@ -432,50 +432,50 @@ export default function Creations() {
           <div className="star" /><div className="star" /><div className="star" /><div className="star" /><div className="star" />
         </div>
         
-        <main className="max-w-4xl mx-auto px-4 py-8 relative z-10">
+        <main className="max-w-5xl mx-auto py-5 md:py-7 relative z-10 space-y-6">
           {/* Header */}
-          <div className="mb-6">
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2">
-                <Sparkles size={20} className="text-cosmic-gold" />
- <h1 className="text-2xl font-bold font-orbitron text-cosmic-text ">
-                  CREATIONS
-                </h1>
-              </div>
-              <button 
-                onClick={() => setShowCreateModal(true)}
- className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-cosmic-terracotta text-cosmic-space text-xs font-orbitron transition-all duration-300"
-              >
-                <Plus size={14} />
-                Create
-              </button>
+          <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 border-b border-border/60 pb-5">
+            <div className="space-y-1">
+              <p className="text-xs font-medium text-secondary">Community Studio</p>
+              <h1 className="text-2xl sm:text-3xl font-display font-bold tracking-tight text-foreground">
+                Creations
+              </h1>
+              <p className="text-sm text-muted-foreground max-w-2xl">
+                Share ideas, stories, art, music, lessons, projects, and collaboration requests.
+              </p>
             </div>
-            <p className="text-xs text-muted-foreground">
-              Every creation has purpose. Share ideas, stories, art, music, lessons, projects, challenges, dreams, journals, and collaboration requests.
-            </p>
-          </div>
-          
+            <button
+              type="button"
+              onClick={() => setShowCreateModal(true)}
+              className="inline-flex items-center justify-center gap-2 px-5 min-h-[42px] rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors shrink-0 shadow-sm"
+            >
+              <Plus size={16} />
+              New Creation
+            </button>
+          </header>
+
           {/* Search and Filter */}
-          <div className="mb-6 space-y-3">
+          <div className="space-y-3">
             <div className="relative">
-              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+              <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search creations..."
-                className="w-full pl-10 pr-4 py-3 rounded-xl bg-card border border-border text-cosmic-text text-sm placeholder:text-muted-foreground focus:outline-none focus:border-border"
+                className="input-field pl-10"
               />
             </div>
-            
-            <div className="overflow-x-auto">
-              <div className="flex gap-2 pb-2">
+
+            <div className="overflow-x-auto no-scrollbar">
+              <div className="flex gap-2 pb-1">
                 <button
+                  type="button"
                   onClick={() => setActiveFilter("all")}
- className={`px-4 py-2 rounded-xl text-xs font-orbitron whitespace-nowrap transition-all duration-300 ${
+                  className={`px-3.5 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-colors ${
                     activeFilter === "all"
-                      ? "bg-cosmic-terracotta text-cosmic-space"
-                      : "bg-card border border-border text-muted-foreground hover:border-border"
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-card border border-border text-muted-foreground hover:text-foreground hover:border-[hsl(var(--line-strong))]"
                   }`}
                 >
                   All

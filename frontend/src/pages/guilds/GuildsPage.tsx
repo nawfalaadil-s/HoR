@@ -214,26 +214,20 @@ export default function GuildsPage() {
           <div className="absolute inset-0 bg-background" />
         </div>
 
-        <div className="relative z-10 max-w-6xl mx-auto px-4 py-8">
+        <div className="relative z-10 max-w-6xl mx-auto py-5 md:py-7 space-y-6">
           {/* Header */}
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-center mb-8"
-          >
-            <div className="flex items-center justify-center gap-3 mb-3">
-              <Shield size={28} className="text-blue-400" />
-              <h1 className="text-3xl md:text-5xl font-orbitron font-bold
-                   text-cosmic-text ">
-                LIVING GUILDS
+          <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 border-b border-border/60 pb-5">
+            <div className="space-y-1">
+              <p className="text-xs font-medium text-secondary">Kingdom Circles</p>
+              <h1 className="text-2xl sm:text-3xl font-display font-bold tracking-tight text-foreground">
+                Living Guilds
               </h1>
-              <Shield size={28} className="text-cosmic-terracotta" />
+              <p className="text-muted-foreground text-sm max-w-xl">
+                Discover thriving communities. Each guild is a living organization with its own culture,
+                projects, and traditions.
+              </p>
             </div>
-            <p className="text-muted-foreground text-sm max-w-xl mx-auto">
-              Discover thriving communities. Each guild is a living organization with its own culture,
-              projects, and traditions.
-            </p>
-          </motion.div>
+          </header>
 
           {/* Loading / Error */}
           {isLoading && (

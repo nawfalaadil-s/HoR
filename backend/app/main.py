@@ -6,6 +6,7 @@ import logging
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 
 from app.api.v1.endpoints import health as health_endpoints
 from app.api.v1.router import api_v1_router
@@ -32,6 +33,7 @@ def create_app() -> FastAPI:
         openapi_url="/openapi.json" if settings.ENABLE_PUBLIC_DOCS else None,
     )
 
+    app.add_middleware(GZipMiddleware, minimum_size=1000)
     app.add_middleware(SecurityPipelineMiddleware)
     app.add_middleware(
         CORSMiddleware,

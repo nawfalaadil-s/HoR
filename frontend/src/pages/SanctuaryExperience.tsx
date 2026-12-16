@@ -40,24 +40,24 @@ function WelcomeCard({ profile }: { profile: Profile | null }) {
   });
 
   return (
-    <GlassCard className="p-2.5 bg-cosmic-terracotta/10 border-border" glow>
-      <div className="flex items-start gap-2">
-        <div className="w-8 h-8 rounded-full bg-cosmic-terracotta flex items-center justify-center shrink-0">
-          <Sparkles size={14} className="text-cosmic-space" />
+    <GlassCard className="p-5 sm:p-6 border-primary/20 bg-gradient-to-br from-primary/10 via-card to-secondary/5" hover={false}>
+      <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+        <div className="w-11 h-11 rounded-2xl bg-primary/15 border border-primary/30 text-primary flex items-center justify-center shrink-0">
+          <Sparkles size={20} />
         </div>
-        <div className="flex-1 min-w-0">
-          <h2 className="text-base font-orbitron font-bold text-cosmic-text truncate">
+        <div className="flex-1 min-w-0 space-y-1">
+          <p className="text-xs font-medium text-muted-foreground tabular-nums">
+            {new Date().toLocaleDateString('en-US', {
+              weekday: 'long',
+              month: 'long',
+              day: 'numeric',
+            })}
+          </p>
+          <h2 className="text-xl sm:text-2xl font-display font-bold text-foreground truncate">
             {greeting}, {profile?.display_name || profile?.username || "Traveler"}
           </h2>
-          <p className="text-sm text-cosmic-text/85 font-light italic leading-relaxed">
-            "{randomEncouragement}"
-          </p>
-          <p className="text-[11px] text-muted-foreground font-sans tabular-nums mt-0.5">
-            {new Date().toLocaleDateString('en-US', { 
-              weekday: 'long', 
-              month: 'long', 
-              day: 'numeric' 
-            })}
+          <p className="text-sm text-muted-foreground leading-relaxed">
+            “{randomEncouragement}”
           </p>
         </div>
       </div>
@@ -585,37 +585,27 @@ export default function SanctuaryExperience() {
 
   return (
     <MotionWrapper>
-      <div className="min-h-screen cosmic-bg overflow-x-hidden">
-        <BackgroundStars />
-        <FloatingOrbs />
-        
-        <main className="max-w-7xl mx-auto py-1.5 relative z-10">
+      <div className="min-h-screen overflow-x-hidden">
+        <div className="max-w-7xl mx-auto py-5 md:py-7 space-y-6 relative z-10">
           {/* Header */}
-          <div className="flex items-center justify-between mb-1.5">
-            <div className="flex items-center gap-2">
-              <div className="relative">
-                <div className="w-7 h-7 rounded-full bg-cosmic-terracotta flex items-center justify-center">
-                  <Sparkles size={12} className="text-cosmic-space" />
-                </div>
-              </div>
-              <div>
- <h1 className="text-sm font-bold font-orbitron text-cosmic-text ">
-                  YOUR SANCTUARY
-                </h1>
-                <p className="text-[11px] text-muted-foreground font-sans tabular-nums ">
-                  A place to belong, grow, and thrive
-                </p>
-              </div>
+          <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 border-b border-border/60 pb-5">
+            <div className="space-y-1">
+              <p className="text-xs font-medium text-secondary">Personal Workspace</p>
+              <h1 className="text-2xl sm:text-3xl font-display font-bold tracking-tight text-foreground">
+                Your Sanctuary
+              </h1>
+              <p className="text-sm text-muted-foreground">
+                A calm space to belong, create, and track your living journey.
+              </p>
             </div>
-          </div>
-          
-          <div className="flex flex-col gap-1.5 md:grid md:grid-cols-2 md:gap-3">
+          </header>
+
+          <div className="flex flex-col gap-5 md:grid md:grid-cols-2 md:gap-5">
             {/* Full-width sections */}
-            <div className="md:col-span-2 space-y-1.5">
-              
+            <div className="md:col-span-2 space-y-4">
               {error && (
-                <div className="cosmic-card p-3 border-cosmic-terracotta/30">
-                  <p className="text-sm text-cosmic-text/70">{error}</p>
+                <div role="alert" className="rounded-2xl border border-destructive/30 bg-destructive/5 p-4">
+                  <p className="text-sm text-foreground">{error}</p>
                 </div>
               )}
 
@@ -624,20 +614,20 @@ export default function SanctuaryExperience() {
             </div>
 
             {/* 2. Happiness Engine */}
-            <GlassCard className="p-2.5 md:col-span-2">
-              <div className="flex items-center gap-2 mb-1.5">
-                <Smile size={14} className="text-cosmic-gold" />
- <h3 className="text-xs font-orbitron font-bold text-cosmic-text ">
-                  HOW ARE YOU TODAY?
+            <GlassCard className="p-5 md:col-span-2" hover={false}>
+              <div className="flex items-center gap-2.5 mb-3">
+                <Smile size={18} className="text-primary" />
+                <h3 className="text-sm font-display font-semibold text-foreground">
+                  How are you feeling today?
                 </h3>
                 {hasActiveMood && (
                   <button
+                    type="button"
                     onClick={clearMood}
-                    className="ml-auto p-1 rounded-lg bg-cosmic-space/20 border border-border
-                      text-muted-foreground hover:text-cosmic-text/70 transition-all"
-                    title="Reset"
+                    className="ml-auto inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[hsl(var(--surface-2))] border border-border text-xs text-muted-foreground hover:text-foreground transition-colors"
+                    title="Reset mood"
                   >
-                    <RefreshCw size={10} />
+                    <RefreshCw size={12} /> Reset
                   </button>
                 )}
               </div>
@@ -675,7 +665,7 @@ export default function SanctuaryExperience() {
             {/* 9. Discover One New Person */}
             <DiscoverPersonCard suggestion={personSuggestion} />
           </div>
-        </main>
+        </div>
       </div>
     </MotionWrapper>
   );
