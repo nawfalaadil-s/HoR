@@ -27,6 +27,10 @@ def _get_csv(name: str, default: str) -> List[str]:
     return [item.strip() for item in raw.split(",") if item.strip()]
 
 
+def _get_origins_csv(name: str, default: str) -> List[str]:
+    return [item.rstrip("/") for item in _get_csv(name, default)]
+
+
 def _normalize_database_url(url: str) -> str:
     parsed = urllib.parse.urlparse(url)
     if parsed.scheme in {"postgres", "postgresql"}:
@@ -100,17 +104,24 @@ class Settings:
         )
     )
     CSRF_TRUSTED_ORIGINS: List[str] = field(
-        default_factory=lambda: _get_csv(
+        default_factory=lambda: _get_origins_csv(
             "CSRF_TRUSTED_ORIGINS",
-            "https://*.houseofravana.app,https://*.houseofravana.com,http://localhost:8080,http://localhost:5173",
+            "https://*.houseofravana.app,https://*.houseofravana.com,https://ho-r-kohl.vercel.app,http://localhost:8080,http://localhost:5173",
         )
     )
     CORS_ALLOWED_ORIGINS: List[str] = field(
-        default_factory=lambda: _get_csv(
+        default_factory=lambda: _get_origins_csv(
             "CORS_ALLOWED_ORIGINS",
             "http://localhost:3000,http://localhost:4173,http://localhost:5173,http://localhost:8080,"
+            "https://ho-r-kohl.vercel.app,"
             "https://houseofravana.app,https://www.houseofravana.app,https://houseofravana.com,https://www.houseofravana.com",
         )
+    )
+    CORS_ALLOW_ORIGIN_REGEX: str = field(
+        default_factory=lambda: os.environ.get(
+            "CORS_ALLOW_ORIGIN_REGEX",
+            r"^https://ho-r(?:-[a-z0-9-]+)?\.vercel\.app$",
+        ).strip()
     )
 
     RATE_LIMIT_REQUESTS: int = int(os.environ.get("RATE_LIMIT_REQUESTS", "100"))

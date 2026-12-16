@@ -172,7 +172,7 @@ function HelpNeededCard({ helpRequests, friends }: { helpRequests: Creation[]; f
       </div>
       
       <div className="space-y-1.5">
-        {helpRequests.slice(0, 2).map((request) => (
+        {(Array.isArray(helpRequests) ? helpRequests : []).slice(0, 2).map((request) => (
           <div 
             key={request.id}
             onClick={() => navigate("/creations")}

@@ -198,3 +198,18 @@ def test_production_config_fails_closed_without_unsafe_defaults(monkeypatch):
     monkeypatch.setenv("REQUIRE_ADMIN_MFA", "false")
     with pytest.raises(ValueError, match="REQUIRE_ADMIN_MFA"):
         Settings()
+
+
+def test_cors_preflight_allows_vercel_origin(client):
+    for origin in ("https://ho-r-kohl.vercel.app", "https://ho-r-git-main-nawfal.vercel.app"):
+        preflight = client.options(
+            "/api/cassie/personalization/me",
+            headers={
+                "Origin": origin,
+                "Access-Control-Request-Method": "GET",
+                "Access-Control-Request-Headers": "authorization,content-type",
+            },
+        )
+        assert preflight.status_code == 200
+        assert preflight.headers.get("access-control-allow-origin") == origin
+        assert preflight.headers.get("access-control-allow-credentials") == "true"

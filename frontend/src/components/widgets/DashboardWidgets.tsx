@@ -74,7 +74,9 @@ export function DashboardWidgets({ kingdomDashboard }: DashboardWidgetsProps) {
   const [reflectionBusy, setReflectionBusy] = useState(false);
 
   const { data: feedPosts } = useFeedCreations();
-  const { notifications, unreadCount } = useNotifications();
+  const { notifications = [], unreadCount = 0 } = useNotifications();
+  const safeFeedPosts = Array.isArray(feedPosts) ? feedPosts : [];
+  const safeNotifications = Array.isArray(notifications) ? notifications : [];
 
   useEffect(() => {
     if (!user?.id) return;
@@ -223,8 +225,8 @@ export function DashboardWidgets({ kingdomDashboard }: DashboardWidgetsProps) {
       case "community_feed":
         return (
           <div className="space-y-2">
-            {feedPosts && feedPosts.length > 0 ? (
-              feedPosts.slice(0, 3).map((post) => (
+            {safeFeedPosts.length > 0 ? (
+              safeFeedPosts.slice(0, 3).map((post) => (
                 <button
                   key={post.id}
                   type="button"
@@ -291,7 +293,7 @@ export function DashboardWidgets({ kingdomDashboard }: DashboardWidgetsProps) {
       case "activity_timeline":
         return (
           <div className="space-y-2">
-            {legacy?.timeline && legacy.timeline.length > 0 ? (
+            {Array.isArray(legacy?.timeline) && legacy.timeline.length > 0 ? (
               legacy.timeline.slice(0, 3).map((ev) => (
                 <div key={ev.id} className="text-xs border-l-2 border-cosmic-gold/40 pl-2.5">
                   <p className="font-medium text-cosmic-text truncate">{ev.title}</p>
@@ -344,7 +346,7 @@ export function DashboardWidgets({ kingdomDashboard }: DashboardWidgetsProps) {
             <p className="text-xs text-muted-foreground">
               <strong className="text-cosmic-text">{unreadCount}</strong> unread briefing notifications
             </p>
-            {notifications.slice(0, 2).map((n) => (
+            {safeNotifications.slice(0, 2).map((n) => (
               <p key={n.id} className="text-xs text-cosmic-text/80 truncate">
                 • {n.message || n.type}
               </p>
