@@ -29,15 +29,30 @@ GRANT UPDATE (
   avatar_style, avatar_seed, avatar_config, legacy_title, personalization
 ) ON public.profiles TO authenticated;
 
--- 2. Restrict anon from reading private profiles while preserving public non-PII discovery
+-- 2. Restrict anon from reading private profiles while preserving public & follower discovery
 DROP POLICY IF EXISTS "Profiles are viewable by everyone" ON public.profiles;
+DROP POLICY IF EXISTS "Public profiles are viewable when not private" ON public.profiles;
+DROP POLICY IF EXISTS "Moderators can view all profiles" ON public.profiles;
+
 CREATE POLICY "Public profiles are viewable when not private"
   ON public.profiles FOR SELECT
   USING (
-    auth.uid() = user_id
-    OR public.is_moderator_user()
-    OR is_private = false
+    is_private = false
+    OR auth.uid() = user_id
+    OR (
+      auth.uid() IS NOT NULL
+      AND EXISTS (
+        SELECT 1 FROM public.follows f
+        WHERE f.follower_id = auth.uid()
+          AND f.following_id = profiles.user_id
+      )
+    )
   );
+
+CREATE POLICY "Moderators can view all profiles"
+  ON public.profiles FOR SELECT
+  TO authenticated
+  USING (public.is_moderator_user());
 
 -- 3. Privacy-safe aggregate landing stats RPC (returns counts only, no profile rows)
 CREATE OR REPLACE FUNCTION public.public_landing_stats()
@@ -75,6 +90,8 @@ REVOKE ALL ON FUNCTION public.check_username_available(TEXT) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.check_username_available(TEXT) TO anon, authenticated, service_role;
 
 -- 5. Moderator/admin report listing RPC (avoids direct column permission error on profiles.is_banned)
+DROP FUNCTION IF EXISTS public.admin_list_reports(TEXT, INTEGER, INTEGER);
+
 CREATE OR REPLACE FUNCTION public.admin_list_reports(
   p_status TEXT DEFAULT NULL,
   p_limit INTEGER DEFAULT 50,
@@ -84,12 +101,14 @@ RETURNS TABLE (
   id UUID,
   reporter_id UUID,
   reported_user_id UUID,
-  post_id UUID,
-  comment_id UUID,
+  reported_post_id UUID,
+  reported_comment_id UUID,
   reason TEXT,
-  details TEXT,
+  description TEXT,
   status TEXT,
-  moderator_notes TEXT,
+  action_taken TEXT,
+  reviewed_by UUID,
+  reviewed_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ,
   updated_at TIMESTAMPTZ,
   reported_username TEXT,
@@ -114,12 +133,14 @@ BEGIN
     r.id,
     r.reporter_id,
     r.reported_user_id,
-    r.post_id,
-    r.comment_id,
+    r.reported_post_id,
+    r.reported_comment_id,
     r.reason,
-    r.details,
+    r.description,
     r.status,
-    r.moderator_notes,
+    r.action_taken,
+    r.reviewed_by,
+    r.reviewed_at,
     r.created_at,
     r.updated_at,
     p.username AS reported_username,
@@ -146,10 +167,12 @@ BEGIN
     ALTER TABLE public.posts ADD CONSTRAINT posts_removed_by_fkey FOREIGN KEY (removed_by) REFERENCES public.profiles(user_id) ON DELETE SET NULL;
   END IF;
   IF EXISTS (SELECT 1 FROM information_schema.table_constraints WHERE constraint_name = 'moderation_log_moderator_id_fkey' AND table_name = 'moderation_log') THEN
+    ALTER TABLE public.moderation_log ALTER COLUMN moderator_id DROP NOT NULL;
     ALTER TABLE public.moderation_log DROP CONSTRAINT moderation_log_moderator_id_fkey;
     ALTER TABLE public.moderation_log ADD CONSTRAINT moderation_log_moderator_id_fkey FOREIGN KEY (moderator_id) REFERENCES public.profiles(user_id) ON DELETE SET NULL;
   END IF;
   IF EXISTS (SELECT 1 FROM information_schema.table_constraints WHERE constraint_name = 'admin_role_log_changed_by_fkey' AND table_name = 'admin_role_log') THEN
+    ALTER TABLE public.admin_role_log ALTER COLUMN changed_by DROP NOT NULL;
     ALTER TABLE public.admin_role_log DROP CONSTRAINT admin_role_log_changed_by_fkey;
     ALTER TABLE public.admin_role_log ADD CONSTRAINT admin_role_log_changed_by_fkey FOREIGN KEY (changed_by) REFERENCES public.profiles(user_id) ON DELETE SET NULL;
   END IF;

@@ -490,7 +490,30 @@ def run_tests():
                 bob_xp_after_cap = cur.fetchone()[0]
         assert bob_xp_after_cap == 500, f"Expected daily game XP cap 500, got {bob_xp_after_cap}"
 
-    print("ALL POSTGRESQL MIGRATIONS (01..28) AND RLS SECURITY ASSERTIONS PASSED!")
+        # 10. Anonymous identity RPCs, private profile RLS, and admin_list_reports RPC (migration 29)
+        with conn.transaction():
+            with conn.cursor() as cur:
+                set_actor(cur, "anon", None)
+                cur.execute("SELECT public.public_landing_stats();")
+                stats = cur.fetchone()[0]
+                assert "member_count" in stats and "games_played" in stats, f"Bad landing stats: {stats}"
+                cur.execute("SELECT public.check_username_available('alice_hor');")
+                assert cur.fetchone()[0] is False, "Existing username must be unavailable"
+                cur.execute("SELECT public.check_username_available('fresh_unique_nomad_999');")
+                assert cur.fetchone()[0] is True, "Unused username should be available"
+                # Alice has is_private = true, so anon should NOT see Alice in public.profiles
+                cur.execute("SELECT username FROM public.profiles WHERE user_id = %s;", (alice,))
+                assert cur.fetchall() == [], "Anon must not see private profile row"
+
+        assert_fails("authenticated", dave, lambda c: c.execute("SELECT * FROM public.admin_list_reports();"))
+
+        with conn.transaction():
+            with conn.cursor() as cur:
+                set_actor(cur, "authenticated", admin_id)
+                cur.execute("SELECT id, reported_username, reported_public_id, reported_is_banned FROM public.admin_list_reports();")
+                _ = cur.fetchall()
+
+    print("ALL POSTGRESQL MIGRATIONS (01..29) AND RLS SECURITY ASSERTIONS PASSED!")
 
 
 if __name__ == "__main__":

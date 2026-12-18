@@ -148,16 +148,23 @@ vi.mock("@/services/privacyApi", async () => {
 });
 
 describe("Anonymous Identity & Procedural Avatars", () => {
-  it("encodes and decodes procedural avatar URLs deterministically", () => {
-    const setup = randomAvatarSetup();
-    const uri = encodeAvatarUrl(setup.style, setup.seed, setup.config);
-    expect(uri.startsWith("hor-avatar://v1?")).toBe(true);
+  it("encodes and decodes procedural avatar URLs deterministically across unsigned hashes", () => {
+    for (let i = 0; i < 100; i++) {
+      const setup = randomAvatarSetup();
+      expect(setup.config.palette).toBeTruthy();
+      expect(setup.config.frame).toBeTruthy();
+      expect(setup.config.emblem).toBeTruthy();
+      const uri = encodeAvatarUrl(setup.style, setup.seed, setup.config);
+      expect(uri.startsWith("hor-avatar://v1?")).toBe(true);
 
-    const decoded = decodeAvatarUrl(uri);
-    expect(decoded).not.toBeNull();
-    expect(decoded?.style).toBe(setup.style);
-    expect(decoded?.seed).toBe(setup.seed);
-    expect(decoded?.config.palette).toBe(setup.config.palette);
+      const decoded = decodeAvatarUrl(uri);
+      expect(decoded).not.toBeNull();
+      expect(decoded?.style).toBe(setup.style);
+      expect(decoded?.seed).toBe(setup.seed);
+      expect(decoded?.config.palette).toBe(setup.config.palette);
+      expect(decoded?.config.frame).toBe(setup.config.frame);
+      expect(decoded?.config.emblem).toBe(setup.config.emblem);
+    }
   });
 
   it("renders inline SVG across all 5 avatar styles without external network requests", () => {
