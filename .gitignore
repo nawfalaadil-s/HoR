@@ -1,0 +1,53 @@
+# Environment files
+.env
+.env.*
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.*.example
+
+# Frontend
+node_modules/
+dist/
+build/
+coverage/
+.vite/
+frontend/.codex-*
+frontend/.codex*/
+frontend/Crashpad/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+staticfiles/
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.bak
+*.orig
+*.swp
+
+# Local databases
+*.sqlite3
+*.sqlite3-journal
+*.db
+
+# Operating system
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editor
+.vscode/
+.idea/

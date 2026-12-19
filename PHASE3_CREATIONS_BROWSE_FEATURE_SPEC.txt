@@ -1,0 +1,102 @@
+House of Raven — Phase 3: Creations Browse Feature Specification
+================================================================
+
+FEATURE: Creations — Browse Feed
+ROUTE: /creations (inferred, likely root or /feed)
+CURRENT STATUS: IN_PROGRESS → PARTIAL (from Phase 2 register)
+PRIORITY: P1 (Main user-facing features)
+
+EXISTING IMPLEMENTATION (from Phase 2 register, row 13):
+- Creation type icons/labels/config: idea/story/art/music/lesson/project/challenge/dream
+- Creation cards with image preview
+- Like/bookmark toggles with sonner toast feedback
+- Type filter chips
+- Search integration
+- Infinite scroll pagination implementation with:
+  - cursor-based pagination using PAGE_SIZE=10
+  - getNextPageParam using created_at cursor
+  - Loading more state
+  - end-of-feed state
+  - retry mechanism
+- Create creation form submits via useCreateCreation mutation with Supabase post insertion
+- Like/unlike via useLike
+- bookmark/unbookmark via useBookmark
+- Success toasts on create/edit/delete
+- Error states displayed on fetch/failure
+- Creation type config with icons, colors, descriptions
+- Data loading from Supabase not yet verified (no .env configured)
+
+MISSING FUNCTIONALITY:
+- Feed loads creations from Supabase (requires .env configuration)
+- Creation form submits and shows success toast (may already be partially implemented)
+- Like/bookmark toggles update UI and toast (may already be partially implemented)
+- Creation types display correct icons/labels/colors
+- Infinite scroll pagination works with loading-more and end-of-feed states
+- Error states on fetch failure
+- Success feedback on all mutations
+- Responsive grid layout desktop/tablet/mobile
+
+RELEVANT SOURCE FILES:
+- Creations.tsx — main component (likely exists, IN_PROGRESS status)
+- useCreateCreation mutation hook
+- useEditCreation mutation hook  
+- useDeleteCreation mutation hook
+- useLike hook
+- useBookmark hook
+- useFeedCreationsInfinite infinite scroll hook
+- Type definitions for creation types
+- Supabase RPC "search_all" or posts table queries
+
+DEPENDENCIES:
+- Supabase configuration (.env: VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY)
+- Supabase posts table with creation type data
+- Supabase RPC "search_all" function (or posts queries)
+- useLike, useBookmark hooks (may already exist from Phase 2)
+- sonner for toast notifications
+- lucide-react for icons
+- Tailwind CSS for styling
+- useReduceMotion hook (from Phase 2 UI/UX increments)
+
+ACCEPTANCE CRITERIA:
+- Feed loads creations from Supabase when .env configured
+- Creation form submits with valid data and shows success toast
+- Creation appears in feed with correct type icon/label/color
+- Like/bookmark toggles update UI and show success/failure toast
+- Infinite scroll pagination works with loading-more and end-of-feed states
+- Error states displayed on fetch failure
+- Success feedback on all mutations (create, like, bookmark)
+- Responsive grid layout: desktop (3-col), tablet (2-col), mobile (1-col)
+- Reduce-motion support via useReduceMotion hook (from Phase 2)
+- Focus-visible states on all interactive elements
+- No fake results, fake statistics, or mock backend responses
+- TypeScript: 0 errors
+- Existing tests pass (65 passed baseline)
+
+DESIGN SYSTEM REQUIREMENTS:
+- Background: #0B0C10
+- Accent: #C97A63 (cosmic-gold) for interactions
+- Warm text: #E8DCC4 (cosmic-text)
+- Muted: #71717A (text-muted-foreground)
+- Orbitron: display headings for type labels
+- Inter: body text
+- Spacing: 4/8/12/16/20/24/32 rhythm
+- Cream cards with glass-morphism elements
+- Type-specific colors from creation type config
+- Reduced-motion: useReduceMotion() + durationClass pattern
+
+BACKEND REQUIREMENTS:
+- Supabase posts table with columns: id, user_id, content, image_url, type, is_draft, likes_count, comments_count, created_at
+- Supabase RPC "search_all" function OR posts queries with type filtering
+- Supabase like/bookmark/bookmark tracking tables
+- Avatar/user association for creations
+
+IMPLEMENTATION PHASE:
+- Phase 3: Creations Browse Feed implementation
+- Verify existing Creations.tsx implementation
+- Add Supabase data loading
+- Implement infinite scroll pagination
+- Add type filter functionality
+- Ensure reduced-motion support
+- TypeScript validation
+- Test verification
+- Production build verification
