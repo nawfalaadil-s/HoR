@@ -1,3 +1,4 @@
+# Developer: Nawfal Aadil S (Co-Founder)
 """First Arrival Onboarding and Living Relationship endpoints."""
 
 from __future__ import annotations

@@ -1,3 +1,4 @@
+# Developer: Nawfal Aadil S (Co-Founder)
 """Supabase REST, GoTrue Auth Admin, and local User bridge service."""
 
 from __future__ import annotations

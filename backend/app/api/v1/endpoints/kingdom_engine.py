@@ -1,3 +1,4 @@
+# Developer: Nawfal Aadil S (Co-Founder)
 """Living Kingdom Engine FastAPI endpoints — emergent stories, NPCs, living places, serendipity, legends."""
 
 from __future__ import annotations

@@ -1,3 +1,4 @@
+// Developer: Nawfal Aadil S (Co-Founder)
 import { useEffect, useRef, useCallback, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { RefreshCw, Trophy, Zap, Pause, Play, Loader2 } from "lucide-react";

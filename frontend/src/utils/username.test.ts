@@ -1,3 +1,4 @@
+// Developer: Nawfal Aadil S (Co-Founder)
 import { describe, it, expect } from 'vitest';
 import {
   generateUsername,

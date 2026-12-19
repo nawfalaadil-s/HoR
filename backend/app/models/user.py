@@ -1,3 +1,4 @@
+# Developer: Nawfal Aadil S (Co-Founder)
 """User, Group, SupabaseIdentity, and UserPrivacyPreference SQLAlchemy models."""
 
 from __future__ import annotations

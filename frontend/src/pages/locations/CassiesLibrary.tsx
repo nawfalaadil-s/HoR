@@ -2,6 +2,7 @@
  * Cassie's Library Location Page
  * @route /kingdom/cassies-library
  * Kingdom location focused on wisdom, lore, and guided knowledge.
+ * @developer Nawfal Aadil S (Co-Founder)
  */
 
 import { useState, useEffect } from "react";

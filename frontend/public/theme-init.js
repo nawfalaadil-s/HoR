@@ -1,3 +1,4 @@
+// Developer: Nawfal Aadil S (Co-Founder)
 // Apply saved theme immediately to prevent flicker (externalized for strict CSP without 'unsafe-inline')
 (function () {
   try {

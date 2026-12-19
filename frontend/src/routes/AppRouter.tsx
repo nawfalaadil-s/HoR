@@ -1,3 +1,4 @@
+// Developer: Nawfal Aadil S (Co-Founder)
 import { lazy, Suspense, type ReactNode } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 

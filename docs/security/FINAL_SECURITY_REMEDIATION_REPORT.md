@@ -1,5 +1,7 @@
 # House of Ravana — Final Security Remediation & Production Hardening Report
 
+> **Developer:** Nawfal Aadil S (Co-Founder)
+
 **Audit Date:** 2026-12-10  
 **Scope:** `Source Code/HoR` — FastAPI Backend (`backend/`), PostgreSQL + Alembic (`hor_backend`), Supabase SQL & RLS (`House of Ravana/backend/supabase/`), React/Vite PWA (`frontend/`), Docker Compose & GitHub Actions CI  
 **Target Release:** Controlled Invite-Only Beta in India

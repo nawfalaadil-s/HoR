@@ -2,6 +2,7 @@
  * Sanctuary Gate Location Page
  * @route /kingdom/sanctuary-gate
  * Kingdom entrance welcoming arrivals with daily check-ins and orientation.
+ * @developer Nawfal Aadil S (Co-Founder)
  */
 
 import { useState, useEffect } from "react";

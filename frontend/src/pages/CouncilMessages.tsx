@@ -2,6 +2,7 @@
  * Council Messages Page
  * @route /notifications
  * Displays daily briefings, notifications, announcements, and activity updates.
+ * @developer Nawfal Aadil S (Co-Founder)
  */
 
 import { useNotifications } from "@/hooks";

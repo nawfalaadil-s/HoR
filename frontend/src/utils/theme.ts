@@ -1,5 +1,6 @@
 /**
  * Shared theme application, HEX/HSL token conversion, and WCAG contrast utilities.
+ * @developer Nawfal Aadil S (Co-Founder)
  */
 import type { CustomThemeColors } from "@/services/personalizationApi";
 

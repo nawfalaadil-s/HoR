@@ -1,3 +1,4 @@
+// Developer: Nawfal Aadil S (Co-Founder)
 import { apiRequest } from "@/services/apiClient";
 
 export interface LegacyTier {

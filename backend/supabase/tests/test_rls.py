@@ -1,3 +1,4 @@
+# Developer: Nawfal Aadil S (Co-Founder)
 """PostgreSQL RLS & SQL migration chain test suite for House of Ravana.
 
 Executes migrations 01..27 (plus fix_trigger_like_xp.sql) on a real PostgreSQL

@@ -2,6 +2,7 @@
  * Followers & Following Page
  * @route /followers/:userId, /following/:userId
  * Lists a member's followers and followed connections.
+ * @developer Nawfal Aadil S (Co-Founder)
  */
 
 import { useState, useEffect } from "react";

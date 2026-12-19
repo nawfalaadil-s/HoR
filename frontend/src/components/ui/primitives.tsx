@@ -1,3 +1,4 @@
+// Developer: Nawfal Aadil S (Co-Founder)
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { AlertTriangle, ArrowLeft, ChevronRight, RefreshCw, Search, X } from "lucide-react";

@@ -1,3 +1,4 @@
+-- Developer: Nawfal Aadil S (Co-Founder)
 -- ═══════════════════════════════════════════════
 -- 06 · NOTIFICATIONS  (fixed — idempotent)
 -- ═══════════════════════════════════════════════

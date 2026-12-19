@@ -2,6 +2,7 @@
  * Celebration Square Location Page
  * @route /kingdom/celebration-square
  * Kingdom location highlighting community festivals, milestones, and shared joy.
+ * @developer Nawfal Aadil S (Co-Founder)
  */
 
 import { useState, useEffect } from "react";

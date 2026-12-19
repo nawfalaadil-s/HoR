@@ -1,3 +1,4 @@
+// Developer: Nawfal Aadil S (Co-Founder)
 export interface Translations {
   // Nav
   home: string; explore: string; notifications: string;

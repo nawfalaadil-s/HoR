@@ -1,3 +1,4 @@
+// Developer: Nawfal Aadil S (Co-Founder)
 import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from "react";
 import { MotionConfig } from "framer-motion";
 import { useAuth } from "@/context/AuthContext";

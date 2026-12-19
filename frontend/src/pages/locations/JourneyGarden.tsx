@@ -2,6 +2,7 @@
  * Journey Garden Location Page
  * @route /kingdom/journey-garden
  * Kingdom location reflecting personal growth, reflection, and mindful progress.
+ * @developer Nawfal Aadil S (Co-Founder)
  */
 
 import { useState, useEffect } from "react";

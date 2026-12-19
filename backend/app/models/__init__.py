@@ -1,3 +1,4 @@
+# Developer: Nawfal Aadil S (Co-Founder)
 """Re-export all SQLAlchemy ORM models so Alembic and repositories discover them automatically."""
 
 from app.db.base import Base

@@ -1,3 +1,4 @@
+// Developer: Nawfal Aadil S (Co-Founder)
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getNextDirection, hasCollision } from "@/games/SnakeGame";
 import { calculateMemoryPoints } from "@/games/MemoryMatch";

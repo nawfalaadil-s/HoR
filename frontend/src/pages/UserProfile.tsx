@@ -2,6 +2,7 @@
  * User Profile Page
  * @route /profile/:userId
  * Displays another member's public profile, creations, follow/friend, and moderation actions.
+ * @developer Nawfal Aadil S (Co-Founder)
  */
 
 import { useMemo, useState } from "react";

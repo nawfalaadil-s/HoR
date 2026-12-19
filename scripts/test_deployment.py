@@ -1,3 +1,4 @@
+# Developer: Nawfal Aadil S (Co-Founder)
 """
 Production deployment simulation script.
 Tests: FastAPI startup, Cassie API, Supabase URL validation, environment vars, frontend build, and sanitized .env.example.

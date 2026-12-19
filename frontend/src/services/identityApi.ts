@@ -1,3 +1,4 @@
+// Developer: Nawfal Aadil S (Co-Founder)
 import { apiRequest, API_BASE } from "@/services/apiClient";
 import { buildApiRequestInit } from "@/utils/apiAuth";
 import type { AvatarConfig, AvatarStyle } from "@/utils/avatarGenerator";

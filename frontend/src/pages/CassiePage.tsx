@@ -2,6 +2,7 @@
  * Cassie Page - AI Companion with Living Memory
  * @route /cassie
  * Enhanced with the Living Experience Engine for memory and companion insights.
+ * @developer Nawfal Aadil S (Co-Founder)
  */
 
 import { useNavigate } from "react-router-dom";

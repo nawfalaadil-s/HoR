@@ -1,5 +1,7 @@
 # Beta Launch Readiness Assessment — House of Ravana (India Invite-Only Beta)
 
+> **Developer:** Nawfal Aadil S (Co-Founder)
+
 **Current Verdict:** **NOT READY FOR BETA** (Codebase & SQL remediation complete and tested; **2 critical live owner/infrastructure blockers remain**).
 
 ---

@@ -1,5 +1,7 @@
 # Production Deployment Checklist — House of Ravana
 
+> **Developer:** Nawfal Aadil S (Co-Founder)
+
 Distinguishes **Fixed in code**, **Verified in automated tests**, **Pending manual owner action**, and **Not verifiable from repo access**.
 
 ---

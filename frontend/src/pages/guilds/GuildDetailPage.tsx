@@ -2,6 +2,7 @@
  * Guild Detail Page
  * @route /guilds/:slug
  * Presents an individual guild's overview, members, quests, and activities.
+ * @developer Nawfal Aadil S (Co-Founder)
  */
 
 import { useState, useEffect, useCallback } from "react";

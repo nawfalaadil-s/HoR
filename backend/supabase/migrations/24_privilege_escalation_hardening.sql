@@ -1,3 +1,4 @@
+-- Developer: Nawfal Aadil S (Co-Founder)
 -- 24 - PRIVILEGE ESCALATION HARDENING (targeted, idempotent)
 -- ------------------------------------------------------------------------------
 -- Scope: the four confirmed production vulnerabilities only. Every item below was

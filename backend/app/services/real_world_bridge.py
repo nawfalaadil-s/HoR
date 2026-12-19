@@ -1,3 +1,4 @@
+# Developer: Nawfal Aadil S (Co-Founder)
 """Real World Bridge — connects the digital kingdom with real-life actions and impact."""
 
 from __future__ import annotations

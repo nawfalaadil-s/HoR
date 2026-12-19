@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+// Developer: Nawfal Aadil S (Co-Founder)
 
 interface ImportMetaEnv {
   readonly VITE_SUPABASE_URL?: string;

@@ -1,6 +1,7 @@
 /**
  * API service for Living Kingdom System
  * Handles all API calls for kingdom, seasons, world events, guilds, and discoveries
+ * @developer Nawfal Aadil S (Co-Founder)
  */
 
 import { API_BASE, buildApiRequestInit } from '@/services/apiClient';

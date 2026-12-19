@@ -2,6 +2,7 @@
  * Great Hall Location Page
  * @route /kingdom/great-hall
  * Kingdom location for community gatherings, council updates, and open discussions.
+ * @developer Nawfal Aadil S (Co-Founder)
  */
 
 import { useState, useEffect } from "react";

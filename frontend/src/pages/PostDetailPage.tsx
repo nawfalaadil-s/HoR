@@ -2,6 +2,7 @@
  * Post Detail Page
  * @route /post/:postId
  * Displays full creation details, comments, likes, and bookmark actions.
+ * @developer Nawfal Aadil S (Co-Founder)
  */
 
 import { useState, useRef, type FormEvent } from "react";

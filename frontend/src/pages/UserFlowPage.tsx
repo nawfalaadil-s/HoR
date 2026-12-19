@@ -2,6 +2,7 @@
  * User Flow Page
  * @route /create, /friends, /groups, /events, /invite, /settings, and section routes
  * Unified section-driven page for social, creation, collection, and account workflows.
+ * @developer Nawfal Aadil S (Co-Founder)
  */
 
 import { useNavigate, Navigate } from "react-router-dom";

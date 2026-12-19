@@ -1,3 +1,4 @@
+-- Developer: Nawfal Aadil S (Co-Founder)
 -- ═══════════════════════════════════════════════════════════
 -- 18 · SECURITY AUDIT LOGGING
 -- Tracks admin role changes and privilege escalations

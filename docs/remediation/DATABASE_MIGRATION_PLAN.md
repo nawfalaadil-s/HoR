@@ -1,5 +1,7 @@
 # House of Ravana — Database & Migration Plan
 
+> **Developer:** Nawfal Aadil S (Co-Founder)
+
 **Scope:** Dual-Database Architecture (Django PostgreSQL + Supabase PostgreSQL)  
 **Critical Risk:** Migrations `24`, `25`, and `26` are `UNKNOWN` / `NO` (unapplied) on live Supabase per `00_run_order.md`, and `25`/`26` contain logic bugs that must be corrected before production application.
 

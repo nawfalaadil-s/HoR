@@ -2,6 +2,7 @@
  * Dashboard Page
  * @route /dashboard
  * Member feed featuring creations, activity stats, trending topics, and notifications.
+ * @developer Nawfal Aadil S (Co-Founder)
  */
 
 import { useState, useEffect, useCallback } from "react";

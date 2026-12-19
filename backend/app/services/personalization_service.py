@@ -1,3 +1,4 @@
+# Developer: Nawfal Aadil S (Co-Founder)
 """User personalization service for themes, 11-token custom colors, saved themes, and dashboard layouts."""
 
 from __future__ import annotations

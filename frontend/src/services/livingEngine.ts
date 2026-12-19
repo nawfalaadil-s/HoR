@@ -1,6 +1,7 @@
 /**
  * Living Experience Engine Service
  * API client for quests, dashboard, and kingdom evolution
+ * @developer Nawfal Aadil S (Co-Founder)
  */
 
 import { API_BASE as CASSIE_API_BASE, buildApiRequestInit } from '@/services/apiClient';

@@ -1,5 +1,7 @@
 # House of Ravana — System Architecture
 
+> **Developer:** Nawfal Aadil S (Co-Founder)
+
 ## Overview
 
 House of Ravana is a full-stack, privacy-first social platform composed of three layers:

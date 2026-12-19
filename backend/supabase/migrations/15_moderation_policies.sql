@@ -1,3 +1,4 @@
+-- Developer: Nawfal Aadil S (Co-Founder)
 -- ═══════════════════════════════════════════════════════════════════════
 -- 15_MODERATION_RLS_POLICIES.sql
 -- Complete Row Level Security Policies for Moderation System

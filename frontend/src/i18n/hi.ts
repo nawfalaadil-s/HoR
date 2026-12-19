@@ -1,3 +1,4 @@
+// Developer: Nawfal Aadil S (Co-Founder)
 import { en, type Translations } from "./en";
 
 export const hi: Translations = {

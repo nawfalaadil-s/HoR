@@ -1,3 +1,4 @@
+// Developer: Nawfal Aadil S (Co-Founder)
 import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { Shield, Lock, Download, Trash2, Sparkles, AlertTriangle, CheckCircle2 } from "lucide-react";

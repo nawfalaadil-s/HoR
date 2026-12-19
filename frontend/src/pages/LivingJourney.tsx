@@ -2,6 +2,7 @@
  * Living Journey Page
  * @route /journey
  * Displays the user's real DB-backed Personal Legacy progression, achievements, collections, and timeline.
+ * @developer Nawfal Aadil S (Co-Founder)
  */
 
 import { useState, useEffect, useCallback } from "react";

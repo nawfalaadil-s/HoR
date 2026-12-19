@@ -1,3 +1,4 @@
+# Developer: Nawfal Aadil S (Co-Founder)
 """Cassie AI chat endpoints (GET history, POST message, DELETE history)."""
 
 from __future__ import annotations

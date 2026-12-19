@@ -2,6 +2,7 @@
  * Pathfinding Page - Path Selection and Discovery
  * @route /explore
  * Shows the user's chosen path and available sanctuary discoveries.
+ * @developer Nawfal Aadil S (Co-Founder)
  */
 
 import { useNavigate } from "react-router-dom";

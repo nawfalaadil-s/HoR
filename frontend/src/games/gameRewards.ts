@@ -1,3 +1,4 @@
+// Developer: Nawfal Aadil S (Co-Founder)
 import { supabase } from "@/services/supabaseClient";
 
 export interface GameXpResult {

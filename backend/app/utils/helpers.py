@@ -1,3 +1,4 @@
+# Developer: Nawfal Aadil S (Co-Founder)
 """Shared request payload parsing, serialization, and IDOR/user helpers."""
 
 from __future__ import annotations

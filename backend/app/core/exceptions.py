@@ -1,3 +1,4 @@
+# Developer: Nawfal Aadil S (Co-Founder)
 """Unified exception handlers returning consistent {"error": ...} JSON payloads."""
 
 from __future__ import annotations

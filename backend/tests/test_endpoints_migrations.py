@@ -1,3 +1,4 @@
+# Developer: Nawfal Aadil S (Co-Founder)
 """End-to-end tests for Alembic migrations, Swagger/OpenAPI, quests, kingdom engines, and unified home."""
 
 from __future__ import annotations

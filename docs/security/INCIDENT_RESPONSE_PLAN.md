@@ -1,5 +1,7 @@
 # Security Incident Response Plan — House of Ravana
 
+> **Developer:** Nawfal Aadil S (Co-Founder)
+
 **Target Context:** Invite-Only Beta (India) · Dual-Store Architecture (FastAPI + Supabase)
 
 ---

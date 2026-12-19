@@ -1,3 +1,4 @@
+# Developer: Nawfal Aadil S (Co-Founder)
 """JWT authentication, password hashing/validation, RBAC, and input sanitization."""
 
 from __future__ import annotations

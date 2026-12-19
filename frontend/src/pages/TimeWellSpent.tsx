@@ -2,6 +2,7 @@
  * Time Well Spent Page
  * @route /time-well-spent
  * Tracks usage sessions and daily wellbeing reflections.
+ * @developer Nawfal Aadil S (Co-Founder)
  */
 
 import { useState, useEffect } from "react";

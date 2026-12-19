@@ -2,6 +2,7 @@
  * Search Results Page
  * @route /search
  * Searches across creations, members, and sanctuary content with URL query sync.
+ * @developer Nawfal Aadil S (Co-Founder)
  */
 
 import { useState, useEffect } from "react";

@@ -2,6 +2,7 @@
  * Landing Page
  * @route /, /landing
  * Public entry page introducing House of Ravana, features, live stats, and sign-in paths.
+ * @developer Nawfal Aadil S (Co-Founder)
  */
 
 import { useEffect, useState, useCallback, useMemo, useId } from "react";

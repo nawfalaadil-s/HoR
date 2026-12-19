@@ -1,5 +1,7 @@
 # House of Ravana — Security Documentation
 
+> **Developer:** Nawfal Aadil S (Co-Founder)
+
 ## 1. Security Controls Implemented
 
 - **Authentication & Token Verification (`cassie/auth.py`):**

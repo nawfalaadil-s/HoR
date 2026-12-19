@@ -1,3 +1,4 @@
+// Developer: Nawfal Aadil S (Co-Founder)
 import { API_BASE, buildApiRequestInit } from "@/services/apiClient";
 
 export type AllowMessagesPolicy = "everyone" | "followers" | "friends" | "none";

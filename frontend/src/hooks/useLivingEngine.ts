@@ -1,6 +1,7 @@
 /**
  * Living Experience Engine Hooks
  * React hooks for quests, dashboard, and kingdom evolution
+ * @developer Nawfal Aadil S (Co-Founder)
  */
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';

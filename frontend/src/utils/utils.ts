@@ -1,3 +1,4 @@
+// Developer: Nawfal Aadil S (Co-Founder)
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 

@@ -1,3 +1,4 @@
+# Developer: Nawfal Aadil S (Co-Founder)
 """Unified Living Experience FastAPI endpoints — single source of truth for the kingdom."""
 
 from __future__ import annotations

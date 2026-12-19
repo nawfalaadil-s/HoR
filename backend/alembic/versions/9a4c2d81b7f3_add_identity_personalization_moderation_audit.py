@@ -1,3 +1,4 @@
+# Developer: Nawfal Aadil S (Co-Founder)
 """add_identity_personalization_moderation_audit
 
 Revision ID: 9a4c2d81b7f3

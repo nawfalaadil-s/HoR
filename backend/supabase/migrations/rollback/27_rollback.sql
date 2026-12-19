@@ -1,3 +1,4 @@
+-- Developer: Nawfal Aadil S (Co-Founder)
 -- Rollback script for 27_remediation_rls_and_security.sql
 -- Non-destructive: preserves user data columns while reverting policy/function changes if required.
 

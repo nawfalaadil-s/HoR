@@ -1,6 +1,7 @@
 /**
  * Living Experience Engine Types
  * TypeScript interfaces for the dynamic world system
+ * @developer Nawfal Aadil S (Co-Founder)
  */
 
 // ── Quest System ──────────────────────────────────────────────────────────────

@@ -1,3 +1,4 @@
+-- Developer: Nawfal Aadil S (Co-Founder)
 -- ═══════════════════════════════════════════════
 -- 17 · CASSIE CHATS (backend proxy table)
 -- user_id is NULL for unauthenticated (guest) sessions

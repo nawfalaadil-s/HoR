@@ -1,3 +1,4 @@
+// Developer: Nawfal Aadil S (Co-Founder)
 import { createContext, useContext, useState, useCallback, useEffect, type ReactNode } from "react";
 import type { Mood, Intent, MoodState, MoodResponse } from "@/types/happiness";
 import { getMoodResponse } from "@/types/happiness";

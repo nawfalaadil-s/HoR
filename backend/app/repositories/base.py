@@ -1,3 +1,4 @@
+# Developer: Nawfal Aadil S (Co-Founder)
 """Shared repository helpers for SQLAlchemy queries and common lookups."""
 
 from __future__ import annotations

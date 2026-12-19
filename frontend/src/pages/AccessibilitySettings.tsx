@@ -2,6 +2,7 @@
  * Accessibility Settings Page
  * @route /accessibility
  * Allows users to configure display, motion, contrast, and assistive preferences.
+ * @developer Nawfal Aadil S (Co-Founder)
  */
 
 import { useState, useEffect } from "react";

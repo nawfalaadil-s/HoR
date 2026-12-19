@@ -1,3 +1,4 @@
+# Developer: Nawfal Aadil S (Co-Founder)
 """Emotional Safety, Wellbeing, and Happiness Engine endpoints."""
 
 from __future__ import annotations

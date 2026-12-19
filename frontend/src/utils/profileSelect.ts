@@ -3,6 +3,7 @@
  * Direct table SELECT must never request moderation/admin columns
  * (is_admin, is_moderator, is_banned, ban_reason, warning_count, etc.)
  * which are restricted to get_my_profile() and admin_list_profiles() RPCs.
+ * @developer Nawfal Aadil S (Co-Founder)
  */
 export const PUBLIC_PROFILE_COLUMNS =
   "user_id, username, display_name, avatar_url, bio, is_verified, is_private, followers_count, following_count, posts_count, xp, level, created_at";

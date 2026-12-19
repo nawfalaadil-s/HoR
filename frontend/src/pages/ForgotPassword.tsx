@@ -2,6 +2,7 @@
  * Forgot Password Page
  * @route /forgot-password
  * Allows users to request a password reset email via Supabase Auth.
+ * @developer Nawfal Aadil S (Co-Founder)
  */
 
 import { useState } from 'react';

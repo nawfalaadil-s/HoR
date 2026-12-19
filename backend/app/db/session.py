@@ -1,3 +1,4 @@
+# Developer: Nawfal Aadil S (Co-Founder)
 """SQLAlchemy engine and session management."""
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 # House of Ravana — Production Deployment & Operations Guide
 
-**Author:** Nawfal Aadil
+**Developer:** Nawfal Aadil S (Co-Founder)
 
 ## 1. Prerequisites
 

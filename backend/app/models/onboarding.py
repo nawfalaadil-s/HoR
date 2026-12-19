@@ -1,3 +1,4 @@
+# Developer: Nawfal Aadil S (Co-Founder)
 """Onboarding Journey, Strength Discovery, Path Choice, and Living Relationship SQLAlchemy models."""
 
 from __future__ import annotations

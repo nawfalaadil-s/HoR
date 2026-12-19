@@ -1,3 +1,4 @@
+# Developer: Nawfal Aadil S (Co-Founder)
 """initial_schema
 
 Revision ID: 53e7e6e861ee

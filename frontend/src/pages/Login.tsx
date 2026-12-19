@@ -2,6 +2,7 @@
  * Login & Signup Page
  * @route /login
  * Handles email/password, magic link/OTP, and Google OAuth authentication.
+ * @developer Nawfal Aadil S (Co-Founder)
  */
 
 import { useState, useEffect, useCallback, useRef, type FormEvent } from "react";

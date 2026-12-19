@@ -1,3 +1,4 @@
+-- Developer: Nawfal Aadil S (Co-Founder)
 -- ── LIKES XP FIX — apply in Supabase SQL Editor ──────────────────────────────
 -- Fixes: trigger_like_xp() referenced NEW.id which does not exist on the likes
 -- table (composite PK: post_id, user_id). Corrected to NEW.post_id.

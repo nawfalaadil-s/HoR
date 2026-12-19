@@ -1,5 +1,7 @@
 # Database Migration Status — House of Ravana
 
+> **Developer:** Nawfal Aadil S (Co-Founder)
+
 Tracks repository state vs. verified PostgreSQL 18 test execution vs. live cloud infrastructure status.
 
 ---

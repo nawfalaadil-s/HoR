@@ -1,3 +1,4 @@
+-- Developer: Nawfal Aadil S (Co-Founder)
 DROP POLICY IF EXISTS "Users can join conversations" ON public.conversation_participants;
 
 CREATE OR REPLACE FUNCTION public.reject_immutable_column_change()

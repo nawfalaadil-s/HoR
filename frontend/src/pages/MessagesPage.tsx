@@ -2,6 +2,7 @@
  * Messages Page
  * @route /messages
  * Provides real-time direct and group messaging between members.
+ * @developer Nawfal Aadil S (Co-Founder)
  */
 
 import { useState, useEffect, useRef, useCallback, type KeyboardEvent } from "react";

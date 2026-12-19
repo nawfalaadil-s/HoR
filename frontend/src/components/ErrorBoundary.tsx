@@ -1,3 +1,4 @@
+// Developer: Nawfal Aadil S (Co-Founder)
 import { Component, type ReactNode, type ErrorInfo } from "react";
 
 interface Props {

@@ -1,5 +1,6 @@
 /**
  * API client for Living Memory System, Legacy System, and Real World Impact System.
+ * @developer Nawfal Aadil S (Co-Founder)
  */
 
 import type {

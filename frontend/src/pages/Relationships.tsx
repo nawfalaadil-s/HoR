@@ -2,6 +2,7 @@
  * Relationships Page - Living Relationship Dashboard
  * @route /relationships
  * Shows connections, trust levels, and shared experiences.
+ * @developer Nawfal Aadil S (Co-Founder)
  */
 
 import { useNavigate } from "react-router-dom";

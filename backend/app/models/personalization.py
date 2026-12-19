@@ -1,3 +1,4 @@
+# Developer: Nawfal Aadil S (Co-Founder)
 """Anonymous identity, theme/layout personalization, moderation cases, and admin audit log models."""
 
 from __future__ import annotations

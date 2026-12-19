@@ -1,3 +1,4 @@
+# Developer: Nawfal Aadil S (Co-Founder)
 """SQLAlchemy Declarative Base and shared column helpers."""
 
 from __future__ import annotations

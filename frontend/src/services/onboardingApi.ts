@@ -1,6 +1,7 @@
 /**
  * API service for First Arrival Onboarding System
  * Handles all API calls for onboarding journey, strength discovery, path choice, and companion matching
+ * @developer Nawfal Aadil S (Co-Founder)
  */
 
 import { API_BASE, buildApiRequestInit } from '@/services/apiClient';

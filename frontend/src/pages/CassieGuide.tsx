@@ -2,6 +2,7 @@
  * Cassie Guide Page
  * @route /cassie-guide
  * Interactive AI guide view displaying active quests, prompts, and sanctuary navigation.
+ * @developer Nawfal Aadil S (Co-Founder)
  */
 
 import { useState, useEffect, useRef } from "react";

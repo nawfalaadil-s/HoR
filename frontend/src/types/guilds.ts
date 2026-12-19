@@ -1,3 +1,4 @@
+// Developer: Nawfal Aadil S (Co-Founder)
 // ─── Guild Living Community Types ─────────────────────────────────────────────
 
 export type GuildRole = "leader" | "council" | "elder" | "member" | "initiate";

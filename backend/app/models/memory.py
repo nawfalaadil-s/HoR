@@ -1,3 +1,4 @@
+# Developer: Nawfal Aadil S (Co-Founder)
 """Living Memory, LegacyBook, RealWorldImpact, Time Well Spent, Council, Contribution, Skill, and Accessibility models."""
 
 from __future__ import annotations

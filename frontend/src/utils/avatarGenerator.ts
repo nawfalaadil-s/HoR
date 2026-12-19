@@ -2,6 +2,7 @@
  * Deterministic procedural SVG avatar generator.
  * Renders geometric, cosmic, symbolic, abstract, and illustrated avatars
  * completely client-side with zero external trackers or personal photo requirements.
+ * @developer Nawfal Aadil S (Co-Founder)
  */
 
 export type AvatarStyle = "cosmic" | "geometric" | "symbolic" | "abstract" | "illustrated";

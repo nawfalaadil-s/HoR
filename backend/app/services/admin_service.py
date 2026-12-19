@@ -1,3 +1,4 @@
+# Developer: Nawfal Aadil S (Co-Founder)
 """Privacy-preserving administrator, moderation queue, analytics, and audit logging service."""
 
 from __future__ import annotations

@@ -1,3 +1,4 @@
+# Developer: Nawfal Aadil S (Co-Founder)
 """FastAPI application entry point for House of Ravana backend."""
 
 from __future__ import annotations

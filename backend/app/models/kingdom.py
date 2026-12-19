@@ -1,3 +1,4 @@
+# Developer: Nawfal Aadil S (Co-Founder)
 """Living Kingdom, Season, WorldEvent, Guild, Discovery, Achievement, and WorldState models."""
 
 from __future__ import annotations

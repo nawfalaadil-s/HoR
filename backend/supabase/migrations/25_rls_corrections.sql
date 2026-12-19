@@ -1,3 +1,4 @@
+-- Developer: Nawfal Aadil S (Co-Founder)
 -- ═══════════════════════════════════════════════
 -- 25 · RLS CORRECTIONS (idempotent · confirmed unapplied)
 -- ═══════════════════════════════════════════════

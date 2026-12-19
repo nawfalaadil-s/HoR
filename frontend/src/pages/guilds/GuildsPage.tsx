@@ -2,6 +2,7 @@
  * Guilds Directory Page
  * @route /guilds
  * Discover, filter, create, and join community guilds.
+ * @developer Nawfal Aadil S (Co-Founder)
  */
 
 import { useState, type FormEvent } from "react";

@@ -1,3 +1,4 @@
+# Developer: Nawfal Aadil S (Co-Founder)
 """Authentication endpoints: register, login, refresh, logout, me, and CSRF token."""
 
 from __future__ import annotations

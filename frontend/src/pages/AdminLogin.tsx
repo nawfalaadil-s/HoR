@@ -2,6 +2,7 @@
  * Admin Login Page
  * @route /admin/login
  * Handles authentication for privileged administrator accounts.
+ * @developer Nawfal Aadil S (Co-Founder)
  */
 
 import { useState, useEffect, useCallback, type FormEvent } from "react";

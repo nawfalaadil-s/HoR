@@ -1,3 +1,4 @@
+# Developer: Nawfal Aadil S (Co-Founder)
 """Cassie AI chat service (OpenAI completion, non-clinical boundaries, Supabase history)."""
 
 from __future__ import annotations

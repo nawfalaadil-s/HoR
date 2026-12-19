@@ -1,3 +1,4 @@
+# Developer: Nawfal Aadil S (Co-Founder)
 """Shared SQLAlchemy pagination helper."""
 
 from __future__ import annotations

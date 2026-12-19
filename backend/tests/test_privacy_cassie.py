@@ -1,3 +1,4 @@
+# Developer: Nawfal Aadil S (Co-Founder)
 """Privacy preferences, GDPR export, fail-closed account deletion, and Cassie chat tests."""
 
 from __future__ import annotations

@@ -1,3 +1,4 @@
+// Developer: Nawfal Aadil S (Co-Founder)
 // ─── Fusion Username Generator ─────────────────────────────────────────────
 // Generates unique, creative usernames by fusing two words with a style prefix
 

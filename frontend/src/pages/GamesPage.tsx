@@ -2,6 +2,7 @@
  * Games & Achievements Page
  * @route /games
  * Hosts interactive mini-games, XP rewards, achievements, and leaderboards.
+ * @developer Nawfal Aadil S (Co-Founder)
  */
 
 import { useState, useCallback } from "react";

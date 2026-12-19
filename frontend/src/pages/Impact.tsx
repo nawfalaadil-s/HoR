@@ -2,6 +2,7 @@
  * Impact Page
  * @route /impact
  * Showcases personal legacy impact alongside kingdom-wide community milestones.
+ * @developer Nawfal Aadil S (Co-Founder)
  */
 
 import { useState, useEffect, useCallback } from "react";

@@ -1,3 +1,4 @@
+# Developer: Nawfal Aadil S (Co-Founder)
 """Legacy, Wisdom, Community Rituals, Traditions, Festivals, Remembrance, Missions, and Culture models."""
 
 from __future__ import annotations

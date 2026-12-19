@@ -1,3 +1,4 @@
+# Developer: Nawfal Aadil S (Co-Founder)
 """Living Experience Engine & Offline Evolution FastAPI endpoints."""
 
 from __future__ import annotations

@@ -1,3 +1,4 @@
+# Developer: Nawfal Aadil S (Co-Founder)
 """Legacy Continuation System — ensures legacy endures across successors and generations."""
 
 from __future__ import annotations

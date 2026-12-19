@@ -4,6 +4,7 @@
  * 3-panel live Customization Studio with 14 presets (6 core + 8 fantasy),
  * 17-token color controls, Layout Presets, Component controls, Typography,
  * Effects, Saved Themes (Save/Rename/Delete), Undo/Redo, and live preview.
+ * @developer Nawfal Aadil S (Co-Founder)
  */
 
 import { useState, useEffect } from "react";

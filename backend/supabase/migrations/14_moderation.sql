@@ -1,3 +1,4 @@
+-- Developer: Nawfal Aadil S (Co-Founder)
 -- ═══════════════════════════════════════════════════════════
 -- COMPLETE MODERATION SYSTEM v2.1 (Supabase Compatible)
 -- Fixed: Added column existence checks

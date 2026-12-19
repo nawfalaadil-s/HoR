@@ -1,3 +1,4 @@
+# Developer: Nawfal Aadil S (Co-Founder)
 """Alembic environment configuration using app.core.config and SQLAlchemy Base metadata."""
 
 from __future__ import annotations

@@ -2,6 +2,7 @@
  * Profile Settings Page
  * @route /settings/profile
  * Allows updating anonymous identity, procedural avatar, legacy title, bio, website, and theme.
+ * @developer Nawfal Aadil S (Co-Founder)
  */
 
 import { useState, useEffect, useCallback, type ChangeEvent } from "react";

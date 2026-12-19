@@ -1,3 +1,4 @@
+# Developer: Nawfal Aadil S (Co-Founder)
 """Authentication, JWT rotation, RBAC/MFA, security headers, CSRF, and IDOR tests."""
 
 from __future__ import annotations

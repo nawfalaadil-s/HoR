@@ -1,6 +1,7 @@
 /**
  * Renders procedural anonymous SVG avatars (or legacy uploaded avatars if explicitly set).
  * Zero external tracking or network requests required for procedural avatars.
+ * @developer Nawfal Aadil S (Co-Founder)
  */
 import {
   AVATAR_PALETTES,

@@ -2,6 +2,7 @@
  * Sanctuary Experience Page
  * @route /, /home, /sanctuary
  * Authenticated home hub with welcome overview, world events, guilds, and daily actions.
+ * @developer Nawfal Aadil S (Co-Founder)
  */
 
 import { useState, useCallback, useEffect } from "react";

@@ -1,5 +1,7 @@
 # Migration Run Order
 
+> **Developer:** Nawfal Aadil S (Co-Founder)
+
 Run these files in the Supabase SQL Editor in this exact order:
 
 | # | File | Creates / updates |

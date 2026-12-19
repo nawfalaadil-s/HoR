@@ -1,3 +1,4 @@
+# Developer: Nawfal Aadil S (Co-Founder)
 """Dynamic anonymous identity, username generation, and procedural avatar service."""
 
 from __future__ import annotations

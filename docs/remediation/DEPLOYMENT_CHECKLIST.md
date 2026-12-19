@@ -1,5 +1,7 @@
 # House of Ravana — Production Deployment & Operations Checklist
 
+> **Developer:** Nawfal Aadil S (Co-Founder)
+
 **Rule:** Do NOT deploy to production until every `CRITICAL` / `P0` item below is checked and evidenced.
 
 ---

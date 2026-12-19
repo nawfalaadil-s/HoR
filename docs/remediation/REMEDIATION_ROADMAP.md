@@ -1,5 +1,7 @@
 # House of Ravana — Remediation Roadmap
 
+> **Developer:** Nawfal Aadil S (Co-Founder)
+
 **Status:** Phases 0–5 Remediated in Repository · Verified Against Isolated PostgreSQL 18 & Local Test Harness (Live Cloud Rollout Pending Owner Credentials)  
 **Principle:** Controlled, incremental, test-verified phases. Complete and validate each phase before proceeding to the next. Preserve existing product identity, cosmic/royal design system, database relationships, and working functionality.
 

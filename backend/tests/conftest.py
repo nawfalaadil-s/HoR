@@ -1,3 +1,4 @@
+# Developer: Nawfal Aadil S (Co-Founder)
 """Pytest fixtures for FastAPI + SQLAlchemy offline test suite."""
 
 from __future__ import annotations

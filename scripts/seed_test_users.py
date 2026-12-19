@@ -1,3 +1,4 @@
+# Developer: Nawfal Aadil S (Co-Founder)
 """Seed or update a testing member user and a testing admin/moderator user.
 
 Creates accounts in:

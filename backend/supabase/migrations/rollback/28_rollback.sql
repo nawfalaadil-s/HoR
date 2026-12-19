@@ -1,3 +1,4 @@
+-- Developer: Nawfal Aadil S (Co-Founder)
 -- Rollback script for 28_search_and_privilege_hardening.sql
 -- Non-destructive: drops newly added integrity triggers/helpers and restores prior search/game signatures if needed.
 

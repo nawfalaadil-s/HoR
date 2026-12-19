@@ -2,6 +2,7 @@
  * Guild District Location Page
  * @route /kingdom/guild-district
  * Kingdom location showcasing guild halls, alliances, and group collaboration.
+ * @developer Nawfal Aadil S (Co-Founder)
  */
 
 import { useState, useEffect } from "react";

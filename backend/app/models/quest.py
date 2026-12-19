@@ -1,3 +1,4 @@
+# Developer: Nawfal Aadil S (Co-Founder)
 """Quest, Ghost Mode, and Behavior Reward SQLAlchemy models."""
 
 from __future__ import annotations

@@ -1,3 +1,4 @@
+# Developer: Nawfal Aadil S (Co-Founder)
 """Living Kingdom, Seasons, World Events, Guilds, Discoveries, Achievements, and World States endpoints."""
 
 from __future__ import annotations

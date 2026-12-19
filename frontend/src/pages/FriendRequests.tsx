@@ -2,6 +2,7 @@
  * Friend Requests Page
  * @route /friend-requests
  * Displays incoming connection requests with accept and decline actions.
+ * @developer Nawfal Aadil S (Co-Founder)
  */
 
 import { useNavigate } from "react-router-dom";

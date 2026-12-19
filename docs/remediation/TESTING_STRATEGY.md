@@ -1,5 +1,7 @@
 # House of Ravana — Testing & QA Strategy
 
+> **Developer:** Nawfal Aadil S (Co-Founder)
+
 **Baseline Replaced:** 6 backend tests, 4 frontend test files, 0 RLS tests -> Expanded to backend `cassie` unit/security/privacy/pagination suite (`cassie/tests.py`, `cassie/test_security.py`, `cassie/test_privacy.py`), PostgreSQL RLS/SQL migration suite (`supabase/tests/test_rls.py`), 5 frontend Vitest test suites (`30` tests), plus hardened GitHub Actions CI gates (`backend.yml`, `frontend.yml`).
 
 ---

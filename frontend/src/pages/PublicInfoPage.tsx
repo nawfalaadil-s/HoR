@@ -2,6 +2,7 @@
  * Public Info Page
  * @route /help, /report, /terms, /privacy-policy, /about
  * Renders public help, reporting, terms, privacy policy, and about sections.
+ * @developer Nawfal Aadil S (Co-Founder)
  */
 
 import { useNavigate } from "react-router-dom";

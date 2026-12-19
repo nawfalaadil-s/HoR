@@ -2,6 +2,7 @@
  * Contribution Economy Page
  * @route /contribution-economy
  * Tracks member contributions, impact metrics, and skill progression.
+ * @developer Nawfal Aadil S (Co-Founder)
  */
 
 import { useState, useEffect } from "react";

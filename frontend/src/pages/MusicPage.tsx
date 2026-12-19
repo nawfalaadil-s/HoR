@@ -2,6 +2,7 @@
  * Cosmic Radio Page
  * @route /music
  * Offers ambient focus soundscapes and audio playback controls.
+ * @developer Nawfal Aadil S (Co-Founder)
  */
 
 import { useState, useEffect, useRef, useCallback } from "react";

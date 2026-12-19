@@ -1,3 +1,4 @@
+# Developer: Nawfal Aadil S (Co-Founder)
 """Civilization System — creates a living civilization with unique kingdom identity."""
 
 from __future__ import annotations

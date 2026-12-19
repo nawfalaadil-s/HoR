@@ -1,3 +1,4 @@
+# Developer: Nawfal Aadil S (Co-Founder)
 """
 Live Cassie API test - verifies the FastAPI backend returns proper responses.
 """

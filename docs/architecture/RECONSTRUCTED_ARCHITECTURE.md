@@ -1,6 +1,6 @@
 # House of Ravana — Reconstructed Architecture (v2.0)
 
-**Author:** Nawfal Aadil
+**Developer:** Nawfal Aadil S (Co-Founder)
 
 ## Overview
 

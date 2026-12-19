@@ -1,3 +1,4 @@
+# Developer: Nawfal Aadil S (Co-Founder)
 """Server-side administrator & moderation endpoints (privacy-preserving, RBAC + MFA protected)."""
 
 from __future__ import annotations

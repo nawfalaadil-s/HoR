@@ -1,5 +1,7 @@
 # House of Ravana — Production Readiness Report & Finding Tracker
 
+> **Developer:** Nawfal Aadil S (Co-Founder)
+
 **Date:** 2026-12-03  
 **Repository:** `Source Code/HoR` (branch `main`, base commit `623732a`)  
 **Phase:** Phases 0–5 Remediated in Repository (Staging/Cloud Deployment & Manual Credential Rotation Pending Owner Credentials)  

@@ -1,3 +1,4 @@
+-- Developer: Nawfal Aadil S (Co-Founder)
 -- ═══════════════════════════════════════════════════════════════════════
 -- 11_GROUPS_EVENTS.sql
 -- Groups & Events System with safe table dropping

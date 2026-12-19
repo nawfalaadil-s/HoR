@@ -3,6 +3,7 @@
  * @route /admin
  * Privacy-preserving platform overview, real DB metrics, user suspension/reactivation,
  * content moderation queue with notes/appeals, and audit logs.
+ * @developer Nawfal Aadil S (Co-Founder)
  */
 
 import { useState, useCallback, useDeferredValue, useEffect, type ReactNode } from "react";

@@ -2,6 +2,7 @@
  * Customizable Drag-and-Drop Dashboard Widget System & Widget Library.
  * Supports real HTML5 drag-and-drop reordering, keyboard/button movement,
  * visibility toggles, widget resizing (compact/standard/wide), and backend persistence.
+ * @developer Nawfal Aadil S (Co-Founder)
  */
 
 import { useState, useEffect, type DragEvent } from "react";

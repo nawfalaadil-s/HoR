@@ -2,6 +2,7 @@
  * Reset Password Page
  * @route /reset-password
  * Allows setting a new password after opening a recovery link.
+ * @developer Nawfal Aadil S (Co-Founder)
  */
 
 import { useState, useEffect, useRef } from 'react';

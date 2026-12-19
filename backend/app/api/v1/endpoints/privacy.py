@@ -1,3 +1,4 @@
+# Developer: Nawfal Aadil S (Co-Founder)
 """Privacy preferences, data export, and verified account deletion endpoints."""
 
 from __future__ import annotations

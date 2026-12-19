@@ -1,3 +1,4 @@
+// Developer: Nawfal Aadil S (Co-Founder)
 // ─── Re-exports from sub-modules ──────────────────────────────────────────────
 export * from "./guilds";
 export * from "./living-engine";

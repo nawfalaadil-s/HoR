@@ -1,3 +1,4 @@
+-- Developer: Nawfal Aadil S (Co-Founder)
 -- ═══════════════════════════════════════════════════════════════════════════════
 -- 21 · PRODUCTION FIXES — House of Ravana
 -- Addresses all confirmed issues from the full schema audit.

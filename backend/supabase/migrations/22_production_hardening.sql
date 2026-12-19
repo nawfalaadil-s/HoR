@@ -1,3 +1,4 @@
+-- Developer: Nawfal Aadil S (Co-Founder)
 -- ═══════════════════════════════════════════════════════════════════════════════
 -- 22 · PRODUCTION HARDENING — House of Ravana (v2)
 -- Project: rlrmllvnxioeiupclcdj

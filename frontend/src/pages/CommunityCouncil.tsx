@@ -2,6 +2,7 @@
  * Community Council Page
  * @route /community-council
  * Displays council members, community events, and mentorship relationships.
+ * @developer Nawfal Aadil S (Co-Founder)
  */
 
 import { useState, useEffect } from "react";

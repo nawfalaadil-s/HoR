@@ -2,6 +2,7 @@
  * Profile Page
  * @route /profile
  * Displays the current member's profile, stats, badges, and published creations.
+ * @developer Nawfal Aadil S (Co-Founder)
  */
 
 import { useState, useEffect } from "react";

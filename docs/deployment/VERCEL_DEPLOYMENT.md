@@ -1,6 +1,6 @@
 # Vercel Frontend Deployment Guide (`frontend/`)
 
-**Author:** Nawfal Aadil
+**Developer:** Nawfal Aadil S (Co-Founder)
 
 ## 1. Project Import Settings in Vercel
 

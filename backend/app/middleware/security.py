@@ -1,3 +1,4 @@
+# Developer: Nawfal Aadil S (Co-Founder)
 """Security headers, CSRF protection, rate limiting, and payload validation middleware."""
 
 from __future__ import annotations

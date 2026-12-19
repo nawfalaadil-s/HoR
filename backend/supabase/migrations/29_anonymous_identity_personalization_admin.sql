@@ -1,3 +1,4 @@
+-- Developer: Nawfal Aadil S (Co-Founder)
 -- 29_anonymous_identity_personalization_admin.sql
 -- Adds anonymous identity & procedural avatar metadata, personalization JSON,
 -- privacy-safe public aggregate RPCs, admin reports RPC, and ON DELETE SET NULL cleanup.

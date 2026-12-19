@@ -1,3 +1,4 @@
+# Developer: Nawfal Aadil S (Co-Founder)
 """Privacy preferences, user-scoped JSON data export, and cross-store verified account deletion."""
 
 from __future__ import annotations

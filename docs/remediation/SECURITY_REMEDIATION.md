@@ -1,5 +1,7 @@
 # House of Ravana — Security Remediation Plan
 
+> **Developer:** Nawfal Aadil S (Co-Founder)
+
 **Priority:** Critical (Phase 1 — Implemented & Tested in Repository)  
 **Scope:** Django Backend, Supabase RLS/Functions, Frontend Auth & Admin Surface, Secrets & CI/CD
 

@@ -1,3 +1,4 @@
+// Developer: Nawfal Aadil S (Co-Founder)
 import '@testing-library/jest-dom';
 import { vi, beforeAll, afterAll } from 'vitest';
 

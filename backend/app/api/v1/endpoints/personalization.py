@@ -1,3 +1,4 @@
+# Developer: Nawfal Aadil S (Co-Founder)
 """Theme, color token, saved theme, and dashboard widget layout personalization endpoints."""
 
 from __future__ import annotations

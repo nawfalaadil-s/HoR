@@ -1,6 +1,6 @@
 # House of Ravana & Cassie
 
-**Author:** **Nawfal Aadil**
+**Developer:** **Nawfal Aadil S (Co-Founder)**
 
 Modular full-stack platform built with **React + Vite (TypeScript)**, **Python + FastAPI**, **SQLAlchemy 2.0 + Alembic**, **PostgreSQL**, and **Supabase** hybrid authentication, realtime, & storage.
 
@@ -165,4 +165,4 @@ cd frontend && npm test && npm exec tsc -- --noEmit && npm run build
 
 ## Author
 
-- **Nawfal Aadil**
+- **Nawfal Aadil S (Co-Founder)**

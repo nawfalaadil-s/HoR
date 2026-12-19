@@ -1,3 +1,4 @@
+# Developer: Nawfal Aadil S (Co-Founder)
 """Legacy Projects, Wisdom Teachings, Community Rituals, Traditions, Festivals, Remembrance, Missions, and Culture endpoints."""
 
 from __future__ import annotations

@@ -1,3 +1,4 @@
+# Developer: Nawfal Aadil S (Co-Founder)
 """Personal Legacy progression engine and overview service (expandable tier architecture)."""
 
 from __future__ import annotations

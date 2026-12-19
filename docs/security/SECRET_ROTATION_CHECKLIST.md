@@ -1,5 +1,7 @@
 # Secret Rotation Checklist — House of Ravana
 
+> **Developer:** Nawfal Aadil S (Co-Founder)
+
 **Status:** Pending Manual Owner Action  
 **Rule:** Do **not** print actual secret values into logs, terminals, documentation, or commits. Do **not** rewrite Git history automatically without explicit team sign-off.
 

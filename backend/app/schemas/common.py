@@ -1,3 +1,4 @@
+# Developer: Nawfal Aadil S (Co-Founder)
 """Pydantic schemas for authentication, chat, privacy, admin, and health."""
 
 from __future__ import annotations

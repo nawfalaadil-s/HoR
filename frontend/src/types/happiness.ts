@@ -1,3 +1,4 @@
+// Developer: Nawfal Aadil S (Co-Founder)
 // ─── Happiness Engine Types ───────────────────────────────────────────────────
 
 import {

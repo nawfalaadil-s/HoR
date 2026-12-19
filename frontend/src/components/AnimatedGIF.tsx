@@ -1,3 +1,4 @@
+// Developer: Nawfal Aadil S (Co-Founder)
 import type { CSSProperties } from 'react';
 
 

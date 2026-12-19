@@ -1,5 +1,6 @@
 /**
  * Centralized REST API configuration and request helpers for FastAPI backend communication.
+ * @developer Nawfal Aadil S (Co-Founder)
  */
 
 import { buildApiRequestInit, getCsrfToken, getStoredAccessToken } from "@/utils/apiAuth";

@@ -1,3 +1,4 @@
+// Developer: Nawfal Aadil S (Co-Founder)
 import { useState, useCallback, type FormEvent } from "react";
 import { supabase } from "@/services/supabaseClient";
 import { useAuth } from "@/context/AuthContext";
