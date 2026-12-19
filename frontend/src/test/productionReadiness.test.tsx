@@ -193,4 +193,13 @@ describe("Production Readiness & Regression Checks", () => {
     expect(container.textContent).not.toContain("Claude");
     expect(container.textContent).not.toContain("End-to-end encrypted");
   });
+
+  it("handles invalid JSON export payloads gracefully without crashing", async () => {
+    const { exportMyData } = await vi.importActual<typeof import("@/services/privacyApi")>("@/services/privacyApi");
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response("<html>bad gateway</html>", { status: 200, headers: { "Content-Type": "text/html" } })
+    );
+    await expect(exportMyData()).rejects.toThrow("Server returned invalid JSON export data.");
+    fetchSpy.mockRestore();
+  });
 });

@@ -14,6 +14,7 @@ const META: Record<string, { title: string; description: string }> = {
   "/notifications":  { title: "Daily Briefing · House of Ravana",    description: "Your organized daily summary." },
   "/profile":        { title: "My Legacy Profile · House of Ravana", description: "Your anonymous identity and personal legacy." },
   "/journey":        { title: "Living Journey · House of Ravana",    description: "Your personal legacy progression, milestones, and timeline." },
+  "/legacy":         { title: "Personal Legacy · House of Ravana",   description: "Your personal legacy progression, milestones, and timeline." },
   "/impact":         { title: "Personal Impact · House of Ravana",   description: "Track your contributions and legacy growth." },
   "/kingdom":        { title: "Living Kingdom · House of Ravana",    description: "Explore the regions and seasons of the sanctuary." },
   "/guilds":         { title: "Guilds · House of Ravana",            description: "Join or build purpose-driven community guilds." },

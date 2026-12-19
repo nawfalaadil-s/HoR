@@ -50,7 +50,12 @@ export async function exportMyData(): Promise<{ blob: Blob; filename: string; da
     throw new Error(err?.error || `Export failed (HTTP ${res.status})`);
   }
   const text = await res.text();
-  const data = JSON.parse(text);
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error("Server returned invalid JSON export data.");
+  }
   const disposition = res.headers.get("Content-Disposition") || "";
   const match = disposition.match(/filename="?([^"]+)"?/i);
   const filename = match?.[1] || `house-of-ravana-export-${new Date().toISOString().slice(0, 10)}.json`;

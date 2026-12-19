@@ -34,22 +34,39 @@ export const useLanguage = () => useContext(LanguageContext);
 export const LanguageProvider = ({ children }: { children: ReactNode }) => {
   const { user, profile } = useAuth();
   const [lang, setLangState] = useState<Lang>(() => {
-    const stored = localStorage.getItem("lang");
-    return isSupportedLang(stored) ? stored : "en";
+    try {
+      const stored = localStorage.getItem("lang");
+      return isSupportedLang(stored) ? stored : "en";
+    } catch {
+      return "en";
+    }
   });
 
-  // Sync language from profile once it loads from Supabase
   useEffect(() => {
-    if (isSupportedLang(profile?.language) && profile.language !== lang) {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
+  // Sync language only when profile?.language changes from backend/Supabase
+  useEffect(() => {
+    if (isSupportedLang(profile?.language)) {
       setLangState(profile.language);
+      try {
+        localStorage.setItem("lang", profile.language);
+      } catch {
+        // Ignore storage errors
+      }
       document.documentElement.lang = profile.language;
     }
-  }, [profile?.language, lang]);
+  }, [profile?.language]);
 
   const setLang = useCallback(async (newLang: Lang) => {
     const normalized: Lang = isSupportedLang(newLang) ? newLang : "en";
     setLangState(normalized);
-    localStorage.setItem("lang", normalized);
+    try {
+      localStorage.setItem("lang", normalized);
+    } catch {
+      // Ignore storage errors
+    }
     document.documentElement.lang = normalized;
     if (user) {
       await supabase.from("profiles").update({ language: normalized }).eq("user_id", user.id);

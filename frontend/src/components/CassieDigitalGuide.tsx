@@ -27,6 +27,22 @@ interface GuidanceMessage {
   expiresAt: Date;
 }
 
+function safeGetStorage(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function safeSetStorage(key: string, value: string): void {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Non-fatal if storage is disabled
+  }
+}
+
 // ─── Cassie Guidance Engine ───────────────────────────────────────────────────
 function generateGuidance(user: any, activityLevel: number, connections: number): GuidanceMessage[] {
   const guidance: GuidanceMessage[] = [];
@@ -34,7 +50,7 @@ function generateGuidance(user: any, activityLevel: number, connections: number)
   const hour = now.getHours();
 
   // Welcome message at different times of day
-  if (!localStorage.getItem("cassie-welcomed")) {
+  if (!safeGetStorage("cassie-welcomed")) {
     const greetings = {
       morning: { title: "Good Morning!", msg: "A new day in the kingdom awaits. Ready to make it meaningful?" },
       afternoon: { title: "Welcome Back!", msg: "The kingdom has been waiting for you. Let's continue your journey." },
@@ -254,24 +270,27 @@ export default function CassieDigitalGuide() {
   const [activityCount, setActivityCount] = useState(0);
   const [connectionCount, setConnectionCount] = useState(0);
 
-  // Don't show on certain pages
-  const hidden = ["/login", "/", "/about", "/terms", "/privacy-policy", "/help", "/landing"].includes(location.pathname);
+  // Don't show on auth/public/utility pages
+  const hidden = [
+    "/login", "/admin/login", "/forgot-password", "/reset-password",
+    "/", "/about", "/terms", "/privacy-policy", "/help", "/report", "/landing",
+  ].includes(location.pathname);
 
   // Track page visits as activity
   useEffect(() => {
     if (!user || hidden) return;
 
-    const stored = parseInt(localStorage.getItem("cassie-activity") || "0");
+    const stored = parseInt(safeGetStorage("cassie-activity") || "0", 10) || 0;
     const newCount = stored + 1;
-    localStorage.setItem("cassie-activity", newCount.toString());
+    safeSetStorage("cassie-activity", newCount.toString());
     setActivityCount(newCount);
     
     // Check connections count
-    const connections = parseInt(localStorage.getItem("cassie-connections") || "0");
+    const connections = parseInt(safeGetStorage("cassie-connections") || "0", 10) || 0;
     setConnectionCount(connections);
 
     // Mark welcomed
-    localStorage.setItem("cassie-welcomed", "true");
+    safeSetStorage("cassie-welcomed", "true");
   }, [hidden, user]);
 
   // Generate proactive guidance
@@ -294,8 +313,8 @@ export default function CassieDigitalGuide() {
 
     const interval = setInterval(() => {
       if (activeGuidance.length === 0) {
-        const stored = parseInt(localStorage.getItem("cassie-activity") || "0");
-        const connections = parseInt(localStorage.getItem("cassie-connections") || "0");
+        const stored = parseInt(safeGetStorage("cassie-activity") || "0", 10) || 0;
+        const connections = parseInt(safeGetStorage("cassie-connections") || "0", 10) || 0;
         const fresh = generateGuidance(user, stored, connections)
           .filter(g => !dismissedIds.has(g.id))
           .slice(0, 2);

@@ -165,6 +165,7 @@ export function AppRouter() {
           <Route path="/cassie" element={<ProtectedLayoutPage><CassiePage /></ProtectedLayoutPage>} />
           <Route path="/cassie-guide" element={<ProtectedLayoutPage><CassieGuide /></ProtectedLayoutPage>} />
           <Route path="/journey" element={<ProtectedLayoutPage><LivingJourney /></ProtectedLayoutPage>} />
+          <Route path="/legacy" element={<ProtectedLayoutPage><LivingJourney /></ProtectedLayoutPage>} />
           <Route path="/relationships" element={<ProtectedLayoutPage><Relationships /></ProtectedLayoutPage>} />
           <Route path="/creations" element={<ProtectedLayoutPage><Creations /></ProtectedLayoutPage>} />
           <Route path="/kingdom" element={<ProtectedLayoutPage><Kingdom /></ProtectedLayoutPage>} />
