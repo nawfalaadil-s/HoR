@@ -6,8 +6,7 @@
 
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion, useReduceMotion } from "framer-motion";
-import { useReduceMotion } from "@/hooks/useReduceMotion";
+import { motion } from "framer-motion";
 import { 
   Flower, TreePine, Sprout, Sun, Cloud,
   ChevronRight, Heart, Star, Zap
@@ -15,11 +14,8 @@ import {
 
 export default function JourneyGarden() {
   const navigate = useNavigate();
-  const reduceMotion = useReduceMotion();
-  const durationClass = reduceMotion ? "duration-0" : "duration-300";
-
   const [growthStage, setGrowthStage] = useState(3);
-  const [seasonalFlowers, setSeasonalFlowers] = useState(12);
+  const [seasonalFlowers] = useState(12);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -32,133 +28,275 @@ export default function JourneyGarden() {
     <div className="min-h-screen cosmic-bg relative overflow-hidden">
       {/* Peaceful animated background */}
       <div className="absolute inset-0">
-        <div className="absolute inset-0 bg-cosmic-gold/10" />
+        <div className="absolute inset-0 bg-green-500/10" />
         
         {/* Floating petals */}
-        {[...Array(20)].map((_, i) => (
+        {[...Array(15)].map((_, i) => (
           <motion.div
             key={i}
-            className="absolute w-2 h-2 bg-cosmic-terracotta/50 rounded-full opacity-60"
-            initial={{ x: Math.random() * 200 + "%", y: -20, opacity: 0 }}
-            animate={{ 
-              y: [100, 300, 100],
-              x: [Math.random() * 200, Math.random() * 200, Math.random() * 200],
-              opacity: [0, 0.8, 0],
+            className="absolute w-2 h-2 bg-green-400 rounded-full "
+            initial={{
+              x: Math.random() * 100 + "%",
+              y: "-10%",
+              opacity: 0,
             }}
-            transition={{ reduceMotion ? { duration: 0 } : { duration: 6 + Math.random() * 3, delay: Math.random() * 2 } }}
+            animate={{
+              y: ["-10%", "110%"],
+              x: [Math.random() * 100 + "%", Math.random() * 100 + "%"],
+              rotate: [0, 360],
+              opacity: [0, 0.7, 0],
+            }}
+            transition={{
+              duration: 8 + Math.random() * 4,
+              delay: Math.random() * 3,
+            }}
           />
         ))}
 
-        {/* Growth zones */}
-        {[...Array(6)].map((_, i) => (
+        {/* Gentle light rays */}
+        {[...Array(4)].map((_, i) => (
           <motion.div
             key={i}
-            className="absolute rounded-3xl bg-cosmic-terracotta/20 opacity-80"
+            className="absolute top-0 w-32 h-full bg-green-400/10"
             style={{
-              left: `${20 + i * 16}%`,
-              top: `${30 + (i % 3) * 25}%`,
-              width: `${40 - i * 5}%`,
-              height: `${40 - i * 5}%`,
+              left: `${20 + i * 20}%`,
+              transform: `rotate(${i * 5 - 10}deg)`,
             }}
-            animate={{ opacity: [0, 1, 0.5] }}
-            transition={{ delay: i * 0.1, reduceMotion ? { duration: 0 } : { duration: 2 }}}
+            animate={{
+              opacity: [0.2, 0.4, 0.2],
+            }}
+            transition={{
+              duration: 3,
+              delay: i * 0.5,
+            }}
           />
         ))}
-
       </div>
 
       <div className="relative z-10 max-w-6xl mx-auto px-4 py-12">
-        {/* Hero section */}
+        {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: -30 }}
           animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-16"
+          className="text-center mb-12"
         >
-          <motion.h2
-            animate={{ rotate: [0, 5, -5, 0] }}
-            transition={{ duration: .3 }}
-            className="inline-block mb-4 text-4xl md:text-6xl font-orbitron font-bold text-cosmic-gold"
+          <motion.div
+            animate={{ 
+              scale: [1, 1.1, 1],
+            }}
+            transition={{ duration: 3, }}
+            className="inline-block mb-4"
           >
+            <div className="w-28 h-28 rounded-2xl bg-green-500/30
+              border-2 border-green-500/40 flex items-center justify-center
+               ">
+              <Flower size={56} className="text-green-300" />
+            </div>
+          </motion.div>
+
+          <h1 className="text-4xl md:text-6xl font-orbitron font-bold
+               text-cosmic-text  mb-4">
             JOURNEY GARDEN
-          </motion.h2>
+          </h1>
           
-          <p className="text-cosmic-text/70 text-lg max-w-2xl mx-auto mt-4">
-            Cultivate your personal growth through mindful reflection and gentle progress.
+          <p className="text-cosmic-text/70 text-lg max-w-2xl mx-auto">
+            Your personal path of growth and discovery. Nurture your journey 
+            and watch your potential bloom.
           </p>
         </motion.div>
 
-        {/* Growth Stage */}
+        {/* Growth Progress */}
         <motion.div
-          initial {{ opacity: 0, scale: 0.9 }}
+          initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: .2 }}
-          className="mb-12"
+          transition={{ delay: 0.2 }}
+          className="mb-8"
         >
-          <div className="relative rounded-3xl bg-cosmic-terracotta/10 border border-border p-6">
-            <div className="flex items-center gap-4">
-              <motion.div
-                animate={{ scale: [1, 1.2, 1] }}
-                transition={{ duration: .2 }}
-                className="w-16 h-16 rounded-xl flex items-center justify-center"
-              >
-                <TreePine size={48} className="text-cosmic-terracotta" />
-              </motion.div>
-              <div>
-                <h3 className="text-lg font-orbitron font-bold text-cosmic-text">Growth Stage</h3>
-                <p className="text-sm text-muted-foreground">Where are you on your journey?</p>
+          <div className="relative rounded-3xl bg-green-500/10
+            border-2 border-green-500/30 p-8 overflow-hidden">
+            
+            <div className="flex items-center justify-between mb-6">
+              <div className="flex items-center gap-4">
+                <motion.div
+                  animate={{ 
+                    rotate: [0, 10, -10, 0],
+                  }}
+                  transition={{ duration: 2, }}
+                >
+                  <Sprout size={32} className="text-green-400" />
+                </motion.div>
+                <div>
+                  <h3 className="text-lg font-orbitron font-bold text-cosmic-text">Growth Stage</h3>
+                  <p className="text-sm text-muted-foreground">Your journey progress</p>
+                </div>
+              </div>
+              
+              <div className="text-right">
+                <div className="text-3xl font-orbitron font-bold text-green-400">
+                  {growthStage}/5
+                </div>
+                <div className="text-xs text-muted-foreground">Current Stage</div>
               </div>
             </div>
 
-            <div className="mt-4 h-3 bg-card rounded-full overflow-hidden">
-              <motion.div
-                className="h-full bg-cosmic-gold"
-                animate={{ width: `${growthStage}0%` }}
-                transition={{ duration: .5 }}
-              />
+            <div className="flex items-center justify-between mb-4">
+              {[1, 2, 3, 4, 5].map((stage) => (
+                <div key={stage} className="flex items-center">
+                  <motion.div
+                    animate={stage <= growthStage ? { scale: [1, 1.2, 1] } : {}}
+                    transition={{ duration: 1, }}
+                    className={`w-12 h-12 rounded-full flex items-center justify-center border-2 ${
+                      stage <= growthStage
+                        ? "bg-green-500/30 border-green-400"
+                        : "bg-card border-border"
+                    }`}
+                  >
+                    {stage <= growthStage ? (
+                      <TreePine size={24} className="text-green-400" />
+                    ) : (
+                      <div className="w-3 h-3 rounded-full bg-cosmic-gold/30" />
+                    )}
+                  </motion.div>
+                  {stage < 5 && (
+                    <div className={`h-0.5 w-12 mx-2 ${
+                      stage < growthStage ? "bg-green-400" : "bg-cosmic-gold/20"
+                    }`} />
+                  )}
+                </div>
+              ))}
             </div>
           </div>
         </motion.div>
 
-        {/* Seasonal Progress */}
+        {/* Garden Features */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: .4 }}
+          transition={{ delay: 0.4 }}
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
         >
           {[
-            { name: "Spring", count: setSeasonalFlowers, icon: Flower },
-            { name: "Summer", count: 8, icon: Sun },
-            { name: "Autumn", count: 5, icon: Cloud },
-            { name: "Winter", count: 1, icon: TreePine },
-          ].map((item, i) => (
+            {
+              icon: TreePine,
+              title: "Growth Paths",
+              description: "Follow personalized learning journeys",
+              progress: 68,
+              color: "bg-green-500/20",
+              borderColor: "border-green-500/30"
+            },
+            {
+              icon: Star,
+              title: "Milestone Trees",
+              description: "Track your achievements and growth",
+              progress: 45,
+              color: "bg-emerald-500/20",
+              borderColor: "border-emerald-500/30"
+            },
+            {
+              icon: Heart,
+              title: "Reflection Ponds",
+              description: "Meditate on your experiences",
+              progress: 82,
+              color: "bg-green-500/20",
+              borderColor: "border-green-500/30"
+            },
+            {
+              icon: Sun,
+              title: "Daily Rituals",
+              description: "Build consistent positive habits",
+              progress: 91,
+              color: "bg-emerald-500/20",
+              borderColor: "border-emerald-500/30"
+            },
+            {
+              icon: Cloud,
+              title: "Wisdom Weather",
+              description: "Learn from life's changing seasons",
+              progress: 56,
+              color: "bg-teal-500/20",
+              borderColor: "border-teal-500/30"
+            },
+            {
+              icon: Flower,
+              title: "Blooming Moments",
+              description: "Celebrate your personal victories",
+              progress: 73,
+              color: "bg-lime-500/20",
+              borderColor: "border-lime-500/30"
+            }
+          ].map((feature, i) => (
             <motion.div
               key={i}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: .5 + i * .1 }}
-              whileHover={{ scale: 1.02 }}
-              className={`relative rounded-xl ${reduceMotion ? 'p-6' : 'p-6 hover:scale-103'} border border-border cursor-pointer`}
+              transition={{ delay: 0.5 + i * 0.1 }}
+              whileHover={{ scale: 1.03, y: -5 }}
+              onClick={() => navigate(i === 1 ? "/achievements" : i === 2 ? "/time-well-spent" : "/journey")}
+              className={`relative rounded-2xl ${feature.color}
+                border ${feature.borderColor} p-6 group overflow-hidden cursor-pointer`}
             >
-              <div className="w-12 h-12 rounded-full bg-cosmic-gold/20 flex items-center justify-center mx-auto">
-                <item.icon size={28} className="text-cosmic-gold" />
+              {/* Shimmer effect */}
+              <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+                <div className="absolute inset-0
+                  translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000" />
               </div>
-              <h4 className="text-center mt-2 font-orbitron text-cosmic-text">{item.name}</h4>
-              <p className="text-center text-sm text-muted-foreground">{item.count} blossoms</p>
+
+              <div className="relative z-10">
+                <div className="flex items-start justify-between mb-4">
+                  <div className="w-12 h-12 rounded-xl bg-card border border-border
+                    flex items-center justify-center  transition-transform">
+                    <feature.icon size={24} className="text-cosmic-gold" />
+                  </div>
+                  <div className="text-xs text-muted-foreground font-orbitron">
+                    {feature.progress}%
+                  </div>
+                </div>
+
+                <h3 className="text-lg font-orbitron font-bold text-cosmic-text mb-2">
+                  {feature.title}
+                </h3>
+
+                <p className="text-sm text-muted-foreground mb-4">
+                  {feature.description}
+                </p>
+
+                <div className="h-1.5 bg-card rounded-full overflow-hidden mb-3">
+                  <motion.div
+                    className="h-full bg-green-400"
+                    initial={{ width: 0 }}
+                    animate={{ width: `${feature.progress}%` }}
+                    transition={{ duration: 1, delay: 0.5 + i * 0.1 }}
+                  />
+                </div>
+
+                <div className="flex items-center gap-2 text-xs text-cosmic-gold font-orbitron">
+                  <span>Explore</span>
+                  <ChevronRight size={12} className="group-hover:translate-x-1 transition-transform" />
+                </div>
+              </div>
             </motion.div>
           ))}
         </motion.div>
 
-        {/* Mindful Tips */}
+        {/* Garden Status */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1 }}
-          className="mt-12"
+          className="mt-12 text-center"
         >
-          <p className="text-cosmic-text/80 italic text-center text-lg">
-            "The garden grows one seed at a time. Be patient with your progress."
-          </p>
+          <div className="inline-flex items-center gap-3 px-6 py-3 rounded-full 
+            bg-cosmic-space/20 border border-border">
+            <motion.div
+              animate={{ scale: [1, 1.2, 1] }}
+              transition={{ duration: 2, }}
+            >
+              <Flower size={16} className="text-cosmic-gold" />
+            </motion.div>
+            <p className="text-sm text-cosmic-text/70">
+              <span className="text-cosmic-gold font-semibold">{seasonalFlowers}</span> flowers blooming in your garden
+            </p>
+          </div>
         </motion.div>
       </div>
     </div>

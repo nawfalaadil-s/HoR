@@ -6,8 +6,7 @@
 
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion, useReduceMotion } from "framer-motion";
-import { useReduceMotion } from "@/hooks/useReduceMotion";
+import { motion } from "framer-motion";
 import { 
   BookOpen, Sparkles, Wand2, ScrollText, Lightbulb,
   ChevronRight, Star, Zap, Heart
@@ -16,9 +15,6 @@ import { getKingdomDashboard } from "@/services/kingdomApi";
 
 export default function CassiesLibrary() {
   const navigate = useNavigate();
-  const reduceMotion = useReduceMotion();
-  const durationClass = reduceMotion ? "duration-0" : "duration-300";
-
   const [wisdomLevel, setWisdomLevel] = useState(0);
   const [discoveriesCount, setDiscoveriesCount] = useState(0);
 
@@ -40,13 +36,13 @@ export default function CassiesLibrary() {
     <div className="min-h-screen cosmic-bg relative overflow-hidden">
       {/* Mystical animated background */}
       <div className="absolute inset-0">
-        <div className="absolute inset-0 bg-cosmic-gold/10" />
+        <div className="absolute inset-0 bg-yellow-500/10" />
         
         {/* Floating magical particles */}
         {[...Array(18)].map((_, i) => (
           <motion.div
             key={i}
-            className="absolute w-1 h-1 bg-cosmic-gold/40 rounded-full "
+            className="absolute w-1 h-1 bg-yellow-400 rounded-full "
             initial={{
               x: Math.random() * 100 + "%",
               y: Math.random() * 100 + "%",
@@ -58,7 +54,7 @@ export default function CassiesLibrary() {
               opacity: [0, 0.8, 0],
             }}
             transition={{
-              duration: .4,
+              duration: 4 + Math.random() * 3,
               delay: Math.random() * 2,
             }}
           />
@@ -68,7 +64,7 @@ export default function CassiesLibrary() {
         {[...Array(8)].map((_, i) => (
           <motion.div
             key={i}
-            className="absolute text-cosmic-gold/10 font-serif text-4xl"
+            className="absolute text-yellow-500/10 font-serif text-4xl"
             style={{
               left: `${10 + i * 12}%`,
               top: `${15 + (i % 4) * 20}%`,
@@ -79,12 +75,12 @@ export default function CassiesLibrary() {
               opacity: [0.1, 0.3, 0.1],
             }}
             transition={{
-              duration: .8,
+              duration: 8 + i,
               }}
           >
+
           </motion.div>
         ))}
-
       </div>
 
       <div className="relative z-10 max-w-6xl mx-auto px-4 py-12">
@@ -98,13 +94,13 @@ export default function CassiesLibrary() {
             animate={{ 
               rotate: [0, 5, -5, 0],
             }}
-            transition={{ duration: .3 }}
+            transition={{ duration: 3, }}
             className="inline-block mb-4"
           >
-            <div className="w-28 h-28 rounded-2xl bg-cosmic-gold/30
-              border-2 border-cosmic-gold/40 flex items-center justify-center
+            <div className="w-28 h-28 rounded-2xl bg-yellow-500/30
+              border-2 border-yellow-500/40 flex items-center justify-center
                ">
-              <BookOpen size={56} className="text-cosmic-gold" />
+              <BookOpen size={56} className="text-yellow-300" />
             </div>
           </motion.div>
 
@@ -123,19 +119,21 @@ export default function CassiesLibrary() {
         <motion.div
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: .2 }}
+          transition={{ delay: 0.2 }}
           className="mb-8"
         >
-          <div className="relative rounded-3xl bg-cosmic-terracotta/10
-            border-2 border-cosmic-terracotta/30 p-6 overflow-hidden">
+          <div className="relative rounded-3xl bg-yellow-500/10
+            border-2 border-yellow-500/30 p-6 overflow-hidden">
             
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-4">
                 <motion.div
-                  animate{{ { scale: [1, 1.2, 1] } }}
-                  transition={{ duration: .2 }}
+                  animate={{ 
+                    scale: [1, 1.2, 1],
+                  }}
+                  transition={{ duration: 2, }}
                 >
-                  <Sparkles size={32} className="text-cosmic-gold" />
+                  <Sparkles size={32} className="text-yellow-400" />
                 </motion.div>
                 <div>
                   <h3 className="text-lg font-orbitron font-bold text-cosmic-text">Wisdom Level</h3>
@@ -144,7 +142,7 @@ export default function CassiesLibrary() {
               </div>
               
               <div className="text-right">
-                <div className="text-3xl font-orbitron font-bold text-cosmic-gold">
+                <div className="text-3xl font-orbitron font-bold text-yellow-400">
                   {Math.round(wisdomLevel)}%
                 </div>
                 <div className="text-xs text-muted-foreground">Enlightened</div>
@@ -153,9 +151,9 @@ export default function CassiesLibrary() {
 
             <div className="h-3 bg-card rounded-full overflow-hidden">
               <motion.div
-                className="h-full bg-cosmic-terracotta"
+                className="h-full bg-yellow-500"
                 animate={{ width: `${wisdomLevel}%` }}
-                transition={{ duration: .5 }}
+                transition={{ duration: 0.5 }}
               />
             </div>
           </div>
@@ -165,7 +163,7 @@ export default function CassiesLibrary() {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: .4 }}
+          transition={{ delay: 0.4 }}
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
         >
           {[
@@ -174,64 +172,64 @@ export default function CassiesLibrary() {
               title: "Ancient Tomes",
               description: "Access timeless wisdom from ages past",
               books: 1247,
-              color: "bg-cosmic-gold/20",
-              borderColor: "border-cosmic-gold/30"
+              color: "bg-yellow-500/20",
+              borderColor: "border-yellow-500/30"
             },
             {
               icon: Wand2,
               title: "Wisdom Oracle",
               description: "Seek guidance from mystical sources",
               books: 89,
-              color: "bg-cosmic-terracotta/20",
-              borderColor: "border-cosmic-terracotta/30"
+              color: "bg-amber-500/20",
+              borderColor: "border-amber-500/30"
             },
             {
               icon: Lightbulb,
               title: "Spell Books",
               description: "Learn transformative practices",
               books: 234,
-              color: "bg-cosmic-gold/20",
-              borderColor: "border-cosmic-gold/30"
+              color: "bg-yellow-500/20",
+              borderColor: "border-yellow-500/30"
             },
             {
               icon: Star,
               title: "Celestial Maps",
               description: "Navigate by the stars above",
               books: 56,
-              color: "bg-cosmic-terracotta/20",
-              borderColor: "border-cosmic-terracotta/30"
+              color: "bg-amber-500/20",
+              borderColor: "border-amber-500/30"
             },
             {
               icon: Heart,
               title: "Heart Chronicles",
               description: "Stories of love and connection",
               books: 432,
-              color: "bg-cosmic-gold/20",
-              borderColor: "border-cosmic-gold/30"
+              color: "bg-yellow-500/20",
+              borderColor: "border-yellow-500/30"
             },
             {
               icon: Zap,
               title: "Power Scrolls",
               description: "Unlock your inner potential",
               books: 167,
-              color: "bg-cosmic-terracotta/20",
-              borderColor: "border-cosmic-terracotta/30"
+              color: "bg-amber-500/20",
+              borderColor: "border-amber-500/30"
             }
           ].map((section, i) => (
             <motion.div
               key={i}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: .5 + i * .1 }}
+              transition={{ delay: 0.5 + i * 0.1 }}
               whileHover={{ scale: 1.03, y: -5 }}
               onClick={() => navigate("/cassie-guide")}
               className={`relative rounded-2xl ${section.color}
                 border ${section.borderColor} p-6 group overflow-hidden cursor-pointer`}
             >
               {/* Shimmer effect */}
-              <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity ${durationClass}">
+              <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
                 <div className="absolute inset-0
-                  translate-x-[-100%] group-hover:translate-x-[100%] transition-transform ${durationClass}" />
+                  translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000" />
               </div>
 
               <div className="relative z-10">
@@ -267,12 +265,12 @@ export default function CassiesLibrary() {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: .6 }}
+          transition={{ delay: 0.6 }}
           className="mt-8"
         >
           <div className="rounded-2xl bg-cosmic-space/20 border border-border p-6">
             <div className="flex items-center gap-3 mb-4">
-              <BookOpen size={20} className="text-cosmic-gold" />
+              <BookOpen size={20} className="text-yellow-400" />
               <h3 className="text-lg font-orbitron font-bold text-cosmic-text">
                 Today's Wisdom
               </h3>
@@ -281,7 +279,7 @@ export default function CassiesLibrary() {
             <motion.p
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ delay: .8 }}
+              transition={{ delay: 0.8 }}
               className="text-cosmic-text/80 italic text-center text-lg"
             >
               "The journey of a thousand miles begins with a single step, 
@@ -301,7 +299,7 @@ export default function CassiesLibrary() {
             bg-cosmic-space/20 border border-border">
             <motion.div
               animate={{ rotate: 360 }}
-              transition={{ duration: .4, ease: "linear" }}
+              transition={{ duration: 4, ease: "linear" }}
             >
               <BookOpen size={16} className="text-cosmic-gold" />
             </motion.div>

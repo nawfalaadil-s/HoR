@@ -8,8 +8,6 @@
 
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { useReduceMotion } from "framer-motion";
-import { useReduceMotion as useReduceMotionHook } from "@/hooks/useReduceMotion";
 import {
   Check,
   Palette,
@@ -122,8 +120,6 @@ const COLOR_FIELDS: Array<{ key: keyof CustomThemeColors; label: string }> = [
 
 export default function ThemeSelector() {
   const navigate = useNavigate();
-  const reduceMotion = useReduceMotionHook();
-  const durationClass = reduceMotion ? "duration-0" : "duration-300";
   const { updateTheme } = useAuth();
   const {
     personalization,
@@ -290,7 +286,7 @@ export default function ThemeSelector() {
           <div className="flex items-center gap-2">
             <span
               className="px-2 py-0.5 rounded-full text-[10px] font-medium"
-              style={{ backgroundColor: c.success || "cosmic-gold", color: "#0B0C10" }}
+              style={{ backgroundColor: c.success || "#34D399", color: "#0B0C10" }}
             >
               Live
             </span>
@@ -371,19 +367,19 @@ export default function ThemeSelector() {
             <div className="flex flex-wrap gap-1.5 pt-1">
               <span
                 className="text-[10px] px-2 py-0.5 rounded-full"
-                style={{ backgroundColor: `${c.success || "cosmic-gold"}22`, color: c.success || "cosmic-gold" }}
+                style={{ backgroundColor: `${c.success || "#34D399"}22`, color: c.success || "#34D399" }}
               >
                 Success
               </span>
               <span
                 className="text-[10px] px-2 py-0.5 rounded-full"
-                style={{ backgroundColor: `${c.warning || "cosmic-terracotta"}22`, color: c.warning || "cosmic-terracotta" }}
+                style={{ backgroundColor: `${c.warning || "#F59E0B"}22`, color: c.warning || "#F59E0B" }}
               >
                 Warning
               </span>
               <span
                 className="text-[10px] px-2 py-0.5 rounded-full"
-                style={{ backgroundColor: `${c.error || "cosmic-terracotta"}22`, color: c.error || "cosmic-terracotta" }}
+                style={{ backgroundColor: `${c.error || "#EF4444"}22`, color: c.error || "#EF4444" }}
               >
                 Error
               </span>
@@ -547,7 +543,7 @@ export default function ThemeSelector() {
                 </span>
                 <span
                   className={`inline-flex items-center gap-1 text-[11px] font-medium ${
-                    contrastReport.wcagAaOk ? "text-cosmic-gold" : "text-cosmic-terracotta"
+                    contrastReport.wcagAaOk ? "text-emerald-400" : "text-amber-400"
                   }`}
                 >
                   {contrastReport.wcagAaOk ? <CheckCircle2 size={12} /> : <AlertTriangle size={12} />}

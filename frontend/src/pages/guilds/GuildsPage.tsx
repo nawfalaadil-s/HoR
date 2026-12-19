@@ -7,7 +7,6 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { useReduceMotion } from "@/hooks/useReduceMotion";
 import { toast } from "sonner";
 import {
   Users, Shield, Search, Filter, Plus, ChevronRight,
@@ -34,8 +33,6 @@ const CATEGORIES = [
 // ─── Guild Card ─────────────────────────────────────────────────────────────────
 function GuildCard({ guild }: { guild: Guild }) {
   const navigate = useNavigate();
-  const reduceMotion = useReduceMotion();
-  const durationClass = reduceMotion ? "duration-0" : "duration-300";
 
   return (
     <motion.div
@@ -43,15 +40,18 @@ function GuildCard({ guild }: { guild: Guild }) {
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.95 }}
-      whileHover={{ y: reduceMotion ? 0 : -4 }}
+      whileHover={{ y: -4 }}
       onClick={() => navigate(`/guilds/${guild.slug}`)}
-      className={`relative rounded-2xl bg-card border border-border hover:border-cosmic-gold/40 cursor-pointer overflow-hidden transition-all ${durationClass} group`}
+      className="relative rounded-2xl bg-card
+        border border-border hover:border-border cursor-pointer
+        transition-all duration-500 overflow-hidden group"
     >
-      <div className={`h-1.5 w-full bg-cosmic-gold/20`} />
+      <div className="h-1.5 w-full bg-blue-500" />
       <div className="p-5">
         <div className="flex items-start justify-between mb-3">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-xl bg-cosmic-gold/20 flex items-center justify-center text-lg font-orbitron font-bold text-cosmic-gold">
+            <div className="w-12 h-12 rounded-xl bg-blue-500/20
+              flex items-center justify-center text-lg font-orbitron font-bold text-cosmic-gold">
               {guild.name.charAt(0).toUpperCase()}
             </div>
             <div>
@@ -61,7 +61,7 @@ function GuildCard({ guild }: { guild: Guild }) {
               <div className="flex items-center gap-2 mt-0.5">
                 <span className="text-xs text-muted-foreground">{guild.member_count} members</span>
                 <span className="text-muted-foreground">·</span>
-                <span className="text-xs font-orbitron text-cosmic-gold">Lv.{guild.level}</span>
+                <span className="text-xs text-green-400">Lv.{guild.level}</span>
               </div>
             </div>
           </div>
@@ -82,10 +82,10 @@ function GuildCard({ guild }: { guild: Guild }) {
           <div className="flex items-center gap-2">
             <div className="flex items-center gap-1 text-xs text-cosmic-gold">
               <Zap size={12} />
-              <span className="font-orbitron text-cosmic-gold">Lv.{guild.level}</span>
+              <span>Lv.{guild.level}</span>
             </div>
-            <ChevronRight size={14} className="text-muted-foreground group-hover:text-cosmic-gold group-hover:translate-x-1 transition-all">
-            </ChevronRight>
+            <ChevronRight size={14} className="text-muted-foreground group-hover:text-cosmic-gold
+              group-hover:translate-x-1 transition-all" />
           </div>
         </div>
       </div>
@@ -142,8 +142,6 @@ function FeaturedGuild({ guild }: { guild: Guild }) {
 export default function GuildsPage() {
   const navigate = useNavigate();
   const { guilds, isLoading, error, createGuild } = useGuild();
-  const reduceMotion = useReduceMotion();
-  const durationClass = reduceMotion ? "duration-0" : "duration-300";
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [showFilters, setShowFilters] = useState(false);

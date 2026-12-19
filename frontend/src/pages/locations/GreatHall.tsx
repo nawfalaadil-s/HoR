@@ -6,8 +6,7 @@
 
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion, useReduceMotion } from "framer-motion";
-import { useReduceMotion } from "@/hooks/useReduceMotion";
+import { motion } from "framer-motion";
 import { 
   Castle, Users, MessageCircle, Trophy, Crown,
   Sparkles, ChevronRight, BookOpen, Mic
@@ -15,8 +14,6 @@ import {
 
 export default function GreatHall() {
   const navigate = useNavigate();
-  const reduceMotion = useReduceMotion();
-  const durationClass = reduceMotion ? "duration-0" : "duration-300";
   const [activeStories] = useState(3);
   const [wisdomQuotes] = useState([
     "The kingdom grows stronger when we share our stories",
@@ -37,16 +34,26 @@ export default function GreatHall() {
     <div className="min-h-screen cosmic-bg relative overflow-hidden">
       {/* Majestic animated background */}
       <div className="absolute inset-0">
-        <div className="absolute inset-0 bg-cosmic-gold/10" />
+        <div className="absolute inset-0 bg-cosmic-terracotta/10" />
         
         {/* Floating light orbs */}
         {[...Array(12)].map((_, i) => (
           <motion.div
             key={i}
-            className={`absolute w-3 h-3 bg-cosmic-gold/40 rounded-full ${reduceMotion ? '' : ''}`}
-            initial={{ reduceMotion ? {{ scale: 0 }} : { x: Math.random() * 100 + "%", y: Math.random() * 100 + "%", scale: 0 }}}
-            animate={{ reduceMotion ? { scale: 1 } : { y: [Math.random() * 100 + "%", Math.random() * 100 + "%"], scale: [0, 1, 0] }}}
-            transition={{ reduceMotion ? { duration: 0 } : { duration: 5 + Math.random() * 3, delay: Math.random() * 2 } }}
+            className="absolute w-3 h-3 bg-cosmic-terracotta/40 rounded-full "
+            initial={{
+              x: Math.random() * 100 + "%",
+              y: Math.random() * 100 + "%",
+              scale: 0,
+            }}
+            animate={{
+              y: [Math.random() * 100 + "%", Math.random() * 100 + "%"],
+              scale: [0, 1, 0],
+            }}
+            transition={{
+              duration: 5 + Math.random() * 3,
+              delay: Math.random() * 2,
+            }}
           />
         ))}
 
@@ -179,16 +186,16 @@ export default function GreatHall() {
               title: "Achievement Showcase",
               description: "Display your kingdom accomplishments",
               participants: 8,
-              color: "bg-cosmic-terracotta/20",
-              borderColor: "border-cosmic-terracotta/30"
+              color: "bg-yellow-500/20",
+              borderColor: "border-yellow-500/30"
             },
             {
               icon: Crown,
               title: "Leadership Council",
               description: "Connect with kingdom leaders and guides",
               participants: 5,
-              color: "bg-cosmic-terracotta/20",
-              borderColor: "border-cosmic-terracotta/30"
+              color: "bg-amber-500/20",
+              borderColor: "border-amber-500/30"
             },
             {
               icon: Sparkles,
@@ -210,7 +217,7 @@ export default function GreatHall() {
                 border ${feature.borderColor} p-6 group overflow-hidden cursor-pointer`}
             >
               {/* Shimmer effect */}
-              <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity ${durationClass}">
+              <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
                 <div className="absolute inset-0
                   translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000" />
               </div>

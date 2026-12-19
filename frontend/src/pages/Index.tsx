@@ -59,7 +59,7 @@ function FeatureChip({ icon: Icon, text }: { icon: ElementType; text: string }) 
   return (
     <div className="flex items-center gap-3 rounded-2xl border border-border bg-card p-6">
       <Icon size={18} className="text-cosmic-gold shrink-0" />
-      <span className="whitespace-nowrap text-sm text-cosmic-text/65">{text}</span>
+      <span className="text-sm text-cosmic-text/65">{text}</span>
     </div>
   );
 }
@@ -203,7 +203,7 @@ function LeaderRow({ rank, name, score, avatar }: { rank: number; name: string; 
   const RankIcon = rank === 1 ? Trophy : rank === 2 ? Medal : Star;
   const rankColor = rank === 1 ? "text-cosmic-gold" : rank === 2 ? "text-cosmic-text/70" : rank === 3 ? "text-cosmic-terracotta" : "text-muted-foreground";
   return (
-    <div className={`flex items-center gap-3 rounded-xl px-4 py-3 transition-colors hover:bg-card/80 hover:border-border/50 ${isTop3 ? "border border-border" : ""}`}>
+    <div className={`flex items-center gap-3 rounded-xl px-4 py-3 transition-colors hover:bg-card ${isTop3 ? "border border-border" : ""}`}>
       <span className={`flex w-7 shrink-0 items-center justify-center font-orbitron text-sm ${rankColor}`}>
         {rank <= 3 ? <RankIcon size={16} aria-hidden="true" /> : rank}
       </span>

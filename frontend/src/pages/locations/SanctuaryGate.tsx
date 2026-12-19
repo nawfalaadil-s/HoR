@@ -6,8 +6,7 @@
 
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion, useReduceMotion } from "framer-motion";
-import { useReduceMotion } from "@/hooks/useReduceMotion";
+import { motion } from "framer-motion";
 import { 
   Sun, Heart, Sparkles, ChevronRight,
   Calendar, Zap
@@ -15,11 +14,8 @@ import {
 
 export default function SanctuaryGate() {
   const navigate = useNavigate();
-  const reduceMotion = useReduceMotion();
-  const durationClass = reduceMotion ? "duration-0" : "duration-300";
-
   const [timeOfDay, setTimeOfDay] = useState<"dawn" | "day" | "dusk" | "night">("day");
-  const [blessings, setBlessings] = useState<string[]>([
+  const [blessings] = useState<string[]>([
     "May your day be filled with creativity",
     "New connections await you",
     "Your journey continues to inspire",
@@ -34,152 +30,258 @@ export default function SanctuaryGate() {
     else if (hour >= 17 && hour < 20) setTimeOfDay("dusk");
     else setTimeOfDay("night");
 
-    // Set a daily blessing on first load
-    let active = true;
-    if (active) {
-      setDailyBlessing(blessings[Math.floor(Math.random() * blessings.length)]);
-    }
-    return () => {
-      active = false;
-    };
+    // Select daily blessing based on date
+    const dayOfYear = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / (1000 * 60 * 60 * 24));
+    setDailyBlessing(blessings[dayOfYear % blessings.length]);
   }, []);
 
-  const blessingsByTime: Record<"dawn" | "day" | "dusk" | "night", string[]> = {
-    dawn: ["The dawn brings new possibilities", "Morning light guides your way", "Start your day with intention"],
-    day: ["Creative energy flows throughout the day", "Your inspiration lights the path for others", "Make today count"],
-    dusk: ["The sunset reflects on your achievements", "Wind down with gratitude for today's gifts", "Prepare for tomorrow's journey"],
-    night: ["The night sky inspires dreams and reflection", "Rest well, your journey continues tomorrow", "The stars guide your path"],
+  const timeThemes = {
+    dawn: {
+      gradient: "bg-orange-300/20",
+      particles: "bg-orange-400",
+      icon: Sun,
+      title: "Dawn Blessings"
+    },
+    day: {
+      gradient: "bg-amber-300/20",
+      particles: "bg-amber-400",
+      icon: Sun,
+      title: "Daylight Blessings"
+    },
+    dusk: {
+      gradient: "bg-cosmic-terracotta/20",
+      particles: "bg-cosmic-terracotta",
+      icon: Sparkles,
+      title: "Dusk Blessings"
+    },
+    night: {
+      gradient: "bg-cosmic-terracotta/20",
+      particles: "bg-cosmic-terracotta",
+      icon: Sparkles,
+      title: "Night Blessings"
+    }
   };
+
+  const theme = timeThemes[timeOfDay];
+  const TimeIcon = theme.icon;
 
   return (
     <div className="min-h-screen cosmic-bg relative overflow-hidden">
-      {/* Sanctuary animated background */}
+      {/* Time-based animated background */}
       <div className="absolute inset-0">
-        <div className="absolute inset-0 bg-cosmic-gold/10" />
+        <div className={`absolute inset-0 ${theme.gradient} opacity-50`} />
         
-        {/* Time of day indicators */}
-        {[...Array(12)].map((_, i) => (
-          <motion.circle
+        {/* Floating light orbs */}
+        {[...Array(15)].map((_, i) => (
+          <motion.div
             key={i}
-            className="no-pointer-events fill-cosmic-terracotta/10"
-            cx={20 + Math.random() * 40}
-            cy={20 + Math.random() * 40}
-            r={5 + Math.random() * 5}
-            animate={{ 
-              cx: [20 + Math.random() * 40, 20 + Math.random() * 40],
-              cy: [20 + Math.random() * 40, 20 + Math.random() * 40],
-              r: [5, 10, 5],
-              opacity: [0.3, 0.1, 0.3],
+            className={`absolute w-2 h-2 ${theme.particles} rounded-full `}
+            initial={{
+              x: Math.random() * 100 + "%",
+              y: Math.random() * 100 + "%",
+              opacity: 0,
             }}
-            transition={{ reduceMotion ? { duration: 0 } : { duration: 6, delay: i * 0.3 } }}
-          />
-        ))}
-
-        {/* Daily check-in pulses */}
-        {[...Array(4)].map((_, i) => (
-          <motion.rect
-            key={i}
-            className="rounded-bl-lg bg-cosmic-terracotta/15 opacity-70"
-            x={10 + Math.random() * 30}
-            y={10 + Math.random() * 30}
-            width={30 + Math.random() * 20}
-            height={30 + Math.random() * 20}
-            animate={{ opacity: [1, 0.5, 1] }}
-            transition={{ reduceMotion ? { duration: 0 } : { duration: 4, delay: i * 0.5 } }}
+            animate={{
+              y: [Math.random() * 100 + "%", Math.random() * 100 + "%"],
+              x: [Math.random() * 100 + "%", Math.random() * 100 + "%"],
+              opacity: [0, 0.8, 0],
+            }}
+            transition={{
+              duration: 4 + Math.random() * 3,
+              delay: Math.random() * 2,
+            }}
           />
         ))}
       </div>
 
-      <div className="relative z-10 max-w-xl mx-auto px-4 py-12">
-        {/* Sanctuary Header */}
+      <div className="relative z-10 max-w-5xl mx-auto px-4 py-12">
+        {/* Header with time-based icon */}
         <motion.div
           initial={{ opacity: 0, y: -30 }}
           animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-16"
+          className="text-center mb-12"
         >
-          <motion.h2
-            animate={{ rotate: [0, 5, -5, 0] }}
-            transition={{ duration: .3 }}
-            className="inline-block mb-4 text-4xl md:text-6xl font-orbitron font-bold text-cosmic-gold"
+          <motion.div
+            animate={{ 
+              rotate: [0, 10, -10, 0],
+              scale: [1, 1.1, 1]
+            }}
+            transition={{ duration: 3, }}
+            className="inline-block mb-4"
           >
+            <div className="w-24 h-24 rounded-full bg-amber-500/30
+              border-2 border-amber-500/40 flex items-center justify-center
+               ">
+              <TimeIcon size={48} className="text-amber-300" />
+            </div>
+          </motion.div>
+
+          <h1 className="text-4xl md:text-6xl font-orbitron font-bold
+               text-cosmic-text  mb-4">
             SANCTUARY GATE
-          </motion.h2>
+          </h1>
           
-          <p className="text-cosmic-text/70 text-lg max-w-xl mx-auto mt-4">
-            Welcome home. Begin your journey with us.
+          <p className="text-cosmic-text/70 text-lg max-w-2xl mx-auto">
+            The grand entrance to your digital sanctuary. Here, light meets purpose, 
+            and every visit begins with a blessing.
           </p>
         </motion.div>
 
-        {/* Time of Day Display */}
+        {/* Daily Blessing Card */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
+          initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: .2 }}
-          className="mb-12"
+          transition={{ delay: 0.2 }}
+          className="mb-8"
         >
-          <div className="relative rounded-3xl bg-cosmic-terracotta/10 border border-border p-8">
-            <div className="text-8xl font-orbitron font-bold text-cosmic-gold">{timeOfDay}</div>
-            <p className="text-cosmic-text/70 mt-2 text-center">Time of day</p>
-          </div>
-        </motion.div>
+          <div className="relative rounded-3xl bg-amber-500/10
+            border-2 border-amber-500/30 p-8 md:p-12 overflow-hidden">
+            
+            {/* Animated rays */}
+            <div className="absolute inset-0 overflow-hidden pointer-events-none">
+              {[...Array(8)].map((_, i) => (
+                <motion.div
+                  key={i}
+                  className="absolute top-0 left-1/2 w-px h-full bg-amber-400/20"
+                  style={{ 
+                    transform: `rotate(${i * 45}deg)`,
+                    transformOrigin: 'top center'
+                  }}
+                  animate={{
+                    opacity: [0.2, 0.5, 0.2],
+                  }}
+                  transition={{
+                    duration: 2,
+                    delay: i * 0.2,
+                  }}
+                />
+              ))}
+            </div>
 
-        {/* Daily Blessing */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: .4 }}
-          className="mb-12"
-        >
-          <div className="relative rounded-2xl bg-cosmic-terracotta/10 p-6 border border-border">
-            <div className="flex items-start gap-3">
-              <div className="w-12 h-12 rounded-bg bg-cosmic-gold/20 flex items-center justify-center flex-shrink-0">
-                <Heart size={24} className="text-cosmic-gold" />
-              </div>
-              <div>
-                <h3 className="font-orbitron font-bold text-cosmic-text">Daily Blessing</h3>
-                <p className="text-cosmic-text/70">{dailyBlessing}</p>
+            <div className="relative z-10 text-center">
+              <motion.div
+                animate={{ 
+                  scale: [1, 1.05, 1],
+                }}
+                transition={{ duration: 2, }}
+                className="inline-block mb-6"
+              >
+                <Heart size={48} className="text-amber-400" />
+              </motion.div>
+
+              <h2 className="text-2xl md:text-3xl font-orbitron font-bold text-amber-300 mb-4">
+                {theme.title}
+              </h2>
+
+              <motion.p
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.5 }}
+                className="text-xl md:text-2xl text-cosmic-text/90 font-light italic max-w-3xl mx-auto leading-relaxed"
+              >
+                "{dailyBlessing}"
+              </motion.p>
+
+              <div className="mt-6 flex items-center justify-center gap-4 text-xs text-muted-foreground">
+                <span className="flex items-center gap-2">
+                  <Calendar size={12} />
+                  {new Date().toLocaleDateString('en-US', { 
+                    weekday: 'long', 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric' 
+                  })}
+                </span>
               </div>
             </div>
           </div>
         </motion.div>
 
-        {/* Check-in Stats */}
+        {/* Entry Rituals */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.4 }}
+          className="grid grid-cols-1 md:grid-cols-3 gap-6"
+        >
+          {[
+            {
+              icon: Sun,
+              title: "Morning Ritual",
+              description: "Start your day with intention and purpose",
+              action: "Set Daily Intentions",
+              color: "bg-amber-500/20",
+              borderColor: "border-amber-500/30"
+            },
+            {
+              icon: Heart,
+              title: "Gratitude Practice",
+              description: "Reflect on what brings you joy",
+              action: "Express Gratitude",
+              color: "bg-cosmic-terracotta/20",
+              borderColor: "border-cosmic-terracotta/30"
+            },
+            {
+              icon: Sparkles,
+              title: "Mindful Entry",
+              description: "Enter with presence and awareness",
+              action: "Begin Mindfully",
+              color: "bg-cosmic-terracotta/20",
+              borderColor: "border-cosmic-terracotta/30"
+            }
+          ].map((ritual, i) => (
+            <motion.div
+              key={i}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.5 + i * 0.1 }}
+              whileHover={{ scale: 1.03, y: -5 }}
+              onClick={() => navigate(i === 0 ? "/journey" : i === 1 ? "/cassie-guide" : "/home")}
+              className={`relative rounded-2xl ${ritual.color}
+                border ${ritual.borderColor} p-6 group overflow-hidden cursor-pointer`}
+            >
+              {/* Shimmer effect */}
+              <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+                <div className="absolute inset-0
+                  translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000" />
+              </div>
+
+              <div className="relative z-10">
+                <div className="w-12 h-12 rounded-xl bg-card border border-border
+                  flex items-center justify-center mb-4  transition-transform">
+                  <ritual.icon size={24} className="text-cosmic-gold" />
+                </div>
+
+                <h3 className="text-lg font-orbitron font-bold text-cosmic-text mb-2">
+                  {ritual.title}
+                </h3>
+
+                <p className="text-sm text-muted-foreground mb-4">
+                  {ritual.description}
+                </p>
+
+                <div className="flex items-center gap-2 text-xs text-cosmic-gold font-orbitron">
+                  <span>{ritual.action}</span>
+                  <ChevronRight size={12} className="group-hover:translate-x-1 transition-transform" />
+                </div>
+              </div>
+            </motion.div>
+          ))}
+        </motion.div>
+
+        {/* Welcome Message */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1 }}
-          className="mt-12 grid grid-cols-2 gap-4"
+          className="mt-12 text-center"
         >
-          <div className="relative rounded-xl bg-cosmic-terracotta/10 p-4 text-center">
-            <div className="w-10 h-10 rounded-full bg-cosmic-gold/20 mx-auto">
-              <Calendar size={20} className="text-cosmic-gold" />
-            </div>
-            <h4 className="font-orbitron font-bold text-cosmic-text mt-2">Days Joined</h4>
-            <p className="text-cosmic-text/70">Your membership duration</p>
-          </div>
-
-          <div className="relative rounded-xl bg-cosmic-terracotta/10 p-4 text-center">
-            <div className="w-10 h-10 rounded-full bg-cosmic-gold/20 mx-auto">
-              <Zap size={20} className="text-cosmic-gold" />
-            </div>
-            <h4 className="font-orbitron font-bold text-cosmic-text mt-2">Blessings Received</h4>
-            <p className="text-cosmic-text/70">Guidance messages</p>
-          </div>
-        </motion.div>
-
-        {/* Welcome CTA */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1 }}
-          className="mt-12"
-        >
-          <div className="relative rounded-3xl bg-cosmic-gold/20 p-8 border border-cosmic-gold/30 cursor-pointer hover:scale-103 transition-${durationClass}">
-            <div className="text-center">
-              <h3 className="font-orbitron font-bold text-cosmic-text mb-2">Welcome to the Kingdom</h3>
-              <p className="text-cosmic-text/70">Begin your adventure with daily check-ins and community support</p>
-              <ChevronRight size={24} className="text-cosmic-gold ml-2 group-hover:translate-x-2 transition-transform" />
-            </div>
+          <div className="inline-flex items-center gap-3 px-6 py-3 rounded-full 
+            bg-cosmic-space/20 border border-border">
+            <Zap size={16} className="text-cosmic-gold" />
+            <p className="text-sm text-cosmic-text/70">
+              You have arrived at the <span className="text-cosmic-gold font-semibold">Sanctuary Gate</span>
+            </p>
           </div>
         </motion.div>
       </div>

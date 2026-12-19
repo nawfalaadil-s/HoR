@@ -2,24 +2,13 @@
  * Dashboard Page
  * @route /dashboard
  * Member feed featuring creations, activity stats, trending topics, and notifications.
- *
- * Premium implementation with purposeful transitions, distinctive visual hierarchy,
- * and robust state handling. Supabase-integrated queries marked where configuration
- * is required for full backend integration.
  */
 
 import { useState, useEffect, useCallback } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/context/AuthContext";
-import {
-  useDashboardActivityStats,
-  useFeedCreations,
-  useFeedRealtime,
-  useLike,
-  useNotifications,
-  useTrendingTopics,
-} from "@/hooks";
+import { useDashboardActivityStats, useFeedCreations, useFeedRealtime, useLike, useNotifications, useTrendingTopics } from "@/hooks";
 import { formatRelativeTime } from "@/utils/utils";
 import type { Post } from "@/types";
 import { MotionWrapper } from "@/components/MotionWrapper";
@@ -29,65 +18,37 @@ import { BackgroundStars, FloatingOrbs } from "@/components/BackgroundElements";
 import { DashboardWidgets } from "@/components/widgets/DashboardWidgets";
 import { toast } from "sonner";
 import {
-  Bell,
-  Bookmark,
-  Camera,
-  CheckCircle2,
-  ChevronRight,
-  ChevronUp,
-  Compass,
-  Crown,
-  FileText,
-  Gamepad2,
-  Heart,
-  Home,
-  LogOut,
-  Mail,
-  MessageCircle,
-  MessageSquare,
-  Menu,
-  Music,
-  PlusCircle,
-  RefreshCw,
-  ScrollText,
-  Settings,
-  Share2,
-  Sparkles,
-  Star,
-  Target,
-  TrendingUp,
-  UserPlus,
-  Users,
-  X,
-  Zap,
+  Bell, Bookmark, Camera, CheckCircle2,
+  ChevronRight, ChevronUp, Compass, Crown, FileText,
+  Gamepad2, Heart, Home, LogOut, Mail, MessageCircle,
+  MessageSquare, Menu, Music, PlusCircle, RefreshCw, ScrollText,
+  Settings, Share2, Sparkles, Star, Target,
+  TrendingUp, UserPlus, Users, X, Zap,
   type LucideIcon,
 } from "lucide-react";
-
-import { useReduceMotion } from "@/hooks/useReduceMotion";
 
 // ─── Animated counter ─────────────────────────────────────────────────────────
 // ─── Stat Pill ─────────────────────────────────────────────────────────────────
 // ─── Trending Topic ────────────────────────────────────────────────────────────
 function TrendingTopic({ topic, posts, trend, onClick }: { topic: string; posts: string; trend: string; onClick: () => void }) {
-  const reduceMotion = useReduceMotion();
   const [isHovered, setIsHovered] = useState(false);
   return (
     <button
       type="button"
       onClick={onClick}
-      className="w-full text-left flex items-center justify-between p-2 rounded-lg transition-all duration-${reduceMotion ? '0s' : '300'} cursor-pointer"
+      className="w-full text-left flex items-center justify-between p-2 rounded-lg transition-all duration-300 cursor-pointer"
       style={{ background: isHovered ? 'rgba(232, 220, 196, 0.05)' : 'transparent' }}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
       <div className="flex items-center gap-2">
-        <TrendingUp size={12} className={`transition-all duration-${reduceMotion ? '0s' : '300'} ${isHovered ? 'text-cosmic-gold rotate-12' : 'text-muted-foreground'}`} />
+        <TrendingUp size={12} className={`transition-all duration-300 ${isHovered ? 'text-cosmic-gold rotate-12' : 'text-muted-foreground'}`} />
         <div>
           <p className="font-orbitron text-xs font-semibold text-cosmic-text">#{topic}</p>
           <p className="text-muted-foreground text-[11px]">{posts} creations</p>
         </div>
       </div>
-      <span className={`text-[11px] font-sans tabular-nums transition-all duration-${reduceMotion ? '0s' : '300'} ${isHovered ? 'text-cosmic-gold' : 'text-muted-foreground'}`}>
+      <span className={`text-[11px] font-sans tabular-nums transition-all duration-300 ${isHovered ? 'text-cosmic-gold' : 'text-muted-foreground'}`}>
         {trend}
       </span>
     </button>
@@ -96,13 +57,12 @@ function TrendingTopic({ topic, posts, trend, onClick }: { topic: string; posts:
 
 // ─── Activity Card ─────────────────────────────────────────────────────────────
 function ActivityCard({ icon: Icon, label, value, change, color, onClick }: { icon: LucideIcon; label: string; value: string; change: string; color: string; onClick: () => void }) {
-  const reduceMotion = useReduceMotion();
   const [isHovered, setIsHovered] = useState(false);
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`w-full text-left p-3 rounded-xl transition-all ${reduceMotion ? 'duration-0' : 'duration-300'} cursor-pointer ${reduceMotion ? '' : 'glass-morphism'}`}
+      className="w-full text-left p-3 rounded-xl glass-morphism transition-all duration-300 cursor-pointer"
       style={{ borderColor: isHovered ? `rgba(232, 220, 196, 0.3)` : 'rgba(232, 220, 196, 0.08)' }}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
@@ -121,11 +81,10 @@ function ActivityCard({ icon: Icon, label, value, change, color, onClick }: { ic
 
 // ─── Notification Item ─────────────────────────────────────────────────────────
 function NotificationItem({ icon: Icon, message, time, isRead, onClick }: { icon: LucideIcon; message: string; time: string; isRead: boolean; onClick?: () => void }) {
-  const reduceMotion = useReduceMotion();
   const [isHovered, setIsHovered] = useState(false);
   return (
     <div
-      className={`flex items-start gap-3 p-3 rounded-xl transition-all duration-${reduceMotion ? '0s' : '300'} cursor-pointer ${!isRead ? 'bg-cosmic-gold/5' : ''}`}
+      className={`flex items-start gap-3 p-3 rounded-xl transition-all duration-300 cursor-pointer ${!isRead ? 'bg-cosmic-gold/5' : ''}`}
       style={{ background: isHovered ? 'rgba(232, 220, 196, 0.05)' : !isRead ? 'rgba(232, 220, 196, 0.03)' : 'transparent' }}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
@@ -144,8 +103,12 @@ function NotificationItem({ icon: Icon, message, time, isRead, onClick }: { icon
 }
 
 // ─── Mini Creation ─────────────────────────────────────────────────────────────
-function MiniCreation({ creation, index, onAuthorClick }: { creation: Post; index: number; onAuthorClick: (userId: string) => void }) {
-  const reduceMotion = useReduceMotion();
+function MiniCreation({ creation, index, onAuthorClick }: {
+  creation: Post;
+  index: number;
+  onAuthorClick: (userId: string) => void;
+}) {
+  const [isHovered, setIsHovered] = useState(false);
   const navigate = useNavigate();
   const { liked, toggle: toggleLike } = useLike(creation.id);
   const shareCreation = useCallback(async () => {
@@ -166,7 +129,7 @@ function MiniCreation({ creation, index, onAuthorClick }: { creation: Post; inde
 
   return (
     <div
-      className="pb-4 mb-4 border-b border-border transition-all duration-${reduceMotion ? '0s' : '300'}"
+      className="pb-4 mb-4 border-b border-border transition-all duration-300"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -217,7 +180,6 @@ function MiniCreation({ creation, index, onAuthorClick }: { creation: Post; inde
 
 // ─── Navigation Item ───────────────────────────────────────────────────────────
 function NavItem({ icon: Icon, label, active, onClick, badge }: { icon: LucideIcon; label: string; active?: boolean; onClick: () => void; badge?: number }) {
-  const reduceMotion = useReduceMotion();
   const [isHovered, setIsHovered] = useState(false);
   return (
     <button
@@ -225,7 +187,7 @@ function NavItem({ icon: Icon, label, active, onClick, badge }: { icon: LucideIc
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       className={`
-        w-full flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all duration-${reduceMotion ? '0s' : '300'}
+        w-full flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all duration-300
         ${active ? 'glass-card border-border text-cosmic-gold' : 'text-muted-foreground hover:text-cosmic-text'}
         ${isHovered ? 'translate-x-1' : ''}
       `}
@@ -242,6 +204,113 @@ function NavItem({ icon: Icon, label, active, onClick, badge }: { icon: LucideIc
   );
 }
 
+// ─── Achievement Badge ─────────────────────────────────────────────────────────
+function BadgeIcon({ rarity, icon }: { rarity: string; icon: string | null }) {
+  const ringClass = rarity === "legendary"
+    ? "ring-cosmic-gold ring-2"
+    : rarity === "epic"
+      ? "ring-cosmic-gold/40 ring-2"
+      : rarity === "rare"
+        ? "ring-blue-400/30 ring-2"
+        : "ring-cosmic-gold/10 ring-1";
+  return (
+    <div className={`w-14 h-14 rounded-2xl bg-cosmic-gold/20 flex items-center justify-center text-2xl ${ringClass}`}>
+      {icon || "🏆"}
+    </div>
+  );
+}
+
+// ─── Quest Card ────────────────────────────────────────────────────────────────
+function QuestCard({ label, current, target, icon: Icon, unit }: { label: string; current: number; target: number; icon: LucideIcon; unit: string }) {
+  const pct = Math.min(100, Math.round((current / target) * 100));
+  const done = current >= target;
+  return (
+    <div className={`rounded-xl border p-3 transition-all duration-300 ${done ? "border-green-500/30 bg-green-500/5" : "border-border bg-card"}`}>
+      <div className="flex items-center justify-between mb-2">
+        <div className="flex items-center gap-2">
+          <Icon size={14} className={done ? "text-green-400" : "text-cosmic-gold"} />
+          <span className={`text-xs font-medium ${done ? "text-green-400" : "text-cosmic-text/70"}`}>{label}</span>
+        </div>
+        <span className={`text-[11px] font-sans tabular-nums ${done ? "text-green-400" : "text-cosmic-gold"}`}>
+          {done ? "✓" : `${Math.min(current, target)}/${target} ${unit}`}
+        </span>
+      </div>
+      {!done && (
+        <div className="h-1.5 rounded-full bg-card overflow-hidden">
+          <div className="h-full rounded-full bg-cosmic-terracotta" style={{ width: `${pct}%` }} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── Dispatch Mini ─────────────────────────────────────────────────────────────
+function DispatchMini({ creation, onAuthorClick }: { creation: Post; onAuthorClick: (id: string) => void }) {
+  const { liked, toggle: toggleLike } = useLike(creation.id);
+  return (
+    <div className="flex items-start gap-3 py-3 border-b border-border last:border-0">
+      <div className="w-7 h-7 rounded-full shrink-0 overflow-hidden ring-1 ring-cosmic-gold/20 bg-cosmic-terracotta/30">
+        {creation.profiles?.avatar_url
+          ? <img src={creation.profiles.avatar_url} className="w-full h-full object-cover" alt="" />
+          : <div className="w-full h-full flex items-center justify-center text-cosmic-gold text-[11px] font-bold">
+              {creation.profiles?.username?.[0]?.toUpperCase()}
+            </div>
+        }
+      </div>
+      <div className="flex-1 min-w-0">
+        <p className="text-xs text-cosmic-text/70 leading-relaxed line-clamp-2">{creation.content}</p>
+        <div className="flex items-center gap-3 mt-1">
+          <button onClick={() => onAuthorClick(creation.user_id)} className="text-[11px] font-sans tabular-nums text-muted-foreground hover:text-cosmic-gold transition-colors">
+            @{creation.profiles?.username}
+          </button>
+          <span className="text-[11px] text-muted-foreground">•</span>
+          <span className="text-[11px] text-muted-foreground">{formatRelativeTime(creation.created_at)}</span>
+          <button onClick={() => toggleLike()} className={`flex items-center gap-1 text-[11px] transition-colors ${liked ? "text-cosmic-terracotta" : "text-muted-foreground hover:text-cosmic-terracotta"}`}>
+            <Heart size={9} className={liked ? "fill-current" : ""} /> {creation.likes_count}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Missive Item ──────────────────────────────────────────────────────────────
+function MissiveItem({ icon: Icon, message, time, isRead, onClick }: { icon: LucideIcon; message: string; time: string; isRead: boolean; onClick?: () => void }) {
+  return (
+    <div
+      className={`flex items-start gap-2 py-2 px-2 rounded-lg cursor-pointer transition-all ${!isRead ? "bg-cosmic-gold/5" : "hover:bg-card"}`}
+      onClick={onClick}
+    >
+      <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${!isRead ? "bg-cosmic-gold/15" : "bg-card"}`}>
+        <Icon size={12} className={!isRead ? "text-cosmic-gold" : "text-muted-foreground"} />
+      </div>
+      <div className="flex-1 min-w-0">
+        <p className={`text-[11px] leading-snug ${!isRead ? "text-cosmic-text" : "text-muted-foreground"}`}>{message}</p>
+        <p className="text-[11px] text-muted-foreground font-sans tabular-nums mt-0.5">{time}</p>
+      </div>
+      {!isRead && <span className="w-1.5 h-1.5 rounded-full bg-cosmic-gold mt-1 shrink-0" />}
+    </div>
+  );
+}
+
+// ─── Navigation Item (compact) ─────────────────────────────────────────────────
+function NavLink({ icon: Icon, label, active, onClick, badge }: { icon: LucideIcon; label: string; active?: boolean; onClick: () => void; badge?: number }) {
+  return (
+    <button
+      onClick={onClick}
+      className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl transition-all duration-300
+        ${active ? "bg-cosmic-gold/10 border border-border text-cosmic-gold" : "text-muted-foreground hover:text-cosmic-text hover:bg-card border border-transparent"}
+      `}
+    >
+      <Icon size={16} />
+      <span className="font-sans tabular-nums text-xs tracking-wide">{label}</span>
+      {badge && badge > 0 && (
+        <span className="ml-auto text-[11px] px-1.5 py-0.5 rounded-full bg-cosmic-terracotta/30 text-cosmic-terracotta font-sans tabular-nums">{badge}</span>
+      )}
+    </button>
+  );
+}
+
 // ─── MAIN ──────────────────────────────────────────────────────────────────────
 export default function Dashboard() {
   const { profile, signOut, isOnline } = useAuth();
@@ -249,33 +318,16 @@ export default function Dashboard() {
   const location = useLocation();
   const qc = useQueryClient();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [mobileMenuHover, setMobileMenuHover] = useState(false);
-  const reduceMotion = useReduceMotion();
-
-  // Feed state
   const { data: creations, isLoading, isError, refetch, isFetching } = useFeedCreations();
   const { data: activityStats } = useDashboardActivityStats(profile?.user_id);
   const { data: trendingTopics = [] } = useTrendingTopics();
   const { data: notificationRows = [], unreadCount, markAllRead } = useNotifications();
-
-  // Real-time subscription management
-  const [realtimeSubscribed, setRealTimeSubscribed] = useState(false);
-
-  useEffect(() => {
-    // Only subscribe once per session to prevent duplicate channels
-    if (!realtimeSubscribed && profile?.user_id) {
-      const channel = useFeedRealtime();
-      setRealTimeSubscribed(true);
-      return () => {
-        // Cleanup on unmount or re-subscribe
-        setRealTimeSubscribed(false);
-      };
-    }
-  }, [realtimeSubscribed, profile?.user_id]);
-
   const [greeting, setGreeting] = useState("");
   const [showBackToTop, setShowBackToTop] = useState(false);
   const [showInitialLoader, setShowInitialLoader] = useState(true);
+  useFeedRealtime();
+
+
 
   // Back-to-top scroll listener
   useEffect(() => {
@@ -385,285 +437,20 @@ export default function Dashboard() {
     weekday: "long", day: "numeric", month: "long", year: "numeric",
   });
 
-  // ─── Empty state illustrations ───────────────────────────────────────────────
-  const emptyStateIllustrations = {
-    noCreations: {
-      title: "No dispatches in the realm yet.",
-      description: "Your creative contributions build permanent reputation. Publish your first creation to appear here.",
-      action: "Create your first creation",
-      secondaryAction: "Explore the creations of others",
-    },
-    noActivity: {
-      title: "No activity yet.",
-      description: "Interact with the community and create content to build your reputation.",
-      action: "Start engaging",
-    },
-    noTrending: {
-      title: "No hashtags trending yet.",
-      description: "Start using #tags in your creations to help them discover.",
-      action: "Create with tags",
-    },
-    noNotifications: {
-      title: "No notifications yet.",
-      description: "New activity will appear here when you're mentioned, followed, or messaged.",
-      action: "Check back later",
-    },
-  };
-
-  // ─── Render feed items ───────────────────────────────────────────────────────
-  const renderFeedItems = () => {
-    if (isFetching) {
-      return (
-        <div className="py-8 text-center">
-          <span className="text-[11px] font-sans tabular-nums text-cosmic-gold/60 ">Refreshing…</span>
-        </div>
-      );
-    }
-
-    if (isError) {
-      return (
-        <div className="text-center py-8">
-          <p className="text-cosmic-terracotta text-sm mb-2">Failed to load dispatches</p>
-          <button
-            onClick={() => refetch()}
-            className="text-cosmic-gold text-xs hover:underline"
-            aria-label="Refresh feed"
-          >
-            Try again
-          </button>
-        </div>
-      );
-    }
-
-    if (!creations || creations.length === 0) {
-      return (
-        <div className="text-center py-8">
-          <p className="text-muted-foreground text-sm mb-3">No dispatches in the realm yet.</p>
-          <GlassButton variant="gradient" onClick={() => goTo("/create")} className="text-xs">
-            Create your first creation
-          </GlassButton>
-        </div>
-      );
-    }
-
+  if (isLoading && showInitialLoader) {
     return (
-      <div className="divide-y divide-cosmic-gold/5">
-        {creations.slice(0, 10).map((creation, idx) => (
-          <MiniCreation key={creation.id} creation={creation} index={idx} onAuthorClick={onAuthorClick} />
-        ))}
-      </div>
-    );
-  };
-
-  // ─── Render activity stats with proper empty handling ─────────────────────────
-  const renderActivityStats = () => {
-    if (!activityStats || activityStats.length === 0) {
-      return (
-        <GlassCard className="p-4" style={{ borderColor: 'rgba(232, 220, 196, 0.1)' }}>
-          <div className="text-center py-6">
-            <p className="text-muted-foreground text-xs orbitron-text">No activity data available</p>
-            <p className="text-cosmic-gold/60 text-xs orbitron-text">Interact with the community to build your stats</p>
+      <div className="min-h-screen cosmic-bg flex items-center justify-center">
+        <div className="relative">
+          <div className="w-16 h-16 rounded-2xl glass-morphism flex items-center justify-center">
+            <div className="w-8 h-8 border-2 border-border border-t-transparent rounded-full animate-spin" />
           </div>
-        </GlassCard>
-      );
-    }
-
-    return (
-      <GlassCard className="p-4" style={{ borderColor: 'rgba(232, 220, 196, 0.1)' }}>
-        <div className="flex items-center gap-2 mb-3 pb-2 border-b border-border">
-          <TrendingUp size={12} className="text-cosmic-gold" />
-          <span className="font-sans text-[11px]  text-cosmic-gold ">Activity Stats</span>
-        </div>
-        <div className="grid grid-cols-2 gap-2">
-          {activities.map((activity, idx) => (
-            <ActivityCard key={idx} {...activity} onClick={() => goTo("/activity")} />
-          ))}
-        </div>
-      </GlassCard>
-    );
-  };
-
-  // ─── Render trending topics ─────────────────────────────────────────────────
-  const renderTrendingTopics = () => {
-    if (trendingTopics.length === 0) {
-      return (
-        <GlassCard className="p-4" style={{ borderColor: 'rgba(232, 220, 196, 0.1)' }}>
-          <div className="py-4 text-center">
-            <p className="text-muted-foreground text-xs italic">No hashtags trending yet.</p>
-            <p className="text-cosmic-gold/60 text-xs orbitron-text">Start using #tags in your creations</p>
-          </div>
-        </GlassCard>
-      );
-    }
-
-    return (
-      <GlassCard className="p-4" style={{ borderColor: 'rgba(232, 220, 196, 0.1)' }}>
-        <div className="flex items-center gap-2 mb-3 pb-2 border-b border-border">
-          <TrendingUp size={12} className="text-cosmic-gold" />
-          <span className="font-sans text-[11px]  text-cosmic-gold ">Trending Now</span>
-        </div>
-        <div className="space-y-1">
-          {trendingTopics.slice(0, 4).map((topic, idx) => (
-            <TrendingTopic
-              key={idx}
-              topic={topic.topic}
-              posts={topic.posts}
-              trend={topic.trend}
-              onClick={() => navigate(`/search?q=${encodeURIComponent(topic.topic)}`)}
-            />
-          ))}
-        </div>
-      </GlassCard>
-    );
-  };
-
-  // ─── Render notifications ───────────────────────────────────────────────────
-  const renderNotifications = () => (
-    <GlassCard className="p-4">
-      <div className="flex items-center justify-between mb-3 pb-2 border-b border-border">
-        <div className="flex items-center gap-2">
-          <Bell size={12} className="text-cosmic-gold" />
-          <span className="font-sans text-[11px]  text-cosmic-gold ">Notifications</span>
-          {unreadCount > 0 && (
-            <span className="px-1.5 py-0.5 rounded-full bg-cosmic-terracotta/30 text-cosmic-terracotta text-[11px] font-sans tabular-nums">
-              {unreadCount}
-            </span>
-          )}
-        </div>
-        <button
-          onClick={markAllRead}
-          className="text-muted-foreground text-[11px] font-sans tabular-nums hover:text-cosmic-gold transition-colors"
-          aria-label="Mark all read"
-        >
-          Mark all read
-        </button>
-      </div>
-      <div className="space-y-1 max-h-80 overflow-y-auto custom-scroll">
-        {notifications.length === 0 ? (
-          <p className="text-muted-foreground text-xs italic py-3">No notifications yet.</p>
-        ) : (
-          notifications.map((notif, idx) => (
-            <NotificationItem
-              key={idx}
-              {...notif}
-              onClick={() => notif.postId ? navigate(`/post/${notif.postId}`) : navigate("/notifications")}
-            />
-          ))
-        )}
-      </div>
-      <button
-        onClick={() => goTo("/notifications")}
-        className="w-full mt-3 text-center text-muted-foreground text-[11px] font-sans tabular-nums hover:text-cosmic-gold transition-colors"
-      >
-        View all notifications →
-      </button>
-    </GlassCard>
-  );
-
-  // ─── Render welcome banner ──────────────────────────────────────────────────
-  const renderWelcomeBanner = () => (
-    <GlassCard className="p-6" style={{ borderColor: 'rgba(232, 220, 196, 0.1)' }}>
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h2 className="font-orbitron text-2xl font-bold text-cosmic-text mb-2">
-            {greeting}, {profile?.display_name || profile?.username}
-          </h2>
-          <p className="text-muted-foreground text-sm">
-            {isReturning ? "Welcome back! You have unread activity." : "Your kingdom awaits. Start exploring!"}
+          <p className="absolute -bottom-8 left-1/2 -translate-x-1/2 text-muted-foreground text-xs font-sans tabular-nums whitespace-nowrap">
+            Loading your cosmos...
           </p>
-          <div className="flex gap-2 mt-4">
-            <GlassButton variant="gradient" onClick={() => goTo("/create")} className="text-xs py-1.5">
-              <FileText size={12} /> Create
-            </GlassButton>
-            <GlassButton variant="secondary" onClick={() => goTo("/explore")} className="text-xs py-1.5">
-              <Compass size={12} /> Explore
-            </GlassButton>
-          </div>
         </div>
-        {showBackToTop && (
-          <button
-            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            className="p-2 rounded-xl bg-cosmic-gold/10 text-cosmic-gold hover:bg-cosmic-gold/20 transition-colors"
-            aria-label="Back to top"
-          >
-            <ChevronUp size={20} />
-          </button>
-        )}
       </div>
-    </GlassCard>
-  );
-
-  // ─── Render getting started ─────────────────────────────────────────────────
-  const renderGettingStarted = () => (
-    <GlassCard className="p-5" style={{ borderColor: 'rgba(232, 220, 196, 0.1)' }}>
-      <div className="flex items-center gap-2 mb-4 pb-3 border-b border-border">
-        <Target size={14} className="text-cosmic-gold" />
-        <span className="font-orbitron text-xs text-cosmic-gold ">Getting Started</span>
-      </div>
-      <div className="space-y-2">
-        {setupItems.map((item) => (
-          <div key={item.label} className="flex items-center gap-3">
-            <div className={`w-5 h-5 rounded-full flex items-center justify-center ${item.done ? 'bg-green-500/20 text-green-400' : 'bg-cosmic-gold/10 text-muted-foreground'}`}>
-              {item.done ? <CheckCircle2 size={12} /> : <span className="w-2 h-2 rounded-full bg-current" />}
-            </div>
-            <span className={`text-sm ${item.done ? 'text-muted-foreground line-through' : 'text-cosmic-text'}`}>{item.label}</span>
-          </div>
-        ))}
-      </div>
-    </GlassCard>
-  );
-
-  // ─── Render featured creation ────────────────────────────────────────────────
-  const renderFeaturedCreation = () => {
-    if (!featuredCreation) return null;
-
-    return (
-      <GlassCard className="p-5" style={{ borderColor: 'rgba(232, 220, 196, 0.1)' }}>
-        <div className="flex items-center gap-2 mb-3 pb-2 border-b border-border">
-          <Star size={12} className="text-cosmic-gold" />
-          <span className="font-sans text-[11px]  text-cosmic-gold ">Featured Dispatch</span>
-        </div>
-        <MiniCreation creation={featuredCreation} index={0} onAuthorClick={onAuthorClick} />
-      </GlassCard>
     );
-  };
-
-  // ─── Render empty states ────────────────────────────────────────────────────
-  const renderEmptyStates = () => {
-    if (isLoading && showInitialLoader) {
-      return (
-        <div className="min-h-screen cosmic-bg flex items-center justify-center">
-          <div className="relative">
-            <div className="w-16 h-16 rounded-2xl glass-morphism flex items-center justify-center">
-              <div className="w-8 h-8 border-2 border-border border-t-transparent rounded-full animate-spin" />
-            </div>
-            <p className="absolute -bottom-8 left-1/2 -translate-x-1/2 text-muted-foreground text-xs font-sans tabular-nums whitespace-nowrap">
-              Loading your cosmos...
-            </p>
-          </div>
-        </div>
-      );
-    }
-
-    // Show appropriate empty state based on current context
-    if (isError) {
-      return (
-        <div className="py-8 text-center">
-          <p className="text-cosmic-terracotta text-sm mb-2">Failed to load dispatches</p>
-          <button onClick={() => refetch()} className="text-cosmic-gold text-xs hover:underline">
-            Try again
-          </button>
-        </div>
-      );
-    }
-
-    return null;
-  };
-
-  // ─── Render dashboard widgets ───────────────────────────────────────────────
-  // The DashboardWidgets component handles its own real-time subscriptions,
-  // so we just render it without additional subscriptions here.
-  const renderDashboardWidgets = () => <DashboardWidgets />;
+  }
 
   return (
     <MotionWrapper>
@@ -673,7 +460,7 @@ export default function Dashboard() {
 
         {/* ── HEADER ── */}
         <header className="relative z-20 mx-0 mt-6">
-          <GlassCard className="px-4 py-3" style={{ borderColor: 'rgba(232, 220, 196, 0.1)' }}>
+          <GlassCard className="px-4 py-3">
             <div className="flex items-center justify-between flex-wrap gap-4">
               {/* Mobile hamburger */}
               <button
@@ -746,7 +533,7 @@ export default function Dashboard() {
                       <button
                         key={item.label}
                         onClick={() => { goTo(item.path); setMobileMenuOpen(false); }}
-                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-${reduceMotion ? '0s' : '300'} min-h-[44px]
+                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 min-h-[44px]
                           ${location.pathname === item.path ? 'glass-card border-border text-cosmic-gold' : 'text-muted-foreground hover:text-cosmic-text'}`}
                       >
                         <item.icon size={18} />
@@ -782,7 +569,7 @@ export default function Dashboard() {
             {/* LEFT COLUMN */}
             <aside className="lg:col-span-3 space-y-4">
               {/* Navigation */}
-              <GlassCard className="p-4" style={{ borderColor: 'rgba(232, 220, 196, 0.1)' }}>
+              <GlassCard className="p-4">
                 <div className="flex items-center gap-2 mb-3 pb-2 border-b border-border">
                   <Zap size={12} className="text-cosmic-gold" />
                   <span className="font-sans text-[11px]  text-cosmic-gold ">Navigation</span>
@@ -802,63 +589,150 @@ export default function Dashboard() {
               </GlassCard>
 
               {/* Activity Stats */}
-              <GlassCard className="p-4" style={{ borderColor: 'rgba(232, 220, 196, 0.1)' }}>
+              <GlassCard className="p-4">
                 <div className="flex items-center gap-2 mb-3 pb-2 border-b border-border">
                   <TrendingUp size={12} className="text-cosmic-gold" />
                   <span className="font-sans text-[11px]  text-cosmic-gold ">Activity Stats</span>
                 </div>
-                <renderActivityStats />
+                <div className="grid grid-cols-2 gap-2">
+                  {activities.map((activity, idx) => (
+                    <ActivityCard key={idx} {...activity} onClick={() => goTo("/activity")} />
+                  ))}
+                </div>
               </GlassCard>
 
               {/* Trending Topics */}
-              <GlassCard className="p-4" style={{ borderColor: 'rgba(232, 220, 196, 0.1)' }}>
-                <renderTrendingTopics />
+              <GlassCard className="p-4">
+                <div className="flex items-center gap-2 mb-3 pb-2 border-b border-border">
+                  <TrendingUp size={12} className="text-cosmic-gold" />
+                  <span className="font-sans text-[11px]  text-cosmic-gold ">Trending Now</span>
+                </div>
+                <div className="space-y-1">
+                  {trendingTopics.length === 0 && (
+                    <p className="text-muted-foreground text-xs italic py-2">No hashtags trending yet.</p>
+                  )}
+                  {trendingTopics.map((topic, idx) => (
+                    <TrendingTopic key={idx} {...topic} onClick={() => navigate(`/search?q=${encodeURIComponent(topic.topic)}`)} />
+                  ))}
+                </div>
               </GlassCard>
             </aside>
 
             {/* CENTER COLUMN */}
             <main className="lg:col-span-6 space-y-4">
-
               {/* Welcome Banner */}
-              {renderWelcomeBanner()}
+              <GlassCard className="p-6" glow>
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <h2 className="font-orbitron text-2xl font-bold text-cosmic-text mb-2">
+                      {greeting}, {profile?.display_name || profile?.username}
+                    </h2>
+                    <p className="text-muted-foreground text-sm">
+                      {isReturning ? "Welcome back! You have unread activity." : "Your kingdom awaits. Start exploring!"}
+                    </p>
+                    <div className="flex gap-2 mt-4">
+                      <GlassButton variant="gradient" onClick={() => goTo("/create")} className="text-xs py-1.5">
+                        <FileText size={12} /> Create
+                      </GlassButton>
+                      <GlassButton variant="secondary" onClick={() => goTo("/explore")} className="text-xs py-1.5">
+                        <Compass size={12} /> Explore
+                      </GlassButton>
+                    </div>
+                  </div>
+                  {showBackToTop && (
+                    <button
+                      onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                      className="p-2 rounded-xl bg-cosmic-gold/10 text-cosmic-gold hover:bg-cosmic-gold/20 transition-colors"
+                      aria-label="Back to top"
+                    >
+                      <ChevronUp size={20} />
+                    </button>
+                  )}
+                </div>
+              </GlassCard>
 
               {/* Getting Started */}
-              {showGettingStarted && renderGettingStarted()}
+              {showGettingStarted && (
+                <GlassCard className="p-5" glow>
+                  <div className="flex items-center gap-2 mb-4 pb-3 border-b border-border">
+                    <Target size={14} className="text-cosmic-gold" />
+ <span className="font-orbitron text-xs text-cosmic-gold ">Getting Started</span>
+                  </div>
+                  <div className="space-y-2">
+                    {setupItems.map((item) => (
+                      <div key={item.label} className="flex items-center gap-3">
+                        <div className={`w-5 h-5 rounded-full flex items-center justify-center ${item.done ? 'bg-green-500/20 text-green-400' : 'bg-cosmic-gold/10 text-muted-foreground'}`}>
+                          {item.done ? <CheckCircle2 size={12} /> : <span className="w-2 h-2 rounded-full bg-current" />}
+                        </div>
+                        <span className={`text-sm ${item.done ? 'text-muted-foreground line-through' : 'text-cosmic-text'}`}>{item.label}</span>
+                      </div>
+                    ))}
+                  </div>
+                </GlassCard>
+              )}
 
               {/* Featured Creation */}
-              {renderFeaturedCreation()}
+              {featuredCreation && (
+                <GlassCard className="p-5" glow>
+                  <div className="flex items-center gap-2 mb-3 pb-2 border-b border-border">
+                    <Star size={12} className="text-cosmic-gold" />
+                    <span className="font-sans text-[11px]  text-cosmic-gold ">Featured Dispatch</span>
+                  </div>
+                  <MiniCreation creation={featuredCreation} index={0} onAuthorClick={onAuthorClick} />
+                </GlassCard>
+              )}
 
               {/* Customizable Widgets */}
-              {renderDashboardWidgets()}
+              <DashboardWidgets />
 
               {/* Feed */}
-              <GlassCard className="p-5" style={{ borderColor: 'rgba(232, 220, 196, 0.1)' }}>
-                <div className="flex items-center justify-between mb-4 pb-3 border-b border-border">
-                  <div className="flex items-center gap-2">
-                    <ScrollText size={14} className="text-cosmic-gold" />
-                    <span className="font-orbitron text-xs text-cosmic-gold ">Recent Dispatches</span>
+              <GlassCard className="p-5">
+                  <div className="flex items-center justify-between mb-4 pb-3 border-b border-border">
+                    <div className="flex items-center gap-2">
+                      <ScrollText size={14} className="text-cosmic-gold" />
+ <span className="font-orbitron text-xs text-cosmic-gold ">Recent Dispatches</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {isFetching && (
+                        <span className="text-[11px] font-sans tabular-nums text-cosmic-gold/60 ">Refreshing…</span>
+                      )}
+                      <button
+                        onClick={() => { qc.invalidateQueries({ queryKey: ["creations", "feed"] }); refetch(); }}
+                        className="text-muted-foreground hover:text-cosmic-gold transition-colors"
+                        aria-label="Refresh feed"
+                      >
+                        <RefreshCw size={14} className={`${isFetching ? "animate-spin" : ""}`} />
+                      </button>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    {isFetching && (
-                      <span className="text-[11px] font-sans tabular-nums text-cosmic-gold/60 ">Refreshing…</span>
-                    )}
-                    <button
-                      onClick={() => { qc.invalidateQueries({ queryKey: ["creations", "feed"] }); refetch(); }}
-                      className="text-muted-foreground hover:text-cosmic-gold transition-colors"
-                      aria-label="Refresh feed"
-                    >
-                      <RefreshCw size={14} className={`${isFetching ? "animate-spin" : ""}`} />
+                {isError ? (
+                  <div className="text-center py-8">
+                    <p className="text-cosmic-terracotta text-sm mb-2">Failed to load dispatches</p>
+                    <button onClick={() => refetch()} className="text-cosmic-gold text-xs hover:underline">
+                      Try again
                     </button>
                   </div>
-                </div>
-                {renderFeedItems()}
+                ) : !creations || creations.length === 0 ? (
+                  <div className="text-center py-8">
+                    <p className="text-muted-foreground text-sm mb-3">No dispatches in the realm yet.</p>
+                    <GlassButton variant="gradient" onClick={() => goTo("/create")} className="text-xs">
+                      Create your first creation
+                    </GlassButton>
+                  </div>
+                ) : (
+                  <div className="divide-y divide-cosmic-gold/5">
+                    {creations.slice(0, 10).map((creation, idx) => (
+                      <MiniCreation key={creation.id} creation={creation} index={idx} onAuthorClick={onAuthorClick} />
+                    ))}
+                  </div>
+                )}
               </GlassCard>
             </main>
 
             {/* RIGHT COLUMN */}
             <aside className="lg:col-span-3 space-y-4">
               {/* Quick Actions */}
-              <GlassCard className="p-4" style={{ borderColor: 'rgba(232, 220, 196, 0.1)' }}>
+              <GlassCard className="p-4">
                 <div className="flex items-center gap-2 mb-3 pb-2 border-b border-border">
                   <Sparkles size={12} className="text-cosmic-gold" />
                   <span className="font-sans text-[11px]  text-cosmic-gold ">Quick Actions</span>
@@ -878,15 +752,42 @@ export default function Dashboard() {
               </GlassCard>
 
               {/* Notifications */}
-              {renderNotifications()}
+              <GlassCard className="p-4">
+                <div className="flex items-center justify-between mb-3 pb-2 border-b border-border">
+                  <div className="flex items-center gap-2">
+                    <Bell size={12} className="text-cosmic-gold" />
+                    <span className="font-sans text-[11px]  text-cosmic-gold ">Notifications</span>
+                    {unreadCount > 0 && (
+                      <span className="px-1.5 py-0.5 rounded-full bg-cosmic-terracotta/30 text-cosmic-terracotta text-[11px] font-sans tabular-nums">
+                        {unreadCount}
+                      </span>
+                    )}
+                  </div>
+                  <button onClick={markAllRead} className="text-muted-foreground text-[11px] font-sans tabular-nums hover:text-cosmic-gold transition-colors">
+                    Mark all read
+                  </button>
+                </div>
+                <div className="space-y-1 max-h-80 overflow-y-auto custom-scroll">
+                  {notifications.length === 0 ? (
+                    <p className="text-muted-foreground text-xs italic py-3">No notifications yet.</p>
+                  ) : (
+                    notifications.map((notif, idx) => (
+                      <NotificationItem key={idx} {...notif} onClick={() => notif.postId ? navigate(`/post/${notif.postId}`) : navigate("/notifications")} />
+                    ))
+                  )}
+                </div>
+                <button onClick={() => goTo("/notifications")} className="w-full mt-3 text-center text-muted-foreground text-[11px] font-sans tabular-nums hover:text-cosmic-gold transition-colors">
+                  View all notifications →
+                </button>
+              </GlassCard>
 
               {/* Daily Quote */}
-              <GlassCard className="p-4 text-center" style={{ borderColor: 'rgba(232, 220, 196, 0.1)' }}>
+              <GlassCard className="p-4 text-center">
                 <Sparkles size={14} className="text-cosmic-gold mx-auto mb-2 opacity-60" />
                 <p className="font-sans text-[11px] italic text-muted-foreground leading-relaxed">
                   "A free press is the guardian of a free people."
                 </p>
-                <p className="font-sans tabular-nums text-[11px] text-cosmic-gold/40 mt-2">
+ <p className="font-sans tabular-nums text-[11px] text-cosmic-gold/40 mt-2">
                   — The HOUSE OF RAVANA Credo
                 </p>
               </GlassCard>

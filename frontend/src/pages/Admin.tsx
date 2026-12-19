@@ -11,7 +11,6 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/services/supabaseClient";
 import { useAuth } from "@/context/AuthContext";
 import { toast } from "sonner";
-import { useReduceMotion } from "framer-motion";
 import {
   Activity,
   AlertTriangle,
@@ -58,11 +57,11 @@ function AdminState({ children, tone = "muted" }: { children: ReactNode; tone?: 
 }
 
 const REPORT_STATUS_STYLE: Record<string, string> = {
-  pending: "bg-cosmic-terracotta/20 text-cosmic-terracotta border-cosmic-terracotta/30",
-  reviewing: "bg-cosmic-gold/20 text-cosmic-gold border-cosmic-gold/30",
-  actioned: "bg-cosmic-terracotta/20 text-cosmic-terracotta border-cosmic-terracotta/30",
-  dismissed: "bg-muted/20 text-muted-foreground border-border/30",
-  appealed: "bg-cosmic-gold/20 text-cosmic-gold border-cosmic-gold/30",
+  pending: "bg-yellow-500/20 text-yellow-400 border-yellow-500/30",
+  reviewing: "bg-blue-500/20 text-blue-400 border-blue-500/30",
+  actioned: "bg-red-500/20 text-red-400 border-red-500/30",
+  dismissed: "bg-gray-500/20 text-gray-400 border-gray-500/30",
+  appealed: "bg-purple-500/20 text-purple-300 border-purple-500/30",
 };
 
 type TabKey = "overview" | "correspondents" | "dispatches" | "reports" | "moderation_log";
@@ -98,9 +97,6 @@ export default function Admin() {
     warningMs: 2 * 60 * 1000,
     adminOnly: false,
   });
-
-  const reduceMotion = useReduceMotion();
-  const durationClass = reduceMotion ? "duration-0" : "duration-300";
 
   const handleTabChange = useCallback(
     (t: TabKey) => {
@@ -286,20 +282,20 @@ export default function Admin() {
         <header className="relative z-20 h-16 w-full border-b border-border">
           <div className="mx-auto flex h-full w-full max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6">
             <div className="inline-flex min-w-0 items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-[11px] font-sans tabular-nums text-cosmic-gold">
-              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-cosmic-gold/30" />
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-300" />
               <span className="truncate">Privacy-Preserving Admin Console</span>
             </div>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={handleRefreshAll}
-                className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs text-cosmic-text hover:border-cosmic-gold/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cosmic-gold/30 focus-visible:ring-offset-2"
+                className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs text-cosmic-text hover:border-cosmic-gold/40"
               >
                 <RefreshCw size={13} /> Refresh
               </button>
               <Link
                 to="/home"
-                className="inline-flex h-10 items-center rounded-lg border border-border bg-card px-3 text-xs text-cosmic-gold hover:bg-cosmic-gold/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cosmic-gold/30 focus-visible:ring-offset-2"
+                className="inline-flex h-10 items-center rounded-lg border border-border bg-card px-3 text-xs text-cosmic-gold hover:bg-cosmic-gold/10"
               >
                 Sanctuary →
               </Link>
@@ -357,7 +353,7 @@ export default function Admin() {
             {user && (
               <div className="flex items-center justify-between px-2 text-[11px] text-muted-foreground">
                 <span className="inline-flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-cosmic-gold/40" /> Admin/Moderator MFA Session Active
+                  <span className="w-2 h-2 rounded-full bg-emerald-400" /> Admin/Moderator MFA Session Active
                 </span>
                 <span>Auto-logout in {Math.ceil(remainingMs / 60000)} min</span>
               </div>
@@ -378,10 +374,10 @@ export default function Admin() {
                   key={t.id}
                   type="button"
                   onClick={() => handleTabChange(t.id)}
-                  className={`flex h-10 items-center px-3.5 text-xs font-sans rounded-lg transition-${durationClass} ${{
+                  className={`flex h-10 items-center px-3.5 text-xs font-sans rounded-lg transition-colors ${
                     tab === t.id
                       ? "bg-cosmic-gold/15 text-cosmic-gold border border-cosmic-gold/40"
-                      : "text-muted-foreground hover:text-cosmic-text border border-transparent transition-${durationClass}"
+                      : "text-muted-foreground hover:text-cosmic-text border border-transparent"
                   }`}
                 >
                   {t.label}
@@ -416,7 +412,7 @@ export default function Admin() {
                         setReportFilter(s);
                         resetTimer();
                       }}
-                      className={`h-9 rounded-lg px-2.5 text-xs capitalize transition-${durationClass} ${{
+                      className={`h-9 rounded-lg px-2.5 text-xs capitalize ${
                         reportFilter === s ? "bg-cosmic-gold/20 text-cosmic-gold" : "text-muted-foreground"
                       }`}
                     >
@@ -453,8 +449,8 @@ export default function Admin() {
                     <Server size={16} /> System & API Health
                   </div>
                   <div className="space-y-2 text-xs">
-                    <div className="flex justify-between"><span className="text-muted-foreground">API Status</span><span className="text-cosmic-text font-semibold">{backendOverview?.health.api_status ?? "healthy"}</span></div>
-                    <div className="flex justify-between"><span className="text-muted-foreground">Database</span><span className="text-cosmic-text font-semibold">{backendOverview?.health.database_status ?? "connected"}</span></div>
+                    <div className="flex justify-between"><span className="text-muted-foreground">API Status</span><span className="text-emerald-400 font-semibold">{backendOverview?.health.api_status ?? "healthy"}</span></div>
+                    <div className="flex justify-between"><span className="text-muted-foreground">Database</span><span className="text-emerald-400 font-semibold">{backendOverview?.health.database_status ?? "connected"}</span></div>
                     <div className="flex justify-between"><span className="text-muted-foreground">Cache Backend</span><span className="text-cosmic-text">{backendOverview?.health.cache_backend ?? "in_memory"}</span></div>
                     <div className="flex justify-between"><span className="text-muted-foreground">Background Tasks</span><span className="text-cosmic-text">{backendOverview?.health.background_tasks_status ?? "on_demand"}</span></div>
                     <div className="flex justify-between"><span className="text-muted-foreground">System Errors (24h)</span><span className="text-cosmic-text">{backendOverview?.health.system_errors_24h ?? 0}</span></div>
@@ -518,9 +514,9 @@ export default function Admin() {
                               ) : u.is_admin ? (
                                 <span className="text-cosmic-gold">Admin</span>
                               ) : u.is_moderator ? (
-                                <span className="text-cosmic-gold">Moderator</span>
+                                <span className="text-blue-400">Moderator</span>
                               ) : (
-                                <span className="text-cosmic-text">Active</span>
+                                <span className="text-emerald-400">Active</span>
                               )}
                             </td>
                             <td className="py-3 px-4 text-muted-foreground">
@@ -537,7 +533,7 @@ export default function Admin() {
                                     onClick={() =>
                                       setConfirmAction({ type: "ban", targetId: u.user_id, targetName: u.username })
                                     }
-                                    className="rounded-lg border border-cosmic-terracotta/50 px-3 py-1.5 text-xs text-cosmic-terracotta hover:bg-cosmic-terracotta/10 transition-${durationClass}"
+                                    className="rounded-lg border border-cosmic-terracotta/50 px-3 py-1.5 text-xs text-cosmic-terracotta hover:bg-cosmic-terracotta/10"
                                   >
                                     Suspend
                                   </button>
@@ -548,7 +544,7 @@ export default function Admin() {
                                 <button
                                   type="button"
                                   onClick={() => void unbanUser.mutate(u.user_id)}
-                                  className="rounded-lg border border-cosmic-terracotta/50 px-3 py-1.5 text-xs text-cosmic-text hover:bg-cosmic-terracotta/10"
+                                  className="rounded-lg border border-emerald-500/50 px-3 py-1.5 text-xs text-emerald-400 hover:bg-emerald-500/10"
                                 >
                                   Reactivate
                                 </button>
@@ -568,7 +564,7 @@ export default function Admin() {
                                 {bu.is_banned ? (
                                   <span className="text-cosmic-terracotta">Suspended</span>
                                 ) : (
-                                  <span className="text-cosmic-text">Active</span>
+                                  <span className="text-emerald-400">Active</span>
                                 )}
                               </td>
                               <td className="py-3 px-4 text-muted-foreground">
@@ -589,7 +585,7 @@ export default function Admin() {
                                         targetName: bu.username,
                                       })
                                     }
-                                    className="rounded-lg border border-cosmic-terracotta/50 px-3 py-1.5 text-xs text-cosmic-terracotta transition-${durationClass}"
+                                    className="rounded-lg border border-cosmic-terracotta/50 px-3 py-1.5 text-xs text-cosmic-terracotta"
                                   >
                                     Suspend
                                   </button>
@@ -599,7 +595,7 @@ export default function Admin() {
                                     onClick={() =>
                                       void reactivateAdminUser(bu.public_id).then(() => handleRefreshAll())
                                     }
-                                    className="rounded-lg border border-cosmic-terracotta/50 px-3 py-1.5 text-xs text-cosmic-text"
+                                    className="rounded-lg border border-emerald-500/50 px-3 py-1.5 text-xs text-emerald-400"
                                   >
                                     Reactivate
                                   </button>
@@ -659,7 +655,7 @@ export default function Admin() {
                           <button
                             type="button"
                             onClick={() => setConfirmAction({ type: "remove", targetId: p.id })}
-                            className="shrink-0 rounded-lg border border-cosmic-terracotta/50 px-3 py-1.5 text-xs text-cosmic-terracotta hover:bg-cosmic-terracotta/10 transition-${durationClass}"
+                            className="shrink-0 rounded-lg border border-cosmic-terracotta/50 px-3 py-1.5 text-xs text-cosmic-terracotta hover:bg-cosmic-terracotta/10"
                           >
                             Remove Post
                           </button>
@@ -708,7 +704,7 @@ export default function Admin() {
                         </div>
                         {c.details && <p className="text-xs text-muted-foreground">{c.details}</p>}
                         {c.appeal_text && (
-                          <div className="rounded-lg border border-cosmic-gold/30 bg-cosmic-gold/10 p-2.5 text-xs">
+                          <div className="rounded-lg border border-purple-500/30 bg-purple-500/10 p-2.5 text-xs">
                             <strong className="text-purple-300">Appeal ({c.appeal_status}):</strong> {c.appeal_text}
                           </div>
                         )}
@@ -742,7 +738,7 @@ export default function Admin() {
                                       c.status === "appealed" ? "rejected" : undefined,
                                     )
                                   }
-                                  className="rounded-lg border border-cosmic-terracotta/50 px-3 py-1.5 text-xs text-cosmic-terracotta hover:bg-cosmic-terracotta/10 transition-${durationClass}"
+                                  className="rounded-lg border border-cosmic-terracotta/50 px-3 py-1.5 text-xs text-cosmic-terracotta hover:bg-cosmic-terracotta/10"
                                 >
                                   Enforce Action
                                 </button>
@@ -798,7 +794,7 @@ export default function Admin() {
                               <button
                                 type="button"
                                 onClick={() => updateReport.mutate({ id: r.id, status: "actioned" as ReportStatus })}
-                                className="rounded-lg border border-cosmic-terracotta/50 px-3 py-1.5 text-xs text-cosmic-terracotta transition-${durationClass}"
+                                className="rounded-lg border border-cosmic-terracotta/50 px-3 py-1.5 text-xs text-cosmic-terracotta"
                               >
                                 Resolve Actioned
                               </button>

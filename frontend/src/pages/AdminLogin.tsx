@@ -8,7 +8,6 @@ import { useState, useEffect, useCallback, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/services/supabaseClient";
 import { useAuth } from "@/context/AuthContext";
-import { useReduceMotion } from "framer-motion";
 import { Shield, Lock, Eye, EyeOff, ArrowRight, Sparkles, Globe, Star, Zap, Mail } from "lucide-react";
 
 const TEST_ADMIN_EMAIL = (import.meta.env.VITE_TEST_ADMIN_EMAIL as string | undefined) || "";
@@ -45,8 +44,6 @@ const getAuthErrorMessage = (error: { message?: string; code?: string; status?: 
 
 export default function AdminLogin() {
   const { user, profile, loading: authLoading } = useAuth();
-  const reduceMotion = useReduceMotion();
-  const durationClass = reduceMotion ? "duration-0" : "duration-300";
   const navigate = useNavigate();
 
   const [email, setEmail] = useState("");
@@ -242,7 +239,7 @@ export default function AdminLogin() {
           </div>
           <button 
             onClick={() => navigate("/")}
-            className="group relative hidden h-11 items-center rounded-lg border border-border bg-card px-6 text-sm font-medium text-cosmic-text transition-colors durationClass sm:flex"
+            className="group relative hidden h-11 items-center rounded-lg border border-border bg-card px-6 text-sm font-medium text-cosmic-text transition-colors duration-150 sm:flex"
           >
             <span className="relative z-10 flex items-center gap-2">
               ← RETURN TO HOUSE OF RAVANA
@@ -371,7 +368,7 @@ export default function AdminLogin() {
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
                         aria-label={showPassword ? "Hide password" : "Show password"}
-                        className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground transition-colors durationClass hover:text-cosmic-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+                        className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 hover:text-cosmic-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                       >
                         {showPassword ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
                       </button>
@@ -380,7 +377,7 @@ export default function AdminLogin() {
                       <button
                         type="button"
                         onClick={() => navigate("/forgot-password")}
-                        className="inline-flex min-h-11 items-center text-[11px] font-sans tabular-nums text-muted-foreground transition-colors durationClass hover:text-cosmic-gold"
+                        className="inline-flex min-h-11 items-center text-[11px] font-sans tabular-nums text-muted-foreground transition-colors duration-150 hover:text-cosmic-gold"
                       >
                         Forgot Password?
                       </button>
@@ -393,7 +390,7 @@ export default function AdminLogin() {
                       <label className="font-sans tabular-nums text-[11px] text-cosmic-gold">
                         Two-Factor Authentication (TOTP)
                       </label>
-                      <span className="text-[11px] font-sans tabular-nums text-cosmic-gold bg-card px-2 py-1 rounded border border-border">
+                      <span className="text-[11px] font-sans tabular-nums text-emerald-400 bg-card px-2 py-1 rounded border border-border">
                         {mfaStep === "none" ? "Required for Admins" : mfaStep === "enroll" ? "Scan QR" : "Code Required"}
                       </span>
                     </div>
@@ -437,9 +434,9 @@ export default function AdminLogin() {
                   <button 
                     type="submit" 
                     disabled={busy}
-                    className="group relative h-11 w-full overflow-hidden rounded-lg bg-cosmic-terracotta text-sm font-semibold text-cosmic-space transition-colors durationClass disabled:cursor-not-allowed disabled:opacity-50"
+                    className="group relative h-11 w-full overflow-hidden rounded-lg bg-cosmic-terracotta text-sm font-semibold text-cosmic-space transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    <div className="absolute inset-0  translate-x-[-100%] group-hover:translate-x-[100%] transition-transform durationClass" />
+                    <div className="absolute inset-0  translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-150" />
                     {busy ? (
                       <span className="flex items-center justify-center gap-2 relative z-10">
                         <div className="w-4 h-4 border-2 border-cosmic-space border-t-transparent rounded-full animate-spin" />
@@ -470,7 +467,7 @@ export default function AdminLogin() {
                 <div className="mt-6 text-center">
                   <button 
                     onClick={() => navigate("/")}
- className="inline-flex min-h-11 items-center text-muted-foreground hover:text-cosmic-gold text-xs font-sans tabular-nums transition-colors durationClass"
+ className="inline-flex min-h-11 items-center text-muted-foreground hover:text-cosmic-gold text-xs font-sans tabular-nums transition-colors duration-150"
                   >
                     ← Return to HOUSE OF RAVANA
                   </button>

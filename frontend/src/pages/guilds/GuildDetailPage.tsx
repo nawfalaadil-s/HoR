@@ -7,7 +7,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { useReduceMotion } from "@/hooks/useReduceMotion";
 import { toast } from "sonner";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -30,14 +29,12 @@ const SECTIONS: { id: Section; label: string; icon: LucideIcon }[] = [
 
 // ─── Section: Guild Hall ────────────────────────────────────────────────────────
 function GuildHallSection({ guild, members }: { guild: Guild; members: GuildMembership[] }) {
-  const reduceMotion = useReduceMotion();
-  const durationClass = reduceMotion ? "duration-0" : "duration-300";
   return (
     <div className="space-y-6">
       <motion.div
-        initial={{ opacity: 0, y: reduceMotion ? 0 : 20 }}
-        animate={{ opacity: 1, y: reduceMotion ? 0 : 0 }}
-        className={`relative rounded-2xl bg-cosmic-gold/10 border border-border p-6 overflow-hidden transition-all ${durationClass}`}
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="relative rounded-2xl bg-blue-500/10 border border-border p-6 overflow-hidden"
       >
         <div className="absolute inset-0 bg-cosmic-space/50" />
         <div className="relative z-10">
@@ -54,17 +51,17 @@ function GuildHallSection({ guild, members }: { guild: Guild; members: GuildMemb
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {[
-          { label: "Members", value: guild.member_count, sub: `/${guild.max_members}`, icon: Users, color: "text-cosmic-gold" },
+          { label: "Members", value: guild.member_count, sub: `/${guild.max_members}`, icon: Users, color: "text-blue-400" },
           { label: "Guild Level", value: guild.level, sub: `${guild.experience_points.toLocaleString()} XP`, icon: Zap, color: "text-cosmic-gold" },
           { label: "Quests Done", value: guild.guild_quests_completed, sub: "completed", icon: TrendingUp, color: "text-cosmic-terracotta" },
-          { label: "Projects", value: guild.guild_projects, sub: "active", icon: Activity, color: "text-cosmic-gold" },
+          { label: "Projects", value: guild.guild_projects, sub: "active", icon: Activity, color: "text-green-400" },
         ].map((stat, i) => (
           <motion.div
             key={stat.label}
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 + i * 0.05 }}
-            className={`rounded-xl bg-cosmic-space/20 border border-border p-4 transition-all ${durationClass}`}
+            className="rounded-xl bg-cosmic-space/20 border border-border p-4"
           >
             <div className="flex items-center gap-2 mb-2">
               <stat.icon size={16} className={stat.color} />
@@ -118,8 +115,6 @@ function GuildHallSection({ guild, members }: { guild: Guild; members: GuildMemb
 
 // ─── Section: Council ──────────────────────────────────────────────────────────
 function CouncilSection({ guild, members }: { guild: Guild; members: GuildMembership[] }) {
-  const reduceMotion = useReduceMotion();
-  const durationClass = reduceMotion ? "duration-0" : "duration-300";
   return (
     <div className="space-y-4">
       <p className="text-xs text-muted-foreground mb-2">{guild.member_count} members total</p>
@@ -127,13 +122,13 @@ function CouncilSection({ guild, members }: { guild: Guild; members: GuildMember
         {members.map((member, i) => (
           <motion.div
             key={member.id}
-            initial={{ opacity: 0, y: reduceMotion ? 0 : 10 }}
-            animate={{ opacity: 1, y: reduceMotion ? 0 : 0 }}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.03 }}
-            className={`flex items-center gap-3 p-3 rounded-xl bg-cosmic-space/20 border border-border hover:border-border transition-all ${durationClass}`}
+            className="flex items-center gap-3 p-3 rounded-xl bg-cosmic-space/20 border border-border hover:border-border transition-all"
           >
             <div className="relative">
-              <div className="w-10 h-10 rounded-full bg-cosmic-gold/20 flex items-center justify-center text-sm text-cosmic-text">
+              <div className="w-10 h-10 rounded-full bg-blue-500/30 flex items-center justify-center text-sm text-cosmic-text">
                 {member.username.charAt(0).toUpperCase()}
               </div>
               {member.is_active && (
@@ -179,11 +174,9 @@ function AboutSection({
   onJoin: () => void;
   onLeave: () => void;
 }) {
-  const reduceMotion = useReduceMotion();
-  const durationClass = reduceMotion ? "duration-0" : "duration-300";
   return (
     <div className="space-y-6">
-      <div className={`rounded-xl bg-cosmic-space/20 border border-border p-6 transition-all ${durationClass}`}>
+      <div className="rounded-xl bg-cosmic-space/20 border border-border p-6">
         <h3 className="text-lg font-orbitron font-bold text-cosmic-text mb-4">About {guild.name}</h3>
         <p className="text-sm text-cosmic-text/70 leading-relaxed mb-4">{guild.purpose || guild.description}</p>
 
@@ -205,7 +198,7 @@ function AboutSection({
 
         {guild.values?.length > 0 && (
           <div>
- <h4 className="text-xs font-orbitron font-bold text-cosmic-text mb-2">Values</h4>
+ <h4 className="text-xs font-orbitron font-bold text-cosmic-text mb-2 ">Values</h4>
             <div className="flex flex-wrap gap-2">
               {guild.values.map((v: string, i: number) => (
                 <span key={i} className="px-2.5 py-1 rounded-full bg-card border border-border text-xs text-muted-foreground">
@@ -217,7 +210,7 @@ function AboutSection({
         )}
       </div>
 
-      <div className={`rounded-xl bg-cosmic-gold/10 border border-cosmic-gold/30 p-6 text-center transition-all ${durationClass}`}>
+      <div className="rounded-xl bg-blue-500/10 border border-blue-500/30 p-6 text-center">
         <h3 className="text-lg font-orbitron font-bold text-cosmic-text mb-2">
           {isFounder ? `You lead ${guild.name}` : isMember ? `Member of ${guild.name}` : `Join ${guild.name}`}
         </h3>
@@ -234,7 +227,7 @@ function AboutSection({
               type="button"
               disabled={busy}
               onClick={onLeave}
-              className={`px-6 py-2.5 rounded-xl bg-red-500/15 border border-red-500/40 text-red-300 text-sm font-orbitron hover:opacity-90 transition-all disabled:opacity-50`}
+              className="px-6 py-2.5 rounded-xl bg-red-500/15 border border-red-500/40 text-red-300 text-sm font-orbitron hover:opacity-90 transition-all disabled:opacity-50"
             >
               {busy ? "Updating..." : "Leave Guild"}
             </button>
@@ -243,7 +236,7 @@ function AboutSection({
               type="button"
               disabled={busy || guild.member_count >= guild.max_members}
               onClick={onJoin}
-              className={`px-6 py-2.5 rounded-xl bg-blue-500 text-foreground text-sm font-orbitron hover:opacity-90 transition-all disabled:opacity-50`}
+              className="px-6 py-2.5 rounded-xl bg-blue-500 text-foreground text-sm font-orbitron hover:opacity-90 transition-all disabled:opacity-50"
             >
               {busy ? "Joining..." : "Join Guild"}
             </button>
@@ -260,8 +253,6 @@ export default function GuildDetailPage() {
   const navigate = useNavigate();
   const { profile } = useAuth();
   const { joinGuild, leaveGuild } = useGuild();
-  const reduceMotion = useReduceMotion();
-  const durationClass = reduceMotion ? "duration-0" : "duration-300";
   const [activeSection, setActiveSection] = useState<Section>("hall");
   const [guild, setGuild] = useState<(Guild & { members: GuildMembership[] }) | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -378,9 +369,6 @@ export default function GuildDetailPage() {
     ),
   };
 
-  const reduceMotion = useReduceMotion();
-  const durationClass = reduceMotion ? "duration-0" : "duration-300";
-
   return (
     <MotionWrapper>
       <div className="min-h-screen cosmic-bg relative overflow-hidden">
@@ -390,8 +378,8 @@ export default function GuildDetailPage() {
 
         <div className="relative z-10 max-w-6xl mx-auto px-4 py-6">
           <motion.button
-            initial={{ opacity: 0, x: reduceMotion ? 0 : -10 }}
-            animate={{ opacity: 1, x: reduceMotion ? 0 : 0 }}
+            initial={{ opacity: 0, x: -10 }}
+            animate={{ opacity: 1, x: 0 }}
             onClick={() => navigate("/guilds")}
             className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-cosmic-gold mb-4 transition-colors"
           >
@@ -400,11 +388,11 @@ export default function GuildDetailPage() {
 
           {/* Guild Header */}
           <motion.div
-            initial={{ opacity: 0, y: reduceMotion ? 0 : -20 }}
-            animate={{ opacity: 1, y: reduceMotion ? 0 : 0 }}
-            className={`relative rounded-2xl overflow-hidden mb-6 transition-all ${durationClass}`}
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="relative rounded-2xl overflow-hidden mb-6"
           >
-            <div className="absolute inset-0 bg-cosmic-gold/10" />
+            <div className="absolute inset-0 bg-blue-500/20" />
             <div className="absolute inset-0 bg-cosmic-space/60" />
             <div className="relative p-6 md:p-8">
               <div className="flex flex-col md:flex-row md:items-center gap-4">
@@ -474,8 +462,8 @@ export default function GuildDetailPage() {
                     onClick={() => setActiveSection(section.id)}
                     className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-orbitron whitespace-nowrap transition-all ${
                       isActive
-                        ? "bg-cosmic-gold/20 border border-border text-cosmic-gold"
-                        : "text-muted-foreground hover:text-cosmic-gold hover:bg-cosmic-space/20"
+                        ? "bg-blue-500/20 border border-blue-500/30 text-cosmic-text"
+                        : "text-muted-foreground hover:text-cosmic-text hover:bg-cosmic-space/20"
                     }`}
                   >
                     <Icon size={14} />
@@ -490,10 +478,10 @@ export default function GuildDetailPage() {
           <AnimatePresence mode="wait">
             <motion.div
               key={activeSection}
-              initial={{ opacity: 0, y: reduceMotion ? 0 : 10 }}
-              animate={{ opacity: 1, y: reduceMotion ? 0 : 0 }}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: reduceMotion ? 0 : 0.2 }}
+              transition={{ duration: 0.2 }}
             >
               {sectionComponents[activeSection]}
             </motion.div>

@@ -5,7 +5,6 @@
  */
 
 import { useState, useEffect } from "react";
-import { useReduceMotion } from "framer-motion";
 import { GlassCard } from "@/components/GlassCard";
 import { GlassButton } from "@/components/GlassButton";
 import { getAccessibilityPreferences, updateAccessibilityPreferences } from "@/services/memoryApi";
@@ -17,8 +16,6 @@ import { toast } from "sonner";
 
 export default function AccessibilitySettings() {
   const { user } = useAuth();
-  const reduceMotion = useReduceMotion();
-  const durationClass = reduceMotion ? "duration-0" : "duration-300";
   const { applyPreferences } = useAccessibility();
   const { setLang } = useLanguage();
   const [preferences, setPreferences] = useState<AccessibilityPreferences | null>(null);
