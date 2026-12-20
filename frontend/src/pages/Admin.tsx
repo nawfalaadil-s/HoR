@@ -45,9 +45,10 @@ import {
 import type { Profile, Post, ReportStatus } from "@/types";
 import { MotionWrapper } from "@/components/MotionWrapper";
 import { GlassCard } from "@/components/GlassCard";
-import { BackgroundStars, FloatingOrbs } from "@/components/BackgroundElements";
+
 import { AnonymousAvatar } from "@/components/AnonymousAvatar";
 import { AdminAnalyticsOverview } from "@/components/admin/AdminAnalyticsOverview";
+import "@/styles/dashboard-motion.css";
 
 function AdminState({ children, tone = "muted" }: { children: ReactNode; tone?: "muted" | "error" }) {
   return (
@@ -274,11 +275,18 @@ export default function Admin() {
     }
   };
 
+  useEffect(() => {
+    if (!confirmAction) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { setConfirmAction(null); setConfirmReason(""); }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [confirmAction]);
+
   return (
     <MotionWrapper>
-      <div className="flex min-h-screen flex-col overflow-x-hidden cosmic-bg">
-        <BackgroundStars />
-        <FloatingOrbs />
+      <div className="hor-admin flex min-h-screen flex-col overflow-x-hidden cosmic-bg">
 
         <header className="relative z-20 h-16 w-full border-b border-border">
           <div className="mx-auto flex h-full w-full max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6">
@@ -361,7 +369,7 @@ export default function Admin() {
             )}
 
             {/* Responsive Tab Bar */}
-            <div className="border-b border-border pb-2 flex flex-wrap items-center gap-2">
+            <div className="border-b border-border pb-2 flex flex-wrap items-center gap-2" role="tablist" aria-label="Admin dashboard sections">
               {(
                 [
                   { id: "overview", label: "Platform Health & Trends" },
@@ -374,8 +382,11 @@ export default function Admin() {
                 <button
                   key={t.id}
                   type="button"
+                  role="tab"
+                  aria-selected={tab === t.id}
+                  data-active={tab === t.id}
                   onClick={() => handleTabChange(t.id)}
-                  className={`flex h-10 items-center px-3.5 text-xs font-sans rounded-lg transition-colors ${
+                  className={`admin-tab flex h-10 items-center px-3.5 text-xs font-sans rounded-lg ${
                     tab === t.id
                       ? "bg-cosmic-gold/15 text-cosmic-gold border border-cosmic-gold/40"
                       : "text-muted-foreground hover:text-cosmic-text border border-transparent"
@@ -391,16 +402,20 @@ export default function Admin() {
               ))}
 
               {tab === "correspondents" && (
-                <input
-                  value={searchInput}
-                  onChange={(e) => {
-                    setSearch(e.target.value);
-                    userPage.reset();
-                    resetTimer();
-                  }}
-                  placeholder="Search handle or public ID..."
-                  className="ml-auto h-10 w-full sm:w-56 rounded-lg border border-border bg-card px-3 text-xs text-cosmic-text"
-                />
+                <label className="ml-auto w-full sm:w-56">
+                  <span className="sr-only">Search accounts by handle or public ID</span>
+                  <input
+                    value={searchInput}
+                    onChange={(e) => {
+                      setSearch(e.target.value);
+                      userPage.reset();
+                      resetTimer();
+                    }}
+                    placeholder="Search handle or public ID..."
+                    aria-label="Search accounts by handle or public ID"
+                    className="h-10 w-full rounded-lg border border-border bg-card px-3 text-xs text-cosmic-text"
+                  />
+                </label>
               )}
 
               {tab === "reports" && (
@@ -424,10 +439,10 @@ export default function Admin() {
               )}
             </div>
 
-            {/* ── TAB 1: PLATFORM OVERVIEW & HEALTH ── */}
+            {/* Tab 1: Platform overview & health */}
             {tab === "overview" && (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                <GlassCard className="p-5 space-y-3">
+              <div className="admin-tabpanel hor-stagger grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <GlassCard className="admin-health-card hor-stagger-item p-5 space-y-3">
                   <div className="flex items-center gap-2 text-cosmic-gold text-xs font-orbitron">
                     <Users size={16} /> Account Activity (Real DB)
                   </div>
@@ -445,7 +460,7 @@ export default function Admin() {
                   )}
                 </GlassCard>
 
-                <GlassCard className="p-5 space-y-3">
+                <GlassCard className="admin-health-card hor-stagger-item p-5 space-y-3">
                   <div className="flex items-center gap-2 text-cosmic-gold text-xs font-orbitron">
                     <Server size={16} /> System & API Health
                   </div>
@@ -458,7 +473,7 @@ export default function Admin() {
                   </div>
                 </GlassCard>
 
-                <GlassCard className="p-5 space-y-3">
+                <GlassCard className="admin-health-card hor-stagger-item p-5 space-y-3">
                   <div className="flex items-center gap-2 text-cosmic-gold text-xs font-orbitron">
                     <Database size={16} /> Aggregated Feature Usage
                   </div>
@@ -472,9 +487,9 @@ export default function Admin() {
               </div>
             )}
 
-            {/* ── TAB 2: PRIVACY-PRESERVING USER MANAGEMENT ── */}
+            {/* Tab 2: Privacy-preserving user management */}
             {tab === "correspondents" && (
-              <div className="cosmic-card p-0 overflow-hidden">
+              <div className="admin-tabpanel cosmic-card p-0 overflow-hidden">
                 {usersLoading ? (
                   <AdminState>Loading anonymous accounts...</AdminState>
                 ) : usersError && !backendUsers?.users.length ? (
@@ -632,9 +647,9 @@ export default function Admin() {
               </div>
             )}
 
-            {/* ── TAB 3: PUBLISHED POSTS ── */}
+            {/* Tab 3: Published posts */}
             {tab === "dispatches" && (
-              <div className="cosmic-card p-0 overflow-hidden">
+              <div className="admin-tabpanel cosmic-card p-0 overflow-hidden">
                 {postsLoading ? (
                   <AdminState>Loading posts...</AdminState>
                 ) : postsError ? (
@@ -668,9 +683,9 @@ export default function Admin() {
               </div>
             )}
 
-            {/* ── TAB 4: MODERATION QUEUE (Loading/Error BEFORE Empty, Reviewing/Appeal Supported) ── */}
+            {/* Tab 4: Moderation queue */}
             {tab === "reports" && (
-              <div className="cosmic-card p-0 overflow-hidden">
+              <div className="admin-tabpanel cosmic-card p-0 overflow-hidden">
                 {reportsLoading || backendModLoading ? (
                   <AdminState>Loading moderation queue...</AdminState>
                 ) : reportsError && !backendModeration ? (
@@ -840,9 +855,9 @@ export default function Admin() {
               </div>
             )}
 
-            {/* ── TAB 5: AUDIT & MODERATION LOG ── */}
+            {/* Tab 5: Audit & moderation log */}
             {tab === "moderation_log" && (
-              <div className="cosmic-card p-0 overflow-hidden">
+              <div className="admin-tabpanel cosmic-card p-0 overflow-hidden">
                 {modLogLoading ? (
                   <AdminState>Loading audit & moderation logs...</AdminState>
                 ) : modLogError && !backendAuditLogs?.admin_logs.length ? (
@@ -886,21 +901,24 @@ export default function Admin() {
 
         {/* Confirm Action Modal */}
         {confirmAction && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-            <GlassCard className="w-full max-w-md p-6 space-y-4">
+          <div className="admin-modal-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" role="dialog" aria-modal="true" aria-label="Confirm admin action">
+            <GlassCard className="admin-modal-panel w-full max-w-md p-6 space-y-4">
               <div className="flex items-center gap-2 text-cosmic-terracotta">
                 <AlertTriangle size={18} />
                 <h2 className="font-orbitron text-base font-bold">
                   {confirmAction.type === "remove" ? "Remove Content" : `Suspend @${confirmAction.targetName || "user"}`}
                 </h2>
               </div>
-              <textarea
-                value={confirmReason}
-                onChange={(e) => setConfirmReason(e.target.value)}
-                rows={3}
-                placeholder="Reason for audit log (required)..."
-                className="w-full rounded-lg border border-border bg-muted p-3 text-xs text-foreground"
-              />
+              <label className="block">
+                <span className="mb-1.5 block text-[11px] font-sans text-muted-foreground">Reason for audit log (required)</span>
+                <textarea
+                  value={confirmReason}
+                  onChange={(e) => setConfirmReason(e.target.value)}
+                  rows={3}
+                  placeholder="Describe why this action is being taken"
+                  className="w-full rounded-lg border border-border bg-muted p-3 text-xs text-foreground"
+                />
+              </label>
               <div className="flex justify-end gap-2">
                 <button
                   type="button"
@@ -927,8 +945,8 @@ export default function Admin() {
 
         {/* Session Expiration Warning Modal */}
         {showWarning && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-            <GlassCard className="w-full max-w-sm p-6 space-y-4 text-center">
+          <div className="admin-modal-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" role="dialog" aria-modal="true" aria-label="Session expiring soon">
+            <GlassCard className="admin-modal-panel w-full max-w-sm p-6 space-y-4 text-center">
               <Activity size={28} className="mx-auto text-cosmic-gold" />
               <h2 className="font-orbitron text-base font-bold text-cosmic-text">Session Expiring Soon</h2>
               <p className="text-xs text-muted-foreground">

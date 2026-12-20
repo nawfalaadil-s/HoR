@@ -1,4 +1,5 @@
 // Developer: Nawfal Aadil S (Co-Founder)
+import { useEffect, useRef, useState } from "react";
 import {
   Activity,
   AlertTriangle,
@@ -12,6 +13,52 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { GlassCard } from "@/components/GlassCard";
+
+function useCountUp(target: number, duration = 700) {
+  // Start from the known target: an already-loaded value must never flash zero.
+  // When a value arrives later (loading -> data) or a refresh changes it, only
+  // the delta from the last displayed value is animated.
+  const [value, setValue] = useState(target);
+  const fromRef = useRef(target);
+
+  useEffect(() => {
+    const reduce =
+      typeof window === "undefined" ||
+      duration <= 0 ||
+      Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
+
+    if (reduce) {
+      fromRef.current = target;
+      setValue(target);
+      return;
+    }
+
+    const from = fromRef.current;
+    if (from === target) return;
+
+    let raf = 0;
+    let cancelled = false;
+    const start = performance.now();
+
+    const tick = (now: number) => {
+      if (cancelled) return;
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3); // easeOutCubic
+      const next = t === 1 ? target : Math.round(from + (target - from) * eased);
+      fromRef.current = next;
+      setValue(next);
+      if (t < 1) raf = window.requestAnimationFrame(tick);
+    };
+
+    raf = window.requestAnimationFrame(tick);
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(raf);
+    };
+  }, [target, duration]);
+
+  return value;
+}
 
 function AdminStateText({ children }: { children: string }) {
   return <div className="p-6 text-center text-sm text-muted-foreground">{children}</div>;
@@ -39,10 +86,10 @@ export function MiniBarChart({
         </div>
       ) : (
         data.map((value, index) => (
-          <div key={`${value}-${index}`} className="flex-1 rounded-full bg-card overflow-hidden">
+          <div key={`${value}-${index}`} className="flex-1 rounded-full bg-card overflow-hidden flex items-end">
             <div
-              className={`w-full rounded-full ${gradient} transition-all duration-700`}
-              style={{ height: `${value}%`, animationDelay: `${index * 70}ms` }}
+              className={`admin-bar-fill w-full rounded-full ${gradient}`}
+              style={{ height: `${Math.max(0, value)}%`, animationDelay: `${index * 70}ms` }}
             />
           </div>
         ))
@@ -60,13 +107,14 @@ export function RingMetric({
   label: string;
   icon: LucideIcon;
 }) {
+  const display = useCountUp(value, 800);
   return (
-    <div className="rounded-2xl border border-border bg-card p-6">
+    <div className="admin-ring rounded-2xl border border-border bg-card p-6">
       <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center">
         <div
-          className="h-16 w-16 rounded-full grid place-items-center"
+          className="h-16 w-16 rounded-full grid place-items-center transition-[background] duration-700"
           style={{
-            background: `conic-gradient(#E8DCC4 ${value * 3.6}deg, rgba(255,255,255,0.08) 0deg)`,
+            background: `conic-gradient(#E8DCC4 ${display * 3.6}deg, rgba(255,255,255,0.08) 0deg)`,
           }}
         >
           <div className="h-12 w-12 rounded-full bg-cosmic-space/95 grid place-items-center">
@@ -74,11 +122,27 @@ export function RingMetric({
           </div>
         </div>
         <div>
-          <p className="font-orbitron text-2xl text-cosmic-text">{value}%</p>
+          <p className="admin-metric-value font-orbitron text-2xl text-cosmic-text">{display}%</p>
           <p className="text-[11px] font-sans tabular-nums text-muted-foreground">{label}</p>
         </div>
       </div>
     </div>
+  );
+}
+
+function KpiCard({ label, val, icon: Icon, status, delay }: { label: string; val: number; icon: LucideIcon; status: string; delay: number }) {
+  const display = useCountUp(val, 850);
+  return (
+    <GlassCard className="admin-kpi-card hor-stagger-item p-6 group luxury-hover" glow>
+      <div className="flex items-start justify-between gap-3">
+        <Icon size={22} className="text-cosmic-gold opacity-80 transition-transform duration-200 group-hover:scale-105" />
+        <span className="rounded-full border border-border bg-cosmic-gold/10 px-2 py-1 text-[11px] font-sans tabular-nums text-cosmic-gold">
+          {status}
+        </span>
+      </div>
+      <p className="admin-metric-value font-orbitron text-3xl font-bold gradient-text mt-4" style={{ animationDelay: `${delay}ms` }}>{display.toLocaleString()}</p>
+      <p className="font-sans tabular-nums text-[11px] text-muted-foreground mt-2">{label}</p>
+    </GlassCard>
   );
 }
 
@@ -114,23 +178,14 @@ export function AdminAnalyticsOverview({
 
   return (
     <>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-        {kpis.map(({ label, val, icon: Icon, status }) => (
-          <GlassCard key={label} className="p-6 group luxury-hover" glow>
-            <div className="flex items-start justify-between gap-3">
-              <Icon size={22} className="text-cosmic-gold opacity-80 transition-transform" />
-              <span className="rounded-full border border-border bg-cosmic-gold/10 px-2 py-1 text-[11px] font-sans tabular-nums text-cosmic-gold">
-                {status}
-              </span>
-            </div>
-            <p className="font-orbitron text-3xl font-bold gradient-text mt-4">{val.toLocaleString()}</p>
-            <p className="font-sans tabular-nums text-[11px] text-muted-foreground mt-2">{label}</p>
-          </GlassCard>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6 hor-stagger">
+        {kpis.map(({ label, val, icon, status }, i) => (
+          <KpiCard key={label} label={label} val={val} icon={icon} status={status} delay={i * 60} />
         ))}
       </div>
 
-      <div className="grid xl:grid-cols-[1.2fr_0.8fr] gap-6 mb-8">
-        <GlassCard className="p-6" glow>
+      <div className="grid xl:grid-cols-[1.2fr_0.8fr] gap-6 mb-8 hor-stagger">
+        <GlassCard className="admin-health-card hor-stagger-item p-6" glow>
           <div className="flex items-center justify-between mb-6">
             <div>
               <p className="font-sans tabular-nums text-[11px] text-cosmic-gold">Growth Intelligence</p>
@@ -154,7 +209,7 @@ export function AdminAnalyticsOverview({
           </div>
         </GlassCard>
 
-        <GlassCard className="p-6" glow>
+        <GlassCard className="admin-health-card hor-stagger-item p-6" glow>
           <div className="flex items-center justify-between mb-6">
             <div>
               <p className="font-sans tabular-nums text-[11px] text-cosmic-gold">Platform Posture</p>
@@ -162,7 +217,7 @@ export function AdminAnalyticsOverview({
             </div>
             <Gauge className="text-cosmic-gold" />
           </div>
-          <div className="grid sm:grid-cols-3 xl:grid-cols-1 gap-3">
+          <div className="grid sm:grid-cols-3 xl:grid-cols-1 gap-3 hor-stagger">
             <RingMetric value={safetyScore} label="Safety" icon={ShieldCheck} />
             <RingMetric value={engagementScore} label="Engagement" icon={TrendingUp} />
             <RingMetric value={velocityScore} label="Velocity" icon={Activity} />
