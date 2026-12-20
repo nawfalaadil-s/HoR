@@ -47,12 +47,12 @@ function GuildCard({ guild }: { guild: Guild }) {
         border border-border hover:border-border cursor-pointer
         transition-all duration-500 overflow-hidden group"
     >
-      <div className="h-1.5 w-full bg-blue-500" />
+      <div className="h-1.5 w-full bg-gradient-to-r from-[#641E36] via-[#C6A15B] to-[#641E36]" />
       <div className="p-5">
         <div className="flex items-start justify-between mb-3">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-xl bg-blue-500/20
-              flex items-center justify-center text-lg font-orbitron font-bold text-cosmic-gold">
+            <div className="w-12 h-12 rounded-xl bg-secondary/20 border border-primary/30
+              flex items-center justify-center text-lg font-display font-bold text-primary">
               {guild.name.charAt(0).toUpperCase()}
             </div>
             <div>
@@ -104,8 +104,8 @@ function FeaturedGuild({ guild }: { guild: Guild }) {
       className="relative rounded-2xl overflow-hidden cursor-pointer group"
       onClick={() => navigate(`/guilds/${guild.slug}`)}
     >
-      <div className="absolute inset-0 bg-blue-500/20" />
-      <div className="absolute inset-0 bg-cosmic-space/60" />
+      <div className="absolute inset-0 bg-secondary/20" />
+      <div className="absolute inset-0 bg-card/85" />
       <div className="relative p-8">
         <div className="flex items-center gap-2 mb-2">
           <Sparkles size={16} className="text-cosmic-gold" />

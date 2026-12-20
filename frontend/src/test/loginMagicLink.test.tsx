@@ -43,18 +43,29 @@ describe("Login Magic Link & Email OTP", () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByText(/Local password login is not supported for Supabase-bridged accounts/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Google/i })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Apple/i })).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: /Magic Link/i }));
-    expect(screen.getByText(/Passwordless Sign In/i)).toBeInTheDocument();
-    expect(screen.queryByLabelText(/Password/i)).not.toBeInTheDocument();
+    // Non-email identifier triggers explicit Supabase-bridged email guidance
+    fireEvent.change(screen.getByLabelText(/Email address/i), {
+      target: { value: "just_a_username" },
+    });
+    fireEvent.change(screen.getByLabelText(/^Password$/i), {
+      target: { value: "Pass1234!" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /^Sign in$/i }));
+    await waitFor(() => {
+      expect(screen.getByText(/Local password login is not supported for Supabase-bridged accounts/i)).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole("tab", { name: /Magic link/i }));
+    expect(screen.getByRole("heading", { name: /A quieter way in/i })).toBeInTheDocument();
+    expect(screen.queryByLabelText(/^Password$/i)).not.toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText(/Email address/i), {
       target: { value: "Reader@Example.com" },
     });
-    fireEvent.click(screen.getByRole("button", { name: /Send Magic Link & Code/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Send magic link & code/i }));
 
     await waitFor(() => {
       expect(supabase.auth.signInWithOtp).toHaveBeenCalledWith({
@@ -66,9 +77,9 @@ describe("Login Magic Link & Email OTP", () => {
       });
     });
 
-    const otpInput = await screen.findByLabelText(/Email OTP verification code/i);
+    const otpInput = await screen.findByLabelText(/Email code/i);
     fireEvent.change(otpInput, { target: { value: "123456" } });
-    fireEvent.click(screen.getByRole("button", { name: /Verify Code/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Verify code/i }));
 
     await waitFor(() => {
       expect(supabase.auth.verifyOtp).toHaveBeenCalledWith({

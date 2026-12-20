@@ -35,14 +35,14 @@ function GuildHallSection({ guild, members }: { guild: Guild; members: GuildMemb
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="relative rounded-2xl bg-blue-500/10 border border-border p-6 overflow-hidden"
+        className="relative rounded-2xl bg-card border border-primary/30 p-6 overflow-hidden"
       >
-        <div className="absolute inset-0 bg-cosmic-space/50" />
+        <div className="absolute inset-0 bg-secondary/10" />
         <div className="relative z-10">
           <div className="flex items-center gap-3 mb-3">
-            <Shield size={28} className="text-cosmic-gold shrink-0" aria-hidden="true" />
+            <Shield size={28} className="text-primary shrink-0" aria-hidden="true" />
             <div>
-              <h2 className="text-xl font-orbitron font-bold text-cosmic-text">Welcome to {guild.name}</h2>
+              <h2 className="text-xl font-display font-bold text-foreground">Welcome to {guild.name}</h2>
               <p className="text-xs text-muted-foreground">{guild.guild_type_display}</p>
             </div>
           </div>
@@ -237,7 +237,7 @@ function AboutSection({
               type="button"
               disabled={busy || guild.member_count >= guild.max_members}
               onClick={onJoin}
-              className="px-6 py-2.5 rounded-xl bg-blue-500 text-foreground text-sm font-orbitron hover:opacity-90 transition-all disabled:opacity-50"
+              className="px-6 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-all disabled:opacity-50"
             >
               {busy ? "Joining..." : "Join Guild"}
             </button>

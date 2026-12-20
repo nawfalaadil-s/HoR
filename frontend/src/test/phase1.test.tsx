@@ -35,7 +35,8 @@ describe("Phase 1 landing page fixes", () => {
     await waitFor(() => {
       expect(screen.getAllByText("42").length).toBeGreaterThan(0);
     });
-    expect(screen.getAllByText("7 entries").length).toBe(1);
+    expect(screen.getAllByText("7").length).toBeGreaterThan(0);
+    expect(screen.getByText("Leaderboard entries")).toBeInTheDocument();
   });
 
   it("shows an honest unavailable fallback and offers retry", async () => {
@@ -70,7 +71,7 @@ describe("Phase 1 landing page fixes", () => {
     );
 
     const trigger = screen.getByRole("button", {
-      name: "What makes House of Ravana different?",
+      name: "What is House of Ravana?",
     });
     const panelId = trigger.getAttribute("aria-controls");
 

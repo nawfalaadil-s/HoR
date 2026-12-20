@@ -191,7 +191,7 @@ function useReveal(threshold = 0.12) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [visible, setVisible] = useState(() => {
     if (typeof window === "undefined") return true;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return true;
+    if (typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return true;
     if (!("IntersectionObserver" in window)) return true;
     return false;
   });
@@ -304,35 +304,39 @@ export default function Index() {
 
   const year = new Date().getFullYear();
 
+  const loadLiveStats = useCallback(async (isCancelled?: () => boolean) => {
+    if (!isSupabaseConfigured) {
+      if (!isCancelled?.()) setStats({ members: null, games: null, state: "error" });
+      return;
+    }
+    if (!isCancelled?.()) {
+      setStats((prev) => ({ ...prev, state: "loading" }));
+    }
+    try {
+      const [membersRes, gamesRes] = await Promise.all([
+        supabase.from("profiles").select("user_id", { count: "exact", head: true }),
+        supabase.from("leaderboard_entries").select("*", { count: "exact", head: true }),
+      ]);
+      if (isCancelled?.()) return;
+      const members = membersRes.count ?? null;
+      const games = gamesRes.count ?? null;
+      if (membersRes.error || gamesRes.error || (members === null && games === null)) {
+        setStats({ members, games, state: "error" });
+      } else {
+        setStats({ members, games, state: "ready" });
+      }
+    } catch {
+      if (!isCancelled?.()) setStats({ members: null, games: null, state: "error" });
+    }
+  }, []);
+
   useEffect(() => {
     let cancelled = false;
-    const run = async () => {
-      if (!isSupabaseConfigured) {
-        if (!cancelled) setStats({ members: null, games: null, state: "error" });
-        return;
-      }
-      try {
-        const [membersRes, gamesRes] = await Promise.all([
-          supabase.from("profiles").select("user_id", { count: "exact", head: true }),
-          supabase.from("leaderboard_entries").select("*", { count: "exact", head: true }),
-        ]);
-        if (cancelled) return;
-        const members = membersRes.count ?? null;
-        const games = gamesRes.count ?? null;
-        if (membersRes.error || gamesRes.error || (members === null && games === null)) {
-          setStats({ members, games, state: "error" });
-        } else {
-          setStats({ members, games, state: "ready" });
-        }
-      } catch {
-        if (!cancelled) setStats({ members: null, games: null, state: "error" });
-      }
-    };
-    void run();
+    void loadLiveStats(() => cancelled);
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [loadLiveStats]);
 
   const goLogin = useCallback(() => {
     navigate("/login");
@@ -347,7 +351,8 @@ export default function Index() {
     setActiveSection(id);
     const el = document.getElementById(id);
     if (el) {
-      el.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+      const reducedMotion = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      el.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
       window.history.pushState(null, "", `#${id}`);
     }
   }, []);
@@ -365,12 +370,12 @@ export default function Index() {
 
   const statItems = [
     {
-      value: stats.state === "loading" ? "Loading..." : stats.state === "ready" && stats.members !== null ? formatCount(stats.members) : "Not available",
+      value: stats.state === "loading" ? "Loading..." : stats.state === "ready" && stats.members !== null ? formatCount(stats.members) : "Unavailable",
       label: "Registered members",
       note: "Live count when available",
     },
     {
-      value: stats.state === "loading" ? "Loading..." : stats.state === "ready" && stats.games !== null ? formatCount(stats.games) : "Not available",
+      value: stats.state === "loading" ? "Loading..." : stats.state === "ready" && stats.games !== null ? formatCount(stats.games) : "Unavailable",
       label: "Leaderboard entries",
       note: "Live count when available",
     },
@@ -385,7 +390,15 @@ export default function Index() {
       {/* Header */}
       <header className="lp-header">
         <div className="lp-header-inner">
-          <button type="button" className="lp-brand" onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })} aria-label="House of Ravana home">
+          <button
+            type="button"
+            className="lp-brand"
+            onClick={() => {
+              const reducedMotion = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+              window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
+            }}
+            aria-label="House of Ravana home"
+          >
             <span className="lp-brand-mark" aria-hidden="true">
               <Crown size={16} />
             </span>
@@ -484,6 +497,18 @@ export default function Index() {
                     </div>
                   ))}
                 </div>
+                {stats.state === "error" && (
+                  <div className="mt-3 flex items-center gap-3 text-xs text-muted-foreground">
+                    <span>Live ledger counts are temporarily unavailable.</span>
+                    <button
+                      type="button"
+                      onClick={() => void loadLiveStats()}
+                      className="underline underline-offset-4 text-primary hover:opacity-80 cursor-pointer"
+                    >
+                      Retry
+                    </button>
+                  </div>
+                )}
               </div>
 
               {/* Product demonstration: Reputation Receipt */}
@@ -1306,7 +1331,7 @@ export default function Index() {
           </div>
 
           <div className="lp-footer-bottom">
-            <p>? {year} House of Ravana. Legacy over vanity.</p>
+            <p>© {year} House of Ravana. Legacy over vanity.</p>
             <div className="lp-footer-bottom-links">
               <Link className="lp-footer-link" to="/privacy-policy">Privacy</Link>
               <Link className="lp-footer-link" to="/terms">Terms</Link>

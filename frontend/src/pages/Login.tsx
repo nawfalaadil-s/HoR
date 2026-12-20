@@ -317,7 +317,7 @@ export default function Login() {
 
       if (mode === "login") {
         if (!emailValue.includes("@")) {
-          throw new Error("Sign in with your email address. Username login is not available for this Supabase setup.");
+          throw new Error("Local password login is not supported for Supabase-bridged accounts. Sign in with your email address.");
         }
 
         const { error } = await supabase.auth.signInWithPassword({ email: emailValue, password });

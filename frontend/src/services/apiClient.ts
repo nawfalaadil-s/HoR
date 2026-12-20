@@ -45,9 +45,18 @@ export async function apiRequest<T>(
   fallbackMessage?: string
 ): Promise<T> {
   const res = await apiFetch(path, options);
-  const data = await res.json().catch(() => null);
+  const contentType = res.headers.get("content-type") || "";
+  const isHtml = contentType.includes("text/html");
+  const data = isHtml ? null : await res.json().catch(() => null);
 
   if (!res.ok) {
+    if (isHtml && res.status === 404) {
+      throw new ApiError(
+        404,
+        fallbackMessage ||
+          "Backend API service is not configured on this host (set VITE_API_BASE to your FastAPI backend URL)."
+      );
+    }
     const message =
       data?.error ||
       data?.detail ||
@@ -55,6 +64,14 @@ export async function apiRequest<T>(
       fallbackMessage ||
       `Request failed (HTTP ${res.status})`;
     throw new ApiError(res.status, typeof message === "string" ? message : JSON.stringify(message));
+  }
+
+  if (isHtml) {
+    throw new ApiError(
+      502,
+      fallbackMessage ||
+        "Received HTML instead of JSON from the API endpoint. Verify VITE_API_BASE configuration."
+    );
   }
 
   return data as T;

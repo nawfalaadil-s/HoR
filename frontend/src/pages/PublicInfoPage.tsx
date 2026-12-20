@@ -23,7 +23,7 @@ const CONTENT: Record<string, {
     title: "About House of Ravana",
     icon: Sparkles,
     color: "bg-cosmic-terracotta",
-    body: `House of Ravana is a privacy-first social platform built for the modern web. We believe social media should be a place for genuine human connection — without ads, without tracking, and without selling your data.\n\nBuilt with love in India , House of Ravana supports multilingual communication, PWA installation on all devices, and an AI companion called Cassie to help you make the most of your experience.\n\nOur mission: give people a social space that respects their dignity, privacy, and time.`,
+    body: `House of Ravana is a privacy-first social platform built for the modern web. We believe social media should be a place for genuine human connection — without ads, without tracking, and without selling your data.\n\nBuilt with love in India, House of Ravana supports multilingual communication, PWA installation on all devices, and an AI companion called Cassie to help you make the most of your experience.\n\nOur mission: give people a social space that respects their dignity, privacy, and time.`,
     sections: [
       { title: "Our Vision", content: "Create a digital public square where everyone can express themselves freely without fear of surveillance or manipulation." },
       { title: "Core Values", content: "Privacy, Transparency, Community, Innovation, and Accessibility for all users worldwide." },

@@ -1,291 +1,193 @@
 /**
  * Sanctuary Gate Location Page
- * @route /kingdom/sanctuary-gate
- * Kingdom entrance welcoming arrivals with daily check-ins and orientation.
- * @developer Nawfal Aadil S (Co-Founder)
+ * Live arrival pavilion showing the active Kingdom season, registered citizen totals,
+ * and direct gateways into personal wellbeing and reflections.
  */
-
-import { useState, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
-import { 
-  Sun, Heart, Sparkles, ChevronRight,
-  Calendar, Zap
+import {
+  Sparkles,
+  Heart,
+  Clock,
+  Shield,
+  Compass,
+  ChevronRight,
+  Users,
+  Calendar,
 } from "lucide-react";
+import { RealmLocationShell } from "@/components/locations/RealmLocationShell";
+import { getCurrentSeason, getKingdom, type Kingdom, type Season } from "@/services/kingdomApi";
+import { supabase, isSupabaseConfigured } from "@/services/supabaseClient";
 
 export default function SanctuaryGate() {
   const navigate = useNavigate();
-  const [timeOfDay, setTimeOfDay] = useState<"dawn" | "day" | "dusk" | "night">("day");
-  const [blessings] = useState<string[]>([
-    "May your day be filled with creativity",
-    "New connections await you",
-    "Your journey continues to inspire",
-    "Wisdom guides your path"
-  ]);
-  const [dailyBlessing, setDailyBlessing] = useState<string>("");
+  const [kingdom, setKingdom] = useState<Kingdom | null>(null);
+  const [season, setSeason] = useState<Season | null>(null);
+  const [citizenCount, setCitizenCount] = useState<number | null>(null);
+  const [postsCount, setPostsCount] = useState<number | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    const hour = new Date().getHours();
-    if (hour >= 5 && hour < 8) setTimeOfDay("dawn");
-    else if (hour >= 8 && hour < 17) setTimeOfDay("day");
-    else if (hour >= 17 && hour < 20) setTimeOfDay("dusk");
-    else setTimeOfDay("night");
+  const loadGateData = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const [kRes, sRes, pCountRes, postsRes] = await Promise.allSettled([
+        getKingdom(),
+        getCurrentSeason(),
+        isSupabaseConfigured
+          ? supabase.from("profiles").select("user_id", { count: "exact", head: true })
+          : Promise.resolve({ count: null, error: null }),
+        isSupabaseConfigured
+          ? supabase.from("posts").select("id", { count: "exact", head: true }).eq("is_draft", false)
+          : Promise.resolve({ count: null, error: null }),
+      ]);
 
-    // Select daily blessing based on date
-    const dayOfYear = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / (1000 * 60 * 60 * 24));
-    setDailyBlessing(blessings[dayOfYear % blessings.length]);
+      if (kRes.status === "fulfilled") setKingdom(kRes.value);
+      if (sRes.status === "fulfilled") setSeason(sRes.value);
+      if (pCountRes.status === "fulfilled") setCitizenCount(pCountRes.value.count ?? null);
+      if (postsRes.status === "fulfilled") setPostsCount(postsRes.value.count ?? null);
+
+      if (kRes.status === "rejected" && pCountRes.status === "rejected") {
+        setError("Kingdom gateway telemetry is currently unreachable. Core routes remain available below.");
+      }
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Failed to load Sanctuary Gate telemetry.");
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  const timeThemes = {
-    dawn: {
-      gradient: "bg-orange-300/20",
-      particles: "bg-orange-400",
-      icon: Sun,
-      title: "Dawn Blessings"
-    },
-    day: {
-      gradient: "bg-amber-300/20",
-      particles: "bg-amber-400",
-      icon: Sun,
-      title: "Daylight Blessings"
-    },
-    dusk: {
-      gradient: "bg-cosmic-terracotta/20",
-      particles: "bg-cosmic-terracotta",
-      icon: Sparkles,
-      title: "Dusk Blessings"
-    },
-    night: {
-      gradient: "bg-cosmic-terracotta/20",
-      particles: "bg-cosmic-terracotta",
-      icon: Sparkles,
-      title: "Night Blessings"
-    }
-  };
+  useEffect(() => {
+    void loadGateData();
+  }, [loadGateData]);
 
-  const theme = timeThemes[timeOfDay];
-  const TimeIcon = theme.icon;
+  const gateways = [
+    {
+      title: "Wellbeing & Mood Check-In",
+      description: "Track your emotional state gently, set daily grounding intentions, and save real reflections.",
+      route: "/wellbeing",
+      icon: Heart,
+      meta: "Private to your account",
+    },
+    {
+      title: "Mindful Time & Breaks",
+      description: "Inspect session rhythm, review recorded breaks, and log healthy boundaries.",
+      route: "/time-well-spent",
+      icon: Clock,
+      meta: "Real usage ledger",
+    },
+    {
+      title: "Living Journey & Quests",
+      description: "Progress through verified achievements, active quests, and milestone chapters.",
+      route: "/journey",
+      icon: Compass,
+      meta: "Trackable progression",
+    },
+    {
+      title: "Privacy & Data Vault",
+      description: "Control profile visibility, Cassie AI memory consent, JSON exports, and account erasure.",
+      route: "/privacy",
+      icon: Shield,
+      meta: "DPDPA aligned controls",
+    },
+  ];
 
   return (
-    <div className="min-h-screen cosmic-bg relative overflow-hidden">
-      {/* Time-based animated background */}
-      <div className="absolute inset-0">
-        <div className={`absolute inset-0 ${theme.gradient} opacity-50`} />
-        
-        {/* Floating light orbs */}
-        {[...Array(15)].map((_, i) => (
-          <motion.div
-            key={i}
-            className={`absolute w-2 h-2 ${theme.particles} rounded-full `}
-            initial={{
-              x: Math.random() * 100 + "%",
-              y: Math.random() * 100 + "%",
-              opacity: 0,
-            }}
-            animate={{
-              y: [Math.random() * 100 + "%", Math.random() * 100 + "%"],
-              x: [Math.random() * 100 + "%", Math.random() * 100 + "%"],
-              opacity: [0, 0.8, 0],
-            }}
-            transition={{
-              duration: 4 + Math.random() * 3,
-              delay: Math.random() * 2,
-            }}
-          />
-        ))}
-      </div>
-
-      <div className="relative z-10 max-w-5xl mx-auto px-4 py-12">
-        {/* Header with time-based icon */}
-        <motion.div
-          initial={{ opacity: 0, y: -30 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-12"
-        >
-          <motion.div
-            animate={{ 
-              rotate: [0, 10, -10, 0],
-              scale: [1, 1.1, 1]
-            }}
-            transition={{ duration: 3, }}
-            className="inline-block mb-4"
-          >
-            <div className="w-24 h-24 rounded-full bg-amber-500/30
-              border-2 border-amber-500/40 flex items-center justify-center
-               ">
-              <TimeIcon size={48} className="text-amber-300" />
-            </div>
-          </motion.div>
-
-          <h1 className="text-4xl md:text-6xl font-orbitron font-bold
-               text-cosmic-text  mb-4">
-            SANCTUARY GATE
-          </h1>
-          
-          <p className="text-cosmic-text/70 text-lg max-w-2xl mx-auto">
-            The grand entrance to your digital sanctuary. Here, light meets purpose, 
-            and every visit begins with a blessing.
+    <RealmLocationShell
+      badge="Pavilion I · Threshold"
+      title="Sanctuary Gate"
+      subtitle="A calm arrival court connecting your current Kingdom season with real wellbeing, pacing, and privacy controls."
+      icon={Sparkles}
+      loading={loading}
+      error={error}
+      onRetry={() => void loadGateData()}
+    >
+      {/* Verified Realm Telemetry */}
+      <section aria-label="Sanctuary live status" className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="rounded-2xl border border-border bg-card p-5 space-y-1.5">
+          <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-muted-foreground">
+            <Calendar size={14} className="text-primary" aria-hidden="true" />
+            <span>Active Season</span>
+          </div>
+          <p className="font-display text-xl font-semibold text-foreground">
+            {season?.title || kingdom?.current_season || (loading ? "Loading..." : "Active Sanctuary Cycle")}
           </p>
-        </motion.div>
+          <p className="text-xs text-muted-foreground">
+            {season?.season_type_display || (kingdom ? `Year ${kingdom.year_count} · Day ${kingdom.day_count}` : "Live Kingdom schedule")}
+          </p>
+        </div>
 
-        {/* Daily Blessing Card */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.2 }}
-          className="mb-8"
-        >
-          <div className="relative rounded-3xl bg-amber-500/10
-            border-2 border-amber-500/30 p-8 md:p-12 overflow-hidden">
-            
-            {/* Animated rays */}
-            <div className="absolute inset-0 overflow-hidden pointer-events-none">
-              {[...Array(8)].map((_, i) => (
-                <motion.div
-                  key={i}
-                  className="absolute top-0 left-1/2 w-px h-full bg-amber-400/20"
-                  style={{ 
-                    transform: `rotate(${i * 45}deg)`,
-                    transformOrigin: 'top center'
-                  }}
-                  animate={{
-                    opacity: [0.2, 0.5, 0.2],
-                  }}
-                  transition={{
-                    duration: 2,
-                    delay: i * 0.2,
-                  }}
-                />
-              ))}
-            </div>
-
-            <div className="relative z-10 text-center">
-              <motion.div
-                animate={{ 
-                  scale: [1, 1.05, 1],
-                }}
-                transition={{ duration: 2, }}
-                className="inline-block mb-6"
-              >
-                <Heart size={48} className="text-amber-400" />
-              </motion.div>
-
-              <h2 className="text-2xl md:text-3xl font-orbitron font-bold text-amber-300 mb-4">
-                {theme.title}
-              </h2>
-
-              <motion.p
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.5 }}
-                className="text-xl md:text-2xl text-cosmic-text/90 font-light italic max-w-3xl mx-auto leading-relaxed"
-              >
-                "{dailyBlessing}"
-              </motion.p>
-
-              <div className="mt-6 flex items-center justify-center gap-4 text-xs text-muted-foreground">
-                <span className="flex items-center gap-2">
-                  <Calendar size={12} />
-                  {new Date().toLocaleDateString('en-US', { 
-                    weekday: 'long', 
-                    year: 'numeric', 
-                    month: 'long', 
-                    day: 'numeric' 
-                  })}
-                </span>
-              </div>
-            </div>
+        <div className="rounded-2xl border border-border bg-card p-5 space-y-1.5">
+          <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-muted-foreground">
+            <Users size={14} className="text-primary" aria-hidden="true" />
+            <span>Registered Citizens</span>
           </div>
-        </motion.div>
+          <p className="font-display text-2xl font-semibold tabular-nums text-foreground">
+            {citizenCount !== null
+              ? citizenCount.toLocaleString()
+              : kingdom?.total_members !== undefined
+                ? kingdom.total_members.toLocaleString()
+                : "Unavailable"}
+          </p>
+          <p className="text-xs text-muted-foreground">Live directory count</p>
+        </div>
 
-        {/* Entry Rituals */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4 }}
-          className="grid grid-cols-1 md:grid-cols-3 gap-6"
-        >
-          {[
-            {
-              icon: Sun,
-              title: "Morning Ritual",
-              description: "Start your day with intention and purpose",
-              action: "Set Daily Intentions",
-              color: "bg-amber-500/20",
-              borderColor: "border-amber-500/30"
-            },
-            {
-              icon: Heart,
-              title: "Gratitude Practice",
-              description: "Reflect on what brings you joy",
-              action: "Express Gratitude",
-              color: "bg-cosmic-terracotta/20",
-              borderColor: "border-cosmic-terracotta/30"
-            },
-            {
-              icon: Sparkles,
-              title: "Mindful Entry",
-              description: "Enter with presence and awareness",
-              action: "Begin Mindfully",
-              color: "bg-cosmic-terracotta/20",
-              borderColor: "border-cosmic-terracotta/30"
-            }
-          ].map((ritual, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.5 + i * 0.1 }}
-              whileHover={{ scale: 1.03, y: -5 }}
-              onClick={() => navigate(i === 0 ? "/journey" : i === 1 ? "/cassie-guide" : "/home")}
-              className={`relative rounded-2xl ${ritual.color}
-                border ${ritual.borderColor} p-6 group overflow-hidden cursor-pointer`}
-            >
-              {/* Shimmer effect */}
-              <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-                <div className="absolute inset-0
-                  translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000" />
-              </div>
-
-              <div className="relative z-10">
-                <div className="w-12 h-12 rounded-xl bg-card border border-border
-                  flex items-center justify-center mb-4  transition-transform">
-                  <ritual.icon size={24} className="text-cosmic-gold" />
-                </div>
-
-                <h3 className="text-lg font-orbitron font-bold text-cosmic-text mb-2">
-                  {ritual.title}
-                </h3>
-
-                <p className="text-sm text-muted-foreground mb-4">
-                  {ritual.description}
-                </p>
-
-                <div className="flex items-center gap-2 text-xs text-cosmic-gold font-orbitron">
-                  <span>{ritual.action}</span>
-                  <ChevronRight size={12} className="group-hover:translate-x-1 transition-transform" />
-                </div>
-              </div>
-            </motion.div>
-          ))}
-        </motion.div>
-
-        {/* Welcome Message */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1 }}
-          className="mt-12 text-center"
-        >
-          <div className="inline-flex items-center gap-3 px-6 py-3 rounded-full 
-            bg-cosmic-space/20 border border-border">
-            <Zap size={16} className="text-cosmic-gold" />
-            <p className="text-sm text-cosmic-text/70">
-              You have arrived at the <span className="text-cosmic-gold font-semibold">Sanctuary Gate</span>
-            </p>
+        <div className="rounded-2xl border border-border bg-card p-5 space-y-1.5">
+          <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-muted-foreground">
+            <Sparkles size={14} className="text-primary" aria-hidden="true" />
+            <span>Published Creations</span>
           </div>
-        </motion.div>
-      </div>
-    </div>
+          <p className="font-display text-2xl font-semibold tabular-nums text-foreground">
+            {postsCount !== null
+              ? postsCount.toLocaleString()
+              : kingdom?.total_creations !== undefined
+                ? kingdom.total_creations.toLocaleString()
+                : "Unavailable"}
+          </p>
+          <p className="text-xs text-muted-foreground">Public realm works</p>
+        </div>
+      </section>
+
+      {/* Season Overview if present */}
+      {season && (
+        <section className="rounded-2xl border border-primary/25 bg-card/90 p-6 space-y-2">
+          <p className="font-mono text-xs uppercase tracking-widest text-primary">
+            Seasonal Chronicle
+          </p>
+          <h2 className="font-display text-2xl font-semibold text-foreground">{season.title}</h2>
+          <p className="text-sm text-muted-foreground leading-relaxed">{season.description}</p>
+        </section>
+      )}
+
+      {/* Navigation Gateways */}
+      <section aria-label="Sanctuary pathways" className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {gateways.map((item) => (
+          <button
+            key={item.route}
+            type="button"
+            onClick={() => navigate(item.route)}
+            className="text-left rounded-2xl border border-border bg-card hover:border-primary/45 p-6 transition-colors group cursor-pointer flex flex-col justify-between gap-4"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="w-11 h-11 rounded-xl bg-secondary/20 border border-primary/25 flex items-center justify-center text-primary shrink-0">
+                <item.icon size={20} aria-hidden="true" />
+              </div>
+              <span className="text-[11px] font-mono uppercase tracking-wider px-2.5 py-1 rounded-full border border-border text-muted-foreground">
+                {item.meta}
+              </span>
+            </div>
+            <div>
+              <h3 className="font-display text-xl font-semibold text-foreground mb-1">{item.title}</h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">{item.description}</p>
+            </div>
+            <div className="flex items-center gap-1.5 text-xs font-medium text-primary">
+              <span>Open</span>
+              <ChevronRight size={14} className="group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
+            </div>
+          </button>
+        ))}
+      </section>
+    </RealmLocationShell>
   );
 }

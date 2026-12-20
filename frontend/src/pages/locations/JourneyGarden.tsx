@@ -1,305 +1,167 @@
 /**
- * Journey Garden Location Page
- * @route /kingdom/journey-garden
- * Kingdom location reflecting personal growth, reflection, and mindful progress.
- * @developer Nawfal Aadil S (Co-Founder)
+ * Journey Garden Location Page (/kingdom/journey-garden)
+ * Displays the authenticated citizen's real personal legacy progression,
+ * milestones, reflections, and contributions (no static percentage arrays).
  */
-
-import { useState, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
-import { 
-  Flower, TreePine, Sprout, Sun, Cloud,
-  ChevronRight, Heart, Star, Zap
-} from "lucide-react";
+import { Sprout, Trophy, BookOpen, Heart, Award, ChevronRight } from "lucide-react";
+import { RealmLocationShell } from "@/components/locations/RealmLocationShell";
+import { useAuth } from "@/context/AuthContext";
+import { fetchPersonalLegacyOverview, type LegacyOverviewResponse } from "@/services/legacyOverviewApi";
 
 export default function JourneyGarden() {
   const navigate = useNavigate();
-  const [growthStage, setGrowthStage] = useState(3);
-  const [seasonalFlowers] = useState(12);
+  const { user, profile } = useAuth();
+  const [overview, setOverview] = useState<LegacyOverviewResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadJourney = useCallback(async () => {
+    if (!user?.id) {
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetchPersonalLegacyOverview();
+      setOverview(res);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Unable to load your journey record right now.");
+    } finally {
+      setLoading(false);
+    }
+  }, [user?.id]);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setGrowthStage(prev => (prev % 5) + 1);
-    }, 5000);
-    return () => clearInterval(interval);
-  }, []);
+    void loadJourney();
+  }, [loadJourney]);
+
+  const progressPct = overview?.progression.progress_percent ?? 0;
+  const legacyPoints = overview?.progression.legacy_points ?? profile?.xp ?? 0;
 
   return (
-    <div className="min-h-screen cosmic-bg relative overflow-hidden">
-      {/* Peaceful animated background */}
-      <div className="absolute inset-0">
-        <div className="absolute inset-0 bg-green-500/10" />
-        
-        {/* Floating petals */}
-        {[...Array(15)].map((_, i) => (
-          <motion.div
-            key={i}
-            className="absolute w-2 h-2 bg-green-400 rounded-full "
-            initial={{
-              x: Math.random() * 100 + "%",
-              y: "-10%",
-              opacity: 0,
-            }}
-            animate={{
-              y: ["-10%", "110%"],
-              x: [Math.random() * 100 + "%", Math.random() * 100 + "%"],
-              rotate: [0, 360],
-              opacity: [0, 0.7, 0],
-            }}
-            transition={{
-              duration: 8 + Math.random() * 4,
-              delay: Math.random() * 3,
-            }}
-          />
-        ))}
-
-        {/* Gentle light rays */}
-        {[...Array(4)].map((_, i) => (
-          <motion.div
-            key={i}
-            className="absolute top-0 w-32 h-full bg-green-400/10"
-            style={{
-              left: `${20 + i * 20}%`,
-              transform: `rotate(${i * 5 - 10}deg)`,
-            }}
-            animate={{
-              opacity: [0.2, 0.4, 0.2],
-            }}
-            transition={{
-              duration: 3,
-              delay: i * 0.5,
-            }}
-          />
-        ))}
-      </div>
-
-      <div className="relative z-10 max-w-6xl mx-auto px-4 py-12">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: -30 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-12"
-        >
-          <motion.div
-            animate={{ 
-              scale: [1, 1.1, 1],
-            }}
-            transition={{ duration: 3, }}
-            className="inline-block mb-4"
-          >
-            <div className="w-28 h-28 rounded-2xl bg-green-500/30
-              border-2 border-green-500/40 flex items-center justify-center
-               ">
-              <Flower size={56} className="text-green-300" />
-            </div>
-          </motion.div>
-
-          <h1 className="text-4xl md:text-6xl font-orbitron font-bold
-               text-cosmic-text  mb-4">
-            JOURNEY GARDEN
-          </h1>
-          
-          <p className="text-cosmic-text/70 text-lg max-w-2xl mx-auto">
-            Your personal path of growth and discovery. Nurture your journey 
-            and watch your potential bloom.
-          </p>
-        </motion.div>
-
-        {/* Growth Progress */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.2 }}
-          className="mb-8"
-        >
-          <div className="relative rounded-3xl bg-green-500/10
-            border-2 border-green-500/30 p-8 overflow-hidden">
-            
-            <div className="flex items-center justify-between mb-6">
-              <div className="flex items-center gap-4">
-                <motion.div
-                  animate={{ 
-                    rotate: [0, 10, -10, 0],
-                  }}
-                  transition={{ duration: 2, }}
-                >
-                  <Sprout size={32} className="text-green-400" />
-                </motion.div>
-                <div>
-                  <h3 className="text-lg font-orbitron font-bold text-cosmic-text">Growth Stage</h3>
-                  <p className="text-sm text-muted-foreground">Your journey progress</p>
-                </div>
-              </div>
-              
-              <div className="text-right">
-                <div className="text-3xl font-orbitron font-bold text-green-400">
-                  {growthStage}/5
-                </div>
-                <div className="text-xs text-muted-foreground">Current Stage</div>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between mb-4">
-              {[1, 2, 3, 4, 5].map((stage) => (
-                <div key={stage} className="flex items-center">
-                  <motion.div
-                    animate={stage <= growthStage ? { scale: [1, 1.2, 1] } : {}}
-                    transition={{ duration: 1, }}
-                    className={`w-12 h-12 rounded-full flex items-center justify-center border-2 ${
-                      stage <= growthStage
-                        ? "bg-green-500/30 border-green-400"
-                        : "bg-card border-border"
-                    }`}
-                  >
-                    {stage <= growthStage ? (
-                      <TreePine size={24} className="text-green-400" />
-                    ) : (
-                      <div className="w-3 h-3 rounded-full bg-cosmic-gold/30" />
-                    )}
-                  </motion.div>
-                  {stage < 5 && (
-                    <div className={`h-0.5 w-12 mx-2 ${
-                      stage < growthStage ? "bg-green-400" : "bg-cosmic-gold/20"
-                    }`} />
-                  )}
-                </div>
-              ))}
-            </div>
+    <RealmLocationShell
+      badge="Pavilion V · Growth"
+      title="Journey Garden"
+      subtitle="A reflective grove showing your verified rank progression, recorded milestones, reflections, and contributions."
+      icon={Sprout}
+      loading={loading}
+      error={error}
+      onRetry={() => void loadJourney()}
+    >
+      {/* Progression Meter */}
+      <section className="rounded-2xl border border-border bg-card p-6 space-y-4" aria-label="Rank progression">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="text-xs font-mono uppercase tracking-wider text-muted-foreground">Current Rank</p>
+            <h2 className="font-display text-2xl sm:text-3xl font-semibold text-primary mt-0.5">
+              {overview?.progression.current_tier.title || "Citizen of the Realm"}
+            </h2>
+            {overview?.progression.next_tier && (
+              <p className="text-xs text-muted-foreground mt-1">
+                {overview.progression.points_to_next.toLocaleString()} legacy points to reach {overview.progression.next_tier.title}
+              </p>
+            )}
           </div>
-        </motion.div>
-
-        {/* Garden Features */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4 }}
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-        >
-          {[
-            {
-              icon: TreePine,
-              title: "Growth Paths",
-              description: "Follow personalized learning journeys",
-              progress: 68,
-              color: "bg-green-500/20",
-              borderColor: "border-green-500/30"
-            },
-            {
-              icon: Star,
-              title: "Milestone Trees",
-              description: "Track your achievements and growth",
-              progress: 45,
-              color: "bg-emerald-500/20",
-              borderColor: "border-emerald-500/30"
-            },
-            {
-              icon: Heart,
-              title: "Reflection Ponds",
-              description: "Meditate on your experiences",
-              progress: 82,
-              color: "bg-green-500/20",
-              borderColor: "border-green-500/30"
-            },
-            {
-              icon: Sun,
-              title: "Daily Rituals",
-              description: "Build consistent positive habits",
-              progress: 91,
-              color: "bg-emerald-500/20",
-              borderColor: "border-emerald-500/30"
-            },
-            {
-              icon: Cloud,
-              title: "Wisdom Weather",
-              description: "Learn from life's changing seasons",
-              progress: 56,
-              color: "bg-teal-500/20",
-              borderColor: "border-teal-500/30"
-            },
-            {
-              icon: Flower,
-              title: "Blooming Moments",
-              description: "Celebrate your personal victories",
-              progress: 73,
-              color: "bg-lime-500/20",
-              borderColor: "border-lime-500/30"
-            }
-          ].map((feature, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.5 + i * 0.1 }}
-              whileHover={{ scale: 1.03, y: -5 }}
-              onClick={() => navigate(i === 1 ? "/achievements" : i === 2 ? "/time-well-spent" : "/journey")}
-              className={`relative rounded-2xl ${feature.color}
-                border ${feature.borderColor} p-6 group overflow-hidden cursor-pointer`}
-            >
-              {/* Shimmer effect */}
-              <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-                <div className="absolute inset-0
-                  translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000" />
-              </div>
-
-              <div className="relative z-10">
-                <div className="flex items-start justify-between mb-4">
-                  <div className="w-12 h-12 rounded-xl bg-card border border-border
-                    flex items-center justify-center  transition-transform">
-                    <feature.icon size={24} className="text-cosmic-gold" />
-                  </div>
-                  <div className="text-xs text-muted-foreground font-orbitron">
-                    {feature.progress}%
-                  </div>
-                </div>
-
-                <h3 className="text-lg font-orbitron font-bold text-cosmic-text mb-2">
-                  {feature.title}
-                </h3>
-
-                <p className="text-sm text-muted-foreground mb-4">
-                  {feature.description}
-                </p>
-
-                <div className="h-1.5 bg-card rounded-full overflow-hidden mb-3">
-                  <motion.div
-                    className="h-full bg-green-400"
-                    initial={{ width: 0 }}
-                    animate={{ width: `${feature.progress}%` }}
-                    transition={{ duration: 1, delay: 0.5 + i * 0.1 }}
-                  />
-                </div>
-
-                <div className="flex items-center gap-2 text-xs text-cosmic-gold font-orbitron">
-                  <span>Explore</span>
-                  <ChevronRight size={12} className="group-hover:translate-x-1 transition-transform" />
-                </div>
-              </div>
-            </motion.div>
-          ))}
-        </motion.div>
-
-        {/* Garden Status */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1 }}
-          className="mt-12 text-center"
-        >
-          <div className="inline-flex items-center gap-3 px-6 py-3 rounded-full 
-            bg-cosmic-space/20 border border-border">
-            <motion.div
-              animate={{ scale: [1, 1.2, 1] }}
-              transition={{ duration: 2, }}
-            >
-              <Flower size={16} className="text-cosmic-gold" />
-            </motion.div>
-            <p className="text-sm text-cosmic-text/70">
-              <span className="text-cosmic-gold font-semibold">{seasonalFlowers}</span> flowers blooming in your garden
+          <div className="text-right">
+            <p className="font-display text-3xl font-semibold tabular-nums text-foreground">
+              {legacyPoints.toLocaleString()}
             </p>
+            <p className="text-xs text-muted-foreground">Verified Legacy Points</p>
           </div>
-        </motion.div>
-      </div>
-    </div>
+        </div>
+
+        <div className="h-2.5 w-full rounded-full bg-muted overflow-hidden" role="progressbar" aria-valuenow={Math.round(progressPct)} aria-valuemin={0} aria-valuemax={100}>
+          <div
+            className="h-full bg-primary transition-all duration-500"
+            style={{ width: `${Math.min(100, Math.max(0, progressPct))}%` }}
+          />
+        </div>
+      </section>
+
+      {/* Real Metric Summary */}
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-4" aria-label="Verified personal counts">
+        {[
+          {
+            label: "Milestones Recorded",
+            value: overview?.metrics.milestones_count ?? 0,
+            icon: Trophy,
+            route: "/journey",
+          },
+          {
+            label: "Daily Reflections",
+            value: overview?.metrics.reflections_count ?? 0,
+            icon: Heart,
+            route: "/wellbeing",
+          },
+          {
+            label: "Contributions",
+            value: overview?.metrics.contributions_count ?? 0,
+            icon: Award,
+            route: "/contribution-economy",
+          },
+          {
+            label: "Memory Collections",
+            value: overview?.metrics.legacy_books_count ?? 0,
+            icon: BookOpen,
+            route: "/journey",
+          },
+        ].map((card) => (
+          <button
+            key={card.label}
+            type="button"
+            onClick={() => navigate(card.route)}
+            className="text-left rounded-2xl border border-border bg-card hover:border-primary/45 p-5 transition-colors cursor-pointer space-y-2"
+          >
+            <card.icon size={18} className="text-primary" aria-hidden="true" />
+            <p className="font-display text-2xl font-semibold tabular-nums text-foreground">
+              {loading ? "—" : card.value.toLocaleString()}
+            </p>
+            <p className="text-xs text-muted-foreground flex items-center justify-between gap-1">
+              <span>{card.label}</span>
+              <ChevronRight size={13} aria-hidden="true" />
+            </p>
+          </button>
+        ))}
+      </section>
+
+      {/* Timeline & Milestones */}
+      <section className="rounded-2xl border border-border bg-card p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-display text-2xl font-semibold text-foreground">Recent Journey Record</h2>
+          <button
+            type="button"
+            onClick={() => navigate("/journey")}
+            className="text-xs font-medium text-primary hover:underline cursor-pointer"
+          >
+            Open Full Living Journey →
+          </button>
+        </div>
+
+        {loading ? (
+          <p className="text-sm text-muted-foreground">Loading your personal timeline…</p>
+        ) : !overview?.timeline?.length ? (
+          <p className="text-sm text-muted-foreground py-3">
+            No timeline events logged yet. Complete quests, publish creations, or write a daily reflection to grow your record.
+          </p>
+        ) : (
+          <div className="divide-y divide-border">
+            {overview.timeline.slice(0, 6).map((item) => (
+              <div key={item.id} className="py-3 flex items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-foreground">{item.title}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{item.description}</p>
+                </div>
+                <span className="text-[11px] font-mono uppercase text-muted-foreground shrink-0">
+                  {item.occurred_at ? new Date(item.occurred_at).toLocaleDateString() : item.type}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+    </RealmLocationShell>
   );
 }

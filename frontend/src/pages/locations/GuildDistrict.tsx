@@ -1,284 +1,186 @@
 /**
- * Guild District Location Page
- * @route /kingdom/guild-district
- * Kingdom location showcasing guild halls, alliances, and group collaboration.
- * @developer Nawfal Aadil S (Co-Founder)
+ * Guild District Location Page (/kingdom/guild-district)
+ * Live overview of guilds, registered citizen counts, and your relationship network.
  */
-
-import { useState, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
-import { 
-  Users, Shield, Network, UserPlus, MessageCircle,
-  ChevronRight, Star, Heart
-} from "lucide-react";
-import { getGuilds, getKingdomDashboard, type Guild } from "@/services/kingdomApi";
+import { Shield, Users, Network, MessageCircle, ChevronRight } from "lucide-react";
+import { RealmLocationShell } from "@/components/locations/RealmLocationShell";
+import { useAuth } from "@/context/AuthContext";
+import { getGuilds, type Guild } from "@/services/kingdomApi";
+import { supabase, isSupabaseConfigured } from "@/services/supabaseClient";
 
 export default function GuildDistrict() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [guilds, setGuilds] = useState<Guild[]>([]);
+  const [citizenCount, setCitizenCount] = useState<number | null>(null);
   const [friendCount, setFriendCount] = useState<number>(0);
-  const [memberCount, setMemberCount] = useState<number>(0);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadDistrict = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    const [guildsRes, profilesRes, friendsRes] = await Promise.allSettled([
+      getGuilds(),
+      isSupabaseConfigured
+        ? supabase.from("profiles").select("user_id", { count: "exact", head: true })
+        : Promise.resolve({ count: null, error: null }),
+      user?.id && isSupabaseConfigured
+        ? supabase
+            .from("relationships")
+            .select("id", { count: "exact", head: true })
+            .or(`user_a.eq.${user.id},user_b.eq.${user.id}`)
+            .eq("status", "accepted")
+        : Promise.resolve({ count: 0, error: null }),
+    ]);
+
+    if (guildsRes.status === "fulfilled") setGuilds(guildsRes.value || []);
+    if (profilesRes.status === "fulfilled") setCitizenCount(profilesRes.value.count ?? null);
+    if (friendsRes.status === "fulfilled") setFriendCount(friendsRes.value.count ?? 0);
+
+    if (guildsRes.status === "rejected" && profilesRes.status === "rejected") {
+      setError("Unable to reach the Guild District directory right now.");
+    }
+    setLoading(false);
+  }, [user?.id]);
 
   useEffect(() => {
-    let active = true;
-    Promise.allSettled([getGuilds(), getKingdomDashboard()])
-      .then(([guildsRes, dashRes]) => {
-        if (!active) return;
-        if (guildsRes.status === "fulfilled") {
-          setGuilds(guildsRes.value);
-        }
-        if (dashRes.status === "fulfilled") {
-          setFriendCount(dashRes.value.kingdom.total_friendships || 0);
-          setMemberCount(dashRes.value.kingdom.total_members || 0);
-        }
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const guildCount = guilds.length;
-  const activeNetworks = memberCount;
+    void loadDistrict();
+  }, [loadDistrict]);
 
   return (
-    <div className="min-h-screen cosmic-bg relative overflow-hidden">
-      {/* Social animated background */}
-      <div className="absolute inset-0">
-        <div className="absolute inset-0 bg-blue-500/10" />
-        
-        {/* Connection lines */}
-        {[...Array(8)].map((_, i) => (
-          <motion.div
-            key={i}
-            className="absolute h-px bg-blue-400/30"
-            style={{
-              width: "30%",
-              left: `${10 + i * 10}%`,
-              top: `${20 + i * 10}%`,
-              transform: `rotate(${i * 22.5}deg)`,
-            }}
-            animate={{
-              opacity: [0.2, 0.5, 0.2],
-              scale: [1, 1.1, 1],
-            }}
-            transition={{
-              duration: 3,
-              delay: i * 0.3,
-            }}
-          />
-        ))}
-      </div>
-
-      <div className="relative z-10 max-w-6xl mx-auto px-4 py-12">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: -30 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-12"
-        >
-          <motion.div
-            animate={{ 
-              scale: [1, 1.1, 1],
-            }}
-            transition={{ duration: 2, }}
-            className="inline-block mb-4"
-          >
-            <div className="w-28 h-28 rounded-2xl bg-blue-500/30
-              border-2 border-blue-500/40 flex items-center justify-center
-               ">
-              <Users size={56} className="text-blue-300" />
-            </div>
-          </motion.div>
-
-          <h1 className="text-4xl md:text-6xl font-orbitron font-bold
-               text-cosmic-text  mb-4">
-            GUILD DISTRICT
-          </h1>
-          
-          <p className="text-cosmic-text/70 text-lg max-w-2xl mx-auto">
-            Where communities and friendships flourish. Connect with like-minded 
-            individuals and build lasting relationships.
-          </p>
-        </motion.div>
-
-        {/* District Stats */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8"
-        >
-          {[
-            { label: "Active Guilds", value: loading ? "—" : guildCount, icon: Shield },
-            { label: "Kingdom Citizens", value: loading ? "—" : activeNetworks, icon: Network },
-            { label: "Friendships", value: loading ? "—" : friendCount, icon: UserPlus }
-          ].map((stat, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.3 + i * 0.1 }}
-              className="relative rounded-2xl bg-blue-500/10
-                border-2 border-blue-500/30 p-6 text-center overflow-hidden"
-            >
-              <div className="relative z-10">
-                <stat.icon size={32} className="text-blue-400 mx-auto mb-3" />
-                <div className="text-3xl font-orbitron font-bold text-cosmic-text mb-1">
-                  {stat.value}
-                </div>
-                <div className="text-sm text-muted-foreground">
-                  {stat.label}
-                </div>
-              </div>
-            </motion.div>
-          ))}
-        </motion.div>
-
-        {/* District Features */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4 }}
-          className="grid grid-cols-1 md:grid-cols-2 gap-6"
-        >
-          {[
-            {
-              icon: Shield,
-              title: "Guild Halls",
-              description: "Join specialized communities centered around your interests",
-              members: "50-500",
-              color: "bg-blue-500/20",
-              borderColor: "border-blue-500/30"
-            },
-            {
-              icon: Network,
-              title: "Friend Networks",
-              description: "Build your personal network of kingdom connections",
-              members: "Unlimited",
-              color: "bg-cyan-500/20",
-              borderColor: "border-cyan-500/30"
-            },
-            {
-              icon: MessageCircle,
-              title: "Group Chats",
-              description: "Real-time conversations with your guild members",
-              members: "25-100",
-              color: "bg-blue-500/20",
-              borderColor: "border-blue-500/30"
-            },
-            {
-              icon: Star,
-              title: "Collaborative Projects",
-              description: "Work together on kingdom-wide initiatives",
-              members: "10-50",
-              color: "bg-cyan-500/20",
-              borderColor: "border-cyan-500/30"
-            }
-          ].map((feature, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.5 + i * 0.1 }}
-              whileHover={{ scale: 1.02, y: -3 }}
-              onClick={() => navigate(i === 1 ? "/friends" : i === 2 ? "/messages" : "/guilds")}
-              className={`relative rounded-2xl ${feature.color}
-                border ${feature.borderColor} p-6 group overflow-hidden cursor-pointer`}
-            >
-              {/* Shimmer effect */}
-              <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-                <div className="absolute inset-0
-                  translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000" />
-              </div>
-
-              <div className="relative z-10">
-                <div className="flex items-start justify-between mb-4">
-                  <div className="w-14 h-14 rounded-xl bg-card border border-border
-                    flex items-center justify-center  transition-transform">
-                    <feature.icon size={28} className="text-cosmic-gold" />
-                  </div>
-                  <div className="px-3 py-1 rounded-full bg-card border border-border
-                    text-xs text-muted-foreground">
-                    {feature.members}
-                  </div>
-                </div>
-
-                <h3 className="text-xl font-orbitron font-bold text-cosmic-text mb-2">
-                  {feature.title}
-                </h3>
-
-                <p className="text-sm text-muted-foreground mb-4">
-                  {feature.description}
-                </p>
-
-                <div className="flex items-center gap-2 text-xs text-cosmic-gold font-orbitron">
-                  <span>Explore</span>
-                  <ChevronRight size={12} className="group-hover:translate-x-1 transition-transform" />
-                </div>
-              </div>
-            </motion.div>
-          ))}
-        </motion.div>
-
-        {/* Active Guilds Directory Preview */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.6 }}
-          className="mt-8"
-        >
-          <div className="rounded-2xl bg-cosmic-space/20 border border-border p-6">
-            <div className="flex items-center justify-between gap-3 mb-4">
-              <div className="flex items-center gap-3">
-                <Heart size={20} className="text-cosmic-terracotta" />
-                <h3 className="text-lg font-orbitron font-bold text-cosmic-text">
-                  Featured Active Guilds
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => navigate("/guilds")}
-                className="text-xs text-cosmic-gold hover:underline font-orbitron"
-              >
-                View All Guilds
-              </button>
-            </div>
-            
-            {loading ? (
-              <p className="text-sm text-muted-foreground">Loading guild directory…</p>
-            ) : guilds.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                No guilds created yet. Visit Guilds to found the first community hall.
-              </p>
-            ) : (
-              <div className="space-y-3">
-                {guilds.slice(0, 4).map((g) => (
-                  <button
-                    key={g.id}
-                    type="button"
-                    onClick={() => navigate(`/guilds/${g.slug}`)}
-                    className="w-full flex items-center gap-3 text-sm text-left hover:bg-card/40 p-2 rounded-xl transition-colors"
-                  >
-                    <div className="w-8 h-8 rounded-full bg-blue-500/20 border border-blue-500/30 flex items-center justify-center shrink-0">
-                      <Users size={14} className="text-blue-400" />
-                    </div>
-                    <span className="text-cosmic-text/80 truncate">
-                      <span className="font-semibold text-cosmic-text">{g.name}</span>
-                      {" · "}{g.guild_type_display}
-                    </span>
-                    <span className="text-xs text-muted-foreground ml-auto shrink-0">{g.member_count} members</span>
-                  </button>
-                ))}
-              </div>
-            )}
+    <RealmLocationShell
+      badge="Pavilion III · Fellowship"
+      title="Guild District"
+      subtitle="Where Houses, guilds, and trusted friendships take shape around shared craft and mutual stewardship."
+      icon={Users}
+      loading={loading}
+      error={error}
+      onRetry={() => void loadDistrict()}
+    >
+      {/* Live District Stats */}
+      <section className="grid grid-cols-1 sm:grid-cols-3 gap-4" aria-label="District statistics">
+        <div className="rounded-2xl border border-border bg-card p-5 space-y-1">
+          <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-muted-foreground">
+            <Shield size={14} className="text-primary" aria-hidden="true" />
+            <span>Active Guilds</span>
           </div>
-        </motion.div>
-      </div>
-    </div>
+          <p className="font-display text-3xl font-semibold tabular-nums text-foreground">
+            {loading ? "—" : guilds.length.toLocaleString()}
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-border bg-card p-5 space-y-1">
+          <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-muted-foreground">
+            <Network size={14} className="text-primary" aria-hidden="true" />
+            <span>Kingdom Citizens</span>
+          </div>
+          <p className="font-display text-3xl font-semibold tabular-nums text-foreground">
+            {loading ? "—" : citizenCount !== null ? citizenCount.toLocaleString() : "Unavailable"}
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-border bg-card p-5 space-y-1">
+          <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-muted-foreground">
+            <Users size={14} className="text-primary" aria-hidden="true" />
+            <span>Your Connections</span>
+          </div>
+          <p className="font-display text-3xl font-semibold tabular-nums text-foreground">
+            {loading ? "—" : friendCount.toLocaleString()}
+          </p>
+        </div>
+      </section>
+
+      {/* District Actions */}
+      <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {[
+          {
+            title: "Guild Halls",
+            description: "Browse specialized guilds, request membership, or establish a new circle.",
+            route: "/guilds",
+            icon: Shield,
+            meta: `${guilds.length} listed`,
+          },
+          {
+            title: "Friend Network",
+            description: "Manage accepted friends, followers, requests, and account blocks.",
+            route: "/friends",
+            icon: Network,
+            meta: `${friendCount} accepted`,
+          },
+          {
+            title: "Direct Conversations",
+            description: "Private membership-checked messaging with your connections.",
+            route: "/messages",
+            icon: MessageCircle,
+            meta: "Authenticated only",
+          },
+        ].map((card) => (
+          <button
+            key={card.route}
+            type="button"
+            onClick={() => navigate(card.route)}
+            className="text-left rounded-2xl border border-border bg-card hover:border-primary/45 p-5 transition-colors cursor-pointer space-y-3"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <card.icon size={20} className="text-primary" aria-hidden="true" />
+              <span className="text-[11px] font-mono text-muted-foreground">{card.meta}</span>
+            </div>
+            <div>
+              <h2 className="font-display text-xl font-semibold text-foreground">{card.title}</h2>
+              <p className="text-sm text-muted-foreground mt-1">{card.description}</p>
+            </div>
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-primary">
+              Open <ChevronRight size={14} aria-hidden="true" />
+            </span>
+          </button>
+        ))}
+      </section>
+
+      {/* Featured Guilds List */}
+      <section className="rounded-2xl border border-border bg-card p-6 space-y-4">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="font-display text-2xl font-semibold text-foreground">Active Guild Directory</h2>
+          <button
+            type="button"
+            onClick={() => navigate("/guilds")}
+            className="text-xs font-medium text-primary hover:underline cursor-pointer"
+          >
+            View All Guilds →
+          </button>
+        </div>
+
+        {loading ? (
+          <p className="text-sm text-muted-foreground">Loading guild directory…</p>
+        ) : guilds.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            No guilds created yet. Visit Guilds to found the first community hall.
+          </p>
+        ) : (
+          <div className="divide-y divide-border">
+            {guilds.slice(0, 6).map((g) => (
+              <button
+                key={g.id}
+                type="button"
+                onClick={() => navigate(`/guilds/${g.id}`)}
+                className="w-full py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[hsl(var(--surface-2))] px-2 rounded-lg transition-colors cursor-pointer"
+              >
+                <div className="min-w-0">
+                  <p className="font-medium text-foreground truncate">{g.name}</p>
+                  <p className="text-xs text-muted-foreground truncate">
+                    {g.guild_type_display || g.guild_type} · {g.description}
+                  </p>
+                </div>
+                <span className="text-xs font-mono tabular-nums text-muted-foreground shrink-0">
+                  {g.member_count}/{g.max_members} members
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
+    </RealmLocationShell>
   );
 }

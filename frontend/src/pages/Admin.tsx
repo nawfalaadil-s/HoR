@@ -48,6 +48,11 @@ import { GlassCard } from "@/components/GlassCard";
 
 import { AnonymousAvatar } from "@/components/AnonymousAvatar";
 import { AdminAnalyticsOverview } from "@/components/admin/AdminAnalyticsOverview";
+import { AdminOverviewTab } from "@/components/admin/AdminOverviewTab";
+import { AdminUsersTab } from "@/components/admin/AdminUsersTab";
+import { AdminPostsTab } from "@/components/admin/AdminPostsTab";
+import { AdminReportsTab } from "@/components/admin/AdminReportsTab";
+import { AdminAuditLogTab } from "@/components/admin/AdminAuditLogTab";
 import "@/styles/dashboard-motion.css";
 
 function AdminState({ children, tone = "muted" }: { children: ReactNode; tone?: "muted" | "error" }) {
@@ -111,7 +116,7 @@ export default function Admin() {
   );
 
   // Real FastAPI DB overview (metrics, health, DAU/WAU/MAU, 7-day trends)
-  const { data: backendOverview, isLoading: overviewLoading } = useQuery({
+  const { data: backendOverview, isLoading: overviewLoading, isError: overviewError } = useQuery({
     queryKey: ["admin-backend-overview"],
     staleTime: 60_000,
     queryFn: () => fetchAdminOverview(),
@@ -441,460 +446,85 @@ export default function Admin() {
 
             {/* Tab 1: Platform overview & health */}
             {tab === "overview" && (
-              <div className="admin-tabpanel hor-stagger grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                <GlassCard className="admin-health-card hor-stagger-item p-5 space-y-3">
-                  <div className="flex items-center gap-2 text-cosmic-gold text-xs font-orbitron">
-                    <Users size={16} /> Account Activity (Real DB)
-                  </div>
-                  {overviewLoading ? (
-                    <p className="text-xs text-muted-foreground">Loading metrics...</p>
-                  ) : (
-                    <div className="grid grid-cols-2 gap-3 text-xs">
-                      <div><p className="text-muted-foreground">Total Accounts</p><p className="text-lg font-bold">{m?.total_accounts ?? totalUsers}</p></div>
-                      <div><p className="text-muted-foreground">Active Accounts</p><p className="text-lg font-bold">{m?.active_accounts ?? totalUsers}</p></div>
-                      <div><p className="text-muted-foreground">Suspended</p><p className="text-lg font-bold">{m?.suspended_accounts ?? 0}</p></div>
-                      <div><p className="text-muted-foreground">New (24h / 7d / 30d)</p><p className="text-sm font-bold">{m?.new_registrations_24h ?? 0} / {m?.new_registrations_7d ?? 0} / {m?.new_registrations_30d ?? 0}</p></div>
-                      <div><p className="text-muted-foreground">DAU / WAU / MAU</p><p className="text-sm font-bold">{m?.dau ?? 0} / {m?.wau ?? 0} / {m?.mau ?? 0}</p></div>
-                      <div><p className="text-muted-foreground">Communities (Guilds)</p><p className="text-lg font-bold">{m?.total_communities ?? 0}</p></div>
-                    </div>
-                  )}
-                </GlassCard>
-
-                <GlassCard className="admin-health-card hor-stagger-item p-5 space-y-3">
-                  <div className="flex items-center gap-2 text-cosmic-gold text-xs font-orbitron">
-                    <Server size={16} /> System & API Health
-                  </div>
-                  <div className="space-y-2 text-xs">
-                    <div className="flex justify-between"><span className="text-muted-foreground">API Status</span><span className="text-emerald-400 font-semibold">{backendOverview?.health.api_status ?? "healthy"}</span></div>
-                    <div className="flex justify-between"><span className="text-muted-foreground">Database</span><span className="text-emerald-400 font-semibold">{backendOverview?.health.database_status ?? "connected"}</span></div>
-                    <div className="flex justify-between"><span className="text-muted-foreground">Cache Backend</span><span className="text-cosmic-text">{backendOverview?.health.cache_backend ?? "in_memory"}</span></div>
-                    <div className="flex justify-between"><span className="text-muted-foreground">Background Tasks</span><span className="text-cosmic-text">{backendOverview?.health.background_tasks_status ?? "on_demand"}</span></div>
-                    <div className="flex justify-between"><span className="text-muted-foreground">System Errors (24h)</span><span className="text-cosmic-text">{backendOverview?.health.system_errors_24h ?? 0}</span></div>
-                  </div>
-                </GlassCard>
-
-                <GlassCard className="admin-health-card hor-stagger-item p-5 space-y-3">
-                  <div className="flex items-center gap-2 text-cosmic-gold text-xs font-orbitron">
-                    <Database size={16} /> Aggregated Feature Usage
-                  </div>
-                  <div className="space-y-2 text-xs">
-                    <div className="flex justify-between"><span className="text-muted-foreground">Published Posts / Legacy</span><span className="font-bold">{totalPosts}</span></div>
-                    <div className="flex justify-between"><span className="text-muted-foreground">Contributions Logged</span><span className="font-bold">{m?.total_contributions ?? 0}</span></div>
-                    <div className="flex justify-between"><span className="text-muted-foreground">Daily Reflections</span><span className="font-bold">{m?.total_reflections ?? 0}</span></div>
-                    <div className="flex justify-between"><span className="text-muted-foreground">Total Reports / Pending</span><span className="font-bold">{m?.reported_content ?? 0} / {pendingCount}</span></div>
-                  </div>
-                </GlassCard>
-              </div>
+              <AdminOverviewTab
+                overviewLoading={overviewLoading}
+                overviewError={overviewError}
+                backendOverview={backendOverview}
+                totalUsers={totalUsers}
+                totalPosts={totalPosts}
+                pendingCount={pendingCount}
+              />
             )}
 
             {/* Tab 2: Privacy-preserving user management */}
             {tab === "correspondents" && (
-              <div className="admin-tabpanel cosmic-card p-0 overflow-hidden">
-                {usersLoading ? (
-                  <AdminState>Loading anonymous accounts...</AdminState>
-                ) : usersError && !backendUsers?.users.length ? (
-                  <AdminState tone="error">Failed to load accounts.</AdminState>
-                ) : (users?.length ?? 0) === 0 && (backendUsers?.users.length ?? 0) === 0 ? (
-                  <AdminState>No accounts found.</AdminState>
-                ) : (
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs">
-                      <thead>
-                        <tr className="border-b border-border text-muted-foreground">
-                          <th className="py-3 px-4">Public Identity</th>
-                          <th className="py-3 px-4">Status</th>
-                          <th className="py-3 px-4">Joined</th>
-                          <th className="py-3 px-4">Activity Summary</th>
-                          <th className="py-3 px-4">Action</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {(users && users.length > 0 ? users : []).map((u) => (
-                          <tr key={u.user_id} className="border-b border-border/60">
-                            <td className="py-3 px-4">
-                              <div className="flex items-center gap-2.5">
-                                <AnonymousAvatar username={u.username} avatarUrl={u.avatar_url} size={32} />
-                                <div>
-                                  <p className="font-semibold text-cosmic-text">@{u.username}</p>
-                                  <p className="text-[11px] font-mono text-muted-foreground">
-                                    {u.public_id || `sb_${u.user_id.slice(0, 8)}`}
-                                  </p>
-                                </div>
-                              </div>
-                            </td>
-                            <td className="py-3 px-4">
-                              {u.is_banned ? (
-                                <span className="text-cosmic-terracotta inline-flex items-center gap-1">
-                                  <ShieldAlert size={12} /> Suspended
-                                </span>
-                              ) : u.is_admin ? (
-                                <span className="text-cosmic-gold">Admin</span>
-                              ) : u.is_moderator ? (
-                                <span className="text-blue-400">Moderator</span>
-                              ) : (
-                                <span className="text-emerald-400">Active</span>
-                              )}
-                            </td>
-                            <td className="py-3 px-4 text-muted-foreground">
-                              {new Date(u.created_at).toLocaleDateString()}
-                            </td>
-                            <td className="py-3 px-4 text-muted-foreground">
-                              {u.posts_count ?? 0} posts · {u.followers_count ?? 0} followers · {u.warning_count ?? 0} warnings
-                            </td>
-                            <td className="py-3 px-4">
-                              {!u.is_banned ? (
-                                u.user_id !== user?.id ? (
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      setConfirmAction({ type: "ban", targetId: u.user_id, targetName: u.username })
-                                    }
-                                    className="rounded-lg border border-cosmic-terracotta/50 px-3 py-1.5 text-xs text-cosmic-terracotta hover:bg-cosmic-terracotta/10"
-                                  >
-                                    Suspend
-                                  </button>
-                                ) : (
-                                  <span className="text-muted-foreground">Current Account</span>
-                                )
-                              ) : (
-                                <button
-                                  type="button"
-                                  onClick={() => void unbanUser.mutate(u.user_id)}
-                                  className="rounded-lg border border-emerald-500/50 px-3 py-1.5 text-xs text-emerald-400 hover:bg-emerald-500/10"
-                                >
-                                  Reactivate
-                                </button>
-                              )}
-                            </td>
-                          </tr>
-                        ))}
-
-                        {(!users || users.length === 0) &&
-                          backendUsers?.users.map((bu) => (
-                            <tr key={bu.public_id} className="border-b border-border/60">
-                              <td className="py-3 px-4">
-                                <p className="font-semibold text-cosmic-text">@{bu.username}</p>
-                                <p className="text-[11px] font-mono text-muted-foreground">{bu.public_id}</p>
-                              </td>
-                              <td className="py-3 px-4">
-                                {bu.is_banned ? (
-                                  <span className="text-cosmic-terracotta">Suspended</span>
-                                ) : (
-                                  <span className="text-emerald-400">Active</span>
-                                )}
-                              </td>
-                              <td className="py-3 px-4 text-muted-foreground">
-                                {bu.date_joined ? new Date(bu.date_joined).toLocaleDateString() : "—"}
-                              </td>
-                              <td className="py-3 px-4 text-muted-foreground">
-                                {bu.activity_summary.contributions} contrib · {bu.activity_summary.legacy_projects} legacy ·{" "}
-                                {bu.activity_summary.moderation_reports} reports
-                              </td>
-                              <td className="py-3 px-4">
-                                {!bu.is_banned ? (
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      setConfirmAction({
-                                        type: "suspend_backend",
-                                        targetId: bu.public_id,
-                                        targetName: bu.username,
-                                      })
-                                    }
-                                    className="rounded-lg border border-cosmic-terracotta/50 px-3 py-1.5 text-xs text-cosmic-terracotta"
-                                  >
-                                    Suspend
-                                  </button>
-                                ) : (
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      void reactivateAdminUser(bu.public_id).then(() => handleRefreshAll())
-                                    }
-                                    className="rounded-lg border border-emerald-500/50 px-3 py-1.5 text-xs text-emerald-400"
-                                  >
-                                    Reactivate
-                                  </button>
-                                )}
-                              </td>
-                            </tr>
-                          ))}
-                      </tbody>
-                    </table>
-                    <div className="flex items-center justify-between px-4 py-3 border-t border-border text-xs">
-                      <span className="text-muted-foreground">Page {userPage.page + 1}</span>
-                      <div className="flex gap-2">
-                        <button
-                          type="button"
-                          onClick={userPage.prev}
-                          disabled={userPage.page === 0}
-                          className="rounded border border-border px-3 py-1 disabled:opacity-30"
-                        >
-                          ← Prev
-                        </button>
-                        <button
-                          type="button"
-                          onClick={userPage.next}
-                          disabled={(users?.length ?? 0) < 50 && (backendUsers?.users.length ?? 0) < 50}
-                          className="rounded border border-border px-3 py-1 disabled:opacity-30"
-                        >
-                          Next →
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
+              <AdminUsersTab
+                currentUserId={user?.id}
+                users={users}
+                usersLoading={usersLoading}
+                usersError={usersError}
+                backendUsers={backendUsers}
+                page={userPage.page}
+                onPrevPage={userPage.prev}
+                onNextPage={userPage.next}
+                onBanSupabaseUser={(userId, username) => {
+                  setConfirmAction({ type: "ban", targetId: userId, targetName: username });
+                }}
+                onUnbanSupabaseUser={(userId) => {
+                  void unbanUser.mutate(userId);
+                }}
+                onSuspendBackendUser={(publicId, username) => {
+                  setConfirmAction({ type: "suspend_backend", targetId: publicId, targetName: username });
+                }}
+                onReactivateBackendUser={(publicId) => {
+                  void reactivateAdminUser(publicId).then(() => handleRefreshAll());
+                }}
+              />
             )}
 
             {/* Tab 3: Published posts */}
             {tab === "dispatches" && (
-              <div className="admin-tabpanel cosmic-card p-0 overflow-hidden">
-                {postsLoading ? (
-                  <AdminState>Loading posts...</AdminState>
-                ) : postsError ? (
-                  <AdminState tone="error">Failed to load posts.</AdminState>
-                ) : !posts?.length ? (
-                  <AdminState>No posts found.</AdminState>
-                ) : (
-                  <div className="divide-y divide-border/60">
-                    {posts.map((p) => (
-                      <div key={p.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div className="min-w-0">
-                          <p className="text-xs text-cosmic-gold">@{p.profiles?.username || "anonymous"}</p>
-                          <p className="text-sm text-cosmic-text mt-1 break-words">{p.content}</p>
-                          <p className="text-[11px] text-muted-foreground mt-1">
-                            {new Date(p.created_at).toLocaleString()} · {p.is_removed ? "Removed" : "Published"}
-                          </p>
-                        </div>
-                        {!p.is_removed && (
-                          <button
-                            type="button"
-                            onClick={() => setConfirmAction({ type: "remove", targetId: p.id })}
-                            className="shrink-0 rounded-lg border border-cosmic-terracotta/50 px-3 py-1.5 text-xs text-cosmic-terracotta hover:bg-cosmic-terracotta/10"
-                          >
-                            Remove Post
-                          </button>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
+              <AdminPostsTab
+                posts={posts}
+                postsLoading={postsLoading}
+                postsError={postsError}
+                onRemovePost={(postId) => setConfirmAction({ type: "remove", targetId: postId })}
+              />
             )}
 
             {/* Tab 4: Moderation queue */}
             {tab === "reports" && (
-              <div className="admin-tabpanel cosmic-card p-0 overflow-hidden">
-                {reportsLoading || backendModLoading ? (
-                  <AdminState>Loading moderation queue...</AdminState>
-                ) : reportsError && !backendModeration ? (
-                  <AdminState tone="error">Failed to load reports.</AdminState>
-                ) : (reports?.length ?? 0) === 0 && (backendModeration?.cases.length ?? 0) === 0 ? (
-                  <AdminState>
-                    <div className="space-y-2">
-                      <ShieldCheck size={36} className="mx-auto text-cosmic-gold opacity-60" />
-                      <p className="font-orbitron text-base">No {reportFilter} cases in queue.</p>
-                    </div>
-                  </AdminState>
-                ) : (
-                  <div className="divide-y divide-border/60">
-                    {/* Backend Moderation Cases (with notes, appeals, full workflow) */}
-                    {backendModeration?.cases.map((c) => (
-                      <div key={c.id} className="p-5 space-y-3">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div className="flex items-center gap-2 text-xs">
-                            <span className="uppercase font-mono px-2 py-0.5 rounded bg-muted text-cosmic-gold">
-                              {c.target_type}
-                            </span>
-                            <span className="text-cosmic-text font-medium">{c.reason}</span>
-                            {c.reported_username && (
-                              <span className="text-muted-foreground">
-                                Target: @{c.reported_username} ({c.reported_public_id})
-                              </span>
-                            )}
-                          </div>
-                          <span className={`text-[11px] px-2 py-0.5 rounded border ${REPORT_STATUS_STYLE[c.status] || ""}`}>
-                            {c.status}
-                          </span>
-                        </div>
-                        {c.details && <p className="text-xs text-muted-foreground">{c.details}</p>}
-                        {c.appeal_text && (
-                          <div className="rounded-lg border border-purple-500/30 bg-purple-500/10 p-2.5 text-xs">
-                            <strong className="text-purple-300">Appeal ({c.appeal_status}):</strong> {c.appeal_text}
-                          </div>
-                        )}
-                        <div className="flex flex-col sm:flex-row gap-2">
-                          <input
-                            type="text"
-                            placeholder="Moderator notes..."
-                            value={moderatorNote[c.id] ?? c.moderator_notes ?? ""}
-                            onChange={(e) => setModeratorNote((prev) => ({ ...prev, [c.id]: e.target.value }))}
-                            className="flex-1 rounded-lg border border-border bg-muted px-3 py-1.5 text-xs text-foreground"
-                          />
-                          <div className="flex flex-wrap gap-2">
-                            {c.status === "pending" && (
-                              <button
-                                type="button"
-                                onClick={() => void handleBackendModerationAction(c.id, "reviewing")}
-                                className="rounded-lg border border-border px-3 py-1.5 text-xs text-cosmic-gold hover:bg-cosmic-gold/10"
-                              >
-                                Start Review
-                              </button>
-                            )}
-                            {(c.status === "pending" || c.status === "reviewing" || c.status === "appealed") && (
-                              <>
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    void handleBackendModerationAction(
-                                      c.id,
-                                      "actioned",
-                                      "moderation_enforced",
-                                      c.status === "appealed" ? "rejected" : undefined,
-                                    )
-                                  }
-                                  className="rounded-lg border border-cosmic-terracotta/50 px-3 py-1.5 text-xs text-cosmic-terracotta hover:bg-cosmic-terracotta/10"
-                                >
-                                  Enforce Action
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    void handleBackendModerationAction(
-                                      c.id,
-                                      "dismissed",
-                                      "dismissed",
-                                      c.status === "appealed" ? "accepted" : undefined,
-                                    )
-                                  }
-                                  className="rounded-lg border border-border px-3 py-1.5 text-xs text-muted-foreground hover:text-cosmic-text"
-                                >
-                                  {c.status === "appealed" ? "Accept Appeal & Dismiss" : "Dismiss"}
-                                </button>
-                              </>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-
-                    {/* Supabase Reports Queue */}
-                    {reports?.map((r) => (
-                      <div key={r.id} className="p-5 space-y-2.5">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div className="text-xs text-muted-foreground">
-                            {r.reported_post_id && <span>Post: "{(r.post?.content ?? "").slice(0, 60)}…"</span>}
-                            {r.reported_user_id && <span>User: @{r.user?.username || "member"}</span>}
-                            {r.reported_comment_id && <span>Comment ID: {r.reported_comment_id.slice(0, 8)}…</span>}
-                          </div>
-                          <span className={`text-[11px] px-2 py-0.5 rounded border ${REPORT_STATUS_STYLE[r.status] || ""}`}>
-                            {r.status}
-                          </span>
-                        </div>
-                        <p className="text-xs text-cosmic-text">
-                          <strong>{r.reason.replace(/_/g, " ")}</strong> — {r.description || "No details provided"}
-                        </p>
-                        <div className="flex flex-wrap gap-2">
-                          {r.status === "pending" && (
-                            <button
-                              type="button"
-                              onClick={() => updateReport.mutate({ id: r.id, status: "reviewing" as ReportStatus })}
-                              className="rounded-lg border border-border px-3 py-1.5 text-xs text-cosmic-gold"
-                            >
-                              Mark Reviewing
-                            </button>
-                          )}
-                          {(r.status === "pending" || r.status === "reviewing") && (
-                            <>
-                              <button
-                                type="button"
-                                onClick={() => updateReport.mutate({ id: r.id, status: "actioned" as ReportStatus })}
-                                className="rounded-lg border border-cosmic-terracotta/50 px-3 py-1.5 text-xs text-cosmic-terracotta"
-                              >
-                                Resolve Actioned
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => updateReport.mutate({ id: r.id, status: "dismissed" as ReportStatus })}
-                                className="rounded-lg border border-border px-3 py-1.5 text-xs text-muted-foreground"
-                              >
-                                Dismiss
-                              </button>
-                            </>
-                          )}
-                          {r.reported_user_id && !r.user?.is_banned && (r.status === "pending" || r.status === "reviewing") && (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setConfirmAction({
-                                  type: "ban",
-                                  targetId: r.reported_user_id!,
-                                  targetName: r.user?.username,
-                                })
-                              }
-                              className="rounded-lg bg-cosmic-terracotta/20 px-3 py-1.5 text-xs text-cosmic-terracotta"
-                            >
-                              Suspend User
-                            </button>
-                          )}
-                          {r.reported_post_id && (r.status === "pending" || r.status === "reviewing") && (
-                            <button
-                              type="button"
-                              onClick={() => setConfirmAction({ type: "remove", targetId: r.reported_post_id! })}
-                              className="rounded-lg bg-cosmic-terracotta/20 px-3 py-1.5 text-xs text-cosmic-terracotta"
-                            >
-                              Remove Post
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
+              <AdminReportsTab
+                reportFilter={reportFilter}
+                statusStyles={REPORT_STATUS_STYLE}
+                reports={reports}
+                reportsLoading={reportsLoading}
+                reportsError={reportsError}
+                backendModeration={backendModeration}
+                backendModLoading={backendModLoading}
+                moderatorNote={moderatorNote}
+                onModeratorNoteChange={(caseId, note) =>
+                  setModeratorNote((prev) => ({ ...prev, [caseId]: note }))
+                }
+                onBackendModerationAction={(caseId, status, actionTaken, appealStatus) => {
+                  void handleBackendModerationAction(caseId, status, actionTaken, appealStatus);
+                }}
+                onUpdateReportStatus={(id, status) => updateReport.mutate({ id, status })}
+                onBanUser={(userId, username) =>
+                  setConfirmAction({ type: "ban", targetId: userId, targetName: username ?? undefined })
+                }
+                onRemovePost={(postId) => setConfirmAction({ type: "remove", targetId: postId })}
+              />
             )}
 
             {/* Tab 5: Audit & moderation log */}
             {tab === "moderation_log" && (
-              <div className="admin-tabpanel cosmic-card p-0 overflow-hidden">
-                {modLogLoading ? (
-                  <AdminState>Loading audit & moderation logs...</AdminState>
-                ) : modLogError && !backendAuditLogs?.admin_logs.length ? (
-                  <AdminState tone="error">Failed to load audit logs.</AdminState>
-                ) : (modLog?.length ?? 0) === 0 && (backendAuditLogs?.admin_logs.length ?? 0) === 0 ? (
-                  <AdminState>No moderation or admin audit actions recorded yet.</AdminState>
-                ) : (
-                  <div className="divide-y divide-border/60">
-                    {backendAuditLogs?.admin_logs.map((log) => (
-                      <div key={log.id} className="p-4 flex flex-wrap items-center justify-between gap-2 text-xs">
-                        <div>
-                          <span className="font-mono text-cosmic-gold">{log.action}</span>
-                          <span className="text-muted-foreground ml-2">
-                            Target: {log.target_type}:{log.target_id} · Actor: {log.actor_public_id || "system"}
-                          </span>
-                        </div>
-                        <span className="text-muted-foreground">
-                          {log.created_at ? new Date(log.created_at).toLocaleString() : ""}
-                        </span>
-                      </div>
-                    ))}
-                    {modLog?.map((entry) => (
-                      <div key={entry.id} className="p-4 flex flex-wrap items-center justify-between gap-2 text-xs">
-                        <div>
-                          <span className="font-mono text-cosmic-terracotta">{entry.action}</span>
-                          <span className="text-muted-foreground ml-2">
-                            @{entry.moderator?.username} — {entry.reason || "No reason"}
-                          </span>
-                        </div>
-                        <span className="text-muted-foreground">
-                          {new Date(entry.created_at).toLocaleString()}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
+              <AdminAuditLogTab
+                modLog={modLog}
+                modLogLoading={modLogLoading}
+                modLogError={modLogError}
+                backendAuditLogs={backendAuditLogs}
+              />
             )}
           </div>
         </main>

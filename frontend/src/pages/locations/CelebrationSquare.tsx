@@ -1,347 +1,195 @@
 /**
- * Celebration Square Location Page
- * @route /kingdom/celebration-square
- * Kingdom location highlighting community festivals, milestones, and shared joy.
- * @developer Nawfal Aadil S (Co-Founder)
+ * Celebration Square Location Page (/kingdom/celebration-square)
+ * Live display of Kingdom milestones, active achievements, and world events.
+ * Zero random particle confetti or invented celebration counts.
  */
-
-import { useState, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
-import { 
-  PartyPopper, Music, Trophy, Star, Heart, Gift,
-  ChevronRight, Sparkles, Zap
-} from "lucide-react";
-import { getKingdomDashboard, getWorldEvents, type WorldEvent } from "@/services/kingdomApi";
+import { PartyPopper, Trophy, Sparkles, Heart, Award, ChevronRight } from "lucide-react";
+import { RealmLocationShell } from "@/components/locations/RealmLocationShell";
+import {
+  getKingdomDashboard,
+  getWorldEvents,
+  getKingdomAchievements,
+  type KingdomDashboard,
+  type WorldEvent,
+  type KingdomAchievement,
+} from "@/services/kingdomApi";
 
 export default function CelebrationSquare() {
   const navigate = useNavigate();
-  const [festivalEnergy, setFestivalEnergy] = useState<number>(0);
+  const [dashboard, setDashboard] = useState<KingdomDashboard | null>(null);
   const [worldEvents, setWorldEvents] = useState<WorldEvent[]>([]);
-  const [totalCelebrations, setTotalCelebrations] = useState<number>(0);
+  const [achievements, setAchievements] = useState<KingdomAchievement[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    let active = true;
-    Promise.allSettled([getKingdomDashboard(), getWorldEvents()])
-      .then(([dashRes, eventsRes]) => {
-        if (!active) return;
-        if (dashRes.status === "fulfilled") {
-          setFestivalEnergy(Math.max(0, Math.min(100, dashRes.value.kingdom.world_energy || 0)));
-          setTotalCelebrations(dashRes.value.kingdom.total_quests_completed || 0);
-        }
-        if (eventsRes.status === "fulfilled") {
-          setWorldEvents(eventsRes.value.slice(0, 4));
-        }
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
+  const loadCelebration = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    const [dashRes, evRes, achRes] = await Promise.allSettled([
+      getKingdomDashboard(),
+      getWorldEvents(),
+      getKingdomAchievements(),
+    ]);
+
+    if (dashRes.status === "fulfilled") setDashboard(dashRes.value);
+    if (evRes.status === "fulfilled") setWorldEvents(evRes.value || []);
+    if (achRes.status === "fulfilled") setAchievements(achRes.value || []);
+
+    if (dashRes.status === "rejected" && evRes.status === "rejected" && achRes.status === "rejected") {
+      setError("Celebration Square telemetry could not be loaded right now.");
+    }
+    setLoading(false);
   }, []);
 
+  useEffect(() => {
+    void loadCelebration();
+  }, [loadCelebration]);
+
+  const worldEnergy = dashboard?.kingdom?.world_energy ?? 0;
+  const totalCompleted = dashboard?.kingdom?.total_quests_completed ?? 0;
+
   return (
-    <div className="min-h-screen cosmic-bg relative overflow-hidden">
-      {/* Festive animated background */}
-      <div className="absolute inset-0">
-        <div className="absolute inset-0 bg-cosmic-terracotta/10" />
-        
-        {/* Confetti particles */}
-        {[...Array(25)].map((_, i) => (
-          <motion.div
-            key={i}
-            className="absolute w-2 h-2 rounded-full"
-            style={{
-              background: `linear-gradient(135deg, 
-                ${['#ff6b9d', '#c44dff', '#ff9d6b', '#6bb5ff', '#ffd93d'][i % 5]} 
-                ${['40', '40', '40', '40', '40'][i % 5]})`
-            }}
-            initial={{
-              x: Math.random() * 100 + "%",
-              y: "-10%",
-              opacity: 0,
-            }}
-            animate={{
-              y: ["-10%", "110%"],
-              x: [Math.random() * 100 + "%", Math.random() * 100 + "%"],
-              rotate: [0, 360],
-              opacity: [0, 1, 0],
-            }}
-            transition={{
-              duration: 6 + Math.random() * 4,
-              delay: Math.random() * 3,
-            }}
-          />
-        ))}
-
-        {/* Sparkle effects */}
-        {[...Array(12)].map((_, i) => (
-          <motion.div
-            key={i}
-            className="absolute"
-            style={{
-              left: `${10 + i * 8}%`,
-              top: `${20 + (i % 3) * 25}%`,
-            }}
-            animate={{
-              scale: [1, 1.5, 1],
-              opacity: [0.3, 0.8, 0.3],
-            }}
-            transition={{
-              duration: 2,
-              delay: i * 0.3,
-            }}
-          >
-            <Sparkles size={20} className="text-cosmic-terracotta" />
-          </motion.div>
-        ))}
-      </div>
-
-      <div className="relative z-10 max-w-6xl mx-auto px-4 py-12">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: -30 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-12"
-        >
-          <motion.div
-            animate={{ 
-              rotate: [0, 10, -10, 0],
-              scale: [1, 1.1, 1],
-            }}
-            transition={{ duration: 2, }}
-            className="inline-block mb-4"
-          >
-            <div className="w-28 h-28 rounded-2xl bg-cosmic-terracotta/30
-              border-2 border-cosmic-terracotta/30 flex items-center justify-center
-               ">
-              <PartyPopper size={56} className="text-cosmic-terracotta" />
-            </div>
-          </motion.div>
-
-          <h1 className="text-4xl md:text-6xl font-orbitron font-bold
-               text-cosmic-text  mb-4">
-            CELEBRATION SQUARE
-          </h1>
-          
-          <p className="text-cosmic-text/70 text-lg max-w-2xl mx-auto">
-            Where joy and achievements are celebrated. Join the festivities, 
-            honor accomplishments, and share in collective happiness.
-          </p>
-        </motion.div>
-
-        {/* Festival Energy Meter */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.2 }}
-          className="mb-8"
-        >
-          <div className="relative rounded-3xl bg-cosmic-terracotta/10
-            border-2 border-cosmic-terracotta/30 p-6 overflow-hidden">
-            
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-4">
-                <motion.div
-                  animate={{ 
-                    scale: [1, 1.3, 1],
-                  }}
-                  transition={{ duration: 1, }}
-                >
-                  <Zap size={32} className="text-cosmic-terracotta" />
-                </motion.div>
-                <div>
-                  <h3 className="text-lg font-orbitron font-bold text-cosmic-text">Kingdom World Energy</h3>
-                  <p className="text-sm text-muted-foreground">Live kingdom momentum across {totalCelebrations.toLocaleString()} completed milestones</p>
-                </div>
-              </div>
-              
-              <div className="text-right">
-                <div className="text-3xl font-orbitron font-bold text-cosmic-terracotta">
-                  {loading ? "—" : `${Math.round(festivalEnergy)}%`}
-                </div>
-                <div className="text-xs text-muted-foreground">Live Metric</div>
-              </div>
-            </div>
-
-            <div className="h-3 bg-card rounded-full overflow-hidden">
-              <motion.div
-                className="h-full bg-cosmic-terracotta"
-                animate={{ width: `${festivalEnergy}%` }}
-                transition={{ duration: 0.5 }}
-              />
-            </div>
-          </div>
-        </motion.div>
-
-        {/* Celebration Areas */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4 }}
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-        >
-          {[
-            {
-              icon: Trophy,
-              title: "Event Plaza",
-              description: "Join scheduled celebrations and ceremonies",
-              events: 12,
-              color: "bg-cosmic-terracotta/20",
-              borderColor: "border-cosmic-terracotta/30"
-            },
-            {
-              icon: Star,
-              title: "Achievement Stage",
-              description: "Showcase your accomplishments to the kingdom",
-              events: 45,
-              color: "bg-cosmic-terracotta/20",
-              borderColor: "border-cosmic-terracotta/30"
-            },
-            {
-              icon: Music,
-              title: "Festival Grounds",
-              description: "Dance, sing, and enjoy live performances",
-              events: 8,
-              color: "bg-cosmic-terracotta/20",
-              borderColor: "border-cosmic-terracotta/30"
-            },
-            {
-              icon: Gift,
-              title: "Gift Exchange",
-              description: "Share tokens of appreciation with friends",
-              events: 23,
-              color: "bg-cosmic-terracotta/20",
-              borderColor: "border-cosmic-terracotta/30"
-            },
-            {
-              icon: Heart,
-              title: "Gratitude Garden",
-              description: "Express thanks and spread positivity",
-              events: 67,
-              color: "bg-cosmic-terracotta/20",
-              borderColor: "border-cosmic-terracotta/30"
-            },
-            {
-              icon: PartyPopper,
-              title: "Memory Lane",
-              description: "Relive past celebrations and milestones",
-              events: 34,
-              color: "bg-cosmic-terracotta/20",
-              borderColor: "border-cosmic-terracotta/30"
-            }
-          ].map((area, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.5 + i * 0.1 }}
-              whileHover={{ scale: 1.03, y: -5 }}
-              onClick={() => navigate(i === 0 ? "/achievements" : i === 1 ? "/kingdom" : "/impact")}
-              className={`relative rounded-2xl ${area.color}
-                border ${area.borderColor} p-6 group overflow-hidden cursor-pointer`}
-            >
-              {/* Shimmer effect */}
-              <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-                <div className="absolute inset-0
-                  translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000" />
-              </div>
-
-              <div className="relative z-10">
-                <div className="flex items-start justify-between mb-4">
-                  <div className="w-12 h-12 rounded-xl bg-card border border-border
-                    flex items-center justify-center  transition-transform">
-                    <area.icon size={24} className="text-cosmic-gold" />
-                  </div>
-                  <div className="px-3 py-1 rounded-full bg-card border border-border
-                    text-xs text-muted-foreground">
-                    {area.events} events
-                  </div>
-                </div>
-
-                <h3 className="text-lg font-orbitron font-bold text-cosmic-text mb-2">
-                  {area.title}
-                </h3>
-
-                <p className="text-sm text-muted-foreground mb-4">
-                  {area.description}
-                </p>
-
-                <div className="flex items-center gap-2 text-xs text-cosmic-gold font-orbitron">
-                  <span>Join</span>
-                  <ChevronRight size={12} className="group-hover:translate-x-1 transition-transform" />
-                </div>
-              </div>
-            </motion.div>
-          ))}
-        </motion.div>
-
-        {/* Live World Events Feed */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.6 }}
-          className="mt-8"
-        >
-          <div className="rounded-2xl bg-cosmic-space/20 border border-border p-6">
-            <div className="flex items-center gap-3 mb-4">
-              <PartyPopper size={20} className="text-cosmic-terracotta" />
-              <h3 className="text-lg font-orbitron font-bold text-cosmic-text">
-                Kingdom Celebrations & Events
-              </h3>
-            </div>
-            
-            {loading ? (
-              <p className="text-sm text-muted-foreground">Loading community events…</p>
-            ) : worldEvents.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                No active world events at this moment. Check Community Council for upcoming gatherings.
-              </p>
-            ) : (
-              <div className="space-y-3">
-                {worldEvents.map((ev) => (
-                  <div key={ev.id} className="flex items-center gap-3 text-sm">
-                    <PartyPopper size={16} className="text-cosmic-terracotta shrink-0" />
-                    <span className="text-cosmic-text/80 truncate">
-                      <span className="font-semibold text-cosmic-text">{ev.title}</span>
-                      {" · "}{ev.event_type_display || ev.status_display}
-                    </span>
-                    <span className="text-xs text-muted-foreground ml-auto shrink-0">
-                      {ev.participants_count} joined
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </motion.div>
-
-        {/* Celebration Stats */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1 }}
-          className="mt-12 text-center"
-        >
-          <div className="inline-flex items-center gap-3 px-6 py-3 rounded-full 
-            bg-cosmic-space/20 border border-border">
-            <motion.div
-              animate={{ 
-                scale: [1, 1.2, 1],
-                rotate: [0, 180, 360]
-              }}
-              transition={{ duration: 2, }}
-            >
-              <PartyPopper size={16} className="text-cosmic-gold" />
-            </motion.div>
-            <p className="text-sm text-cosmic-text/70">
-              <span className="text-cosmic-gold font-semibold">{totalCelebrations.toLocaleString()}</span> milestones celebrated across the kingdom
+    <RealmLocationShell
+      badge="Pavilion VIII · Honors"
+      title="Celebration Square"
+      subtitle="Shared realm achievements, collective milestones, and active world celebrations measured directly from the ledger."
+      icon={PartyPopper}
+      loading={loading}
+      error={error}
+      onRetry={() => void loadCelebration()}
+    >
+      {/* Kingdom World Energy & Milestone Totals */}
+      <section className="rounded-2xl border border-border bg-card p-6 space-y-4" aria-label="Kingdom momentum">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
+              Kingdom World Energy
             </p>
+            <h2 className="font-display text-2xl sm:text-3xl font-semibold text-foreground mt-0.5">
+              {totalCompleted.toLocaleString()} Completed Milestones
+            </h2>
           </div>
-        </motion.div>
-      </div>
-    </div>
+          <div className="text-right">
+            <p className="font-display text-3xl font-semibold tabular-nums text-primary">
+              {loading ? "—" : `${Math.round(worldEnergy)}%`}
+            </p>
+            <p className="text-xs text-muted-foreground">Verified World Momentum</p>
+          </div>
+        </div>
+        <div className="h-2.5 w-full rounded-full bg-muted overflow-hidden">
+          <div
+            className="h-full bg-primary transition-all duration-500"
+            style={{ width: `${Math.min(100, Math.max(0, worldEnergy))}%` }}
+          />
+        </div>
+      </section>
+
+      {/* Square Pathways */}
+      <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {[
+          {
+            title: "Personal Achievements",
+            description: "Inspect unlocked badges, rarities, and verified achievement criteria.",
+            route: "/achievements",
+            icon: Trophy,
+            meta: `${achievements.length} realm goals`,
+          },
+          {
+            title: "Real-World Impact",
+            description: "Record meaningful actions outside the screen and track collective impact.",
+            route: "/impact",
+            icon: Heart,
+            meta: "Verified ledger",
+          },
+          {
+            title: "Kingdom Overview",
+            description: "Return to the realm hub to explore all eight districts and active world states.",
+            route: "/kingdom",
+            icon: Sparkles,
+            meta: `${worldEvents.length} world events`,
+          },
+        ].map((card) => (
+          <button
+            key={card.route}
+            type="button"
+            onClick={() => navigate(card.route)}
+            className="text-left rounded-2xl border border-border bg-card hover:border-primary/45 p-6 transition-colors cursor-pointer space-y-3"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <card.icon size={20} className="text-primary" aria-hidden="true" />
+              <span className="text-[11px] font-mono text-muted-foreground">{card.meta}</span>
+            </div>
+            <div>
+              <h2 className="font-display text-xl font-semibold text-foreground">{card.title}</h2>
+              <p className="text-sm text-muted-foreground mt-1">{card.description}</p>
+            </div>
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-primary">
+              Open <ChevronRight size={14} aria-hidden="true" />
+            </span>
+          </button>
+        ))}
+      </section>
+
+      {/* Realm Achievements & Active Events */}
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="rounded-2xl border border-border bg-card p-6 space-y-4">
+          <div className="flex items-center gap-2.5">
+            <Award size={18} className="text-primary" aria-hidden="true" />
+            <h2 className="font-display text-2xl font-semibold text-foreground">Kingdom Achievements</h2>
+          </div>
+          {loading ? (
+            <p className="text-sm text-muted-foreground">Loading kingdom achievements…</p>
+          ) : achievements.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No collective achievements configured yet.</p>
+          ) : (
+            <div className="divide-y divide-border">
+              {achievements.slice(0, 5).map((ach) => (
+                <div key={ach.id} className="py-3 space-y-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-sm font-medium text-foreground">{ach.title}</p>
+                    <span className="text-xs font-mono tabular-nums text-primary">
+                      {ach.current_progress}/{ach.target_value}
+                    </span>
+                  </div>
+                  <p className="text-xs text-muted-foreground line-clamp-2">{ach.description}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="rounded-2xl border border-border bg-card p-6 space-y-4">
+          <div className="flex items-center gap-2.5">
+            <PartyPopper size={18} className="text-primary" aria-hidden="true" />
+            <h2 className="font-display text-2xl font-semibold text-foreground">World Events</h2>
+          </div>
+          {loading ? (
+            <p className="text-sm text-muted-foreground">Loading world events…</p>
+          ) : worldEvents.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              No active world events right now. Visit Community Council or Great Hall for gatherings.
+            </p>
+          ) : (
+            <div className="divide-y divide-border">
+              {worldEvents.map((ev) => (
+                <div key={ev.id} className="py-3 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-foreground truncate">{ev.title}</p>
+                    <p className="text-xs text-muted-foreground truncate">
+                      {ev.event_type_display || ev.status_display}
+                    </p>
+                  </div>
+                  <span className="text-xs font-mono tabular-nums text-muted-foreground shrink-0">
+                    {ev.participants_count} joined
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+    </RealmLocationShell>
   );
 }
