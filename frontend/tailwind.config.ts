@@ -9,10 +9,10 @@ export default {
     container: { center: true, padding: "2rem", screens: { "2xl": "1400px" } },
     extend: {
       fontFamily: {
-        sans: ["Inter", "system-ui", "-apple-system", "sans-serif"],
-        display: ["Space Grotesk", "Inter", "system-ui", "sans-serif"],
+        sans: ["Plus Jakarta Sans", "Inter", "system-ui", "-apple-system", "sans-serif"],
+        display: ["Cormorant Garamond", "Plus Jakarta Sans", "Georgia", "serif"],
         mono: ["JetBrains Mono", "monospace"],
-        orbitron: ["Space Grotesk", "Inter", "system-ui", "sans-serif"],
+        orbitron: ["Plus Jakarta Sans", "Inter", "system-ui", "sans-serif"],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -27,7 +27,16 @@ export default {
         accent: { DEFAULT: "hsl(var(--accent))", foreground: "hsl(var(--accent-foreground))" },
         popover: { DEFAULT: "hsl(var(--popover))", foreground: "hsl(var(--popover-foreground))" },
         card: { DEFAULT: "hsl(var(--card))", foreground: "hsl(var(--card-foreground))" },
-        // Cosmic Glass Colors (backed by theme CSS variables)
+        /* RAVANA — The Living Realm Design System palette */
+        ravana: {
+          burgundy: "var(--ravana-burgundy)",
+          aubergine: "var(--ravana-aubergine)",
+          gold: "var(--ravana-gold)",
+          ivory: "var(--ravana-ivory)",
+          rose: "var(--ravana-rose)",
+          plum: "var(--ravana-plum)",
+        },
+        /* Compatibility aliases mapped to Living Realm CSS variables */
         'cosmic-space': 'var(--cosmic-space)',
         'cosmic-terracotta': 'var(--cosmic-terracotta)',
         'cosmic-gold': 'var(--cosmic-gold)',

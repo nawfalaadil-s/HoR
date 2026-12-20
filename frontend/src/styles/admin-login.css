@@ -1,24 +1,25 @@
-﻿/* Admin Login — "The Sovereign Chamber"
+﻿/* Admin Login — "The Sovereign Chamber" (Living Realm Design System)
    Scoped to .al-* classes. Imported only by AdminLogin.tsx.
    No global token overrides. */
 
 .al-page {
-  --al-bg: #0b0c10;
-  --al-surface: #121317;
-  --al-surface-2: #17191e;
-  --al-line: rgba(232, 220, 196, 0.12);
-  --al-line-strong: rgba(232, 220, 196, 0.28);
-  --al-gold: #e8dcc4;
-  --al-bronze: #c97a63;
-  --al-text: #f7f4ef;
-  --al-muted: rgba(247, 244, 239, 0.68);
-  --al-muted-2: rgba(247, 244, 239, 0.48);
+  --al-bg: #251725;
+  --al-surface: #302832;
+  --al-surface-2: #3A2C3B;
+  --al-line: rgba(198, 161, 91, 0.16);
+  --al-line-strong: rgba(198, 161, 91, 0.34);
+  --al-gold: #C6A15B;
+  --al-bronze: #A97883;
+  --al-burgundy: #641E36;
+  --al-text: #F5F0E6;
+  --al-muted: rgba(245, 240, 230, 0.72);
+  --al-muted-2: rgba(245, 240, 230, 0.50);
   min-height: 100dvh;
   background: var(--al-bg);
   color: var(--al-text);
   position: relative;
   overflow-x: hidden;
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
 }
 .al-page *, .al-page *::before, .al-page *::after { box-sizing: border-box; }
 
@@ -29,9 +30,9 @@
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 60% 40% at 50% 0%, rgba(201, 122, 99, 0.10), transparent 70%),
-    radial-gradient(ellipse 40% 30% at 75% 60%, rgba(232, 220, 196, 0.04), transparent 70%),
-    linear-gradient(180deg, #0b0c10 0%, #0e1014 100%);
+    radial-gradient(ellipse 60% 40% at 50% 0%, rgba(100, 30, 54, 0.28), transparent 70%),
+    radial-gradient(ellipse 40% 30% at 75% 60%, rgba(198, 161, 91, 0.08), transparent 70%),
+    linear-gradient(180deg, #251725 0%, #201320 100%);
 }
 .al-bg-grid {
   position: absolute;
@@ -338,11 +339,11 @@
 }
 
 .al-panel {
-  background: linear-gradient(180deg, rgba(24, 26, 31, 0.96) 0%, rgba(14, 15, 18, 0.98) 100%);
-  border: 1px solid rgba(232, 220, 196, 0.14);
+  background: linear-gradient(180deg, rgba(48, 40, 50, 0.96) 0%, rgba(37, 23, 37, 0.98) 100%);
+  border: 1px solid rgba(198, 161, 91, 0.18);
   padding: 2rem 2rem 1.75rem;
   position: relative;
-  box-shadow: 0 24px 80px rgba(0,0,0,0.42), 0 1px 0 rgba(232,220,196,0.06) inset;
+  box-shadow: 0 24px 80px rgba(15, 8, 16, 0.48), 0 1px 0 rgba(198, 161, 91, 0.08) inset;
 }
 .al-panel::before, .al-panel::after {
   content: "";
@@ -384,10 +385,10 @@
   background: linear-gradient(90deg, rgba(201,122,99,0.45), transparent);
 }
 .al-title {
-  font-family: 'Orbitron', ui-sans-serif, system-ui, sans-serif;
-  font-size: clamp(1.6rem, 3vw, 2.15rem);
-  line-height: 1.15;
-  font-weight: 700;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(1.85rem, 3.2vw, 2.45rem);
+  line-height: 1.1;
+  font-weight: 600;
   letter-spacing: 0.01em;
   margin: 0;
   color: var(--al-text);
@@ -496,9 +497,9 @@
   min-height: 52px;
   width: 100%;
   padding: 0.9rem 1.25rem;
-  background: linear-gradient(180deg, #d6c9ad 0%, #cfc09e 100%);
-  color: #141518;
-  border: 1px solid rgba(232, 220, 196, 0.55);
+  background: linear-gradient(180deg, #C6A15B 0%, #B38D47 100%);
+  color: #251725;
+  border: 1px solid rgba(198, 161, 91, 0.65);
   font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.16em;
@@ -659,7 +660,7 @@
   min-height: 100dvh;
   display: grid;
   place-items: center;
-  background: #0b0c10;
+  background: #251725;
   color: var(--al-gold);
 }
 .al-loading-inner { text-align: center; }

@@ -1,24 +1,25 @@
-﻿/* User Login — "The Living Ledger"
+﻿/* User Login — "The Living Ledger" (Living Realm Design System)
    Scoped to .ul-* classes. Imported only by Login.tsx.
    No global token overrides. */
 
 .ul-page {
-  --ul-bg: #0b0c10;
-  --ul-surface: #14161a;
-  --ul-surface-2: #191c21;
-  --ul-line: rgba(232, 220, 196, 0.12);
-  --ul-line-strong: rgba(232, 220, 196, 0.26);
-  --ul-gold: #e8dcc4;
-  --ul-bronze: #c97a63;
-  --ul-text: #f7f4ef;
-  --ul-muted: rgba(247, 244, 239, 0.70);
-  --ul-muted-2: rgba(247, 244, 239, 0.48);
+  --ul-bg: #251725;
+  --ul-surface: #302832;
+  --ul-surface-2: #3A2C3B;
+  --ul-line: rgba(198, 161, 91, 0.16);
+  --ul-line-strong: rgba(198, 161, 91, 0.34);
+  --ul-gold: #C6A15B;
+  --ul-bronze: #A97883;
+  --ul-burgundy: #641E36;
+  --ul-text: #F5F0E6;
+  --ul-muted: rgba(245, 240, 230, 0.74);
+  --ul-muted-2: rgba(245, 240, 230, 0.52);
   min-height: 100dvh;
   background: var(--ul-bg);
   color: var(--ul-text);
   position: relative;
   overflow-x: hidden;
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
 }
 .ul-page *, .ul-page *::before, .ul-page *::after { box-sizing: border-box; }
 
@@ -27,9 +28,9 @@
 .ul-bg-base {
   position: absolute; inset: 0;
   background:
-    radial-gradient(ellipse 55% 45% at 20% 15%, rgba(201,122,99,0.14), transparent 68%),
-    radial-gradient(ellipse 45% 35% at 80% 70%, rgba(232,220,196,0.07), transparent 70%),
-    linear-gradient(180deg, #0b0c10 0%, #101216 55%, #0b0c10 100%);
+    radial-gradient(ellipse 55% 45% at 20% 15%, rgba(100, 30, 54, 0.28), transparent 68%),
+    radial-gradient(ellipse 45% 35% at 80% 70%, rgba(198, 161, 91, 0.09), transparent 70%),
+    linear-gradient(180deg, #251725 0%, #2C1D2E 55%, #201320 100%);
 }
 .ul-bg-ledger {
   position: absolute; inset: 0;
@@ -95,8 +96,8 @@
   flex-shrink: 0;
 }
 .ul-brand-name {
-  font-family: 'Orbitron', ui-sans-serif, system-ui, sans-serif;
-  font-size: 0.82rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.05rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
   margin: 0; color: var(--ul-text);
 }
 .ul-brand-sub { font-size: 0.62rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ul-muted-2); margin: 0.2rem 0 0; }
@@ -138,9 +139,9 @@
 }
 .ul-kicker::before { content: ""; width: 22px; height: 1px; background: var(--ul-bronze); }
 .ul-title {
-  font-family: 'Orbitron', ui-sans-serif, system-ui, sans-serif;
-  font-size: clamp(2rem, 4.6vw, 3.7rem);
-  line-height: 1.06; font-weight: 700; letter-spacing: -0.01em;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(2.4rem, 5vw, 4.25rem);
+  line-height: 1.02; font-weight: 600; letter-spacing: -0.015em;
   margin: 0; color: var(--ul-text); max-width: 760px;
 }
 .ul-title .accent { color: var(--ul-gold); position: relative; }
@@ -206,25 +207,25 @@
 .ul-panel {
   width: 100%;
   max-width: 620px;
-  background: linear-gradient(180deg, rgba(26, 28, 33, 0.94) 0%, rgba(15, 16, 19, 0.97) 100%);
-  border: 1px solid rgba(232,220,196,0.13);
+  background: linear-gradient(180deg, rgba(48, 40, 50, 0.94) 0%, rgba(37, 23, 37, 0.97) 100%);
+  border: 1px solid rgba(198, 161, 91, 0.2);
   padding: 1.75rem;
-  box-shadow: 0 24px 70px rgba(0,0,0,0.38);
+  box-shadow: 0 24px 70px rgba(15, 8, 16, 0.45);
   position: relative;
 }
 .ul-panel::before {
   content: "";
   position: absolute; top: 0; left: 24px; right: 24px; height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(201,122,99,0.55), transparent);
+  background: linear-gradient(90deg, transparent, rgba(198, 161, 91, 0.6), transparent);
 }
 .ul-panel-head { margin-bottom: 1.25rem; }
 .ul-panel-kicker {
-  font-size: 0.6rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase;
-  color: var(--ul-bronze); margin: 0 0 0.7rem;
+  font-size: 0.62rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--ul-gold); margin: 0 0 0.7rem;
 }
 .ul-panel-title {
-  font-family: 'Orbitron', ui-sans-serif, system-ui, sans-serif;
-  font-size: 1.7rem; line-height: 1.2; font-weight: 700; margin: 0; color: var(--ul-text);
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 2rem; line-height: 1.15; font-weight: 600; margin: 0; color: var(--ul-text);
 }
 .ul-panel-sub { margin: 0.65rem 0 0; font-size: 0.84rem; line-height: 1.75; color: var(--ul-muted); }
 
@@ -255,7 +256,7 @@
 }
 .ul-tab:hover { color: var(--ul-text); background: rgba(232,220,196,0.04); }
 .ul-tab.is-active {
-  color: #141518;
+  color: #251725;
   background: var(--ul-gold);
   border-color: var(--ul-gold);
 }
@@ -355,14 +356,14 @@
   min-height: 52px; width: 100%;
   padding: 0.9rem 1.25rem;
   background: var(--ul-gold);
-  color: #141518;
+  color: #251725;
   border: 1px solid var(--ul-gold);
   font-size: 0.72rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
   cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center; gap: 0.75rem;
   transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
 }
-.ul-btn-primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 10px 28px rgba(201,122,99,0.16); }
+.ul-btn-primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 10px 28px rgba(100, 30, 54, 0.35); }
 .ul-btn-primary:active:not(:disabled) { transform: translateY(0); }
 .ul-btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
 .ul-btn-google {
@@ -457,7 +458,7 @@
 /* Loading */
 .ul-loading {
   min-height: 100dvh; display: grid; place-items: center;
-  background: #0b0c10; color: var(--ul-gold);
+  background: #251725; color: var(--ul-gold);
 }
 .ul-loading-inner { text-align: center; }
 .ul-loading-mark {

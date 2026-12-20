@@ -10,14 +10,19 @@
    ───────────────────────────────────────────────────────────────────────────── */
 
 :root {
-  /* Cosmic brand constants — do not change */
-  --cosmic-space: #0B0C10;
-  --cosmic-terracotta: #C97A63;
-  --cosmic-gold: #E8DCC4;
-  --cosmic-text: #F7F4EF;
+  /* Living Realm brand tokens + compatibility aliases */
+  --ravana-burgundy: #641E36;
+  --ravana-aubergine: #251725;
+  --ravana-gold: #C6A15B;
+  --ravana-ivory: #F5F0E6;
+  --ravana-rose: #A97883;
+  --ravana-plum: #302832;
 
-  /* Compatibility aliases for the old glass tokens.
-     They now point at flat semantic roles instead of blur/shadow recipes. */
+  --cosmic-space: #251725;
+  --cosmic-terracotta: #A97883;
+  --cosmic-gold: #C6A15B;
+  --cosmic-text: #F5F0E6;
+
   --glass-bg: hsl(var(--surface-1));
   --glass-border: hsl(var(--border));
   --glass-border-hover: hsl(var(--line-strong));
@@ -37,7 +42,7 @@
 }
 
 body {
-  font-family: 'Inter', sans-serif;
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
   background: hsl(var(--background));
   color: hsl(var(--foreground));
 }
@@ -102,10 +107,13 @@ body {
   display: none;
 }
 
-/* Ground is one flat colour. No radial bloom. */
+/* Ground uses Living Realm aubergine + subtle burgundy zenith wash. */
 .cosmic-bg {
   position: relative;
-  background: hsl(var(--background));
+  background-color: hsl(var(--background));
+  background-image:
+    radial-gradient(ellipse 75% 48% at 50% -12%, hsl(var(--secondary) / 0.24), transparent 72%),
+    radial-gradient(ellipse 55% 36% at 92% 18%, hsl(var(--primary) / 0.06), transparent 68%);
   min-height: 100vh;
   overflow-x: hidden;
 }

@@ -4,93 +4,107 @@
 @tailwind utilities;
 
 /* ─────────────────────────────────────────────────────────────────────────────
-   House of Ravana — Cosmic Ledger design tokens
-   Brand constants are frozen: #0B0C10 / #C97A63 / #E8DCC4 / #F7F4EF.
-   Everything else is a semantic role. Surfaces are flat tone steps; there is
-   no glass, no gradient, and no resting glow.
+   RAVANA — THE LIVING REALM DESIGN SYSTEM
+   Royal Burgundy #641E36 · Deep Aubergine #251725 · Antique Gold #C6A15B
+   Warm Ivory #F5F0E6 · Muted Rose #A97883 · Charcoal Plum #302832
    ───────────────────────────────────────────────────────────────────────────── */
 
 @layer base {
   :root,
   .dark,
   .cosmic {
-    /* Brand constants — do not change */
-    --cosmic-space: #0B0C10;
-    --cosmic-terracotta: #C97A63;
-    --cosmic-gold: #E8DCC4;
-    --cosmic-text: #F7F4EF;
+    /* Living Realm Design Tokens */
+    --ravana-burgundy: #641E36;
+    --ravana-aubergine: #251725;
+    --ravana-gold: #C6A15B;
+    --ravana-ivory: #F5F0E6;
+    --ravana-rose: #A97883;
+    --ravana-plum: #302832;
 
-    /* shadcn-style semantic roles */
-    --background: 240 5% 4%;          /* #0B0C10 */
-    --foreground: 40 20% 95%;         /* #F7F4EF */
-    --card: 240 4% 7%;                /* #121317 */
-    --card-foreground: 40 20% 95%;
-    --popover: 240 4% 8%;
-    --popover-foreground: 40 20% 95%;
-    --primary: 40 20% 85%;            /* #E8DCC4 */
-    --primary-foreground: 240 5% 4%;
-    --secondary: 15 30% 60%;          /* #C97A63 */
-    --secondary-foreground: 40 20% 95%;
-    --muted: 240 4% 11%;
-    --muted-foreground: 40 8% 72%;    /* ≥ 4.5:1 on ground and card */
-    --accent: 240 4% 14%;
-    --accent-foreground: 40 20% 95%;
-    --destructive: 355 58% 58%;
-    --destructive-foreground: 40 20% 95%;
-    --border: 240 4% 17%;             /* structural line, ~1.5:1 */
-    --input: 240 4% 14%;
-    --ring: 40 20% 85%;
-    --radius: 0.75rem;
+    /* Compatibility variable bridge */
+    --cosmic-space: #251725;
+    --cosmic-terracotta: #A97883;
+    --cosmic-gold: #C6A15B;
+    --cosmic-text: #F5F0E6;
 
-    /* Cosmic semantic layer */
-    --surface-1: 240 4% 7%;
-    --surface-2: 240 4% 11%;
-    --surface-3: 240 4% 14%;
-    --line: 240 4% 17%;
-    --line-strong: 240 4% 26%;
-    --text-2: 40 8% 72%;
-    --text-3: 40 6% 62%;
-    --positive: 150 42% 55%;
-    --negative: 355 60% 62%;
-    --chart-1: 15 30% 60%;
-    --chart-2: 40 20% 85%;
+    /* Semantic surfaces & accessible ink (WCAG AA+) */
+    --background: 300 24% 12%;        /* #251725 Deep Aubergine */
+    --foreground: 40 43% 93%;         /* #F5F0E6 Warm Ivory */
+    --card: 288 11% 17%;              /* #302832 Charcoal Plum */
+    --card-foreground: 40 43% 93%;
+    --popover: 294 14% 19%;
+    --popover-foreground: 40 43% 93%;
+    --primary: 39 48% 57%;            /* #C6A15B Antique Gold */
+    --primary-foreground: 300 24% 12%;
+    --secondary: 339 54% 25%;         /* #641E36 Royal Burgundy */
+    --secondary-foreground: 40 43% 93%;
+    --muted: 294 14% 21%;
+    --muted-foreground: 346 21% 74%;  /* Readable Muted Rose (>= 4.5:1) */
+    --accent: 339 36% 24%;
+    --accent-foreground: 40 43% 93%;
+    --destructive: 350 62% 56%;
+    --destructive-foreground: 40 43% 93%;
+    --border: 300 14% 25%;
+    --input: 294 14% 20%;
+    --ring: 39 48% 57%;
+    --radius: 0.875rem;
+
+    /* Living Realm layered elevation stops */
+    --surface-1: 288 11% 17%;         /* #302832 Charcoal Plum */
+    --surface-2: 295 14% 21%;
+    --surface-3: 302 17% 25%;
+    --line: 300 14% 25%;
+    --line-strong: 39 40% 44%;
+    --text-2: 346 21% 74%;
+    --text-3: 346 16% 64%;
+    --positive: 150 42% 56%;
+    --negative: 350 65% 64%;
+    --chart-1: 39 48% 57%;
+    --chart-2: 339 54% 45%;
   }
 
   .light {
-    --cosmic-space: #F7F4EF;
-    --cosmic-terracotta: #B85D43;
-    --cosmic-gold: #4A3728;
-    --cosmic-text: #141418;
-    --background: 40 25% 98%;
-    --foreground: 240 6% 8%;
-    --card: 0 0% 100%;
-    --card-foreground: 240 6% 8%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 240 6% 8%;
-    --primary: 15 45% 45%;
-    --primary-foreground: 40 25% 98%;
-    --secondary: 40 20% 85%;
-    --secondary-foreground: 240 6% 8%;
-    --muted: 40 15% 94%;
-    --muted-foreground: 240 4% 38%;
-    --accent: 40 15% 92%;
-    --accent-foreground: 240 6% 8%;
+    --ravana-burgundy: #641E36;
+    --ravana-aubergine: #251725;
+    --ravana-gold: #8F6A29;
+    --ravana-ivory: #F5F0E6;
+    --ravana-rose: #7A4C58;
+    --ravana-plum: #302832;
+
+    --cosmic-space: #F5F0E6;
+    --cosmic-terracotta: #641E36;
+    --cosmic-gold: #8F6A29;
+    --cosmic-text: #251725;
+    --background: 40 43% 93%;         /* #F5F0E6 Warm Ivory */
+    --foreground: 300 24% 12%;        /* #251725 Deep Aubergine */
+    --card: 40 45% 98%;
+    --card-foreground: 300 24% 12%;
+    --popover: 40 45% 98%;
+    --popover-foreground: 300 24% 12%;
+    --primary: 339 54% 25%;           /* #641E36 Royal Burgundy */
+    --primary-foreground: 40 43% 93%;
+    --secondary: 39 48% 84%;
+    --secondary-foreground: 300 24% 12%;
+    --muted: 39 24% 89%;
+    --muted-foreground: 288 12% 35%;
+    --accent: 39 30% 88%;
+    --accent-foreground: 300 24% 12%;
     --destructive: 0 60% 42%;
     --destructive-foreground: 0 0% 100%;
-    --border: 40 10% 86%;
-    --input: 40 10% 88%;
-    --ring: 15 45% 45%;
-    --surface-1: 0 0% 100%;
-    --surface-2: 40 20% 96%;
-    --surface-3: 40 16% 93%;
-    --line: 40 10% 86%;
-    --line-strong: 40 8% 74%;
-    --text-2: 240 4% 38%;
-    --text-3: 240 3% 46%;
+    --border: 36 20% 82%;
+    --input: 36 20% 86%;
+    --ring: 339 54% 25%;
+    --surface-1: 40 45% 98%;
+    --surface-2: 40 32% 95%;
+    --surface-3: 39 24% 91%;
+    --line: 36 20% 82%;
+    --line-strong: 39 42% 50%;
+    --text-2: 288 12% 35%;
+    --text-3: 288 10% 45%;
     --positive: 150 45% 30%;
-    --negative: 355 60% 40%;
-    --chart-1: 15 45% 45%;
-    --chart-2: 40 30% 55%;
+    --negative: 350 60% 40%;
+    --chart-1: 339 54% 25%;
+    --chart-2: 39 48% 48%;
   }
 
   .aurora {
@@ -212,7 +226,7 @@
   }
 
   html {
-    font-family: 'Inter', system-ui, sans-serif;
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     scroll-behavior: smooth;
@@ -346,32 +360,61 @@
   }
 }
 
-/* ── Refined Obsidian Sanctuary surfaces ─────────────────────────────────────
-   Class names are preserved so existing call sites keep working. */
+/* ── RAVANA — The Living Realm Surfaces ─────────────────────────────────────
+   Layered Aubergine & Charcoal Plum cards, Royal Burgundy washes, Antique Gold lines. */
 .cosmic-bg {
   background-color: hsl(var(--background));
-  background-image: radial-gradient(ellipse 80% 50% at 50% -15%, hsl(var(--primary) / 0.06), transparent 70%);
+  background-image:
+    radial-gradient(ellipse 75% 48% at 50% -12%, hsl(var(--secondary) / 0.28), transparent 72%),
+    radial-gradient(ellipse 55% 36% at 92% 18%, hsl(var(--primary) / 0.08), transparent 68%);
 }
 
 .glass-morphism {
-  background: hsl(var(--surface-1) / 0.92);
+  background: hsl(var(--surface-1) / 0.94);
   border: 1px solid hsl(var(--border));
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  box-shadow: inset 0 1px 0 rgba(198, 161, 91, 0.08);
 }
 
 .cosmic-card,
 .post-card {
-  background: hsl(var(--surface-1));
+  background: linear-gradient(180deg, hsl(var(--surface-1)), hsl(var(--card)));
   border: 1px solid hsl(var(--border));
   border-radius: 16px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.025);
-  transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+  box-shadow:
+    0 2px 6px rgba(15, 8, 18, 0.26),
+    inset 0 1px 0 rgba(198, 161, 91, 0.09);
+  transition: background-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .post-card:hover {
   background: hsl(var(--surface-2));
   border-color: hsl(var(--line-strong));
-  box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.35);
+  box-shadow:
+    0 12px 28px -12px rgba(12, 6, 16, 0.55),
+    inset 0 1px 0 rgba(198, 161, 91, 0.16);
+}
+
+.realm-crest-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.28rem 0.72rem;
+  border-radius: 9999px;
+  background: hsl(var(--secondary) / 0.55);
+  border: 1px solid hsl(var(--primary) / 0.35);
+  color: hsl(var(--primary));
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.realm-divider {
+  height: 1px;
+  width: 100%;
+  background: linear-gradient(90deg, transparent, hsl(var(--primary) / 0.35), transparent);
 }
 
 .input-field,

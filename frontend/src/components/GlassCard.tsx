@@ -31,11 +31,11 @@ export function GlassCard({
     <div
       className={`
         relative overflow-hidden rounded-2xl
-        bg-card/95 border border-border/80
-        shadow-[0_1px_2px_rgba(0,0,0,0.22),inset_0_1px_0_rgba(255,255,255,0.03)]
+        bg-card border border-border
+        shadow-[0_2px_8px_rgba(15,8,18,0.28),inset_0_1px_0_rgba(198,161,91,0.1)]
         transition-all duration-200
-        ${hover ? 'hover:bg-[hsl(var(--surface-2))] hover:border-[hsl(var(--line-strong))] hover:shadow-[0_8px_24px_-8px_rgba(0,0,0,0.35)]' : ''}
-        ${glow ? 'border-primary/30' : ''}
+        ${hover ? 'hover:bg-[hsl(var(--surface-2))] hover:border-[hsl(var(--line-strong))] hover:shadow-[0_12px_28px_-10px_rgba(12,6,16,0.5)]' : ''}
+        ${glow ? 'border-primary/40 ring-1 ring-primary/15' : ''}
         ${onClick ? 'cursor-pointer' : ''}
         ${className}
       `}

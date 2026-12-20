@@ -90,10 +90,10 @@
 }
 
 .lp-title {
-  font-family: "Space Grotesk", Inter, system-ui, sans-serif;
+  font-family: "Cormorant Garamond", Georgia, serif;
   font-weight: 600;
   line-height: 0.96;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.025em;
   color: var(--lp-text);
   margin: 0;
   text-wrap: balance;
@@ -163,7 +163,7 @@
   background: var(--lp-gold);
   color: hsl(var(--primary-foreground));
   border: 1px solid var(--lp-gold);
-  font-family: "Space Grotesk", Inter, system-ui, sans-serif;
+  font-family: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
   font-size: 0.92rem;
   font-weight: 600;
   letter-spacing: 0.01em;

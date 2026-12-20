@@ -30,7 +30,7 @@ export function GlassButton({
     destructive:
       'bg-destructive/15 text-destructive border border-destructive/30 hover:bg-destructive hover:text-destructive-foreground',
     gradient:
-      'bg-primary text-primary-foreground border border-primary/90 shadow-sm hover:bg-primary/90 active:scale-[0.99]',
+      'bg-gradient-to-r from-[#641E36] via-[#7A2743] to-[#641E36] text-[#F5F0E6] border border-[#C6A15B]/45 shadow-sm hover:border-[#C6A15B]/80 hover:brightness-110 active:scale-[0.99]',
   };
 
   return (
