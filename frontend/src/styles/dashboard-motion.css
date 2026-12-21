@@ -1,16 +1,32 @@
-﻿/* House of Ravana dashboard motion system (dashboard-scoped only).
+﻿/* House of Ravana dashboard motion & surface system (dashboard-scoped only).
    Principles: transform/opacity first, restrained durations, meaningful hierarchy,
-   no continuous decorative motion, reduced-motion safe. */
+   no continuous decorative motion, reduced-motion safe (OS + app a11y toggle). */
 
 .hor-admin,
 .hor-user {
-  --dm-fast: 140ms;
-  --dm-base: 220ms;
-  --dm-slow: 360ms;
+  --dm-fast: 150ms;
+  --dm-base: 240ms;
+  --dm-slow: 400ms;
   --dm-reveal: 520ms;
   --dm-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --dm-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --dm-distance: 10px;
+  --dm-distance: 12px;
+
+  /* Unified House of Ravana palette tokens */
+  --hor-aubergine: #251622;
+  --hor-aubergine-elevated: #2e1d2b;
+  --hor-paper: #f3eee2;
+  --hor-stone: #d8cec0;
+  --hor-burgundy: #70213c;
+  --hor-ochre: #b58b49;
+  --hor-ink: #181719;
+  --hor-rose-readable: #f2a3a3;
+  --font-editorial: "Newsreader", Georgia, "Times New Roman", serif;
+}
+
+.hor-user .font-editorial,
+.hor-admin .font-editorial {
+  font-family: var(--font-editorial);
 }
 
 /* ---------- Shared keyframes (content remains visible without JS) ---------- */
@@ -23,7 +39,7 @@
   to { opacity: 1; }
 }
 @keyframes hor-scale-in {
-  from { opacity: 0; transform: translateY(8px) scale(0.985); }
+  from { opacity: 0; transform: translateY(6px) scale(0.985); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 @keyframes hor-drawer-in {
@@ -35,31 +51,33 @@
   to { opacity: 1; }
 }
 @keyframes hor-bar-grow {
-  from { transform: scaleY(0.08); opacity: 0.5; }
+  from { transform: scaleY(0.08); opacity: 0.55; }
   to { transform: scaleY(1); opacity: 1; }
 }
 
 .hor-stagger > .hor-stagger-item {
   animation: hor-rise var(--dm-reveal) var(--dm-ease-out) both;
 }
-.hor-stagger > .hor-stagger-item:nth-child(1) { animation-delay: 20ms; }
-.hor-stagger > .hor-stagger-item:nth-child(2) { animation-delay: 60ms; }
-.hor-stagger > .hor-stagger-item:nth-child(3) { animation-delay: 100ms; }
-.hor-stagger > .hor-stagger-item:nth-child(4) { animation-delay: 140ms; }
-.hor-stagger > .hor-stagger-item:nth-child(5) { animation-delay: 180ms; }
-.hor-stagger > .hor-stagger-item:nth-child(6) { animation-delay: 220ms; }
-.hor-stagger > .hor-stagger-item:nth-child(7) { animation-delay: 260ms; }
-.hor-stagger > .hor-stagger-item:nth-child(8) { animation-delay: 300ms; }
-.hor-stagger > .hor-stagger-item:nth-child(9) { animation-delay: 340ms; }
-.hor-stagger > .hor-stagger-item:nth-child(10) { animation-delay: 380ms; }
+.hor-stagger > .hor-stagger-item:nth-child(1) { animation-delay: 15ms; }
+.hor-stagger > .hor-stagger-item:nth-child(2) { animation-delay: 45ms; }
+.hor-stagger > .hor-stagger-item:nth-child(3) { animation-delay: 75ms; }
+.hor-stagger > .hor-stagger-item:nth-child(4) { animation-delay: 105ms; }
+.hor-stagger > .hor-stagger-item:nth-child(5) { animation-delay: 135ms; }
+.hor-stagger > .hor-stagger-item:nth-child(6) { animation-delay: 165ms; }
+.hor-stagger > .hor-stagger-item:nth-child(7) { animation-delay: 195ms; }
+.hor-stagger > .hor-stagger-item:nth-child(8) { animation-delay: 225ms; }
 
-/* ---------- Admin: command-centre feel ---------- */
+/* ---------- Admin: The Sovereign Chamber (structured operations) ---------- */
+.hor-admin {
+  background: var(--hor-aubergine);
+  color: var(--hor-paper);
+}
 .hor-admin .admin-kpi-card {
-  transition: transform var(--dm-base) var(--dm-ease), border-color var(--dm-base) var(--dm-ease), background-color var(--dm-base) var(--dm-ease), box-shadow var(--dm-base) var(--dm-ease);
+  transition: border-color var(--dm-base) var(--dm-ease), background-color var(--dm-base) var(--dm-ease), transform var(--dm-base) var(--dm-ease);
 }
 .hor-admin .admin-kpi-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 28px -16px rgba(0,0,0,0.45);
+  transform: translateY(-1px);
+  border-color: rgba(216, 206, 192, 0.34);
 }
 .hor-admin .admin-tab {
   position: relative;
@@ -68,12 +86,12 @@
 .hor-admin .admin-tab::after {
   content: "";
   position: absolute;
-  left: 10px;
-  right: 10px;
+  left: 12px;
+  right: 12px;
   bottom: 4px;
   height: 2px;
   border-radius: 2px;
-  background: var(--cosmic-gold);
+  background: var(--hor-ochre);
   transform: scaleX(0);
   opacity: 0;
   transition: transform var(--dm-base) var(--dm-ease-out), opacity var(--dm-base) var(--dm-ease);
@@ -86,72 +104,119 @@
   transform: translateY(0.5px);
 }
 .hor-admin .admin-tabpanel {
-  animation: hor-fade 260ms var(--dm-ease) both;
+  animation: hor-fade 220ms var(--dm-ease) both;
 }
 .hor-admin .admin-modal-overlay {
-  animation: hor-overlay-in 180ms ease-out both;
+  animation: hor-overlay-in 160ms ease-out both;
 }
 .hor-admin .admin-modal-panel {
-  animation: hor-scale-in 240ms var(--dm-ease-out) both;
+  animation: hor-scale-in 220ms var(--dm-ease-out) both;
 }
 .hor-admin .admin-health-card {
-  transition: transform var(--dm-base) var(--dm-ease), border-color var(--dm-base) var(--dm-ease);
-}
-.hor-admin .admin-health-card:hover {
-  transform: translateY(-2px);
+  transition: border-color var(--dm-base) var(--dm-ease), background-color var(--dm-base) var(--dm-ease);
 }
 .hor-admin .admin-metric-value {
   font-variant-numeric: tabular-nums;
 }
+.hor-admin .admin-bar-fill {
+  transform-origin: bottom;
+  animation: hor-bar-grow 580ms var(--dm-ease-out) both;
+}
 
-/* ---------- User: living kingdom feel ---------- */
-.hor-user .user-welcome {
-  animation: hor-rise 620ms var(--dm-ease-out) both;
+/* ---------- User: The Living Ledger (warm, personal, editorial) ---------- */
+.hor-user {
+  background: var(--hor-aubergine);
+  color: var(--hor-paper);
+}
+.hor-user .user-welcome-ledger {
+  position: relative;
+  overflow: hidden;
+  background: var(--hor-paper);
+  color: var(--hor-ink);
+  border: 1px solid var(--hor-stone);
+  box-shadow: 0 12px 32px -18px rgba(0, 0, 0, 0.45);
+  animation: hor-rise 520ms var(--dm-ease-out) both;
+  transition: transform var(--dm-base) var(--dm-ease), box-shadow var(--dm-base) var(--dm-ease);
+}
+.hor-user .user-welcome-ledger::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--hor-burgundy), var(--hor-ochre), var(--hor-burgundy));
+  opacity: 0.85;
+}
+.hor-user .user-welcome-ledger:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 38px -18px rgba(0, 0, 0, 0.55);
+}
+.hor-user .user-editorial-paper {
+  background: var(--hor-paper);
+  color: var(--hor-ink);
+  border: 1px solid var(--hor-stone);
+  animation: hor-rise 560ms var(--dm-ease-out) both;
+  transition: transform var(--dm-base) var(--dm-ease), box-shadow var(--dm-base) var(--dm-ease);
+}
+.hor-user .user-editorial-paper:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px -18px rgba(0, 0, 0, 0.45);
 }
 .hor-user .user-panel {
-  transition: transform var(--dm-base) var(--dm-ease), border-color var(--dm-base) var(--dm-ease), box-shadow var(--dm-base) var(--dm-ease);
+  transition: border-color var(--dm-base) var(--dm-ease), background-color var(--dm-base) var(--dm-ease), transform var(--dm-base) var(--dm-ease), box-shadow var(--dm-base) var(--dm-ease);
 }
 .hor-user .user-panel:hover {
   transform: translateY(-2px);
+  border-color: rgba(182, 138, 72, 0.4);
+  box-shadow: 0 14px 28px -18px rgba(0, 0, 0, 0.55);
 }
 .hor-user .user-nav-item {
+  position: relative;
   transition: transform var(--dm-fast) var(--dm-ease), color var(--dm-fast) var(--dm-ease), background-color var(--dm-fast) var(--dm-ease), border-color var(--dm-fast) var(--dm-ease);
 }
+.hor-user .user-nav-item:hover {
+  transform: translateX(3px);
+}
 .hor-user .user-nav-item:active {
-  transform: translateX(2px) scale(0.995);
+  transform: translateX(1px) scale(0.99);
 }
 .hor-user .user-stat-card {
-  transition: transform var(--dm-base) var(--dm-ease), border-color var(--dm-base) var(--dm-ease), background-color var(--dm-base) var(--dm-ease);
+  transition: transform var(--dm-base) var(--dm-ease), border-color var(--dm-base) var(--dm-ease), background-color var(--dm-base) var(--dm-ease), box-shadow var(--dm-base) var(--dm-ease);
 }
 .hor-user .user-stat-card:hover {
-  transform: translateY(-2px) scale(1.01);
+  transform: translateY(-2px);
+  border-color: rgba(182, 138, 72, 0.55);
+  box-shadow: 0 10px 22px -14px rgba(0, 0, 0, 0.55);
 }
 .hor-user .user-feed-item {
-  transition: background-color var(--dm-fast) var(--dm-ease);
+  transition: background-color var(--dm-fast) var(--dm-ease), transform var(--dm-fast) var(--dm-ease);
 }
 .hor-user .user-feed-item:hover {
-  background-color: rgba(232, 220, 196, 0.015);
+  transform: translateX(2px);
 }
 .hor-user .user-action-btn {
-  transition: transform var(--dm-fast) var(--dm-ease), border-color var(--dm-fast) var(--dm-ease), background-color var(--dm-fast) var(--dm-ease), color var(--dm-fast) var(--dm-ease);
+  transition: transform var(--dm-base) var(--dm-ease), border-color var(--dm-base) var(--dm-ease), background-color var(--dm-base) var(--dm-ease), box-shadow var(--dm-base) var(--dm-ease);
 }
 .hor-user .user-action-btn:hover {
   transform: translateY(-2px);
+  border-color: rgba(182, 138, 72, 0.6);
+  box-shadow: 0 10px 20px -14px rgba(0, 0, 0, 0.5);
 }
 .hor-user .user-action-btn:active {
   transform: translateY(0) scale(0.99);
 }
 .hor-user .user-mobile-overlay {
-  animation: hor-overlay-in 180ms ease-out both;
+  animation: hor-overlay-in 160ms ease-out both;
 }
 .hor-user .user-mobile-drawer {
-  animation: hor-drawer-in 260ms var(--dm-ease-out) both;
+  animation: hor-drawer-in 240ms var(--dm-ease-out) both;
 }
 .hor-user .user-mobile-nav-btn {
   transition: transform var(--dm-fast) var(--dm-ease), color var(--dm-fast) var(--dm-ease), background-color var(--dm-fast) var(--dm-ease);
 }
 .hor-user .user-mobile-nav-btn:active {
-  transform: scale(0.96);
+  transform: scale(0.97);
 }
 .hor-user .user-notification {
   transition: background-color var(--dm-fast) var(--dm-ease), transform var(--dm-fast) var(--dm-ease);
@@ -160,26 +225,19 @@
   transform: translateX(2px);
 }
 
-/* ---------- Chart / progress ---------- */
-.hor-admin .admin-bar-fill {
-  transform-origin: bottom;
-  animation: hor-bar-grow 700ms var(--dm-ease-out) both;
-}
-.hor-admin .admin-ring {
-  transition: filter var(--dm-base) var(--dm-ease);
-}
-.hor-admin .admin-ring:hover {
-  filter: drop-shadow(0 0 10px rgba(232, 220, 196, 0.12));
-}
-
-/* ---------- Focus visibility preserved/enhanced ---------- */
+/* ---------- Focus visibility (WCAG 2.2 AA) ---------- */
 .hor-admin :where(a, button, input, textarea, [role="tab"]):focus-visible,
-.hor-user :where(a, button, input, textarea):focus-visible {
-  outline: 2px solid var(--cosmic-gold);
+.hor-user :where(a, button, input, textarea, [role="tab"]):focus-visible {
+  outline: 2px solid var(--hor-ochre);
+  outline-offset: 2px;
+}
+.hor-user .user-welcome-ledger :where(a, button):focus-visible,
+.hor-user .user-editorial-paper :where(a, button):focus-visible {
+  outline: 2px solid var(--hor-burgundy);
   outline-offset: 2px;
 }
 
-/* ---------- Reduced motion ---------- */
+/* ---------- Reduced motion (OS media query + app a11y class) ---------- */
 @media (prefers-reduced-motion: reduce) {
   .hor-admin .hor-stagger > .hor-stagger-item,
   .hor-admin .admin-tabpanel,
@@ -187,41 +245,36 @@
   .hor-admin .admin-modal-panel,
   .hor-admin .admin-bar-fill,
   .hor-user .hor-stagger > .hor-stagger-item,
-  .hor-user .user-welcome,
+  .hor-user .user-welcome-ledger,
   .hor-user .user-mobile-overlay,
   .hor-user .user-mobile-drawer {
     animation: none !important;
   }
-  .hor-admin .admin-kpi-card,
-  .hor-admin .admin-health-card,
-  .hor-admin .admin-tab,
-  .hor-admin .admin-tab::after,
-  .hor-admin .admin-ring,
-  .hor-admin .admin-ring .transition-\[background\],
-  .hor-user .user-panel,
-  .hor-user .user-nav-item,
-  .hor-user .user-stat-card,
-  .hor-user .user-action-btn,
-  .hor-user .user-mobile-nav-btn,
-  .hor-user .user-notification,
-  .hor-user .user-feed-item,
-  .hor-admin .admin-kpi-card .group-hover\:scale-105 {
+  .hor-admin *,
+  .hor-user * {
     transition: none !important;
   }
   .hor-admin .admin-kpi-card:hover,
-  .hor-admin .admin-health-card:hover,
-  .hor-admin .admin-tab:active,
-  .hor-user .user-panel:hover,
   .hor-user .user-stat-card:hover,
-  .hor-user .user-nav-item,
   .hor-user .user-action-btn:hover,
-  .hor-user .user-action-btn:active,
-  .hor-user .user-mobile-nav-btn:active,
-  .hor-user .user-notification:hover,
-  .hor-admin .admin-kpi-card .group-hover\:scale-105 {
+  .hor-user .user-notification:hover {
     transform: none !important;
   }
-  .hor-admin .admin-ring:hover {
-    filter: none !important;
-  }
+}
+
+html.a11y-reduced-motion .hor-admin .hor-stagger > .hor-stagger-item,
+html.a11y-reduced-motion .hor-admin .admin-tabpanel,
+html.a11y-reduced-motion .hor-admin .admin-modal-overlay,
+html.a11y-reduced-motion .hor-admin .admin-modal-panel,
+html.a11y-reduced-motion .hor-admin .admin-bar-fill,
+html.a11y-reduced-motion .hor-user .hor-stagger > .hor-stagger-item,
+html.a11y-reduced-motion .hor-user .user-welcome-ledger,
+html.a11y-reduced-motion .hor-user .user-mobile-overlay,
+html.a11y-reduced-motion .hor-user .user-mobile-drawer {
+  animation: none !important;
+}
+
+html.a11y-reduced-motion .hor-admin *,
+html.a11y-reduced-motion .hor-user * {
+  transition: none !important;
 }

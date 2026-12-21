@@ -1,11 +1,11 @@
 /**
- * Dashboard Page
+ * Dashboard Page — "The Living Ledger"
  * @route /dashboard
  * Member feed featuring creations, activity stats, trending topics, and notifications.
  * @developer Nawfal Aadil S (Co-Founder)
  */
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/context/AuthContext";
@@ -14,102 +14,144 @@ import { formatRelativeTime } from "@/utils/utils";
 import type { Post } from "@/types";
 import { MotionWrapper } from "@/components/MotionWrapper";
 import { GlassCard } from "@/components/GlassCard";
-import { GlassButton } from "@/components/GlassButton";
-
 import { DashboardWidgets } from "@/components/widgets/DashboardWidgets";
 import "@/styles/dashboard-motion.css";
 import { toast } from "sonner";
 import {
   Bell, Bookmark, Camera, CheckCircle2,
-  ChevronRight, ChevronUp, Compass, Crown, FileText,
-  Gamepad2, Heart, Home, LogOut, Mail, MessageCircle,
+  ChevronRight, ChevronUp, Compass, FileText,
+  Gamepad2, Heart, Home, LayoutDashboard, LogOut, Mail, MessageCircle,
   MessageSquare, Menu, Music, PlusCircle, RefreshCw, ScrollText,
   Settings, Share2, Sparkles, Star, Target,
   TrendingUp, UserPlus, Users, X, Zap,
   type LucideIcon,
 } from "lucide-react";
 
-// --- Animated counter (reserved) ---
-// --- Stat pill (reserved) ---
+/* Shared abstract 3-plane mark matching Login.tsx (zero crown/royal imagery) */
+function HorMark() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+      <rect x="3" y="4" width="6" height="20" fill="currentColor" opacity="0.45" />
+      <rect x="11" y="2" width="6" height="24" fill="currentColor" />
+      <rect x="19" y="6" width="6" height="16" fill="currentColor" opacity="0.72" />
+    </svg>
+  );
+}
 
-function TrendingTopic({ topic, posts, trend, onClick }: { topic: string; posts: string; trend: string; onClick: () => void }) {
-  const [isHovered, setIsHovered] = useState(false);
+function TrendingTopic({
+  topic,
+  posts,
+  trend,
+  onClick,
+}: {
+  topic: string;
+  posts: string;
+  trend: string;
+  onClick: () => void;
+}) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="w-full text-left flex items-center justify-between p-2 rounded-lg transition-all duration-300 cursor-pointer"
-      style={{ background: isHovered ? 'rgba(232, 220, 196, 0.05)' : 'transparent' }}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
+      className="group w-full text-left flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg hover:bg-[#1D121D]/70 transition-colors cursor-pointer"
     >
-      <div className="flex items-center gap-2">
-        <TrendingUp size={12} className={`transition-all duration-300 ${isHovered ? 'text-cosmic-gold rotate-12' : 'text-muted-foreground'}`} />
-        <div>
-          <p className="font-orbitron text-xs font-semibold text-cosmic-text">#{topic}</p>
-          <p className="text-muted-foreground text-[11px]">{posts} creations</p>
+      <div className="flex items-center gap-2.5 min-w-0">
+        <TrendingUp size={14} className="shrink-0 text-[#B68A48] group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
+        <div className="min-w-0">
+          <p className="font-display text-xs font-semibold text-[#F5F0E6] truncate">#{topic}</p>
+          <p className="text-xs text-[#D8CEC0] tabular-nums">{posts} creations</p>
         </div>
       </div>
-      <span className={`text-[11px] font-sans tabular-nums transition-all duration-300 ${isHovered ? 'text-cosmic-gold' : 'text-muted-foreground'}`}>
+      <span className="text-xs font-mono tabular-nums text-[#B68A48] shrink-0">
         {trend}
       </span>
     </button>
   );
 }
 
-function ActivityCard({ icon: Icon, label, value, change, color, onClick }: { icon: LucideIcon; label: string; value: string; change: string; color: string; onClick: () => void }) {
-  const [isHovered, setIsHovered] = useState(false);
+function ActivityCell({
+  icon: Icon,
+  label,
+  value,
+  change,
+  color,
+  onClick,
+  borderClass = "",
+}: {
+  icon: LucideIcon;
+  label: string;
+  value: string;
+  change: string;
+  color: string;
+  onClick: () => void;
+  borderClass?: string;
+}) {
+  const isNegative = change.trim().startsWith("-");
   return (
     <button
       type="button"
       onClick={onClick}
-      className="user-stat-card w-full text-left p-3 rounded-xl glass-morphism cursor-pointer"
-      style={{ borderColor: isHovered ? `rgba(232, 220, 196, 0.3)` : 'rgba(232, 220, 196, 0.08)' }}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
+      className={`group w-full text-left p-3.5 hover:bg-[#1D111B]/65 transition-colors cursor-pointer ${borderClass}`}
     >
-      <div className="flex items-center justify-between mb-2">
-        <Icon size={16} className={color} />
-        <span className={`text-[11px] font-sans tabular-nums ${change.startsWith('+') ? 'text-green-400' : 'text-cosmic-terracotta'}`}>
+      <div className="flex items-center justify-between mb-1.5">
+        <Icon size={14} className={color} aria-hidden="true" />
+        <span className={`text-xs font-mono tabular-nums ${isNegative ? "text-[#F2A3A3]" : "text-emerald-300"}`}>
           {change}
         </span>
       </div>
-      <p className="font-orbitron text-xl font-bold text-cosmic-text">{value}</p>
-      <p className="text-muted-foreground text-[11px] font-sans tabular-nums ">{label}</p>
+      <p className="font-editorial text-2xl font-medium tabular-nums text-[#F3EEE2] leading-tight">{value}</p>
+      <p className="text-xs text-[#D8CEC0] mt-0.5">{label}</p>
     </button>
   );
 }
 
-function NotificationItem({ icon: Icon, message, time, isRead, onClick }: { icon: LucideIcon; message: string; time: string; isRead: boolean; onClick?: () => void }) {
-  const [isHovered, setIsHovered] = useState(false);
+function NotificationItem({
+  icon: Icon,
+  message,
+  time,
+  isRead,
+  onClick,
+}: {
+  icon: LucideIcon;
+  message: string;
+  time: string;
+  isRead: boolean;
+  onClick?: () => void;
+}) {
   return (
-    <div
-      className={`user-notification flex items-start gap-3 p-3 rounded-xl cursor-pointer ${!isRead ? 'bg-cosmic-gold/5' : ''}`}
-      style={{ background: isHovered ? 'rgba(232, 220, 196, 0.05)' : !isRead ? 'rgba(232, 220, 196, 0.03)' : 'transparent' }}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
+    <button
+      type="button"
       onClick={onClick}
+      className={`user-notification w-full text-left flex items-start gap-3 p-2.5 rounded-xl cursor-pointer ${
+        !isRead ? "bg-[#B68A48]/10 border border-[#B68A48]/25" : "border border-transparent hover:bg-[#1D121D]/60"
+      }`}
     >
-      <div className={`w-8 h-8 rounded-full flex items-center justify-center ${!isRead ? 'bg-cosmic-gold/20' : 'bg-card'}`}>
-        <Icon size={14} className={!isRead ? 'text-cosmic-gold' : 'text-muted-foreground'} />
+      <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${!isRead ? "bg-[#B68A48]/20" : "bg-[#1D121D]"}`}>
+        <Icon size={14} className={!isRead ? "text-[#B68A48]" : "text-[#D8CEC0]"} aria-hidden="true" />
       </div>
-      <div className="flex-1">
-        <p className={`text-xs ${!isRead ? 'text-cosmic-text' : 'text-muted-foreground'}`}>{message}</p>
-        <p className="text-muted-foreground text-[11px] font-sans tabular-nums mt-1">{time}</p>
+      <div className="flex-1 min-w-0">
+        <p className={`text-xs leading-snug ${!isRead ? "text-[#F5F0E6] font-medium" : "text-[#D8CEC0]"}`}>{message}</p>
+        <p className="text-xs font-mono text-[#D8CEC0]/80 tabular-nums mt-1">{time}</p>
       </div>
-      {!isRead && <div className="w-2 h-2 rounded-full bg-cosmic-gold " />}
-    </div>
+      {!isRead && <span className="w-2 h-2 rounded-full bg-[#B68A48] mt-1.5 shrink-0" aria-label="Unread" />}
+    </button>
   );
 }
 
-function MiniCreation({ creation, index, onAuthorClick }: {
+function MiniCreation({
+  creation,
+  index,
+  onAuthorClick,
+  editorial = false,
+}: {
   creation: Post;
   index: number;
   onAuthorClick: (userId: string) => void;
+  editorial?: boolean;
 }) {
-  const [isHovered, setIsHovered] = useState(false);
   const navigate = useNavigate();
   const { liked, toggle: toggleLike } = useLike(creation.id);
+
   const shareCreation = useCallback(async () => {
     const url = `${window.location.origin}/post/${creation.id}`;
     try {
@@ -126,176 +168,133 @@ function MiniCreation({ creation, index, onAuthorClick }: {
     }
   }, [creation.content, creation.id]);
 
+  const titleColor = editorial ? "text-[#181719] hover:text-[#70213C]" : "text-[#F3EEE2] hover:text-[#B58B49]";
+  const metaColor = editorial ? "text-[#4A3F4A]" : "text-[#D8CEC0]";
+  const dividerClass = editorial ? "" : "pb-4 mb-4 border-b border-border/70 last:border-b-0 last:mb-0 last:pb-0";
+
   return (
-    <div
-      className="user-feed-item hor-stagger-item pb-4 mb-4 border-b border-border"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-    >
+    <article className={`user-feed-item hor-stagger-item ${dividerClass}`}>
       {index === 0 && (
-        <div className="inline-flex items-center gap-2 px-2 py-1 rounded-full glass-morphism mb-2">
-          <span className="w-1.5 h-1.5 rounded-full bg-cosmic-gold " />
-          <span className="font-sans tabular-nums text-[11px]  text-cosmic-gold ">Top Dispatch</span>
-          <Star size={8} className="text-cosmic-gold" />
+        <div
+          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full mb-2.5 text-xs font-mono ${
+            editorial
+              ? "bg-[#70213C]/10 text-[#70213C] border border-[#70213C]/25"
+              : "bg-[#B58B49]/15 text-[#F3EEE2] border border-[#B58B49]/35"
+          }`}
+        >
+          <Star size={11} aria-hidden="true" />
+          <span>Featured Dispatch</span>
         </div>
       )}
-      <h3
-        onClick={() => navigate(`/post/${creation.id}`)}
-        className={`font-orbitron font-bold text-cosmic-text mb-2 cursor-pointer transition-colors ${isHovered ? 'text-cosmic-gold' : ''} ${index === 0 ? 'text-lg' : 'text-base'}`}
-      >
-        {creation.content.slice(0, 80)}{creation.content.length > 80 ? "…" : ""}
-      </h3>
-      {index === 0 && creation.content.length > 80 && (
-        <p className="text-muted-foreground text-xs italic mb-2">
-          {creation.content.slice(80, 180)}{creation.content.length > 180 ? "…" : ""}
-        </p>
-      )}
+      <h2 className="mb-1.5">
+        <button
+          type="button"
+          onClick={() => navigate(`/post/${creation.id}`)}
+          className={`text-left transition-colors leading-snug ${titleColor} ${
+            index === 0 ? "font-editorial text-xl sm:text-2xl font-medium" : "font-display text-base font-semibold"
+          }`}
+        >
+          {index === 0
+            ? creation.content.slice(0, 220) + (creation.content.length > 220 ? "…" : "")
+            : creation.content.slice(0, 90) + (creation.content.length > 90 ? "…" : "")}
+        </button>
+      </h2>
       {creation.image_url && (
-        <img src={creation.image_url} alt="" loading="lazy" className="mb-3 max-h-56 w-full rounded-xl object-cover border border-border" />
+        <img
+          src={creation.image_url}
+          alt=""
+          loading="lazy"
+          className="mb-3 max-h-60 w-full rounded-xl object-cover border border-border"
+        />
       )}
-      <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
+      <div className={`flex flex-wrap items-center gap-3 text-xs ${metaColor}`}>
         {creation.profiles?.avatar_url && (
           <img src={creation.profiles.avatar_url} alt="" loading="lazy" className="h-5 w-5 rounded-full object-cover" />
         )}
-        <span>By <button onClick={() => onAuthorClick(creation.user_id)} className="underline hover:text-cosmic-gold transition-colors">
-          {creation.profiles?.display_name || creation.profiles?.username}
-        </button></span>
+        <span>
+          By{" "}
+          <button
+            type="button"
+            onClick={() => onAuthorClick(creation.user_id)}
+            className={`underline font-medium transition-colors ${
+              editorial ? "hover:text-[#641E36]" : "hover:text-[#B68A48]"
+            }`}
+          >
+            {creation.profiles?.display_name || creation.profiles?.username}
+          </button>
+        </span>
         <span aria-hidden="true">·</span>
-        <span>{formatRelativeTime(creation.created_at)}</span>
+        <span className="font-mono tabular-nums">{formatRelativeTime(creation.created_at)}</span>
         <span aria-hidden="true">·</span>
-        <button onClick={() => toggleLike()} className={`flex items-center gap-1 hover:text-cosmic-terracotta transition-colors ${liked ? "text-cosmic-terracotta" : ""}`}>
-          <Heart size={10} className={liked ? "fill-current" : ""} /> {creation.likes_count}
+        <button
+          type="button"
+          onClick={() => toggleLike()}
+          aria-label={`Like creation (${creation.likes_count})`}
+          className={`inline-flex items-center gap-1 font-mono tabular-nums transition-colors ${
+            liked
+              ? editorial ? "text-[#641E36] font-semibold" : "text-[#F2A3A3] font-semibold"
+              : editorial ? "hover:text-[#641E36]" : "hover:text-[#F2A3A3]"
+          }`}
+        >
+          <Heart size={12} className={liked ? "fill-current" : ""} aria-hidden="true" /> {creation.likes_count}
         </button>
-        <button onClick={() => navigate(`/post/${creation.id}`)} className="flex items-center gap-1 hover:text-cosmic-gold transition-colors" aria-label="View comments">
-          <MessageSquare size={10} /> {creation.comments_count}
+        <button
+          type="button"
+          onClick={() => navigate(`/post/${creation.id}`)}
+          className={`inline-flex items-center gap-1 font-mono tabular-nums transition-colors ${
+            editorial ? "hover:text-[#641E36]" : "hover:text-[#B68A48]"
+          }`}
+          aria-label={`View comments (${creation.comments_count})`}
+        >
+          <MessageSquare size={12} aria-hidden="true" /> {creation.comments_count}
         </button>
-        <button onClick={shareCreation} className="hover:text-cosmic-gold transition-colors" aria-label="Share creation">
-          <Share2 size={10} />
+        <button
+          type="button"
+          onClick={shareCreation}
+          className={`inline-flex items-center gap-1 transition-colors ${
+            editorial ? "hover:text-[#641E36]" : "hover:text-[#B68A48]"
+          }`}
+          aria-label="Share creation"
+        >
+          <Share2 size={12} aria-hidden="true" />
         </button>
       </div>
-    </div>
+    </article>
   );
 }
 
-function NavItem({ icon: Icon, label, active, onClick, badge }: { icon: LucideIcon; label: string; active?: boolean; onClick: () => void; badge?: number }) {
-  const [isHovered, setIsHovered] = useState(false);
+function NavItem({
+  icon: Icon,
+  label,
+  active,
+  onClick,
+  badge,
+}: {
+  icon: LucideIcon;
+  label: string;
+  active?: boolean;
+  onClick: () => void;
+  badge?: number;
+}) {
   return (
     <button
+      type="button"
       onClick={onClick}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      className={`user-nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl ${active ? 'glass-card border-border text-cosmic-gold' : 'text-muted-foreground hover:text-cosmic-text'} ${isHovered ? 'translate-x-1' : ''}`}
+      aria-current={active ? "page" : undefined}
+      className={`user-nav-item group w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left border ${
+        active
+          ? "bg-[#1D121D] border-[#B68A48]/45 text-[#F5F0E6] font-semibold"
+          : "border-transparent text-[#D8CEC0] hover:text-[#F5F0E6] hover:bg-[#1D121D]/60"
+      }`}
     >
-      <Icon size={18} className={active ? 'text-cosmic-gold' : ''} />
-      <span className="font-sans tabular-nums text-sm tracking-wide">{label}</span>
+      <Icon size={17} className={active ? "text-[#B68A48]" : "text-[#D8CEC0] group-hover:text-[#F5F0E6]"} aria-hidden="true" />
+      <span className="text-sm tracking-normal">{label}</span>
       {typeof badge === "number" && badge > 0 && (
-        <span className="ml-auto text-[11px] px-1.5 py-0.5 rounded-full bg-cosmic-terracotta/30 text-cosmic-terracotta">
+        <span className="ml-auto text-xs font-mono tabular-nums px-2 py-0.5 rounded-full bg-[#641E36] text-[#F5F0E6]">
           {badge}
         </span>
       )}
-      {isHovered && <ChevronRight size={14} className="ml-auto " />}
-    </button>
-  );
-}
-
-function BadgeIcon({ rarity, icon }: { rarity: string; icon: string | null }) {
-  const ringClass = rarity === "legendary"
-    ? "ring-cosmic-gold ring-2"
-    : rarity === "epic"
-      ? "ring-cosmic-gold/40 ring-2"
-      : rarity === "rare"
-        ? "ring-blue-400/30 ring-2"
-        : "ring-cosmic-gold/10 ring-1";
-  return (
-    <div className={`w-14 h-14 rounded-2xl bg-cosmic-gold/20 flex items-center justify-center text-2xl ${ringClass}`}>
-      {icon || "🏆"}
-    </div>
-  );
-}
-
-function QuestCard({ label, current, target, icon: Icon, unit }: { label: string; current: number; target: number; icon: LucideIcon; unit: string }) {
-  const pct = Math.min(100, Math.round((current / target) * 100));
-  const done = current >= target;
-  return (
-    <div className={`rounded-xl border p-3 transition-all duration-300 ${done ? "border-green-500/30 bg-green-500/5" : "border-border bg-card"}`}>
-      <div className="flex items-center justify-between mb-2">
-        <div className="flex items-center gap-2">
-          <Icon size={14} className={done ? "text-green-400" : "text-cosmic-gold"} />
-          <span className={`text-xs font-medium ${done ? "text-green-400" : "text-cosmic-text/70"}`}>{label}</span>
-        </div>
-        <span className={`text-[11px] font-sans tabular-nums ${done ? "text-green-400" : "text-cosmic-gold"}`}>
-          {done ? "✓" : `${Math.min(current, target)}/${target} ${unit}`}
-        </span>
-      </div>
-      {!done && (
-        <div className="h-1.5 rounded-full bg-card overflow-hidden">
-          <div className="h-full rounded-full bg-cosmic-terracotta" style={{ width: `${pct}%` }} />
-        </div>
-      )}
-    </div>
-  );
-}
-
-function DispatchMini({ creation, onAuthorClick }: { creation: Post; onAuthorClick: (id: string) => void }) {
-  const { liked, toggle: toggleLike } = useLike(creation.id);
-  return (
-    <div className="flex items-start gap-3 py-3 border-b border-border last:border-0">
-      <div className="w-7 h-7 rounded-full shrink-0 overflow-hidden ring-1 ring-cosmic-gold/20 bg-cosmic-terracotta/30">
-        {creation.profiles?.avatar_url
-          ? <img src={creation.profiles.avatar_url} className="w-full h-full object-cover" alt="" />
-          : <div className="w-full h-full flex items-center justify-center text-cosmic-gold text-[11px] font-bold">
-              {creation.profiles?.username?.[0]?.toUpperCase()}
-            </div>
-        }
-      </div>
-      <div className="flex-1 min-w-0">
-        <p className="text-xs text-cosmic-text/70 leading-relaxed line-clamp-2">{creation.content}</p>
-        <div className="flex items-center gap-3 mt-1">
-          <button onClick={() => onAuthorClick(creation.user_id)} className="text-[11px] font-sans tabular-nums text-muted-foreground hover:text-cosmic-gold transition-colors">
-            @{creation.profiles?.username}
-          </button>
-          <span className="text-[11px] text-muted-foreground">•</span>
-          <span className="text-[11px] text-muted-foreground">{formatRelativeTime(creation.created_at)}</span>
-          <button onClick={() => toggleLike()} className={`flex items-center gap-1 text-[11px] transition-colors ${liked ? "text-cosmic-terracotta" : "text-muted-foreground hover:text-cosmic-terracotta"}`}>
-            <Heart size={9} className={liked ? "fill-current" : ""} /> {creation.likes_count}
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function MissiveItem({ icon: Icon, message, time, isRead, onClick }: { icon: LucideIcon; message: string; time: string; isRead: boolean; onClick?: () => void }) {
-  return (
-    <div
-      className={`flex items-start gap-2 py-2 px-2 rounded-lg cursor-pointer transition-all ${!isRead ? "bg-cosmic-gold/5" : "hover:bg-card"}`}
-      onClick={onClick}
-    >
-      <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${!isRead ? "bg-cosmic-gold/15" : "bg-card"}`}>
-        <Icon size={12} className={!isRead ? "text-cosmic-gold" : "text-muted-foreground"} />
-      </div>
-      <div className="flex-1 min-w-0">
-        <p className={`text-[11px] leading-snug ${!isRead ? "text-cosmic-text" : "text-muted-foreground"}`}>{message}</p>
-        <p className="text-[11px] text-muted-foreground font-sans tabular-nums mt-0.5">{time}</p>
-      </div>
-      {!isRead && <span className="w-1.5 h-1.5 rounded-full bg-cosmic-gold mt-1 shrink-0" />}
-    </div>
-  );
-}
-
-function NavLink({ icon: Icon, label, active, onClick, badge }: { icon: LucideIcon; label: string; active?: boolean; onClick: () => void; badge?: number }) {
-  return (
-    <button
-      onClick={onClick}
-      className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl transition-all duration-300
-        ${active ? "bg-cosmic-gold/10 border border-border text-cosmic-gold" : "text-muted-foreground hover:text-cosmic-text hover:bg-card border border-transparent"}
-      `}
-    >
-      <Icon size={16} />
-      <span className="font-sans tabular-nums text-xs tracking-wide">{label}</span>
-      {badge && badge > 0 && (
-        <span className="ml-auto text-[11px] px-1.5 py-0.5 rounded-full bg-cosmic-terracotta/30 text-cosmic-terracotta font-sans tabular-nums">{badge}</span>
-      )}
+      {!badge && <ChevronRight size={14} className="ml-auto opacity-0 group-hover:opacity-70 transition-opacity" aria-hidden="true" />}
     </button>
   );
 }
@@ -307,6 +306,7 @@ export default function Dashboard() {
   const location = useLocation();
   const qc = useQueryClient();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const closeDrawerRef = useRef<HTMLButtonElement | null>(null);
   const { data: creations, isLoading, isError, refetch, isFetching } = useFeedCreations();
   const { data: activityStats } = useDashboardActivityStats(profile?.user_id);
   const { data: trendingTopics = [] } = useTrendingTopics();
@@ -316,7 +316,20 @@ export default function Dashboard() {
   const [showInitialLoader, setShowInitialLoader] = useState(true);
   useFeedRealtime();
 
-  // Back-to-top scroll listener
+  useEffect(() => {
+    document.title = "Member Dashboard — House of Ravana";
+    let metaDesc = document.querySelector('meta[name="description"]');
+    if (!metaDesc) {
+      metaDesc = document.createElement("meta");
+      metaDesc.setAttribute("name", "description");
+      document.head.appendChild(metaDesc);
+    }
+    metaDesc.setAttribute(
+      "content",
+      "Your personal Living Ledger on House of Ravana: creations, activity stats, circles, notifications, and workspace widgets.",
+    );
+  }, []);
+
   useEffect(() => {
     const onScroll = () => setShowBackToTop(window.scrollY > 400);
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -325,6 +338,7 @@ export default function Dashboard() {
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
+    closeDrawerRef.current?.focus();
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setMobileMenuOpen(false);
     };
@@ -344,7 +358,6 @@ export default function Dashboard() {
       setShowInitialLoader(false);
       return;
     }
-
     const timeout = window.setTimeout(() => setShowInitialLoader(false), 4000);
     return () => window.clearTimeout(timeout);
   }, [isLoading]);
@@ -368,10 +381,10 @@ export default function Dashboard() {
   ];
 
   const activities = [
-    { icon: Heart, label: "Engagement", color: "text-cosmic-terracotta" },
-    { icon: Users, label: "New Followers", color: "text-cosmic-gold" },
-    { icon: MessageSquare, label: "Comments", color: "text-green-400" },
-    { icon: Bookmark, label: "Saves", color: "text-blue-400" },
+    { icon: Heart, label: "Engagement", color: "text-[#F2A3A3]" },
+    { icon: Users, label: "New Followers", color: "text-[#B68A48]" },
+    { icon: MessageSquare, label: "Comments", color: "text-emerald-300" },
+    { icon: Bookmark, label: "Saves", color: "text-sky-300" },
   ].map((item) => ({
     ...item,
     value: activityStats?.find((stat) => stat.label === item.label)?.value ?? "0",
@@ -400,30 +413,27 @@ export default function Dashboard() {
   });
 
   const quickActions = [
-    { icon: FileText, label: "Create", path: "/create", color: "bg-cosmic-terracotta" },
-    { icon: Camera, label: "Upload Photo", path: "/settings/profile", color: "bg-cosmic-gold" },
-    { icon: Music, label: "Add Music", path: "/music", color: "bg-cosmic-terracotta/70" },
-    { icon: Users, label: "Invite Friends", path: "/invite", color: "bg-cosmic-gold/70" },
+    { icon: FileText, label: "Create", path: "/create" },
+    { icon: Camera, label: "Upload Photo", path: "/settings/profile" },
+    { icon: Music, label: "Add Music", path: "/music" },
+    { icon: Users, label: "Invite Friends", path: "/invite" },
   ];
 
-  // ─── Welcome back detection ──────────────────────────────────────────────────
   const isReturning = unreadCount > 0 || (notificationRows.length > 0 && notificationRows.some((n) => !n.read));
 
-  // ─── Getting started completeness ───────────────────────────────────────────
   const hasAvatar = !!profile?.avatar_url;
   const hasBio = !!profile?.bio && profile.bio.length > 0;
   const hasPosts = (profile?.posts_count ?? 0) > 0;
   const hasFollowers = (profile?.followers_count ?? 0) > 0;
   const setupItems = [
-    { label: "Add a profile photo", done: hasAvatar },
-    { label: "Write your bio", done: hasBio },
-    { label: "Create your first post", done: hasPosts },
-    { label: "Get your first follower", done: hasFollowers },
+    { label: "Add a profile photo", done: hasAvatar, path: "/settings/profile" },
+    { label: "Write your bio", done: hasBio, path: "/settings/profile" },
+    { label: "Create your first post", done: hasPosts, path: "/create" },
+    { label: "Get your first follower", done: hasFollowers, path: "/explore" },
   ];
   const setupDone = setupItems.filter((s) => s.done).length;
   const showGettingStarted = setupDone < setupItems.length;
 
-  // ─── Daily featured content ──────────────────────────────────────────────────
   const featuredCreation = (creations ?? []).reduce<Post | null>((best, creation) => {
     if (!best) return creation;
     return (creation.likes_count ?? 0) > (best.likes_count ?? 0) ? creation : best;
@@ -435,14 +445,12 @@ export default function Dashboard() {
 
   if (isLoading && showInitialLoader) {
     return (
-      <div className="min-h-screen cosmic-bg flex items-center justify-center">
-        <div className="relative">
-          <div className="w-16 h-16 rounded-2xl glass-morphism flex items-center justify-center">
-            <div className="w-8 h-8 border-2 border-border border-t-transparent rounded-full animate-spin" />
+      <div className="min-h-screen bg-[#251725] flex items-center justify-center">
+        <div className="text-center space-y-3">
+          <div className="w-12 h-12 mx-auto rounded-2xl border border-border bg-card flex items-center justify-center">
+            <div className="w-6 h-6 border-2 border-[#B68A48] border-t-transparent rounded-full animate-spin" />
           </div>
-          <p className="absolute -bottom-8 left-1/2 -translate-x-1/2 text-muted-foreground text-xs font-sans tabular-nums whitespace-nowrap">
-            Loading your dashboard...
-          </p>
+          <p className="text-[#D8CEC0] text-xs font-mono">Loading your Living Ledger...</p>
         </div>
       </div>
     );
@@ -450,123 +458,154 @@ export default function Dashboard() {
 
   return (
     <MotionWrapper>
-      <div className="hor-user min-h-screen cosmic-bg overflow-x-hidden">
-
-        {/* Header */}
-        <header className="relative z-20 mx-0 mt-6">
-          <GlassCard className="px-4 py-3">
-            <div className="flex items-center justify-between flex-wrap gap-4">
-              {/* Mobile hamburger */}
+      <div className="hor-user min-h-screen overflow-x-clip">
+        {/* Top Header */}
+        <header className="sticky top-0 z-20 border-b border-border bg-[#251725]/95 backdrop-blur-sm">
+          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3 min-w-0">
               <button
+                type="button"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="lg:hidden p-2 rounded-xl text-muted-foreground hover:text-cosmic-gold hover:bg-card transition-colors duration-150"
+                className="lg:hidden min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-xl border border-border bg-[#1D121D] text-[#F5F0E6] hover:border-[#B68A48]/50 transition-colors"
                 aria-label="Toggle menu"
                 aria-expanded={mobileMenuOpen}
                 aria-controls="dashboard-mobile-nav"
               >
-                {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+                {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
               </button>
-              <div className="flex items-center gap-3">
-                <div className="relative">
-                  <div className="relative w-10 h-10 rounded-full bg-cosmic-terracotta/90 flex items-center justify-center border border-cosmic-gold/20">
-                    <Sparkles size={16} className="text-cosmic-space" />
-                  </div>
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-lg bg-[#1D111B] border border-[#B58B49]/40 text-[#B58B49] flex items-center justify-center shrink-0">
+                  <HorMark />
                 </div>
-                <div>
-                  <span className="hidden sm:inline font-orbitron font-bold text-lg gradient-text">
+                <div className="min-w-0">
+                  <span className="font-display font-bold text-base sm:text-lg text-[#F3EEE2] truncate block">
                     House of Ravana
                   </span>
-                  <p className="hidden sm:flex text-[11px] text-muted-foreground font-sans tabular-nums items-center gap-2">
-                    <span className="w-1 h-1 rounded-full bg-cosmic-gold" aria-hidden="true" />
-                    Member Dashboard
-                    <span className="w-1 h-1 rounded-full bg-cosmic-gold" aria-hidden="true" />
+                  <p className="hidden sm:flex text-xs font-mono text-[#D8CEC0] items-center gap-2">
+                    <span>The Living Ledger</span>
                   </p>
                 </div>
               </div>
-              <div className="flex items-center gap-4">
-                <div className="text-right hidden sm:block">
-                  <p className="text-[11px] text-muted-foreground">{greeting}, {profile?.display_name || profile?.username}</p>
-                  <p className="text-[11px] text-muted-foreground font-sans tabular-nums">{today}</p>
+            </div>
+
+            <div className="flex items-center gap-3 shrink-0">
+              <div className="text-right hidden sm:block">
+                <p className="text-xs font-medium text-[#F3EEE2]">
+                  @{profile?.username || "member"}
+                </p>
+                <p className="text-xs font-mono text-[#D8CEC0] tabular-nums">{today}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => goTo("/journey")}
+                aria-label="Open your profile journey"
+                className="relative rounded-full focus-visible:outline-none"
+              >
+                <div className="w-10 h-10 rounded-full border border-[#B68A48]/50 overflow-hidden bg-[#641E36]">
+                  {profile?.avatar_url ? (
+                    <img src={profile.avatar_url} className="w-full h-full object-cover" alt="Profile avatar" />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center">
+                      <span className="font-display font-bold text-[#F5F0E6] text-sm">
+                        {profile?.username?.[0]?.toUpperCase() || "M"}
+                      </span>
+                    </div>
+                  )}
                 </div>
-                <div className="relative">
-                  <div className="w-10 h-10 rounded-full glass-card overflow-hidden">
-                    {profile?.avatar_url ? (
-                      <img src={profile.avatar_url} className="w-full h-full object-cover" alt="Profile avatar" />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center bg-cosmic-terracotta/30">
-                        <span className="font-orbitron font-bold text-cosmic-gold text-sm">
-                          {profile?.username?.[0]?.toUpperCase()}
-                        </span>
-                      </div>
+                <span
+                  className={`absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-[#251725] ${
+                    isOnline ? "bg-emerald-400" : "bg-[#D8CEC0]/50"
+                  }`}
+                  aria-label={isOnline ? "Online" : "Offline"}
+                />
+              </button>
+            </div>
+          </div>
+        </header>
+
+        {/* MOBILE DRAWER — outside z-10 main container so z-50 sits above header (z-20) and bottom nav (z-40) */}
+        {mobileMenuOpen && (
+          <div className="lg:hidden fixed inset-0 z-50" id="dashboard-mobile-nav">
+            <button
+              type="button"
+              aria-label="Close menu overlay"
+              className="user-mobile-overlay absolute inset-0 bg-black/75"
+              onClick={() => setMobileMenuOpen(false)}
+            />
+            <div
+              className="user-mobile-drawer absolute left-0 top-0 bottom-0 w-72 max-w-[82vw] bg-[#251725] border-r border-border p-4 overflow-y-auto"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Dashboard navigation"
+            >
+              <div className="flex items-center justify-between mb-4 pb-3 border-b border-border">
+                <span className="font-display text-sm font-bold text-[#F5F0E6]">Sanctuary Menu</span>
+                <button
+                  ref={closeDrawerRef}
+                  type="button"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-xl text-[#D8CEC0] hover:text-[#F5F0E6]"
+                  aria-label="Close menu"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+              <div className="space-y-1">
+                {navigationItems.map((item) => (
+                  <button
+                    key={item.label}
+                    type="button"
+                    onClick={() => { goTo(item.path); setMobileMenuOpen(false); }}
+                    aria-current={location.pathname === item.path ? "page" : undefined}
+                    className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl min-h-[44px] text-left transition-colors ${
+                      location.pathname === item.path
+                        ? "bg-[#1D121D] border border-[#B68A48]/45 text-[#F5F0E6] font-semibold"
+                        : "text-[#D8CEC0] hover:text-[#F5F0E6]"
+                    }`}
+                  >
+                    <item.icon size={18} className={location.pathname === item.path ? "text-[#B68A48]" : ""} aria-hidden="true" />
+                    <span className="text-sm">{item.label}</span>
+                    {typeof item.badge === "number" && item.badge > 0 && (
+                      <span className="ml-auto text-xs font-mono px-2 py-0.5 rounded-full bg-[#641E36] text-[#F5F0E6]">
+                        {item.badge}
+                      </span>
                     )}
-                  </div>
-                  <div className={`absolute -bottom-1 -right-1 w-3 h-3 rounded-full border-2 border-cosmic-space ${isOnline ? "bg-green-500" : "bg-gray-500"}`} aria-label={isOnline ? "Online" : "Offline"} />
+                  </button>
+                ))}
+                <div className="pt-3 mt-3 border-t border-border space-y-1">
+                  <button
+                    type="button"
+                    onClick={() => { goTo("/settings"); setMobileMenuOpen(false); }}
+                    className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-[#D8CEC0] hover:text-[#F5F0E6] min-h-[44px]"
+                  >
+                    <Settings size={18} aria-hidden="true" />
+                    <span className="text-sm">Settings</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleSignOut}
+                    className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-[#F2A3A3] hover:bg-[#641E36]/30 min-h-[44px]"
+                  >
+                    <LogOut size={18} aria-hidden="true" />
+                    <span className="text-sm">Sign Out</span>
+                  </button>
                 </div>
               </div>
             </div>
-          </GlassCard>
-        </header>
+          </div>
+        )}
 
         {/* Main Content */}
-        <div className="relative z-10 max-w-7xl mx-auto px-0 py-6 pb-28 lg:pb-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-6 py-5 pb-28 lg:pb-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
 
-            {/* MOBILE DRAWER */}
-            {mobileMenuOpen && (
-              <div className="lg:hidden fixed inset-0 z-50" id="dashboard-mobile-nav">
-                <button type="button" aria-label="Close menu overlay" className="absolute inset-0 bg-cosmic-space/80" onClick={() => setMobileMenuOpen(false)} />
-                <div className="absolute left-0 top-0 bottom-0 w-72 max-w-[80vw] bg-cosmic-space border-r border-border p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-label="Dashboard navigation">
-                  <div className="flex items-center justify-between mb-4 pb-3 border-b border-border">
-                    <span className="font-orbitron text-sm font-bold gradient-text">Menu</span>
-                    <button onClick={() => setMobileMenuOpen(false)} className="p-2 rounded-xl text-muted-foreground hover:text-cosmic-gold transition-colors" aria-label="Close menu">
-                      <X size={18} />
-                    </button>
-                  </div>
-                  <div className="space-y-1">
-                    {navigationItems.map((item) => (
-                      <button
-                        key={item.label}
-                        onClick={() => { goTo(item.path); setMobileMenuOpen(false); }}
-                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 min-h-[44px]
-                          ${location.pathname === item.path ? 'glass-card border-border text-cosmic-gold' : 'text-muted-foreground hover:text-cosmic-text'}`}
-                      >
-                        <item.icon size={18} />
-                        <span className="font-sans tabular-nums text-sm tracking-wide">{item.label}</span>
-                        {typeof item.badge === "number" && item.badge > 0 && (
-                          <span className="ml-auto text-[11px] px-1.5 py-0.5 rounded-full bg-cosmic-terracotta/30 text-cosmic-terracotta">
-                            {item.badge}
-                          </span>
-                        )}
-                      </button>
-                    ))}
-                    <div className="pt-2 mt-2 border-t border-border">
-                      <button
-                        onClick={() => { goTo("/settings"); setMobileMenuOpen(false); }}
-                        className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-muted-foreground hover:text-cosmic-text transition-all min-h-[44px]"
-                      >
-                        <Settings size={18} />
-                        <span className="font-sans tabular-nums text-sm tracking-wide">Settings</span>
-                      </button>
-                      <button
-                        onClick={handleSignOut}
-                        className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-cosmic-terracotta/80 hover:text-cosmic-terracotta hover:bg-cosmic-terracotta/10 transition-all min-h-[44px]"
-                      >
-                        <LogOut size={18} />
-                        <span className="font-sans tabular-nums text-sm tracking-wide">Sign Out</span>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* LEFT COLUMN */}
-            <aside className="lg:col-span-3 space-y-4">
-              {/* Navigation */}
-              <GlassCard className="user-panel p-4">
-                <div className="flex items-center gap-2 mb-3 pb-2 border-b border-border">
-                  <Zap size={12} className="text-cosmic-gold" />
-                  <span className="font-sans text-[11px]  text-cosmic-gold ">Navigation</span>
+            {/* LEFT COLUMN (Desktop rail first; secondary on mobile) */}
+            <aside className="order-2 lg:order-1 lg:col-span-3 space-y-4">
+              {/* Navigation (Desktop only — mobile uses drawer + bottom bar) */}
+              <GlassCard className="hidden lg:block user-panel p-4">
+                <div className="flex items-center gap-2 mb-3 pb-2.5 border-b border-border">
+                  <Zap size={13} className="text-[#B68A48]" aria-hidden="true" />
+                  <span className="font-mono text-xs uppercase tracking-wider text-[#B68A48]">Navigation</span>
                 </div>
                 <div className="space-y-1">
                   {navigationItems.map((item) => (
@@ -582,28 +621,33 @@ export default function Dashboard() {
                 </div>
               </GlassCard>
 
-              {/* Activity Stats */}
-              <GlassCard className="user-panel p-4">
-                <div className="flex items-center gap-2 mb-3 pb-2 border-b border-border">
-                  <TrendingUp size={12} className="text-cosmic-gold" />
-                  <span className="font-sans text-[11px]  text-cosmic-gold ">Activity Stats</span>
+              {/* Activity Stats — single hairline 2x2 metric grid (reduces nested boxes) */}
+              <GlassCard className="user-panel p-0 overflow-hidden">
+                <div className="flex items-center gap-2 px-4 py-3 border-b border-border">
+                  <TrendingUp size={13} className="text-[#B58B49]" aria-hidden="true" />
+                  <span className="font-mono text-xs uppercase tracking-wider text-[#B58B49]">Activity Stats</span>
                 </div>
-                <div className="grid grid-cols-2 gap-2 hor-stagger">
+                <div className="grid grid-cols-2">
                   {activities.map((activity, idx) => (
-                    <ActivityCard key={idx} {...activity} onClick={() => goTo("/activity")} />
+                    <ActivityCell
+                      key={idx}
+                      {...activity}
+                      borderClass={`${idx % 2 === 0 ? "border-r border-border/60" : ""} ${idx < 2 ? "border-b border-border/60" : ""}`}
+                      onClick={() => goTo("/activity")}
+                    />
                   ))}
                 </div>
               </GlassCard>
 
               {/* Trending Topics */}
               <GlassCard className="user-panel p-4">
-                <div className="flex items-center gap-2 mb-3 pb-2 border-b border-border">
-                  <TrendingUp size={12} className="text-cosmic-gold" />
-                  <span className="font-sans text-[11px]  text-cosmic-gold ">Trending Now</span>
+                <div className="flex items-center gap-2 mb-3 pb-2.5 border-b border-border">
+                  <TrendingUp size={13} className="text-[#B68A48]" aria-hidden="true" />
+                  <span className="font-mono text-xs uppercase tracking-wider text-[#B68A48]">Trending Now</span>
                 </div>
                 <div className="space-y-1">
                   {trendingTopics.length === 0 && (
-                    <p className="text-muted-foreground text-xs italic py-2">No hashtags trending yet.</p>
+                    <p className="text-[#D8CEC0] text-xs italic py-2">No hashtags trending yet.</p>
                   )}
                   {trendingTopics.map((topic, idx) => (
                     <TrendingTopic key={idx} {...topic} onClick={() => navigate(`/search?q=${encodeURIComponent(topic.topic)}`)} />
@@ -612,134 +656,118 @@ export default function Dashboard() {
               </GlassCard>
             </aside>
 
-            {/* CENTER COLUMN */}
-            <main className="lg:col-span-6 space-y-4">
-              {/* Welcome Banner */}
-              <GlassCard className="user-welcome p-6" glow>
+            {/* CENTER COLUMN — Warm Paper Editorial Living Ledger (First on mobile) */}
+            <main className="order-1 lg:order-2 lg:col-span-6 space-y-4">
+              {/* Welcome Ledger (Warm Paper #F5F0E6 + Ink #181719 + Burgundy #641E36) */}
+              <section className="user-welcome-ledger rounded-2xl p-6 sm:p-7">
                 <div className="flex items-start justify-between gap-4">
                   <div>
-                    <h2 className="font-orbitron text-2xl font-bold text-cosmic-text mb-2">
-                      {greeting}, {profile?.display_name || profile?.username}
-                    </h2>
-                    <p className="text-muted-foreground text-sm">
-                      {isReturning ? "Welcome back! You have unread activity." : "Your kingdom awaits. Start exploring!"}
+                    <p className="font-mono text-xs uppercase tracking-wider text-[#70213C] font-medium">
+                      Member Sanctuary · Personal Ledger
                     </p>
-                    <div className="flex gap-2 mt-4">
-                      <GlassButton variant="gradient" onClick={() => goTo("/create")} className="text-xs py-1.5">
-                        <FileText size={12} /> Create
-                      </GlassButton>
-                      <GlassButton variant="secondary" onClick={() => goTo("/explore")} className="text-xs py-1.5">
-                        <Compass size={12} /> Explore
-                      </GlassButton>
+                    <h1 className="font-editorial text-3xl sm:text-4xl font-medium tracking-tight text-[#181719] mt-1.5">
+                      {greeting}, {profile?.display_name || profile?.username}
+                    </h1>
+                    <p className="text-[#4A3F4A] text-sm mt-2 leading-relaxed max-w-xl">
+                      {isReturning
+                        ? "Welcome back — you have unread activity waiting in your circles."
+                        : "Your sanctuary is ready. Share a creation, explore guilds, or check in with Cassie."}
+                    </p>
+                    <div className="flex flex-wrap gap-2.5 mt-5">
+                      <button
+                        type="button"
+                        onClick={() => goTo("/create")}
+                        className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#70213C] px-4 py-2 text-xs font-semibold text-[#F3EEE2] hover:bg-[#822847] transition-colors"
+                      >
+                        <FileText size={14} aria-hidden="true" /> Create Dispatch
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => goTo("/explore")}
+                        className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#181719]/25 bg-[#D8CEC0]/45 px-4 py-2 text-xs font-semibold text-[#181719] hover:bg-[#D8CEC0]/80 transition-colors"
+                      >
+                        <Compass size={14} aria-hidden="true" /> Explore Circles
+                      </button>
                     </div>
                   </div>
                   {showBackToTop && (
                     <button
+                      type="button"
                       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-                      className="p-2 rounded-xl bg-cosmic-gold/10 text-cosmic-gold hover:bg-cosmic-gold/20 transition-colors"
+                      className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-xl bg-[#181719]/10 text-[#181719] hover:bg-[#181719]/20 transition-colors shrink-0"
                       aria-label="Back to top"
                     >
-                      <ChevronUp size={20} />
+                      <ChevronUp size={18} />
                     </button>
                   )}
                 </div>
-              </GlassCard>
+              </section>
 
-              {/* Getting Started */}
+              {/* Getting Started — Interactive checklist */}
               {showGettingStarted && (
-                <GlassCard className="user-panel p-5" glow>
-                  <div className="flex items-center gap-2 mb-4 pb-3 border-b border-border">
-                    <Target size={14} className="text-cosmic-gold" />
- <span className="font-orbitron text-xs text-cosmic-gold ">Getting Started</span>
+                <GlassCard className="user-panel p-5">
+                  <div className="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-border">
+                    <div className="flex items-center gap-2">
+                      <Target size={15} className="text-[#B68A48]" aria-hidden="true" />
+                      <span className="font-display text-sm font-bold text-[#F5F0E6]">Getting Started</span>
+                    </div>
+                    <span className="font-mono text-xs text-[#B68A48] tabular-nums">
+                      {setupDone}/{setupItems.length} complete
+                    </span>
                   </div>
                   <div className="space-y-2">
                     {setupItems.map((item) => (
-                      <div key={item.label} className="flex items-center gap-3">
-                        <div className={`w-5 h-5 rounded-full flex items-center justify-center ${item.done ? 'bg-green-500/20 text-green-400' : 'bg-cosmic-gold/10 text-muted-foreground'}`}>
-                          {item.done ? <CheckCircle2 size={12} /> : <span className="w-2 h-2 rounded-full bg-current" />}
-                        </div>
-                        <span className={`text-sm ${item.done ? 'text-muted-foreground line-through' : 'text-cosmic-text'}`}>{item.label}</span>
-                      </div>
-                    ))}
-                  </div>
-                </GlassCard>
-              )}
-
-              {/* Featured Creation */}
-              {featuredCreation && (
-                <GlassCard className="user-panel p-5" glow>
-                  <div className="flex items-center gap-2 mb-3 pb-2 border-b border-border">
-                    <Star size={12} className="text-cosmic-gold" />
-                    <span className="font-sans text-[11px]  text-cosmic-gold ">Featured Dispatch</span>
-                  </div>
-                  <MiniCreation creation={featuredCreation} index={0} onAuthorClick={onAuthorClick} />
-                </GlassCard>
-              )}
-
-              {/* Customizable Widgets */}
-              <DashboardWidgets />
-
-              {/* Feed */}
-              <GlassCard className="user-panel p-5">
-                  <div className="flex items-center justify-between mb-4 pb-3 border-b border-border">
-                    <div className="flex items-center gap-2">
-                      <ScrollText size={14} className="text-cosmic-gold" />
- <span className="font-orbitron text-xs text-cosmic-gold ">Recent Dispatches</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      {isFetching && (
-                        <span className="text-[11px] font-sans tabular-nums text-cosmic-gold/60">Refreshing...</span>
-                      )}
                       <button
-                        onClick={() => { qc.invalidateQueries({ queryKey: ["creations", "feed"] }); refetch(); }}
-                        className="text-muted-foreground hover:text-cosmic-gold transition-colors"
-                        aria-label="Refresh feed"
+                        key={item.label}
+                        type="button"
+                        onClick={() => goTo(item.path)}
+                        className="w-full flex items-center justify-between gap-3 rounded-xl px-3 py-2 text-left hover:bg-[#1D121D]/70 transition-colors"
                       >
-                        <RefreshCw size={14} className={`${isFetching ? "animate-spin" : ""}`} />
+                        <div className="flex items-center gap-3">
+                          <div className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 ${item.done ? "bg-emerald-500/20 text-emerald-300" : "bg-[#B68A48]/20 text-[#B68A48]"}`}>
+                            {item.done ? <CheckCircle2 size={13} /> : <span className="w-2 h-2 rounded-full bg-current" />}
+                          </div>
+                          <span className={`text-sm ${item.done ? "text-[#D8CEC0]/70 line-through" : "text-[#F5F0E6] font-medium"}`}>
+                            {item.label}
+                          </span>
+                        </div>
+                        {!item.done && <ChevronRight size={14} className="text-[#B68A48]" aria-hidden="true" />}
                       </button>
-                    </div>
-                  </div>
-                {isError ? (
-                  <div className="text-center py-8">
-                    <p className="text-cosmic-terracotta text-sm mb-2">Failed to load dispatches</p>
-                    <button onClick={() => refetch()} className="text-cosmic-gold text-xs hover:underline">
-                      Try again
-                    </button>
-                  </div>
-                ) : !creations || creations.length === 0 ? (
-                  <div className="text-center py-8">
-                    <p className="text-muted-foreground text-sm mb-3">No dispatches yet.</p>
-                    <GlassButton variant="gradient" onClick={() => goTo("/create")} className="text-xs">
-                      Create your first post
-                    </GlassButton>
-                  </div>
-                ) : (
-                  <div className="divide-y divide-cosmic-gold/5 hor-stagger">
-                    {creations.slice(0, 10).map((creation, idx) => (
-                      <MiniCreation key={creation.id} creation={creation} index={idx} onAuthorClick={onAuthorClick} />
                     ))}
                   </div>
-                )}
-              </GlassCard>
+                </GlassCard>
+              )}
+
+              {/* Featured Creation — Warm Paper editorial card */}
+              {featuredCreation && (
+                <section className="user-editorial-paper rounded-2xl p-5 sm:p-6">
+                  <MiniCreation creation={featuredCreation} index={0} onAuthorClick={onAuthorClick} editorial />
+                </section>
+              )}
             </main>
 
             {/* RIGHT COLUMN */}
-            <aside className="lg:col-span-3 space-y-4">
-              {/* Quick Actions */}
-              <GlassCard className="user-panel p-4">
-                <div className="flex items-center gap-2 mb-3 pb-2 border-b border-border">
-                  <Sparkles size={12} className="text-cosmic-gold" />
-                  <span className="font-sans text-[11px]  text-cosmic-gold ">Quick Actions</span>
+            <aside className="order-3 lg:col-span-3 space-y-4">
+              {/* Quick Actions — clean hairline 2x2 grid */}
+              <GlassCard className="user-panel p-0 overflow-hidden">
+                <div className="flex items-center gap-2 px-4 py-3 border-b border-border">
+                  <Sparkles size={13} className="text-[#B58B49]" aria-hidden="true" />
+                  <span className="font-mono text-xs uppercase tracking-wider text-[#B58B49]">Quick Actions</span>
                 </div>
-                <div className="grid grid-cols-2 gap-2 hor-stagger">
-                  {quickActions.map((action) => (
+                <div className="grid grid-cols-2">
+                  {quickActions.map((action, idx) => (
                     <button
                       key={action.label}
+                      type="button"
                       onClick={() => goTo(action.path)}
-                      className={`user-action-btn p-3 rounded-xl ${action.color} bg-opacity-10 border border-border hover:border-border text-left`}
+                      className={`p-3.5 text-left transition-colors hover:bg-[#1D111B]/75 ${
+                        idx === 0 ? "bg-[#70213C]/20" : ""
+                      } ${idx % 2 === 0 ? "border-r border-border/60" : ""} ${
+                        idx < 2 ? "border-b border-border/60" : ""
+                      }`}
                     >
-                      <action.icon size={18} className="text-cosmic-gold mb-1" />
-                      <p className="text-[11px] font-sans tabular-nums text-cosmic-text/70">{action.label}</p>
+                      <action.icon size={16} className="text-[#B58B49] mb-1.5" aria-hidden="true" />
+                      <p className="text-xs font-medium text-[#F3EEE2]">{action.label}</p>
                     </button>
                   ))}
                 </div>
@@ -747,54 +775,121 @@ export default function Dashboard() {
 
               {/* Notifications */}
               <GlassCard className="user-panel p-4">
-                <div className="flex items-center justify-between mb-3 pb-2 border-b border-border">
+                <div className="flex items-center justify-between gap-2 mb-3 pb-2.5 border-b border-border">
                   <div className="flex items-center gap-2">
-                    <Bell size={12} className="text-cosmic-gold" />
-                    <span className="font-sans text-[11px]  text-cosmic-gold ">Notifications</span>
+                    <Bell size={13} className="text-[#B68A48]" aria-hidden="true" />
+                    <span className="font-mono text-xs uppercase tracking-wider text-[#B68A48]">Notifications</span>
                     {unreadCount > 0 && (
-                      <span className="px-1.5 py-0.5 rounded-full bg-cosmic-terracotta/30 text-cosmic-terracotta text-[11px] font-sans tabular-nums">
+                      <span className="px-2 py-0.5 rounded-full bg-[#641E36] text-[#F5F0E6] text-xs font-mono tabular-nums">
                         {unreadCount}
                       </span>
                     )}
                   </div>
-                  <button onClick={markAllRead} className="text-muted-foreground text-[11px] font-sans tabular-nums hover:text-cosmic-gold transition-colors">
-                    Mark all read
+                  <button
+                    type="button"
+                    onClick={markAllRead}
+                    className="text-[#D8CEC0] text-xs hover:text-[#F5F0E6] transition-colors"
+                  >
+                    Mark read
                   </button>
                 </div>
-                <div className="space-y-1 max-h-80 overflow-y-auto custom-scroll">
+                <div className="space-y-1.5 max-h-80 overflow-y-auto custom-scroll">
                   {notifications.length === 0 ? (
-                    <p className="text-muted-foreground text-xs italic py-3">No notifications yet.</p>
+                    <p className="text-[#D8CEC0] text-xs italic py-3">No notifications yet.</p>
                   ) : (
                     notifications.map((notif, idx) => (
-                      <NotificationItem key={idx} {...notif} onClick={() => notif.postId ? navigate(`/post/${notif.postId}`) : navigate("/notifications")} />
+                      <NotificationItem
+                        key={idx}
+                        {...notif}
+                        onClick={() => notif.postId ? navigate(`/post/${notif.postId}`) : navigate("/notifications")}
+                      />
                     ))
                   )}
                 </div>
-                <button onClick={() => goTo("/notifications")} className="w-full mt-3 text-center text-muted-foreground text-[11px] font-sans tabular-nums hover:text-cosmic-gold transition-colors">
+                <button
+                  type="button"
+                  onClick={() => goTo("/notifications")}
+                  className="w-full mt-3 pt-2.5 border-t border-border/70 text-center text-[#D8CEC0] text-xs font-medium hover:text-[#B68A48] transition-colors"
+                >
                   View all notifications →
                 </button>
               </GlassCard>
 
-              {/* Daily Quote */}
-              <GlassCard className="user-panel p-4 text-center">
-                <Sparkles size={14} className="text-cosmic-gold mx-auto mb-2 opacity-60" />
-                <p className="font-sans text-[11px] italic text-muted-foreground leading-relaxed">
+              {/* Daily Credo */}
+              <GlassCard className="user-panel p-5 text-center">
+                <Sparkles size={14} className="text-[#B58B49] mx-auto mb-2" aria-hidden="true" />
+                <p className="font-editorial text-sm italic text-[#F3EEE2] leading-relaxed">
                   "What you create, share, and build becomes part of your legacy."
                 </p>
- <p className="font-sans tabular-nums text-[11px] text-cosmic-gold/40 mt-2">
-                  — The House of Ravana Credo
+                <p className="font-mono text-xs text-[#D8CEC0] mt-2">
+                  — House of Ravana Credo
                 </p>
               </GlassCard>
             </aside>
           </div>
+
+          {/* Lower Workspace & Dispatches Band — eliminates empty side-rail void */}
+          <section aria-label="Workspace widgets and recent dispatches" className="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div className="lg:col-span-7">
+              <DashboardWidgets />
+            </div>
+            <div className="lg:col-span-5">
+              <GlassCard className="user-panel p-5">
+                <div className="flex items-center justify-between mb-4 pb-3 border-b border-border">
+                  <div className="flex items-center gap-2">
+                    <ScrollText size={15} className="text-[#B68A48]" aria-hidden="true" />
+                    <h2 className="font-display text-sm font-bold text-[#F5F0E6]">Recent Dispatches</h2>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {isFetching && (
+                      <span className="text-xs font-mono text-[#B68A48]">Refreshing...</span>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => { qc.invalidateQueries({ queryKey: ["creations", "feed"] }); refetch(); }}
+                      className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg text-[#D8CEC0] hover:text-[#F5F0E6] transition-colors"
+                      aria-label="Refresh feed"
+                    >
+                      <RefreshCw size={14} className={isFetching ? "animate-spin" : ""} />
+                    </button>
+                  </div>
+                </div>
+                {isError ? (
+                  <div className="text-center py-8 space-y-2">
+                    <p className="text-[#F2A3A3] text-sm">Failed to load dispatches</p>
+                    <button type="button" onClick={() => refetch()} className="text-[#B68A48] text-xs font-medium hover:underline">
+                      Try again
+                    </button>
+                  </div>
+                ) : !creations || creations.length === 0 ? (
+                  <div className="text-center py-8 space-y-3">
+                    <p className="text-[#D8CEC0] text-sm">No dispatches yet.</p>
+                    <button
+                      type="button"
+                      onClick={() => goTo("/create")}
+                      className="inline-flex items-center gap-2 rounded-xl bg-[#B68A48] px-4 py-2 text-xs font-semibold text-[#181719] hover:bg-[#C69956]"
+                    >
+                      Create your first post
+                    </button>
+                  </div>
+                ) : (
+                  <div className="hor-stagger">
+                    {creations.slice(0, 10).map((creation, idx) => (
+                      <MiniCreation key={creation.id} creation={creation} index={idx + 1} onAuthorClick={onAuthorClick} />
+                    ))}
+                  </div>
+                )}
+              </GlassCard>
+            </div>
+          </section>
         </div>
 
         {/* Mobile Bottom Navigation */}
-        <nav className="lg:hidden fixed inset-x-0 bottom-0 z-50 safe-area-pb">
-          <div className="mx-3 mb-3 rounded-2xl border border-border bg-[#0B0C10]/90 ">
+        <nav aria-label="Mobile dashboard navigation" className="lg:hidden fixed inset-x-0 bottom-0 z-40 safe-area-pb">
+          <div className="mx-3 mb-3 rounded-2xl border border-border bg-[#251725]/95 backdrop-blur-md shadow-xl">
             <div className="flex items-center justify-around py-1.5 max-w-lg mx-auto">
               {[
-                { icon: Crown, label: "Dashboard", path: "/dashboard" },
+                { icon: LayoutDashboard, label: "Ledger", path: "/dashboard" },
                 { icon: Compass, label: "Explore", path: "/explore" },
                 { icon: PlusCircle, label: "Create", path: "/create", accent: true },
                 { icon: Gamepad2, label: "Games", path: "/games" },
@@ -802,19 +897,25 @@ export default function Dashboard() {
               ].map((item) => (
                 <button
                   key={item.label}
+                  type="button"
                   onClick={() => goTo(item.path)}
-                  className={`user-mobile-nav-btn relative flex flex-col items-center justify-center gap-0.5 w-14 h-14 rounded-xl ${location.pathname === item.path ? "text-cosmic-gold" : "text-muted-foreground"}`}
+                  aria-current={location.pathname === item.path ? "page" : undefined}
+                  className={`user-mobile-nav-btn relative flex flex-col items-center justify-center gap-0.5 min-w-[52px] min-h-[48px] px-2 rounded-xl ${
+                    location.pathname === item.path ? "text-[#B68A48] font-semibold" : "text-[#D8CEC0]"
+                  }`}
                 >
                   {item.accent ? (
-                    <div className="w-10 h-10 rounded-full bg-cosmic-terracotta flex items-center justify-center">
-                      <item.icon size={20} className="text-[#0B0C10]" />
+                    <div className="w-9 h-9 rounded-full bg-[#641E36] border border-[#B68A48]/45 flex items-center justify-center">
+                      <item.icon size={18} className="text-[#F5F0E6]" aria-hidden="true" />
                     </div>
                   ) : (
-                    <item.icon size={20} />
+                    <item.icon size={18} aria-hidden="true" />
                   )}
-                  <span className="text-[11px] font-sans tabular-nums  leading-none">{item.label}</span>
+                  <span className="text-xs leading-none">{item.label}</span>
                   {"badge" in item && item.badge ? (
-                    <span className="absolute -top-1 right-1 min-w-[14px] h-3.5 flex items-center justify-center rounded-full bg-cosmic-terracotta text-[11px] font-sans tabular-nums text-foreground px-1">{item.badge}</span>
+                    <span className="absolute top-0.5 right-1 min-w-[16px] h-4 flex items-center justify-center rounded-full bg-[#641E36] text-xs font-mono text-[#F5F0E6] px-1">
+                      {item.badge}
+                    </span>
                   ) : null}
                 </button>
               ))}

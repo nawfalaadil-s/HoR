@@ -29,98 +29,106 @@ export function AdminOverviewTab({
 
   return (
     <div className="admin-tabpanel hor-stagger grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-      <GlassCard className="admin-health-card hor-stagger-item p-5 space-y-3">
-        <div className="flex items-center gap-2 text-primary text-xs font-mono uppercase tracking-wider">
-          <Users size={16} aria-hidden="true" /> Account Activity (Real DB)
+      <GlassCard className="admin-health-card hor-stagger-item p-5 sm:p-6 space-y-4">
+        <div className="flex items-center gap-2 border-b border-border pb-3 text-[#B68A48] text-xs font-mono uppercase tracking-wider">
+          <Users size={15} aria-hidden="true" /> Account Activity (Real DB)
         </div>
         {overviewLoading ? (
-          <p className="text-xs text-muted-foreground">Loading metrics...</p>
+          <p className="text-xs text-[#D8CEC0]">Loading metrics...</p>
         ) : (
-          <div className="grid grid-cols-2 gap-3 text-xs">
+          <div className="grid grid-cols-2 gap-4 text-xs">
             <div>
-              <p className="text-muted-foreground">Total Accounts</p>
-              <p className="text-lg font-bold tabular-nums">{m?.total_accounts ?? totalUsers}</p>
+              <p className="text-[#D8CEC0]">Total Accounts</p>
+              <p className="font-display text-xl font-bold tabular-nums text-[#F5F0E6] mt-0.5">
+                {m?.total_accounts ?? totalUsers}
+              </p>
             </div>
             <div>
-              <p className="text-muted-foreground">Active Accounts</p>
-              <p className="text-lg font-bold tabular-nums">{m?.active_accounts ?? totalUsers}</p>
+              <p className="text-[#D8CEC0]">Active Accounts</p>
+              <p className="font-display text-xl font-bold tabular-nums text-[#F5F0E6] mt-0.5">
+                {m?.active_accounts ?? totalUsers}
+              </p>
             </div>
             <div>
-              <p className="text-muted-foreground">Suspended</p>
-              <p className="text-lg font-bold tabular-nums">{m?.suspended_accounts ?? 0}</p>
+              <p className="text-[#D8CEC0]">Suspended</p>
+              <p className="font-display text-xl font-bold tabular-nums text-[#F5F0E6] mt-0.5">
+                {m?.suspended_accounts ?? 0}
+              </p>
             </div>
             <div>
-              <p className="text-muted-foreground">New (24h / 7d / 30d)</p>
-              <p className="text-sm font-bold tabular-nums">
+              <p className="text-[#D8CEC0]">New (24h / 7d / 30d)</p>
+              <p className="font-mono text-sm font-semibold tabular-nums text-[#F5F0E6] mt-1">
                 {m?.new_registrations_24h ?? 0} / {m?.new_registrations_7d ?? 0} / {m?.new_registrations_30d ?? 0}
               </p>
             </div>
             <div>
-              <p className="text-muted-foreground">DAU / WAU / MAU</p>
-              <p className="text-sm font-bold tabular-nums">
+              <p className="text-[#D8CEC0]">DAU / WAU / MAU</p>
+              <p className="font-mono text-sm font-semibold tabular-nums text-[#F5F0E6] mt-1">
                 {m?.dau ?? 0} / {m?.wau ?? 0} / {m?.mau ?? 0}
               </p>
             </div>
             <div>
-              <p className="text-muted-foreground">Communities (Guilds)</p>
-              <p className="text-lg font-bold tabular-nums">{m?.total_communities ?? 0}</p>
+              <p className="text-[#D8CEC0]">Communities (Guilds)</p>
+              <p className="font-display text-xl font-bold tabular-nums text-[#F5F0E6] mt-0.5">
+                {m?.total_communities ?? 0}
+              </p>
             </div>
           </div>
         )}
       </GlassCard>
 
-      <GlassCard className="admin-health-card hor-stagger-item p-5 space-y-3">
-        <div className="flex items-center gap-2 text-primary text-xs font-mono uppercase tracking-wider">
-          <Server size={16} aria-hidden="true" /> System & API Health
+      <GlassCard className="admin-health-card hor-stagger-item p-5 sm:p-6 space-y-4">
+        <div className="flex items-center gap-2 border-b border-border pb-3 text-[#B68A48] text-xs font-mono uppercase tracking-wider">
+          <Server size={15} aria-hidden="true" /> System & API Health
         </div>
-        <div className="space-y-2 text-xs">
-          <div className="flex justify-between">
-            <span className="text-muted-foreground">FastAPI Admin API</span>
-            <span className={overviewError ? "text-destructive font-semibold" : "text-emerald-400 font-semibold"}>
+        <div className="space-y-3 text-xs">
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-[#D8CEC0]">FastAPI Admin API</span>
+            <span className={overviewError ? "font-mono text-[#F2A3A3] font-semibold" : "font-mono text-emerald-300 font-semibold"}>
               {apiStatus}
             </span>
           </div>
-          <div className="flex justify-between">
-            <span className="text-muted-foreground">Backend Database</span>
-            <span className={overviewError ? "text-destructive font-semibold" : "text-emerald-400 font-semibold"}>
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-[#D8CEC0]">Backend Database</span>
+            <span className={overviewError ? "font-mono text-[#F2A3A3] font-semibold" : "font-mono text-emerald-300 font-semibold"}>
               {dbStatus}
             </span>
           </div>
-          <div className="flex justify-between">
-            <span className="text-muted-foreground">Cache Backend</span>
-            <span className="text-foreground">{backendOverview?.health.cache_backend ?? "unavailable"}</span>
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-[#D8CEC0]">Cache Backend</span>
+            <span className="font-mono text-[#F5F0E6]">{backendOverview?.health.cache_backend ?? "unavailable"}</span>
           </div>
-          <div className="flex justify-between">
-            <span className="text-muted-foreground">Background Tasks</span>
-            <span className="text-foreground">{backendOverview?.health.background_tasks_status ?? "unavailable"}</span>
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-[#D8CEC0]">Background Tasks</span>
+            <span className="font-mono text-[#F5F0E6]">{backendOverview?.health.background_tasks_status ?? "unavailable"}</span>
           </div>
-          <div className="flex justify-between">
-            <span className="text-muted-foreground">System Errors (24h)</span>
-            <span className="text-foreground tabular-nums">{backendOverview?.health.system_errors_24h ?? 0}</span>
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-[#D8CEC0]">System Errors (24h)</span>
+            <span className="font-mono font-semibold text-[#F5F0E6] tabular-nums">{backendOverview?.health.system_errors_24h ?? 0}</span>
           </div>
         </div>
       </GlassCard>
 
-      <GlassCard className="admin-health-card hor-stagger-item p-5 space-y-3">
-        <div className="flex items-center gap-2 text-primary text-xs font-mono uppercase tracking-wider">
-          <Database size={16} aria-hidden="true" /> Aggregated Feature Usage
+      <GlassCard className="admin-health-card hor-stagger-item p-5 sm:p-6 space-y-4">
+        <div className="flex items-center gap-2 border-b border-border pb-3 text-[#B68A48] text-xs font-mono uppercase tracking-wider">
+          <Database size={15} aria-hidden="true" /> Aggregated Feature Usage
         </div>
-        <div className="space-y-2 text-xs">
-          <div className="flex justify-between">
-            <span className="text-muted-foreground">Published Posts / Legacy</span>
-            <span className="font-bold tabular-nums">{totalPosts}</span>
+        <div className="space-y-3 text-xs">
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-[#D8CEC0]">Published Posts / Legacy</span>
+            <span className="font-mono font-bold tabular-nums text-[#F5F0E6]">{totalPosts}</span>
           </div>
-          <div className="flex justify-between">
-            <span className="text-muted-foreground">Contributions Logged</span>
-            <span className="font-bold tabular-nums">{m?.total_contributions ?? 0}</span>
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-[#D8CEC0]">Contributions Logged</span>
+            <span className="font-mono font-bold tabular-nums text-[#F5F0E6]">{m?.total_contributions ?? 0}</span>
           </div>
-          <div className="flex justify-between">
-            <span className="text-muted-foreground">Daily Reflections</span>
-            <span className="font-bold tabular-nums">{m?.total_reflections ?? 0}</span>
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-[#D8CEC0]">Daily Reflections</span>
+            <span className="font-mono font-bold tabular-nums text-[#F5F0E6]">{m?.total_reflections ?? 0}</span>
           </div>
-          <div className="flex justify-between">
-            <span className="text-muted-foreground">Total Reports / Pending</span>
-            <span className="font-bold tabular-nums">
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-[#D8CEC0]">Total Reports / Pending</span>
+            <span className="font-mono font-bold tabular-nums text-[#F5F0E6]">
               {m?.reported_content ?? 0} / {pendingCount}
             </span>
           </div>

@@ -185,27 +185,25 @@ export function DashboardWidgets({ kingdomDashboard }: DashboardWidgetsProps) {
       case "personal_legacy":
         return (
           <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs text-muted-foreground">Current Rank</p>
-                <p className="text-base font-orbitron font-bold text-cosmic-gold">
-                  {legacy?.progression.current_tier.title || "Beginning of the Journey"}
-                </p>
-              </div>
-              <span className="text-lg font-orbitron font-bold text-cosmic-text">
-                {legacy?.progression.legacy_points ?? profile?.xp ?? 0} pts
-              </span>
+            <div>
+              <p className="font-mono text-xs uppercase tracking-wider text-[#B58B49]">Active Chapter</p>
+              <p className="font-editorial text-xl font-medium text-[#F3EEE2] mt-0.5">
+                {legacy?.progression.current_tier.title || "Beginning of the Journey"}
+              </p>
+              <p className="font-mono text-xs text-[#D8CEC0] tabular-nums mt-1">
+                {legacy?.progression.legacy_points ?? profile?.xp ?? 0} contributions · {legacy?.progression.progress_percent ?? 15}% chapter progress
+              </p>
             </div>
-            <div className="h-2 rounded-full bg-muted overflow-hidden">
+            <div className="h-[2px] rounded-full bg-[#1D111B] overflow-hidden">
               <div
-                className="h-full bg-cosmic-terracotta transition-all"
+                className="h-full bg-[#B58B49] transition-all"
                 style={{ width: `${legacy?.progression.progress_percent ?? 15}%` }}
               />
             </div>
             <button
               type="button"
               onClick={() => navigate("/journey")}
-              className="text-xs text-cosmic-gold hover:underline"
+              className="text-xs font-medium text-[#B58B49] hover:underline"
             >
               Open Personal Legacy →
             </button>
@@ -244,8 +242,8 @@ export function DashboardWidgets({ kingdomDashboard }: DashboardWidgetsProps) {
                   onClick={() => navigate(`/post/${post.id}`)}
                   className="w-full text-left rounded-lg border border-border/50 bg-background/40 px-3 py-2 hover:border-cosmic-gold/40 transition-colors"
                 >
-                  <p className="text-xs font-medium text-cosmic-text truncate">{post.content}</p>
-                  <p className="text-[11px] text-muted-foreground mt-0.5">
+                  <p className="text-xs font-medium text-[#F5F0E6] truncate">{post.content}</p>
+                  <p className="text-xs font-mono text-[#D8CEC0] mt-0.5">
                     @{post.author?.username || "anonymous"}
                   </p>
                 </button>
@@ -272,7 +270,7 @@ export function DashboardWidgets({ kingdomDashboard }: DashboardWidgetsProps) {
             <button
               type="button"
               onClick={() => navigate("/cassie-guide")}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-cosmic-terracotta/20 border border-cosmic-terracotta/30 px-3 py-1.5 text-xs text-cosmic-gold hover:bg-cosmic-terracotta/30"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#641E36] border border-[#E58B7B]/35 px-3 py-1.5 text-xs font-medium text-[#F5F0E6] hover:bg-[#7A2643] transition-colors"
             >
               <Sparkles size={12} /> Chat with Cassie
             </button>
@@ -283,19 +281,19 @@ export function DashboardWidgets({ kingdomDashboard }: DashboardWidgetsProps) {
         const unlockedCount = legacy?.achievements.filter((a) => a.unlocked).length ?? 0;
         const totalCount = legacy?.achievements.length ?? 6;
         return (
-          <div className="space-y-2">
-            <p className="text-lg font-orbitron font-bold text-cosmic-text">
-              {unlockedCount} / {totalCount} Unlocked
+          <div className="space-y-2.5">
+            <p className="font-editorial text-xl font-medium tabular-nums text-[#F3EEE2]">
+              {unlockedCount} of {totalCount} milestones reached
             </p>
-            <p className="text-xs text-muted-foreground">
-              Earned naturally through creations, reflections, and guild cooperation.
+            <p className="text-xs text-[#D8CEC0] leading-relaxed">
+              Recorded naturally through creations, reflections, and guild participation.
             </p>
             <button
               type="button"
               onClick={() => navigate("/achievements")}
-              className="text-xs text-cosmic-gold hover:underline"
+              className="text-xs font-medium text-[#B58B49] hover:underline"
             >
-              View Achievements →
+              View Milestones →
             </button>
           </div>
         );
@@ -307,8 +305,8 @@ export function DashboardWidgets({ kingdomDashboard }: DashboardWidgetsProps) {
             {Array.isArray(legacy?.timeline) && legacy.timeline.length > 0 ? (
               legacy.timeline.slice(0, 3).map((ev) => (
                 <div key={ev.id} className="text-xs border-l-2 border-cosmic-gold/40 pl-2.5">
-                  <p className="font-medium text-cosmic-text truncate">{ev.title}</p>
-                  <p className="text-[11px] text-muted-foreground truncate">{ev.description}</p>
+                  <p className="font-medium text-[#F5F0E6] truncate">{ev.title}</p>
+                  <p className="text-xs text-[#D8CEC0] truncate">{ev.description}</p>
                 </div>
               ))
             ) : (
@@ -386,7 +384,7 @@ export function DashboardWidgets({ kingdomDashboard }: DashboardWidgetsProps) {
               type="button"
               disabled={reflectionBusy || !reflectionText.trim()}
               onClick={() => void handleSaveReflection()}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-cosmic-terracotta px-3 py-1.5 text-xs font-medium text-cosmic-space disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#B68A48] px-3 py-1.5 text-xs font-semibold text-[#181719] hover:bg-[#C69956] disabled:opacity-45"
             >
               <Send size={12} /> {reflectionBusy ? "Saving..." : "Save Reflection"}
             </button>
@@ -402,8 +400,8 @@ export function DashboardWidgets({ kingdomDashboard }: DashboardWidgetsProps) {
     <section aria-label="Customizable sanctuary widgets" className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="font-orbitron text-sm font-bold text-cosmic-text">Personal Workspace Widgets</h2>
-          <p className="text-xs text-muted-foreground">
+          <h2 className="font-display text-base font-bold text-[#F5F0E6]">Personal Workspace Widgets</h2>
+          <p className="text-xs text-[#D8CEC0]">
             Drag and drop widgets to reorder, resize, or toggle visibility.
           </p>
         </div>
@@ -453,7 +451,7 @@ export function DashboardWidgets({ kingdomDashboard }: DashboardWidgetsProps) {
                   key={presetKey}
                   type="button"
                   onClick={() => void applyLayoutPreset(presetKey)}
-                  className="px-2.5 py-1 rounded-lg border border-border bg-background/60 text-[11px] font-medium text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors"
+                  className="px-2.5 py-1 rounded-lg border border-border bg-background/60 text-xs font-medium text-[#D8CEC0] hover:text-[#F5F0E6] hover:border-primary/40 transition-colors"
                 >
                   {LAYOUT_PRESETS[presetKey].name.replace(" Layout", "")}
                 </button>
@@ -462,7 +460,7 @@ export function DashboardWidgets({ kingdomDashboard }: DashboardWidgetsProps) {
                 type="button"
                 disabled={!canUndo || saving}
                 onClick={() => void undo()}
-                className="px-2 py-1 rounded-lg border border-border text-[11px] text-muted-foreground hover:text-foreground disabled:opacity-40"
+                className="px-2 py-1 rounded-lg border border-border text-xs text-[#D8CEC0] hover:text-[#F5F0E6] disabled:opacity-40"
               >
                 Undo
               </button>
@@ -470,13 +468,13 @@ export function DashboardWidgets({ kingdomDashboard }: DashboardWidgetsProps) {
                 type="button"
                 disabled={!canRedo || saving}
                 onClick={() => void redo()}
-                className="px-2 py-1 rounded-lg border border-border text-[11px] text-muted-foreground hover:text-foreground disabled:opacity-40"
+                className="px-2 py-1 rounded-lg border border-border text-xs text-[#D8CEC0] hover:text-[#F5F0E6] disabled:opacity-40"
               >
                 Redo
               </button>
             </div>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {widgets.map((w, index) => (
               <div
                 key={w.id}
@@ -502,14 +500,14 @@ export function DashboardWidgets({ kingdomDashboard }: DashboardWidgetsProps) {
                   >
                     <ArrowDown size={12} />
                   </button>
-                  <button
-                    type="button"
-                    aria-label={`Resize ${w.title}`}
-                    onClick={() => cycleSize(w.id)}
-                    className="px-1.5 py-0.5 rounded border border-border text-[10px] text-muted-foreground hover:text-cosmic-gold"
-                  >
-                    {w.size}
-                  </button>
+                    <button
+                      type="button"
+                      aria-label={`Resize ${w.title}`}
+                      onClick={() => cycleSize(w.id)}
+                      className="px-1.5 py-0.5 rounded border border-border text-xs font-mono text-[#D8CEC0] hover:text-[#B68A48]"
+                    >
+                      {w.size}
+                    </button>
                   <button
                     type="button"
                     aria-label={w.visible ? `Hide ${w.title}` : `Show ${w.title}`}
@@ -556,7 +554,7 @@ export function DashboardWidgets({ kingdomDashboard }: DashboardWidgetsProps) {
                       <GripVertical size={15} />
                     </span>
                     <Icon size={15} className="text-cosmic-gold shrink-0" />
-                    <h3 className="text-xs font-orbitron font-bold text-cosmic-text truncate">{w.title}</h3>
+                    <h3 className="text-sm font-display font-semibold text-[#F5F0E6] truncate">{w.title}</h3>
                   </div>
 
                   {customizing && (

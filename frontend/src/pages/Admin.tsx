@@ -1,12 +1,12 @@
 /**
- * Admin Dashboard Page
+ * Admin Dashboard Page — "The Sovereign Chamber"
  * @route /admin
  * Privacy-preserving platform overview, real DB metrics, user suspension/reactivation,
  * content moderation queue with notes/appeals, and audit logs.
  * @developer Nawfal Aadil S (Co-Founder)
  */
 
-import { useState, useCallback, useDeferredValue, useEffect, type ReactNode } from "react";
+import { useState, useCallback, useDeferredValue, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/services/supabaseClient";
@@ -15,13 +15,8 @@ import { toast } from "sonner";
 import {
   Activity,
   AlertTriangle,
-  Database,
   Radio,
   RefreshCw,
-  Server,
-  ShieldAlert,
-  ShieldCheck,
-  Users,
 } from "lucide-react";
 import {
   useAdminReports,
@@ -42,11 +37,9 @@ import {
   suspendAdminUser,
   updateModerationCase,
 } from "@/services/adminApi";
-import type { Profile, Post, ReportStatus } from "@/types";
+import type { Profile, Post } from "@/types";
 import { MotionWrapper } from "@/components/MotionWrapper";
 import { GlassCard } from "@/components/GlassCard";
-
-import { AnonymousAvatar } from "@/components/AnonymousAvatar";
 import { AdminAnalyticsOverview } from "@/components/admin/AdminAnalyticsOverview";
 import { AdminOverviewTab } from "@/components/admin/AdminOverviewTab";
 import { AdminUsersTab } from "@/components/admin/AdminUsersTab";
@@ -55,23 +48,23 @@ import { AdminReportsTab } from "@/components/admin/AdminReportsTab";
 import { AdminAuditLogTab } from "@/components/admin/AdminAuditLogTab";
 import "@/styles/dashboard-motion.css";
 
-function AdminState({ children, tone = "muted" }: { children: ReactNode; tone?: "muted" | "error" }) {
-  return (
-    <div className={`p-6 text-center text-sm ${tone === "error" ? "text-cosmic-terracotta" : "text-muted-foreground"}`}>
-      {children}
-    </div>
-  );
-}
-
 const REPORT_STATUS_STYLE: Record<string, string> = {
-  pending: "bg-yellow-500/20 text-yellow-400 border-yellow-500/30",
-  reviewing: "bg-blue-500/20 text-blue-400 border-blue-500/30",
-  actioned: "bg-red-500/20 text-red-400 border-red-500/30",
-  dismissed: "bg-gray-500/20 text-gray-400 border-gray-500/30",
-  appealed: "bg-purple-500/20 text-purple-300 border-purple-500/30",
+  pending: "bg-[#B68A48]/20 text-[#F5F0E6] border-[#B68A48]/50",
+  reviewing: "bg-sky-500/20 text-sky-200 border-sky-400/40",
+  actioned: "bg-[#641E36]/60 text-[#F5F0E6] border-[#E58B7B]/45",
+  dismissed: "bg-[#1D121D] text-[#D8CEC0] border-border",
+  appealed: "bg-[#B68A48]/25 text-[#F5F0E6] border-[#B68A48]/60",
 };
 
 type TabKey = "overview" | "correspondents" | "dispatches" | "reports" | "moderation_log";
+
+const ADMIN_TABS: { id: TabKey; label: string }[] = [
+  { id: "overview", label: "Platform Health & Trends" },
+  { id: "correspondents", label: "Users (Anonymous)" },
+  { id: "dispatches", label: "Published Posts" },
+  { id: "reports", label: "Moderation Queue" },
+  { id: "moderation_log", label: "Audit & Mod Log" },
+];
 
 function usePagination() {
   const [page, setPage] = useState(0);
@@ -95,6 +88,7 @@ export default function Admin() {
     targetName?: string;
   } | null>(null);
   const [confirmReason, setConfirmReason] = useState("");
+  const confirmReasonRef = useRef<HTMLTextAreaElement | null>(null);
   const search = useDeferredValue(searchInput);
   const userPage = usePagination();
   const createPage = usePagination();
@@ -282,6 +276,7 @@ export default function Admin() {
 
   useEffect(() => {
     if (!confirmAction) return;
+    confirmReasonRef.current?.focus();
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") { setConfirmAction(null); setConfirmReason(""); }
     };
@@ -291,25 +286,25 @@ export default function Admin() {
 
   return (
     <MotionWrapper>
-      <div className="hor-admin flex min-h-screen flex-col overflow-x-hidden cosmic-bg">
-
-        <header className="relative z-20 h-16 w-full border-b border-border">
-          <div className="mx-auto flex h-full w-full max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6">
-            <div className="inline-flex min-w-0 items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-[11px] font-sans tabular-nums text-cosmic-gold">
-              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-300" />
+      <div className="hor-admin flex min-h-screen flex-col overflow-x-hidden">
+        <header className="sticky top-0 z-20 h-16 w-full border-b border-border bg-[#251725]/95 backdrop-blur-sm">
+          <div className="mx-auto flex h-full w-full max-w-[1200px] items-center justify-between gap-3 px-4 sm:px-6">
+            <div className="inline-flex min-w-0 items-center gap-2.5 rounded-lg border border-border bg-[#1D121D] px-3 py-1.5 text-xs font-mono text-[#F5F0E6]">
+              <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-400" aria-hidden="true" />
               <span className="truncate">Privacy-Preserving Admin Console</span>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={handleRefreshAll}
-                className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs text-cosmic-text hover:border-cosmic-gold/40"
+                className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-medium text-[#F5F0E6] hover:border-[#B68A48]/50 transition-colors"
               >
-                <RefreshCw size={13} /> Refresh
+                <RefreshCw size={14} aria-hidden="true" />
+                <span className="hidden sm:inline">Refresh</span>
               </button>
               <Link
                 to="/home"
-                className="inline-flex h-10 items-center rounded-lg border border-border bg-card px-3 text-xs text-cosmic-gold hover:bg-cosmic-gold/10"
+                className="inline-flex h-10 items-center rounded-lg border border-[#B68A48]/40 bg-[#1D121D] px-3.5 text-xs font-medium text-[#F5F0E6] hover:bg-[#B68A48]/15 transition-colors"
               >
                 Sanctuary →
               </Link>
@@ -318,32 +313,34 @@ export default function Admin() {
         </header>
 
         <main className="relative z-10 w-full flex-1">
-          <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6 py-6 lg:py-10 space-y-6">
-            {/* Hero Summary */}
-            <GlassCard className="p-6 border border-border">
+          <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6 py-6 lg:py-8 space-y-6">
+            {/* Hero Summary — Sovereign Chamber */}
+            <GlassCard className="p-5 sm:p-6">
               <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
                 <div>
-                  <span className="text-[11px] uppercase tracking-wider text-cosmic-gold font-orbitron">
+                  <span className="font-mono text-xs uppercase tracking-wider text-[#B68A48]">
                     Role-Protected Oversight · Zero PII Exposure
                   </span>
-                  <h1 className="font-orbitron text-3xl md:text-5xl font-bold text-cosmic-text mt-2">
+                  <h1 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#F5F0E6] mt-2">
                     Admin Dashboard
                   </h1>
-                  <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+                  <p className="mt-2 max-w-2xl text-sm text-[#D8CEC0] leading-relaxed">
                     Real-time platform health, moderation queue, and aggregated metrics using anonymous public IDs only — private messages and emails remain isolated.
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-border bg-card p-5 min-w-[220px]">
-                  <div className="flex items-center justify-between">
+                <div className="rounded-xl border border-border bg-[#1D121D] p-4 sm:p-5 min-w-[210px]">
+                  <div className="flex items-center justify-between gap-4">
                     <div>
-                      <p className="text-[11px] text-muted-foreground">Database Signals</p>
-                      <p className="font-orbitron text-3xl text-cosmic-text mt-1">{totalSignals.toLocaleString()}</p>
+                      <p className="font-mono text-xs uppercase tracking-wider text-[#D8CEC0]">Database Signals</p>
+                      <p className="admin-metric-value font-display text-3xl font-bold text-[#F5F0E6] mt-1">
+                        {totalSignals.toLocaleString()}
+                      </p>
                     </div>
-                    <Radio className="text-cosmic-gold" size={28} />
+                    <Radio className="text-[#B68A48] shrink-0" size={24} aria-hidden="true" />
                   </div>
                   {statsError && (
-                    <p className="text-xs text-cosmic-terracotta mt-2">Supabase count query unavailable.</p>
+                    <p className="text-xs text-[#F2A3A3] mt-2">Supabase count query unavailable.</p>
                   )}
                 </div>
               </div>
@@ -365,49 +362,57 @@ export default function Admin() {
 
             {/* Session indicator */}
             {user && (
-              <div className="flex items-center justify-between px-2 text-[11px] text-muted-foreground">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/70 bg-[#1D121D]/70 px-3.5 py-2 text-xs font-mono text-[#D8CEC0]">
                 <span className="inline-flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400" /> Admin/Moderator MFA Session Active
+                  <span className="w-2 h-2 rounded-full bg-emerald-400" aria-hidden="true" />
+                  Admin/Moderator MFA Session Active
                 </span>
-                <span>Auto-logout in {Math.ceil(remainingMs / 60000)} min</span>
+                <span className="tabular-nums">Auto-logout in {Math.ceil(remainingMs / 60000)} min</span>
               </div>
             )}
 
             {/* Responsive Tab Bar */}
-            <div className="border-b border-border pb-2 flex flex-wrap items-center gap-2" role="tablist" aria-label="Admin dashboard sections">
-              {(
-                [
-                  { id: "overview", label: "Platform Health & Trends" },
-                  { id: "correspondents", label: "Users (Anonymous)" },
-                  { id: "dispatches", label: "Published Posts" },
-                  { id: "reports", label: "Moderation Queue" },
-                  { id: "moderation_log", label: "Audit & Mod Log" },
-                ] as { id: TabKey; label: string }[]
-              ).map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={tab === t.id}
-                  data-active={tab === t.id}
-                  onClick={() => handleTabChange(t.id)}
-                  className={`admin-tab flex h-10 items-center px-3.5 text-xs font-sans rounded-lg ${
-                    tab === t.id
-                      ? "bg-cosmic-gold/15 text-cosmic-gold border border-cosmic-gold/40"
-                      : "text-muted-foreground hover:text-cosmic-text border border-transparent"
-                  }`}
-                >
-                  {t.label}
-                  {t.id === "reports" && pendingCount > 0 && (
-                    <span className="ml-2 px-1.5 py-0.5 rounded-full bg-cosmic-terracotta/30 text-cosmic-terracotta text-[10px]">
-                      {pendingCount}
-                    </span>
-                  )}
-                </button>
-              ))}
+            <div className="border-b border-border pb-3 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5">
+              <div
+                className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0"
+                role="tablist"
+                aria-label="Admin dashboard sections"
+              >
+                {ADMIN_TABS.map((t, idx) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={tab === t.id}
+                    data-active={tab === t.id}
+                    onClick={() => handleTabChange(t.id)}
+                    onKeyDown={(e) => {
+                      if (e.key === "ArrowRight") {
+                        e.preventDefault();
+                        handleTabChange(ADMIN_TABS[(idx + 1) % ADMIN_TABS.length].id);
+                      } else if (e.key === "ArrowLeft") {
+                        e.preventDefault();
+                        handleTabChange(ADMIN_TABS[(idx - 1 + ADMIN_TABS.length) % ADMIN_TABS.length].id);
+                      }
+                    }}
+                    className={`admin-tab shrink-0 flex h-10 items-center px-3.5 text-xs font-medium rounded-lg ${
+                      tab === t.id
+                        ? "bg-[#1D121D] text-[#F5F0E6] border border-[#B68A48]/50"
+                        : "text-[#D8CEC0] hover:text-[#F5F0E6] border border-transparent"
+                    }`}
+                  >
+                    {t.label}
+                    {t.id === "reports" && pendingCount > 0 && (
+                      <span className="ml-2 px-1.5 py-0.5 rounded-full bg-[#641E36] text-[#F5F0E6] font-mono text-xs tabular-nums">
+                        {pendingCount}
+                      </span>
+                    )}
+                  </button>
+                ))}
+              </div>
 
               {tab === "correspondents" && (
-                <label className="ml-auto w-full sm:w-56">
+                <label className="sm:ml-auto w-full sm:w-64">
                   <span className="sr-only">Search accounts by handle or public ID</span>
                   <input
                     value={searchInput}
@@ -418,13 +423,13 @@ export default function Admin() {
                     }}
                     placeholder="Search handle or public ID..."
                     aria-label="Search accounts by handle or public ID"
-                    className="h-10 w-full rounded-lg border border-border bg-card px-3 text-xs text-cosmic-text"
+                    className="h-10 w-full rounded-lg border border-border bg-[#1D121D] px-3 text-xs text-[#F5F0E6] placeholder:text-[#D8CEC0]/60"
                   />
                 </label>
               )}
 
               {tab === "reports" && (
-                <div className="ml-auto flex flex-wrap gap-1">
+                <div className="sm:ml-auto flex flex-wrap gap-1.5">
                   {["pending", "reviewing", "actioned", "dismissed", "appealed"].map((s) => (
                     <button
                       key={s}
@@ -433,8 +438,10 @@ export default function Admin() {
                         setReportFilter(s);
                         resetTimer();
                       }}
-                      className={`h-9 rounded-lg px-2.5 text-xs capitalize ${
-                        reportFilter === s ? "bg-cosmic-gold/20 text-cosmic-gold" : "text-muted-foreground"
+                      className={`h-9 rounded-lg px-2.5 text-xs font-medium capitalize border ${
+                        reportFilter === s
+                          ? "bg-[#1D121D] text-[#F5F0E6] border-[#B68A48]/50"
+                          : "border-transparent text-[#D8CEC0] hover:text-[#F5F0E6]"
                       }`}
                     >
                       {s}
@@ -531,22 +538,23 @@ export default function Admin() {
 
         {/* Confirm Action Modal */}
         {confirmAction && (
-          <div className="admin-modal-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" role="dialog" aria-modal="true" aria-label="Confirm admin action">
+          <div className="admin-modal-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4" role="dialog" aria-modal="true" aria-label="Confirm admin action">
             <GlassCard className="admin-modal-panel w-full max-w-md p-6 space-y-4">
-              <div className="flex items-center gap-2 text-cosmic-terracotta">
-                <AlertTriangle size={18} />
-                <h2 className="font-orbitron text-base font-bold">
+              <div className="flex items-center gap-2 text-[#F2A3A3]">
+                <AlertTriangle size={18} aria-hidden="true" />
+                <h2 className="font-display text-base font-bold text-[#F5F0E6]">
                   {confirmAction.type === "remove" ? "Remove Content" : `Suspend @${confirmAction.targetName || "user"}`}
                 </h2>
               </div>
               <label className="block">
-                <span className="mb-1.5 block text-[11px] font-sans text-muted-foreground">Reason for audit log (required)</span>
+                <span className="mb-1.5 block text-xs font-mono text-[#D8CEC0]">Reason for audit log (required)</span>
                 <textarea
+                  ref={confirmReasonRef}
                   value={confirmReason}
                   onChange={(e) => setConfirmReason(e.target.value)}
                   rows={3}
                   placeholder="Describe why this action is being taken"
-                  className="w-full rounded-lg border border-border bg-muted p-3 text-xs text-foreground"
+                  className="w-full rounded-lg border border-border bg-[#1D121D] p-3 text-xs text-[#F5F0E6] placeholder:text-[#D8CEC0]/60"
                 />
               </label>
               <div className="flex justify-end gap-2">
@@ -556,7 +564,7 @@ export default function Admin() {
                     setConfirmAction(null);
                     setConfirmReason("");
                   }}
-                  className="rounded-lg border border-border px-4 py-2 text-xs text-muted-foreground"
+                  className="min-h-[38px] rounded-lg border border-border px-4 py-2 text-xs text-[#D8CEC0] hover:text-[#F5F0E6]"
                 >
                   Cancel
                 </button>
@@ -564,7 +572,7 @@ export default function Admin() {
                   type="button"
                   disabled={!confirmReason.trim()}
                   onClick={() => void handleConfirmSubmit()}
-                  className="rounded-lg bg-cosmic-terracotta px-4 py-2 text-xs font-semibold text-cosmic-space disabled:opacity-50"
+                  className="min-h-[38px] rounded-lg bg-[#641E36] px-4 py-2 text-xs font-semibold text-[#F5F0E6] hover:bg-[#7A2643] disabled:opacity-45"
                 >
                   Confirm & Log
                 </button>
@@ -575,11 +583,11 @@ export default function Admin() {
 
         {/* Session Expiration Warning Modal */}
         {showWarning && (
-          <div className="admin-modal-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" role="dialog" aria-modal="true" aria-label="Session expiring soon">
+          <div className="admin-modal-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4" role="dialog" aria-modal="true" aria-label="Session expiring soon">
             <GlassCard className="admin-modal-panel w-full max-w-sm p-6 space-y-4 text-center">
-              <Activity size={28} className="mx-auto text-cosmic-gold" />
-              <h2 className="font-orbitron text-base font-bold text-cosmic-text">Session Expiring Soon</h2>
-              <p className="text-xs text-muted-foreground">
+              <Activity size={26} className="mx-auto text-[#B68A48]" aria-hidden="true" />
+              <h2 className="font-display text-base font-bold text-[#F5F0E6]">Session Expiring Soon</h2>
+              <p className="text-xs text-[#D8CEC0] leading-relaxed">
                 Your administrative session will automatically sign out due to inactivity in{" "}
                 {Math.ceil(remainingMs / 1000)}s.
               </p>
@@ -587,14 +595,14 @@ export default function Admin() {
                 <button
                   type="button"
                   onClick={() => void forceLogout()}
-                  className="flex-1 rounded-lg border border-border py-2 text-xs text-muted-foreground"
+                  className="min-h-[40px] flex-1 rounded-lg border border-border py-2 text-xs text-[#D8CEC0] hover:text-[#F5F0E6]"
                 >
                   Sign Out
                 </button>
                 <button
                   type="button"
                   onClick={resetTimer}
-                  className="flex-1 rounded-lg bg-cosmic-gold py-2 text-xs font-semibold text-cosmic-space"
+                  className="min-h-[40px] flex-1 rounded-lg bg-[#B68A48] py-2 text-xs font-semibold text-[#181719] hover:bg-[#C69956]"
                 >
                   Stay Active
                 </button>

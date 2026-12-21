@@ -492,6 +492,28 @@ export default function Login() {
     [otpCode, otpSentEmail, navigate, from, focusAlert]
   );
 
+  useEffect(() => {
+    document.title = `${mode === "signup" ? "Create Account" : mode === "magic" ? "Magic Link Sign In" : mode === "forgot" ? "Reset Password" : "Sign In"} — House of Ravana`;
+    let metaDesc = document.querySelector('meta[name="description"]');
+    if (!metaDesc) {
+      metaDesc = document.createElement("meta");
+      metaDesc.setAttribute("name", "description");
+      document.head.appendChild(metaDesc);
+    }
+    metaDesc.setAttribute(
+      "content",
+      "Sign in or create an anonymous handle on House of Ravana, a privacy-first social platform for creations, guilds, and Cassie AI.",
+    );
+  }, [mode]);
+
+  const handleVisualMove = useCallback((e: React.PointerEvent<HTMLElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    e.currentTarget.style.setProperty("--mx", `${x.toFixed(1)}%`);
+    e.currentTarget.style.setProperty("--my", `${y.toFixed(1)}%`);
+  }, []);
+
   if (loading) {
     return (
       <div className="ul-loading" role="status" aria-live="polite">
@@ -525,8 +547,19 @@ export default function Login() {
     <div className="ul-page">
       <div className="ul-layout">
         {/* Left: Sanctuary Threshold Visual Panel (desktop) */}
-        <aside className="ul-visual" aria-label="About House of Ravana">
-          <img src={heroSanctuary} alt="" className="ul-visual-img" />
+        <aside
+          className="ul-visual"
+          aria-label="About House of Ravana"
+          onPointerMove={handleVisualMove}
+        >
+          <img
+            src={heroSanctuary}
+            alt="House of Ravana sanctuary threshold architecture"
+            width={1600}
+            height={1067}
+            decoding="async"
+            className="ul-visual-img"
+          />
           <div className="ul-visual-scrim" aria-hidden="true" />
 
           <div className="ul-visual-top">
@@ -560,6 +593,11 @@ export default function Login() {
                 <span>Transparent public privacy terms</span>
               </li>
             </ul>
+            <div className="ul-pillars" aria-label="Core platform spaces">
+              <span className="ul-pillar-chip">Creations</span>
+              <span className="ul-pillar-chip">Guild Circles</span>
+              <span className="ul-pillar-chip">Cassie Guide</span>
+            </div>
           </div>
         </aside>
 
@@ -601,7 +639,7 @@ export default function Login() {
                 New account
               </TabButton>
               <TabButton active={mode === "forgot"} onClick={() => switchMode("forgot")}>
-                Reset
+                Recover
               </TabButton>
             </div>
 
