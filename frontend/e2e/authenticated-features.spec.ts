@@ -83,6 +83,12 @@ test.describe("Authenticated Full-Feature E2E Journeys (Real FastAPI + Live PG17
       await page.locator('form button[type="submit"]').first().click();
       await expect(page.getByText("Verified E2E comment!")).toBeVisible();
 
+      // Like & Bookmark toggles on Post Detail
+      await page.getByRole("button", { name: "Like post" }).click();
+      await expect(page.getByRole("button", { name: "Unlike post" })).toBeVisible();
+      await page.getByRole("button", { name: "Bookmark post" }).click();
+      await expect(page.getByRole("button", { name: "Remove bookmark" })).toBeVisible();
+
       // Direct Messaging & Search
       await visit(page, "/messages");
       await expect(page.getByText(/Cosmic Companion/i).first()).toBeVisible();
@@ -179,9 +185,21 @@ test.describe("Authenticated Full-Feature E2E Journeys (Real FastAPI + Live PG17
       await visit(page, "/living-kingdom");
       await expect(page).toHaveURL(/\/kingdom/);
 
-      // Guilds, Journey, Impact, Contribution Economy & Time Well Spent (real FastAPI + PG17)
+      // Guilds: Create real guild in live PG17 & inspect detail
       await visit(page, "/guilds");
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await page.getByRole("button", { name: /Create Guild/i }).click();
+      const guildName = `Atelier ${session.username}`;
+      await page.locator("#guild-name-input").fill(guildName);
+      await page.locator("#guild-desc-input").fill("Deep E2E verification guild in PG17.");
+      await page.locator("#guild-purpose-input").fill("Verify live guild creation and cascading delete cleanup.");
+      const createGuildPromise = page.waitForResponse(
+        (res) => res.url().includes("/guilds") && res.request().method() === "POST" && (res.status() === 200 || res.status() === 201)
+      );
+      await page.locator('div[role="dialog"] button[type="submit"]').click();
+      await createGuildPromise;
+      await expect(page).toHaveURL(/\/guilds\/atelier_/);
+      await expect(page.getByText(guildName).first()).toBeVisible();
 
       await visit(page, "/journey");
       await expect(page.getByText(/Legacy|Contribution/i).first()).toBeVisible();
@@ -192,8 +210,17 @@ test.describe("Authenticated Full-Feature E2E Journeys (Real FastAPI + Live PG17
       await visit(page, "/contribution-economy");
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 
+      // Time Well Spent: log a real session into PG17
       await visit(page, "/time-well-spent");
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await page.getByRole("button", { name: /Log New Session/i }).click();
+      await page.locator('input[type="number"]').first().fill("25");
+      const sessionSavePromise = page.waitForResponse(
+        (res) => res.url().includes("/usage-sessions") && res.request().method() === "POST" && (res.status() === 200 || res.status() === 201)
+      );
+      await page.getByRole("button", { name: /Save Session/i }).click();
+      await sessionSavePromise;
+      await expect(page.getByText("25 minutes")).toBeVisible();
 
       // Cassie Hub & AI Guide (verifies honest 503 disclosure when OpenAI key unset)
       await visit(page, "/cassie");
@@ -240,7 +267,14 @@ test.describe("Authenticated Full-Feature E2E Journeys (Real FastAPI + Live PG17
       await expect(page.getByRole("heading").first()).toBeVisible();
 
       await visit(page, "/settings/profile");
-      await expect(page.locator("h1, h2").first()).toBeVisible();
+      await expect(page.locator("#legacy_title")).toBeVisible();
+      await page.locator("#legacy_title").fill("Keeper of Verified Sanctuary");
+      await page.locator("#bio").fill("Saved via live E2E identity verification.");
+      const identityPatchPromise = page.waitForResponse(
+        (res) => res.url().includes("/identity/me") && res.request().method() === "PATCH" && res.status() === 200
+      );
+      await page.getByRole("button", { name: /Save Changes/i }).click();
+      await identityPatchPromise;
 
       // Accessibility Settings (real FastAPI persistence to PG17)
       await visit(page, "/accessibility");
@@ -261,9 +295,18 @@ test.describe("Authenticated Full-Feature E2E Journeys (Real FastAPI + Live PG17
       expect(mobileOverflow).toBe(false);
       await page.setViewportSize({ width: 1440, height: 900 });
 
-      // Privacy JSON Data Export
+      // Privacy Settings toggle (PG17) & JSON Data Export
       await visit(page, "/privacy");
       await expect(page.getByRole("heading", { name: /Privacy & AI Controls/i })).toBeVisible();
+      const privateToggle = page.getByLabel("Private account");
+      await expect(privateToggle).toBeEnabled();
+      const privPatchPromise = page.waitForResponse(
+        (res) => res.url().includes("/privacy/preferences") && res.request().method() === "PATCH" && res.status() === 200
+      );
+      await privateToggle.click();
+      await privPatchPromise;
+      await expect(privateToggle).toBeChecked();
+
       const [download] = await Promise.all([
         page.waitForEvent("download"),
         page.getByRole("button", { name: /Download My Data/i }).click(),

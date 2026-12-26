@@ -142,7 +142,7 @@ function FeaturedGuild({ guild }: { guild: Guild }) {
 // ─── Main Guilds Page ───────────────────────────────────────────────────────────
 export default function GuildsPage() {
   const navigate = useNavigate();
-  const { guilds, isLoading, error, createGuild } = useGuild();
+  const { guilds, isLoading, error, createGuild, refetch } = useGuild();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [showFilters, setShowFilters] = useState(false);
@@ -239,7 +239,16 @@ export default function GuildsPage() {
           )}
 
           {error && (
-            <div className="text-center py-8 text-cosmic-terracotta text-sm">{error}</div>
+            <div className="text-center py-8 space-y-3">
+              <p className="text-cosmic-terracotta text-sm">{error}</p>
+              <button
+                type="button"
+                onClick={() => void refetch()}
+                className="px-4 py-2 rounded-xl border border-border text-xs font-medium hover:border-cosmic-gold"
+              >
+                Retry
+              </button>
+            </div>
           )}
 
           {!isLoading && !error && (

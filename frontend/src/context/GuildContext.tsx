@@ -1,6 +1,7 @@
 // Developer: Nawfal Aadil S (Co-Founder)
 import { createContext, useContext, useState, useEffect, useCallback } from "react";
 import type { ReactNode } from "react";
+import { useAuth } from "@/context/AuthContext";
 import {
   createGuild as apiCreateGuild,
   getGuilds,
@@ -32,11 +33,17 @@ interface GuildContextType {
 const GuildContext = createContext<GuildContextType | null>(null);
 
 export function GuildProvider({ children }: { children: ReactNode }) {
+  const { user, session, loading: authLoading } = useAuth();
   const [guilds, setGuilds] = useState<Guild[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const fetchGuilds = useCallback(async () => {
+    if (authLoading) return;
+    if (!user && !session?.access_token) {
+      setIsLoading(false);
+      return;
+    }
     try {
       setIsLoading(true);
       setError(null);
@@ -47,10 +54,10 @@ export function GuildProvider({ children }: { children: ReactNode }) {
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [authLoading, user, session?.access_token]);
 
   useEffect(() => {
-    fetchGuilds();
+    void fetchGuilds();
   }, [fetchGuilds]);
 
   const getGuildById = useCallback(
