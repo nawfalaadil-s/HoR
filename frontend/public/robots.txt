@@ -1,5 +1,10 @@
 User-agent: *
 Allow: /
+Allow: /about
+Allow: /privacy-policy
+Allow: /terms
+Allow: /help
+Allow: /report
 Disallow: /api/
 Disallow: /admin
 Disallow: /dashboard
@@ -11,6 +16,14 @@ Disallow: /profile
 Disallow: /settings
 Disallow: /privacy
 Disallow: /security
+Disallow: /guilds
+Disallow: /kingdom
+Disallow: /friends
+Disallow: /explore
+Disallow: /search
+Disallow: /login
+Disallow: /forgot-password
+Disallow: /reset-password
 
 # Sitemap
-Sitemap: https://houseofravana.com/sitemap.xml
+Sitemap: https://ho-r-kohl.vercel.app/sitemap.xml
