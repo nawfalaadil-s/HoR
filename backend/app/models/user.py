@@ -63,6 +63,12 @@ class User(Base):
     privacy_preferences: Mapped[Optional["UserPrivacyPreference"]] = relationship(
         "UserPrivacyPreference", back_populates="user", uselist=False, cascade="all, delete-orphan"
     )
+    anonymous_identity: Mapped[Optional["AnonymousIdentity"]] = relationship(
+        "AnonymousIdentity", back_populates="user", uselist=False, cascade="all, delete-orphan"
+    )
+    personalization: Mapped[Optional["UserPersonalization"]] = relationship(
+        "UserPersonalization", back_populates="user", uselist=False, cascade="all, delete-orphan"
+    )
 
     @property
     def pk(self) -> int:

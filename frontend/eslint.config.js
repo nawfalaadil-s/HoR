@@ -7,10 +7,10 @@ import tseslint from "@typescript-eslint/eslint-plugin";
 import tsParser from "@typescript-eslint/parser";
 
 export default [
-  { ignores: ["dist", "backup_unused"] },
+  { ignores: ["dist", "backup_unused", "playwright-report", "test-results"] },
   {
-    files: ["vite.config.ts","vitest.config.ts","tailwind.config.ts"],
-    languageOptions: { ecmaVersion: 2020, globals: globals.node, parser: tsParser },
+    files: ["vite.config.ts","vitest.config.ts","tailwind.config.ts","playwright.config.ts","e2e/**/*.ts"],
+    languageOptions: { ecmaVersion: 2020, globals: { ...globals.node, ...globals.browser }, parser: tsParser },
     plugins: { "@typescript-eslint": tseslint },
     rules: {
       ...js.configs.recommended.rules,
@@ -23,7 +23,7 @@ export default [
   },
   {
     files: ["**/*.{ts,tsx}"],
-    ignores: ["vite.config.ts","vitest.config.ts","tailwind.config.ts"],
+    ignores: ["vite.config.ts","vitest.config.ts","tailwind.config.ts","playwright.config.ts","e2e/**/*.ts"],
     languageOptions: {
       ecmaVersion: 2020,
       globals: { ...globals.browser, ...globals.node, React: "readonly" },

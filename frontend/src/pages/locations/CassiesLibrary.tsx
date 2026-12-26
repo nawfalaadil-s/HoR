@@ -132,7 +132,7 @@ export default function CassiesLibrary() {
           <h2 className="font-display text-2xl font-semibold text-foreground">Archive Entries</h2>
           <button
             type="button"
-            onClick={() => navigate("/living-kingdom")}
+            onClick={() => navigate("/kingdom")}
             className="text-xs font-medium text-primary hover:underline cursor-pointer"
           >
             Explore Living World →

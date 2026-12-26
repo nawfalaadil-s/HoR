@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+from contextlib import asynccontextmanager
 import logging
 
 from fastapi import FastAPI
@@ -14,10 +15,23 @@ from app.api.v1.router import api_v1_router
 from app.core.config import settings
 from app.core.exceptions import register_exception_handlers
 from app.core.logging import configure_logging
+from app.db.session import SessionLocal
 from app.middleware.security import SecurityPipelineMiddleware
+from app.repositories.seed_catalog import ensure_default_catalog
 
 configure_logging()
 logger = logging.getLogger("cassie")
+
+
+@asynccontextmanager
+async def _lifespan(_app: FastAPI):
+    if not settings.TESTING:
+        try:
+            with SessionLocal() as db:
+                ensure_default_catalog(db)
+        except Exception as exc:  # pragma: no cover
+            logger.warning("Starter catalog check skipped during startup: %s", exc)
+    yield
 
 
 def create_app() -> FastAPI:
@@ -29,6 +43,7 @@ def create_app() -> FastAPI:
             "House of Ravana & Cassie Living World REST API "
             "(PostgreSQL + SQLAlchemy + Alembic + Supabase Hybrid Auth)"
         ),
+        lifespan=_lifespan,
         docs_url="/docs" if settings.ENABLE_PUBLIC_DOCS else None,
         redoc_url="/redoc" if settings.ENABLE_PUBLIC_DOCS else None,
         openapi_url="/openapi.json" if settings.ENABLE_PUBLIC_DOCS else None,

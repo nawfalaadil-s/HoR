@@ -27,7 +27,7 @@ from app.services.cassie_service import (
     openai_chat,
     save_message,
 )
-from app.services.supabase_service import resolve_user_identifier
+from app.services.supabase_service import is_real_config_value, resolve_user_identifier
 from app.utils.helpers import parse_json_body
 
 router = APIRouter(tags=["Cassie AI"])
@@ -107,7 +107,7 @@ async def post_chat_message(
     history.append({"role": "user", "content": user_msg})
     context = history[-(CONTEXT_PAIRS * 2):]
 
-    if not settings.OPENAI_API_KEY or settings.OPENAI_API_KEY.startswith("replace-with-"):
+    if not is_real_config_value(settings.OPENAI_API_KEY):
         return JSONResponse({"error": "OpenAI API key not configured."}, status_code=503)
 
     try:

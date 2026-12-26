@@ -100,7 +100,7 @@ export default function GreatHall() {
       <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <button
           type="button"
-          onClick={() => navigate("/council")}
+          onClick={() => navigate("/community-council")}
           className="text-left rounded-2xl border border-border bg-card hover:border-primary/45 p-5 transition-colors cursor-pointer space-y-3"
         >
           <Scale size={22} className="text-primary" aria-hidden="true" />
@@ -161,7 +161,7 @@ export default function GreatHall() {
           </div>
           <button
             type="button"
-            onClick={() => navigate("/council")}
+            onClick={() => navigate("/community-council")}
             className="text-xs font-medium text-primary hover:underline cursor-pointer"
           >
             Manage in Council →

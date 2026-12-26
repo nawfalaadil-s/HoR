@@ -10,6 +10,7 @@ from typing import Any
 
 from fastapi import HTTPException
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.security import InputSanitizer
@@ -190,8 +191,14 @@ def get_or_create_personalization(db: Session, user_id: int) -> UserPersonalizat
             dashboard_layout=default_dashboard_layout(),
         )
         db.add(pref)
-        db.commit()
-        db.refresh(pref)
+        try:
+            db.commit()
+            db.refresh(pref)
+        except IntegrityError:
+            db.rollback()
+            pref = db.scalar(select(UserPersonalization).where(UserPersonalization.user_id == user_id))
+            if pref is None:
+                raise HTTPException(status_code=401, detail="User account no longer exists.")
     return pref
 
 

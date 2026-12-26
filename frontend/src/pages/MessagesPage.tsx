@@ -20,6 +20,8 @@ import { GlassButton } from "@/components/GlassButton";
 import { BackgroundStars, FloatingOrbs } from "@/components/BackgroundElements";
 
 // ─── Online Status Hook ───────────────────────────────────────────────────────
+let _msgChannelSeq = 0;
+
 function useOnlineStatus(userId: string) {
   const { onlineUserIds } = useAuth();
   return onlineUserIds.includes(userId);
@@ -273,7 +275,7 @@ export default function MessagesPage() {
   useEffect(() => {
     if (!activeConv) return;
     const channel = supabase
-      .channel(`messages:${activeConv}`)
+      .channel(`messages:${activeConv}:${++_msgChannelSeq}`)
       .on("postgres_changes", {
         event: "INSERT", schema: "public", table: "messages",
         filter: `conversation_id=eq.${activeConv}`,

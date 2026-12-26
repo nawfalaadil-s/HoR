@@ -169,6 +169,9 @@ export function AppRouter() {
           <Route path="/relationships" element={<ProtectedLayoutPage><Relationships /></ProtectedLayoutPage>} />
           <Route path="/creations" element={<ProtectedLayoutPage><Creations /></ProtectedLayoutPage>} />
           <Route path="/kingdom" element={<ProtectedLayoutPage><Kingdom /></ProtectedLayoutPage>} />
+          <Route path="/living-kingdom" element={<Navigate to="/kingdom" replace />} />
+          <Route path="/wellbeing" element={<Navigate to="/time-well-spent" replace />} />
+          <Route path="/council" element={<Navigate to="/community-council" replace />} />
           <Route path="/guilds" element={<GuildProvider><ProtectedLayoutPage><GuildsPage /></ProtectedLayoutPage></GuildProvider>} />
           <Route path="/guilds/:slug" element={<GuildProvider><ProtectedLayoutPage><GuildDetailPage /></ProtectedLayoutPage></GuildProvider>} />
           <Route path="/kingdom/sanctuary-gate" element={<ProtectedLayoutPage><SanctuaryGate /></ProtectedLayoutPage>} />

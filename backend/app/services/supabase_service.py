@@ -25,7 +25,7 @@ logger = logging.getLogger("cassie.security")
 _SECURITY_CACHE_TTL = 30
 
 
-_PLACEHOLDER_PREFIXES = ("replace-with-", "your_")
+_PLACEHOLDER_PREFIXES = ("replace-with-", "your_", "your-", "sk-your", "changeme", "placeholder", "<")
 
 
 def is_real_config_value(value: str) -> bool:
@@ -33,7 +33,12 @@ def is_real_config_value(value: str) -> bool:
     if not cleaned:
         return False
     lower = cleaned.lower()
-    return not lower.startswith(_PLACEHOLDER_PREFIXES) and "your_project_id" not in lower
+    if lower.startswith(_PLACEHOLDER_PREFIXES):
+        return False
+    return not any(
+        marker in lower
+        for marker in ("your_project_id", "your-project-id", "your-openai", "your-supabase", "changeme")
+    )
 
 
 def is_supabase_admin_configured() -> bool:

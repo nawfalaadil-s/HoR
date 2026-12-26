@@ -27,6 +27,7 @@ const STALE = {
 } as const;
 
 const PAGE_SIZE = 10;
+let _realtimeChannelSeq = 0;
 type RealtimePostInsert = Partial<Pick<Post, "user_id" | "is_draft">>;
 type UserAchievementRow = { achievement: Achievement | null };
 type LeaderboardRow = Pick<LeaderboardEntry, "user_id" | "points" | "profiles">;
@@ -206,7 +207,7 @@ export function useFeedNewCreationsCount() {
     if (!user) return;
 
     const channel = supabase
-      .channel("feed-new-creations")
+      .channel(`feed-new-creations:${++_realtimeChannelSeq}`)
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "posts" },
@@ -240,7 +241,7 @@ export function useFeedRealtime() {
 
   useEffect(() => {
     const channel = supabase
-      .channel("feed-creations")
+      .channel(`feed-creations:${++_realtimeChannelSeq}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "posts" }, () => {
         qc.invalidateQueries({ queryKey: ["creations", "feed"] });
       })
@@ -713,7 +714,7 @@ export function useNotifications() {
   useEffect(() => {
     if (!user?.id) return;
     const channel = supabase
-      .channel(`notifications:${user.id}`)
+      .channel(`notifications:${user.id}:${++_realtimeChannelSeq}`)
       .on("postgres_changes", {
         event: "INSERT",
         schema: "public",

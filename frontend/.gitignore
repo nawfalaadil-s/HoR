@@ -18,3 +18,7 @@ Thumbs.db
 
 # TypeScript build information
 *.tsbuildinfo
+
+# Playwright reports & traces
+playwright-report/
+test-results/

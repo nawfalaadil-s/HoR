@@ -45,7 +45,7 @@ class AnonymousIdentity(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False)
 
-    user = relationship("User", backref="anonymous_identity")
+    user = relationship("User", back_populates="anonymous_identity")
 
 
 class UserPersonalization(Base):
@@ -64,7 +64,7 @@ class UserPersonalization(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False)
 
-    user = relationship("User", backref="personalization")
+    user = relationship("User", back_populates="personalization")
 
 
 class ModerationCase(Base):

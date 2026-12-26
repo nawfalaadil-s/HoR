@@ -333,20 +333,23 @@ def generate_quest(
     )
 
     scored_quests: list[tuple[int, QuestTemplate, dict[str, Any]]] = []
+    fallback_quests: list[tuple[int, QuestTemplate, dict[str, Any]]] = []
     for template in quest_templates:
         score, reasons = _calculate_quest_suitability(template, user_context)
         if score > 0:
             scored_quests.append((score, template, reasons))
+        elif score >= 0:
+            fallback_quests.append((1, template, reasons))
 
     scored_quests.sort(key=lambda x: x[0], reverse=True)
-    top_candidates = scored_quests[:3]
+    top_candidates = scored_quests[:3] or fallback_quests[:3]
     if not top_candidates:
         raise HTTPException(
             status_code=404,
             detail="No suitable quests found. Keep exploring the kingdom! New quests will appear as you grow.",
         )
 
-    weights = [score for score, _, _ in top_candidates]
+    weights = [max(score, 1) for score, _, _ in top_candidates]
     selected_score, selected_template, selected_reasons = random.choices(top_candidates, weights=weights, k=1)[0]
 
     user_quest = UserQuest(

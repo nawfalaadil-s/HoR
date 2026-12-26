@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.db.session import get_db
-from app.services.supabase_service import is_real_config_value
+from app.services.supabase_service import is_real_config_value, is_supabase_admin_configured
 
 try:
     import redis as _redis_pkg
@@ -79,9 +79,16 @@ def health_check(db: Session = Depends(get_db)):
         else {"status": "not_configured", "message": "OpenAI API key not configured (optional)"}
     )
     health_status["components"]["supabase"] = (
-        {"status": "configured", "message": "Supabase URL configured"}
-        if is_real_config_value(settings.SUPABASE_URL)
-        else {"status": "not_configured", "message": "Supabase not configured (optional)"}
+        {"status": "configured", "message": "Supabase URL and service_role key configured"}
+        if is_supabase_admin_configured()
+        else (
+            {
+                "status": "partial",
+                "message": "Supabase URL configured; service_role admin key missing or placeholder (optional)",
+            }
+            if is_real_config_value(settings.SUPABASE_URL)
+            else {"status": "not_configured", "message": "Supabase not configured (optional)"}
+        )
     )
 
     status_code = 503 if health_status["status"] == "degraded" else 200

@@ -9,6 +9,7 @@ from typing import Any, Optional
 
 from fastapi import HTTPException
 from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.security import InputSanitizer, validate_and_normalize_username
@@ -92,8 +93,15 @@ def get_or_create_anonymous_identity(db: Session, user: User) -> AnonymousIdenti
         bio="",
     )
     db.add(identity)
-    db.commit()
-    db.refresh(identity)
+    try:
+        db.commit()
+        db.refresh(identity)
+    except IntegrityError:
+        db.rollback()
+        existing = db.scalar(select(AnonymousIdentity).where(AnonymousIdentity.user_id == user.id))
+        if existing is None:
+            raise HTTPException(status_code=401, detail="User account no longer exists.")
+        return existing
     return identity
 
 

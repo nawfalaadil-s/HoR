@@ -66,7 +66,7 @@ export default function SanctuaryGate() {
     {
       title: "Wellbeing & Mood Check-In",
       description: "Track your emotional state gently, set daily grounding intentions, and save real reflections.",
-      route: "/wellbeing",
+      route: "/time-well-spent",
       icon: Heart,
       meta: "Private to your account",
     },

@@ -94,7 +94,7 @@ export default function JourneyGarden() {
             label: "Daily Reflections",
             value: overview?.metrics.reflections_count ?? 0,
             icon: Heart,
-            route: "/wellbeing",
+            route: "/time-well-spent",
           },
           {
             label: "Contributions",

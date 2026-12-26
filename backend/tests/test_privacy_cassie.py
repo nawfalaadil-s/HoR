@@ -6,7 +6,10 @@ from __future__ import annotations
 import uuid
 
 from app.core.config import settings
+from app.models.personalization import AnonymousIdentity, UserPersonalization
 from app.models.user import SupabaseIdentity, User, UserPrivacyPreference
+from app.models.wellbeing import MoodCheck
+from app.services.supabase_service import is_real_config_value
 
 
 def test_cassie_requires_authentication(client):
@@ -153,3 +156,48 @@ def test_delete_account_requires_confirmation_and_fail_closes_supabase(
     assert ok.json()["deleted"] is True
     assert ok.json()["supabase_deleted"] is True
     assert db_session.query(User).filter(User.id == user.id).first() is None
+
+
+def test_delete_account_cascades_personalization_and_anonymous_identity(
+    client, make_user, auth_headers, db_session
+):
+    user = make_user("cascade_del", "cascadel@example.com", password="DeletePass!2026")
+    db_session.add(
+        AnonymousIdentity(
+            user_id=user.id,
+            avatar_style="cosmic",
+        )
+    )
+    db_session.add(UserPersonalization(user_id=user.id, active_theme_id="cosmic"))
+    db_session.add(MoodCheck(user_id=user.id, mood_level="good", mood_score=8))
+    db_session.commit()
+
+    resp = client.request(
+        "DELETE",
+        "/api/cassie/account",
+        headers=auth_headers(user),
+        json={"confirm_text": "DELETE", "password": "DeletePass!2026"},
+    )
+    assert resp.status_code == 200
+    assert resp.json()["deleted"] is True
+    assert db_session.query(User).filter(User.id == user.id).first() is None
+    assert db_session.query(AnonymousIdentity).filter(AnonymousIdentity.user_id == user.id).first() is None
+    assert db_session.query(UserPersonalization).filter(UserPersonalization.user_id == user.id).first() is None
+
+
+def test_placeholder_detection_rejects_template_values(client, make_user, auth_headers, monkeypatch):
+    assert is_real_config_value("") is False
+    assert is_real_config_value("replace-with-your-openai-api-key") is False
+    assert is_real_config_value("your-real-service-role-key") is False
+    assert is_real_config_value("sk-your-openai-key") is False
+    assert is_real_config_value("changeme_in_env") is False
+    assert is_real_config_value("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.real") is True
+
+    user = make_user("chat_cfg", "chatcfg@example.com")
+    monkeypatch.setattr(settings, "OPENAI_API_KEY", "your-openai-key-placeholder")
+    resp = client.post(
+        "/api/cassie/chat",
+        headers=auth_headers(user),
+        json={"message": "Hello Cassie", "session_id": "cfg-1"},
+    )
+    assert resp.status_code == 503

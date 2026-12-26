@@ -97,6 +97,27 @@ def test_living_quest_lifecycle_and_atomic_completion(client, make_user, auth_he
     assert gen.status_code == 200
     quest_id = gen.json()["quest"]["id"]
 
+    # Also ensure non-seasonal starter template works when initial score == 0
+    daily_tmpl = QuestTemplate(
+        name="Starter Daily Quiet Walk",
+        description_template="Take a calm breath, {username}",
+        quest_type="daily",
+        category="reflecting",
+        difficulty="easy",
+        xp_reward=35,
+        contribution_points=10,
+        objectives=[{"id": "obj1", "title": "Take 5 slow breaths"}],
+        personality_fit=[],
+        interest_areas=[],
+        mood_suitability=[],
+        is_active=True,
+        is_hidden=False,
+    )
+    db_session.add(daily_tmpl)
+    db_session.commit()
+    bob_gen = client.get(f"/api/cassie/quests/generate/{bob.id}", headers=bob_headers)
+    assert bob_gen.status_code == 200
+
     # Completing before objectives satisfied fails
     premature = client.post(f"/api/cassie/quests/{quest_id}/complete", headers=alice_headers, json={})
     assert premature.status_code == 400
