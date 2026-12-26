@@ -1,17 +1,27 @@
-﻿/* House of Ravana — Refined Landing Page Stylesheet
+﻿/* House of Ravana — The Living World (Black x Crimson) Landing Stylesheet
    Scoped to .landing (imported only by frontend/src/pages/Index.tsx).
-   Palette: Veil Aubergine #251725 · Warm Paper #F5F0E6 · Deep Burgundy #641E36
-            Muted Ochre #B68A48 · Stone #D8CEC0 · Ink #181719
+   Palette: Obsidian #080809 · Void #101012 · Elevated #171719
+            Deep Crimson #650D1B · Primary Red #B5122A · Bright Red #E32636
+            Warm White #F5F0E9 · Muted Ash #A7A0A0
    Type: Space Grotesk (display) · Inter (body/UI) · IBM Plex Mono (metadata) */
 
 .landing {
-  /* Core brand palette */
-  --c-aubergine: #251725;
-  --c-paper: #f5f0e6;
-  --c-burgundy: #641e36;
-  --c-ochre: #b68a48;
-  --c-stone: #d8cec0;
-  --c-ink: #181719;
+  /* Core Black x Crimson palette */
+  --c-obsidian: #080809;
+  --c-void: #101012;
+  --c-elevated: #171719;
+  --c-deep-crimson: #650d1b;
+  --c-primary-red: #b5122a;
+  --c-bright-red: #e32636;
+  --c-rose-ink: #ff5c6a;
+
+  /* Semantic aliases preserved for shared components */
+  --c-aubergine: #080809;
+  --c-paper: #f5f0e9;
+  --c-burgundy: #b5122a;
+  --c-ochre: #e32636;
+  --c-stone: #a7a0a0;
+  --c-ink: #080809;
 
   /* Spacing scale (4–88px) */
   --space-1: 4px;
@@ -37,21 +47,21 @@
   --lp-t-micro: 160ms;
   --lp-t-ui: 220ms;
   --lp-t-media: 520ms;
-  --lp-t-reveal: 650ms;
+  --lp-t-reveal: 680ms;
   --lp-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* Default dark surface tokens (overridden per section theme) */
-  --lp-bg: var(--c-aubergine);
-  --lp-surface: #302030;
+  /* Default dark Living World surface tokens */
+  --lp-bg: var(--c-obsidian);
+  --lp-surface: var(--c-elevated);
   --lp-text: var(--c-paper);
   --lp-muted: var(--c-stone);
-  --lp-accent: var(--c-ochre);
-  --lp-line: rgba(245, 240, 230, 0.16);
-  --lp-btn-bg: var(--c-ochre);
-  --lp-btn-fg: var(--c-ink);
-  --lp-focus: var(--c-ochre);
+  --lp-accent: var(--c-rose-ink);
+  --lp-line: rgba(245, 240, 233, 0.13);
+  --lp-btn-bg: var(--c-primary-red);
+  --lp-btn-fg: var(--c-paper);
+  --lp-focus: var(--c-bright-red);
 
-  background: var(--c-aubergine);
+  background: var(--c-obsidian);
   color: var(--c-paper);
   font-family: var(--font-body);
   font-size: 16px;
@@ -59,6 +69,79 @@
   position: relative;
   overflow-x: clip;
   scroll-padding-top: calc(var(--lp-header-h) + var(--space-4));
+}
+
+.landing > main,
+.landing > footer {
+  position: relative;
+  z-index: 1;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Multi-Layer Continuous Living Wallpaper (GPU-composited)                   */
+/* -------------------------------------------------------------------------- */
+
+.lp-living-wallpaper {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: var(--c-obsidian);
+}
+
+.lp-wallpaper-glow {
+  position: absolute;
+  border-radius: 9999px;
+  will-change: transform, opacity;
+}
+
+.lp-wallpaper-glow--a {
+  top: -16vh;
+  left: -10vw;
+  width: 82vw;
+  height: 82vw;
+  max-width: 1180px;
+  max-height: 1180px;
+  background: radial-gradient(circle, rgba(227, 38, 54, 0.44) 0%, rgba(181, 18, 42, 0.34) 32%, rgba(101, 13, 27, 0.2) 56%, transparent 76%);
+  animation: lp-wallpaper-drift-a 16s ease-in-out infinite alternate;
+}
+
+.lp-wallpaper-glow--b {
+  right: -14vw;
+  bottom: -18vh;
+  width: 78vw;
+  height: 78vw;
+  max-width: 1120px;
+  max-height: 1120px;
+  background: radial-gradient(circle, rgba(181, 18, 42, 0.46) 0%, rgba(101, 13, 27, 0.36) 40%, transparent 74%);
+  animation: lp-wallpaper-drift-b 20s ease-in-out infinite alternate;
+}
+
+.lp-wallpaper-depth {
+  position: absolute;
+  inset: -12%;
+  background:
+    radial-gradient(65% 48% at 50% 35%, rgba(227, 38, 54, 0.22) 0%, rgba(101, 13, 27, 0.14) 45%, transparent 75%),
+    radial-gradient(100% 100% at 50% 50%, transparent 45%, rgba(8, 8, 9, 0.68) 100%);
+  animation: lp-wallpaper-breath 14s ease-in-out infinite alternate;
+}
+
+@keyframes lp-wallpaper-drift-a {
+  0% { transform: translate3d(-4vw, -3vh, 0) scale(0.98); opacity: 0.78; }
+  50% { transform: translate3d(12vw, 8vh, 0) scale(1.16); opacity: 1; }
+  100% { transform: translate3d(6vw, 18vh, 0) scale(1.06); opacity: 0.86; }
+}
+
+@keyframes lp-wallpaper-drift-b {
+  0% { transform: translate3d(4vw, 3vh, 0) scale(1.04); opacity: 0.74; }
+  50% { transform: translate3d(-12vw, -10vh, 0) scale(1.18); opacity: 1; }
+  100% { transform: translate3d(-6vw, -18vh, 0) scale(0.96); opacity: 0.82; }
+}
+
+@keyframes lp-wallpaper-breath {
+  0% { opacity: 0.7; transform: translate3d(-2%, -1%, 0) scale(1); }
+  100% { opacity: 1; transform: translate3d(2%, 1.5%, 0) scale(1.07); }
 }
 
 .landing *,
@@ -83,62 +166,65 @@
 }
 
 /* -------------------------------------------------------------------------- */
-/* Verified WCAG 2.2 AA/AAA Section Surface Themes                            */
+/* Verified WCAG 2.2 AA/AAA Black x Crimson Section Atmosphere Themes         */
 /* -------------------------------------------------------------------------- */
 
 .lp-theme-paper {
-  --lp-bg: var(--c-paper);
-  --lp-surface: var(--c-stone);
-  --lp-text: var(--c-ink);          /* 15.73:1 on #F5F0E6 */
-  --lp-muted: #4a3f4a;              /* 8.80:1 on #F5F0E6 */
-  --lp-accent: var(--c-burgundy);   /* 10.38:1 on #F5F0E6 — never ochre text */
-  --lp-line: rgba(24, 23, 25, 0.14);
-  --lp-btn-bg: var(--c-burgundy);
-  --lp-btn-fg: var(--c-paper);      /* 10.38:1 */
-  --lp-focus: var(--c-burgundy);
+  --lp-bg: rgba(12, 12, 14, 0.48);
+  --lp-surface: rgba(23, 23, 25, 0.84);
+  --lp-text: var(--c-paper);          /* 16.5:1 on #101012 */
+  --lp-muted: var(--c-stone);         /* 7.3:1 on #101012 */
+  --lp-accent: var(--c-rose-ink);     /* 6.1:1 on #101012 */
+  --lp-line: rgba(245, 240, 233, 0.13);
+  --lp-btn-bg: var(--c-primary-red);
+  --lp-btn-fg: var(--c-paper);        /* 5.6:1 on #B5122A */
+  --lp-focus: var(--c-bright-red);
   background: var(--lp-bg);
   color: var(--lp-text);
+  border-top: 1px solid rgba(227, 38, 54, 0.14);
 }
 
 .lp-theme-stone {
-  --lp-bg: var(--c-stone);
-  --lp-surface: var(--c-paper);
-  --lp-text: var(--c-ink);          /* 11.49:1 on #D8CEC0 */
-  --lp-muted: #3d333d;              /* 7.77:1 on #D8CEC0 */
-  --lp-accent: var(--c-burgundy);   /* 7.59:1 on #D8CEC0 — never ochre text */
-  --lp-line: rgba(24, 23, 25, 0.16);
-  --lp-btn-bg: var(--c-ink);
-  --lp-btn-fg: var(--c-paper);      /* 15.73:1 */
-  --lp-focus: var(--c-burgundy);
+  --lp-bg: rgba(8, 8, 9, 0.44);
+  --lp-surface: rgba(23, 23, 25, 0.84);
+  --lp-text: var(--c-paper);          /* 17.6:1 on #080809 */
+  --lp-muted: var(--c-stone);         /* 7.8:1 on #080809 */
+  --lp-accent: var(--c-rose-ink);     /* 6.4:1 on #080809 */
+  --lp-line: rgba(245, 240, 233, 0.13);
+  --lp-btn-bg: var(--c-primary-red);
+  --lp-btn-fg: var(--c-paper);        /* 5.6:1 on #B5122A */
+  --lp-focus: var(--c-bright-red);
   background: var(--lp-bg);
   color: var(--lp-text);
+  border-top: 1px solid rgba(227, 38, 54, 0.16);
 }
 
 .lp-theme-aubergine {
-  --lp-bg: var(--c-aubergine);
-  --lp-surface: #322132;
-  --lp-text: var(--c-paper);        /* 15.06:1 on #251725 */
-  --lp-muted: var(--c-stone);       /* 11.00:1 on #251725 */
-  --lp-accent: var(--c-ochre);      /* 5.47:1 on #251725 — never burgundy text */
-  --lp-line: rgba(245, 240, 230, 0.16);
-  --lp-btn-bg: var(--c-ochre);
-  --lp-btn-fg: var(--c-ink);        /* 5.72:1 */
-  --lp-focus: var(--c-ochre);
-  background: var(--lp-bg);
+  --lp-bg: rgba(8, 8, 9, 0.46);
+  --lp-surface: rgba(20, 20, 23, 0.84);
+  --lp-text: var(--c-paper);          /* 17.6:1 on #080809 */
+  --lp-muted: var(--c-stone);         /* 7.8:1 on #080809 */
+  --lp-accent: var(--c-rose-ink);     /* 6.4:1 on #080809 */
+  --lp-line: rgba(245, 240, 233, 0.13);
+  --lp-btn-bg: var(--c-primary-red);
+  --lp-btn-fg: var(--c-paper);        /* 5.6:1 on #B5122A */
+  --lp-focus: var(--c-bright-red);
+  background: linear-gradient(180deg, rgba(101, 13, 27, 0.24) 0%, var(--lp-bg) 42%, var(--lp-bg) 100%);
   color: var(--lp-text);
+  border-top: 1px solid rgba(227, 38, 54, 0.18);
 }
 
 .lp-theme-burgundy {
-  --lp-bg: var(--c-burgundy);
-  --lp-surface: #4f172b;
-  --lp-text: var(--c-paper);        /* 10.38:1 on #641E36 */
-  --lp-muted: #e8ddd0;              /* 8.81:1 on #641E36 */
-  --lp-accent: var(--c-paper);      /* Never ochre normal text on #641E36 (3.77:1) */
-  --lp-line: rgba(245, 240, 230, 0.22);
+  --lp-bg: rgba(101, 13, 27, 0.92);
+  --lp-surface: #4a0913;
+  --lp-text: var(--c-paper);          /* 11.1:1 on #650D1B */
+  --lp-muted: #e6d8d8;                /* 9.2:1 on #650D1B */
+  --lp-accent: var(--c-paper);
+  --lp-line: rgba(245, 240, 233, 0.22);
   --lp-btn-bg: var(--c-paper);
-  --lp-btn-fg: var(--c-burgundy);   /* 10.38:1 */
+  --lp-btn-fg: #650d1b;               /* 11.1:1 */
   --lp-focus: var(--c-paper);
-  background: var(--lp-bg);
+  background: linear-gradient(135deg, rgba(101, 13, 27, 0.94) 0%, rgba(16, 16, 18, 0.96) 100%);
   color: var(--lp-text);
 }
 
@@ -363,9 +449,9 @@
 
 .lp-header.is-scrolled,
 .lp-header.is-menu-open {
-  background: rgba(37, 23, 37, 0.96);
-  backdrop-filter: blur(8px);
-  border-bottom-color: rgba(245, 240, 230, 0.16);
+  background: rgba(8, 8, 9, 0.92);
+  backdrop-filter: blur(10px);
+  border-bottom-color: rgba(227, 38, 54, 0.24);
 }
 
 .lp-header-inner {
@@ -532,7 +618,7 @@
   flex-direction: column;
   justify-content: flex-end;
   overflow: hidden;
-  background: var(--c-ink);
+  background: transparent;
   color: var(--c-paper);
   padding-top: calc(var(--lp-header-h) + var(--space-8));
   padding-bottom: var(--space-8);
@@ -544,22 +630,34 @@
   z-index: 0;
 }
 
-.lp-hero-img {
+.lp-hero-arch {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: center 42%;
-  animation: lp-hero-settle 900ms var(--lp-ease) both;
+  opacity: 0.92;
+  will-change: transform;
+  animation: lp-hero-drift 20s ease-in-out infinite alternate;
 }
 
-/* Controlled gradient scrim: keeps doorway subject bright & legible */
+.lp-hero-light {
+  position: absolute;
+  inset: -14%;
+  z-index: 1;
+  background:
+    radial-gradient(54% 46% at 30% 36%, rgba(227, 38, 54, 0.34) 0%, rgba(181, 18, 42, 0.16) 44%, transparent 74%),
+    radial-gradient(44% 38% at 74% 52%, rgba(181, 18, 42, 0.28) 0%, transparent 70%);
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: lp-hero-light-sweep 12s ease-in-out infinite alternate;
+}
+
+/* Controlled crimson-obsidian scrim: keeps doorway subject bright & legible */
 .lp-hero-scrim {
   position: absolute;
   inset: 0;
   z-index: 1;
   background:
-    linear-gradient(to bottom, rgba(24, 23, 25, 0.68) 0%, rgba(24, 23, 25, 0) 22%),
-    linear-gradient(to top, rgba(24, 23, 25, 0.92) 0%, rgba(37, 23, 37, 0.72) 28%, rgba(37, 23, 37, 0.22) 52%, rgba(24, 23, 25, 0) 72%);
+    linear-gradient(to bottom, rgba(8, 8, 9, 0.72) 0%, rgba(8, 8, 9, 0) 24%),
+    linear-gradient(to top, rgba(8, 8, 9, 0.95) 0%, rgba(101, 13, 27, 0.48) 28%, rgba(8, 8, 9, 0.26) 54%, rgba(8, 8, 9, 0) 74%);
   pointer-events: none;
 }
 
@@ -593,11 +691,11 @@
 .lp-hero-actions {
   margin-top: var(--space-2);
   justify-content: center;
-  --lp-btn-bg: var(--c-ochre);
-  --lp-btn-fg: var(--c-ink);
+  --lp-btn-bg: var(--c-primary-red);
+  --lp-btn-fg: var(--c-paper);
   --lp-text: var(--c-paper);
-  --lp-accent: var(--c-ochre);
-  --lp-focus: var(--c-ochre);
+  --lp-accent: var(--c-rose-ink);
+  --lp-focus: var(--c-bright-red);
   opacity: 1;
 }
 
@@ -626,9 +724,25 @@
   color: var(--c-ochre);
 }
 
-@keyframes lp-hero-settle {
-  from { transform: scale(1.03); }
-  to { transform: scale(1); }
+@keyframes lp-hero-drift {
+  0% { transform: scale(1.03) translate3d(-1.6%, -0.8%, 0); }
+  50% { transform: scale(1.08) translate3d(0.8%, 0.6%, 0); }
+  100% { transform: scale(1.11) translate3d(1.6%, -1%, 0); }
+}
+
+@keyframes lp-hero-light-sweep {
+  0% { transform: translate3d(-7%, -4%, 0) scale(0.96); opacity: 0.62; }
+  100% { transform: translate3d(8%, 5%, 0) scale(1.12); opacity: 1; }
+}
+
+@keyframes lp-creations-pan {
+  0% { transform: scale(1.03) translate3d(-1.5%, 0, 0); }
+  100% { transform: scale(1.085) translate3d(1.5%, -0.8%, 0); }
+}
+
+@keyframes lp-games-depth {
+  0% { transform: scale(1.02) translate3d(0, 1.2%, 0); }
+  100% { transform: scale(1.09) translate3d(-1.2%, -1.2%, 0); }
 }
 
 /* -------------------------------------------------------------------------- */
@@ -639,20 +753,39 @@
   width: 100%;
   margin: 0 0 var(--space-8);
   overflow: hidden;
+  position: relative;
   background: var(--lp-surface);
+  border: 1px solid rgba(227, 38, 54, 0.24);
+  box-shadow: 0 24px 64px -24px rgba(181, 18, 42, 0.42);
 }
 
 .lp-media-band-img {
   width: 100%;
-  aspect-ratio: 21 / 8;
+  aspect-ratio: 2 / 1;
   object-fit: cover;
-  object-position: center;
+  object-position: center 62%;
+  filter: contrast(1.06) saturate(0.84) brightness(0.92);
+  will-change: transform;
+  animation: lp-creations-pan 16s ease-in-out infinite alternate;
   transition: transform var(--lp-t-media) var(--lp-ease);
+}
+
+.lp-games-study {
+  aspect-ratio: 16 / 10;
+}
+
+.lp-games-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .lp-media-frame {
   overflow: hidden;
+  position: relative;
   background: var(--lp-surface);
+  border: 1px solid rgba(227, 38, 54, 0.24);
+  box-shadow: 0 22px 54px -22px rgba(181, 18, 42, 0.42);
 }
 
 .lp-media-frame-img {
@@ -660,6 +793,8 @@
   aspect-ratio: 16 / 10;
   object-fit: cover;
   object-position: center;
+  will-change: transform;
+  animation: lp-games-depth 14s ease-in-out infinite alternate;
   transition: transform var(--lp-t-media) var(--lp-ease);
 }
 
@@ -1430,17 +1565,18 @@
 
 .lp-final-cta {
   padding-block: var(--space-22);
-  background: var(--c-paper);
-  color: var(--c-ink);
-  --lp-bg: var(--c-paper);
-  --lp-surface: var(--c-stone);
-  --lp-text: var(--c-ink);
-  --lp-muted: #4a3f4a;
-  --lp-accent: var(--c-burgundy);
-  --lp-line: rgba(24, 23, 25, 0.14);
-  --lp-btn-bg: var(--c-burgundy);
-  --lp-btn-fg: var(--c-paper);
-  --lp-focus: var(--c-burgundy);
+  background: linear-gradient(135deg, rgba(101, 13, 27, 0.92) 0%, rgba(16, 16, 18, 0.96) 100%);
+  color: var(--c-paper);
+  --lp-bg: #650d1b;
+  --lp-surface: var(--c-elevated);
+  --lp-text: var(--c-paper);
+  --lp-muted: #e6d8d8;
+  --lp-accent: var(--c-paper);
+  --lp-line: rgba(245, 240, 233, 0.22);
+  --lp-btn-bg: var(--c-paper);
+  --lp-btn-fg: #650d1b;
+  --lp-focus: var(--c-paper);
+  border-top: 1px solid rgba(227, 38, 54, 0.28);
 }
 
 .lp-final-cta-inner {
@@ -1638,18 +1774,24 @@
 
 .lp-reveal.is-pre-enter {
   opacity: 0.92;
-  transform: translateY(14px);
+  transform: translateY(20px) scale(0.985);
 }
 
 .lp-reveal.is-visible {
   opacity: 1;
-  transform: translateY(0);
+  transform: translateY(0) scale(1);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .lp-reveal,
   .lp-reveal.is-pre-enter,
   .lp-hero-img,
+  .lp-hero-arch,
+  .lp-hero-light,
+  .lp-media-band-img,
+  .lp-media-frame-img,
+  .lp-wallpaper-glow,
+  .lp-wallpaper-depth,
   .lp-swap,
   .lp-faq-panel,
   .lp-faq-icon,
@@ -1670,6 +1812,12 @@
 html.a11y-reduced-motion .lp-reveal,
 html.a11y-reduced-motion .lp-reveal.is-pre-enter,
 html.a11y-reduced-motion .lp-hero-img,
+html.a11y-reduced-motion .lp-hero-arch,
+html.a11y-reduced-motion .lp-hero-light,
+html.a11y-reduced-motion .lp-media-band-img,
+html.a11y-reduced-motion .lp-media-frame-img,
+html.a11y-reduced-motion .lp-wallpaper-glow,
+html.a11y-reduced-motion .lp-wallpaper-depth,
 html.a11y-reduced-motion .lp-swap,
 html.a11y-reduced-motion .lp-faq-panel,
 html.a11y-reduced-motion .lp-faq-icon {
@@ -1753,8 +1901,8 @@ html.a11y-reduced-motion .lp-faq-icon {
   }
   .lp-hero-scrim {
     background:
-      linear-gradient(to bottom, rgba(24, 23, 25, 0.72) 0%, rgba(24, 23, 25, 0) 20%),
-      linear-gradient(to top, rgba(24, 23, 25, 0.95) 0%, rgba(37, 23, 37, 0.84) 36%, rgba(37, 23, 37, 0.42) 56%, rgba(24, 23, 25, 0.08) 76%);
+      linear-gradient(to bottom, rgba(8, 8, 9, 0.78) 0%, rgba(8, 8, 9, 0) 22%),
+      linear-gradient(to top, rgba(8, 8, 9, 0.96) 0%, rgba(101, 13, 27, 0.52) 34%, rgba(8, 8, 9, 0.36) 56%, rgba(8, 8, 9, 0.08) 76%);
   }
 }
 

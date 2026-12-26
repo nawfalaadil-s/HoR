@@ -26,9 +26,9 @@ import {
   User,
   Users,
 } from "lucide-react";
-import heroSanctuary from "@/assets/landing/hero-sanctuary.jpg";
 import { AnonymousAvatar } from "@/components/AnonymousAvatar";
 import { BrandLogo } from "@/components/BrandLogo";
+import { LivingWorldCanvas } from "@/components/LivingWorldCanvas";
 import { checkUsernameAvailability, generateAnonymousUsernames } from "@/services/identityApi";
 import { encodeAvatarUrl, randomAvatarSetup, AVATAR_STYLES } from "@/utils/avatarGenerator";
 import { generateUsername, validateUsername as validateHandle } from "@/utils/username";
@@ -535,6 +535,11 @@ export default function Login() {
 
   return (
     <div className="ul-page">
+      <div className="ul-ambient-field" aria-hidden="true">
+        <div className="ul-beam ul-beam--left" />
+        <div className="ul-beam ul-beam--right" />
+      </div>
+      <LivingWorldCanvas mode="login" />
       <div className="ul-layout">
         {/* Left: Sanctuary Threshold Visual Panel (desktop) */}
         <aside
@@ -542,14 +547,13 @@ export default function Login() {
           aria-label="About House of Ravana"
           onPointerMove={handleVisualMove}
         >
-          <img
-            src={heroSanctuary}
-            alt="House of Ravana sanctuary threshold architecture"
-            width={1600}
-            height={1067}
-            decoding="async"
-            className="ul-visual-img"
-          />
+          <div className="ul-threshold-arch" aria-hidden="true">
+            <svg viewBox="0 0 600 900" className="ul-threshold-svg" fill="none" preserveAspectRatio="xMidYMid slice">
+              <rect x="130" y="90" width="340" height="720" stroke="#F5F0E9" strokeOpacity="0.12" strokeWidth="1" />
+              <rect x="210" y="150" width="180" height="600" stroke="#E32636" strokeOpacity="0.32" strokeWidth="1" />
+              <line x1="300" y1="0" x2="300" y2="900" stroke="#F5F0E9" strokeOpacity="0.06" strokeWidth="1" />
+            </svg>
+          </div>
           <div className="ul-visual-scrim" aria-hidden="true" />
 
           <div className="ul-visual-top">
@@ -593,7 +597,7 @@ export default function Login() {
         <div className="ul-surface">
           <header className="ul-surface-header">
             <Link className="ul-mobile-brand" to="/" aria-label="House of Ravana home">
-              <BrandLogo variant="secondary" surface="light" className="h-8" alt="" />
+              <BrandLogo variant="secondary" surface="dark" className="h-8" alt="" />
               <span className="ul-brand-name">House of Ravana</span>
             </Link>
             <Link className="ul-home-link" to="/">

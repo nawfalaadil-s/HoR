@@ -15,6 +15,7 @@ import type { Post } from "@/types";
 import { MotionWrapper } from "@/components/MotionWrapper";
 import { GlassCard } from "@/components/GlassCard";
 import { BrandLogo } from "@/components/BrandLogo";
+import { LivingWorldCanvas } from "@/components/LivingWorldCanvas";
 import { DashboardWidgets } from "@/components/widgets/DashboardWidgets";
 import "@/styles/dashboard-motion.css";
 import { toast } from "sonner";
@@ -435,12 +436,12 @@ export default function Dashboard() {
 
   if (isLoading && showInitialLoader) {
     return (
-      <div className="min-h-screen bg-[#251725] flex items-center justify-center">
+      <div className="min-h-screen bg-[#080809] flex items-center justify-center">
         <div className="text-center space-y-3">
-          <div className="w-12 h-12 mx-auto rounded-2xl border border-border bg-card flex items-center justify-center">
-            <div className="w-6 h-6 border-2 border-[#B68A48] border-t-transparent rounded-full animate-spin" />
+          <div className="w-12 h-12 mx-auto rounded-2xl border border-white/10 bg-[#101012] flex items-center justify-center">
+            <div className="w-6 h-6 border-2 border-[#E32636] border-t-transparent rounded-full animate-spin" />
           </div>
-          <p className="text-[#D8CEC0] text-xs font-mono">Loading your Living Ledger...</p>
+          <p className="text-[#A7A0A0] text-xs font-mono">Entering your sanctuary...</p>
         </div>
       </div>
     );
@@ -449,14 +450,16 @@ export default function Dashboard() {
   return (
     <MotionWrapper>
       <div className="hor-user min-h-screen overflow-x-clip">
+        <div className="hor-user-atmosphere" aria-hidden="true" />
+        <LivingWorldCanvas mode="dashboard" />
         {/* Top Header */}
-        <header className="sticky top-0 z-20 border-b border-border bg-[#251725]/95 backdrop-blur-sm">
+        <header className="sticky top-0 z-20 border-b border-white/10 bg-[#080809]/90 backdrop-blur-md">
           <div className="max-w-[1280px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
             <div className="flex items-center gap-2 sm:gap-3 min-w-0">
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="lg:hidden min-h-[40px] min-w-[40px] shrink-0 inline-flex items-center justify-center rounded-xl border border-border bg-[#1D121D] text-[#F5F0E6] hover:border-[#B68A48]/50 transition-colors"
+                className="lg:hidden min-h-[40px] min-w-[40px] shrink-0 inline-flex items-center justify-center rounded-xl border border-white/10 bg-[#171719] text-[#F5F0E9] hover:border-[#E32636]/60 transition-colors"
                 aria-label="Toggle menu"
                 aria-expanded={mobileMenuOpen}
                 aria-controls="dashboard-mobile-nav"
@@ -466,11 +469,11 @@ export default function Dashboard() {
               <div className="flex items-center gap-2 sm:gap-3 min-w-0">
                 <BrandLogo variant="secondary" surface="dark" className="h-9" alt="" />
                 <div className="min-w-0">
-                  <span className="font-display font-bold text-[15px] sm:text-lg text-[#F3EEE2] whitespace-nowrap block">
+                  <span className="font-display font-bold text-[15px] sm:text-lg text-[#F5F0E9] whitespace-nowrap block">
                     House of Ravana
                   </span>
-                  <p className="hidden sm:flex text-xs font-mono text-[#D8CEC0] items-center gap-2">
-                    <span>The Living Ledger</span>
+                  <p className="hidden sm:flex text-xs font-mono text-[#A7A0A0] items-center gap-2">
+                    <span>Personal Sanctuary</span>
                   </p>
                 </div>
               </div>
@@ -478,10 +481,10 @@ export default function Dashboard() {
 
             <div className="flex items-center gap-3 shrink-0">
               <div className="text-right hidden sm:block">
-                <p className="text-xs font-medium text-[#F3EEE2]">
+                <p className="text-xs font-medium text-[#F5F0E9]">
                   @{profile?.username || "member"}
                 </p>
-                <p className="text-xs font-mono text-[#D8CEC0] tabular-nums">{today}</p>
+                <p className="text-xs font-mono text-[#A7A0A0] tabular-nums">{today}</p>
               </div>
               <button
                 type="button"
@@ -489,20 +492,20 @@ export default function Dashboard() {
                 aria-label="Open your profile journey"
                 className="relative rounded-full focus-visible:outline-none"
               >
-                <div className="w-10 h-10 rounded-full border border-[#B68A48]/50 overflow-hidden bg-[#641E36]">
+                <div className="w-10 h-10 rounded-full border border-[#E32636]/55 overflow-hidden bg-[#650D1B]">
                   {profile?.avatar_url ? (
                     <img src={profile.avatar_url} className="w-full h-full object-cover" alt="Profile avatar" />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center">
-                      <span className="font-display font-bold text-[#F5F0E6] text-sm">
+                      <span className="font-display font-bold text-[#F5F0E9] text-sm">
                         {profile?.username?.[0]?.toUpperCase() || "M"}
                       </span>
                     </div>
                   )}
                 </div>
                 <span
-                  className={`absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-[#251725] ${
-                    isOnline ? "bg-emerald-400" : "bg-[#D8CEC0]/50"
+                  className={`absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-[#080809] ${
+                    isOnline ? "bg-emerald-400" : "bg-[#A7A0A0]/50"
                   }`}
                   aria-label={isOnline ? "Online" : "Offline"}
                 />
@@ -517,22 +520,22 @@ export default function Dashboard() {
             <button
               type="button"
               aria-label="Close menu overlay"
-              className="user-mobile-overlay absolute inset-0 bg-black/75"
+              className="user-mobile-overlay absolute inset-0 bg-black/80"
               onClick={() => setMobileMenuOpen(false)}
             />
             <div
-              className="user-mobile-drawer absolute left-0 top-0 bottom-0 w-72 max-w-[82vw] bg-[#251725] border-r border-border p-4 overflow-y-auto"
+              className="user-mobile-drawer absolute left-0 top-0 bottom-0 w-72 max-w-[82vw] bg-[#101012] border-r border-white/10 p-4 overflow-y-auto"
               role="dialog"
               aria-modal="true"
               aria-label="Dashboard navigation"
             >
-              <div className="flex items-center justify-between mb-4 pb-3 border-b border-border">
-                <span className="font-display text-sm font-bold text-[#F5F0E6]">Sanctuary Menu</span>
+              <div className="flex items-center justify-between mb-4 pb-3 border-b border-white/10">
+                <span className="font-display text-sm font-bold text-[#F5F0E9]">Sanctuary Menu</span>
                 <button
                   ref={closeDrawerRef}
                   type="button"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-xl text-[#D8CEC0] hover:text-[#F5F0E6]"
+                  className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-xl text-[#A7A0A0] hover:text-[#F5F0E9]"
                   aria-label="Close menu"
                 >
                   <X size={18} />
@@ -547,24 +550,24 @@ export default function Dashboard() {
                     aria-current={location.pathname === item.path ? "page" : undefined}
                     className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl min-h-[44px] text-left transition-colors ${
                       location.pathname === item.path
-                        ? "bg-[#1D121D] border border-[#B68A48]/45 text-[#F5F0E6] font-semibold"
-                        : "text-[#D8CEC0] hover:text-[#F5F0E6]"
+                        ? "bg-[#171719] border border-[#E32636]/50 text-[#F5F0E9] font-semibold"
+                        : "text-[#A7A0A0] hover:text-[#F5F0E9]"
                     }`}
                   >
-                    <item.icon size={18} className={location.pathname === item.path ? "text-[#B68A48]" : ""} aria-hidden="true" />
+                    <item.icon size={18} className={location.pathname === item.path ? "text-[#FF5C6A]" : ""} aria-hidden="true" />
                     <span className="text-sm">{item.label}</span>
                     {typeof item.badge === "number" && item.badge > 0 && (
-                      <span className="ml-auto text-xs font-mono px-2 py-0.5 rounded-full bg-[#641E36] text-[#F5F0E6]">
+                      <span className="ml-auto text-xs font-mono px-2 py-0.5 rounded-full bg-[#B5122A] text-[#F5F0E9]">
                         {item.badge}
                       </span>
                     )}
                   </button>
                 ))}
-                <div className="pt-3 mt-3 border-t border-border space-y-1">
+                <div className="pt-3 mt-3 border-t border-white/10 space-y-1">
                   <button
                     type="button"
                     onClick={() => { goTo("/settings"); setMobileMenuOpen(false); }}
-                    className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-[#D8CEC0] hover:text-[#F5F0E6] min-h-[44px]"
+                    className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-[#A7A0A0] hover:text-[#F5F0E9] min-h-[44px]"
                   >
                     <Settings size={18} aria-hidden="true" />
                     <span className="text-sm">Settings</span>
@@ -572,7 +575,7 @@ export default function Dashboard() {
                   <button
                     type="button"
                     onClick={handleSignOut}
-                    className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-[#F2A3A3] hover:bg-[#641E36]/30 min-h-[44px]"
+                    className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-[#FF5C6A] hover:bg-[#650D1B]/40 min-h-[44px]"
                   >
                     <LogOut size={18} aria-hidden="true" />
                     <span className="text-sm">Sign Out</span>
@@ -644,35 +647,68 @@ export default function Dashboard() {
               </GlassCard>
             </aside>
 
-            {/* CENTER COLUMN — Warm Paper Editorial Living Ledger (First on mobile) */}
+            {/* CENTER COLUMN — Living Personal World Banner & Gallery (First on mobile) */}
             <main className="order-1 lg:order-2 lg:col-span-6 space-y-4">
-              {/* Welcome Ledger (Warm Paper #F5F0E6 + Ink #181719 + Burgundy #641E36) */}
+              {/* Welcome Sanctuary Realm (Black x Crimson) */}
               <section className="user-welcome-ledger rounded-2xl p-6 sm:p-7">
                 <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <p className="font-mono text-xs uppercase tracking-wider text-[#70213C] font-medium">
-                      Member Sanctuary · Personal Ledger
+                  <div className="w-full">
+                    <p className="font-mono text-xs uppercase tracking-wider text-[#FF5C6A] font-medium">
+                      Sanctuary Realm · Personal World
                     </p>
-                    <h1 className="font-editorial text-3xl sm:text-4xl font-medium tracking-tight text-[#181719] mt-1.5">
+                    <h1 className="font-editorial text-3xl sm:text-4xl font-medium tracking-tight text-[#F5F0E9] mt-1.5">
                       {greeting}, {profile?.display_name || profile?.username}
                     </h1>
-                    <p className="text-[#4A3F4A] text-sm mt-2 leading-relaxed max-w-xl">
+                    <p className="text-[#A7A0A0] text-sm mt-2 leading-relaxed max-w-xl">
                       {isReturning
-                        ? "Welcome back — you have unread activity waiting in your circles."
-                        : "Your sanctuary is ready. Share a creation, explore guilds, or check in with Cassie."}
+                        ? "Welcome back — your circles, creations, and challenges are active."
+                        : "Your sanctuary is ready. Forge a creation, enter a guild circle, or step into the arena."}
                     </p>
-                    <div className="flex flex-wrap gap-2.5 mt-5">
+
+                    <div className="mt-4 pt-3 border-t border-white/10">
+                      <div className="flex items-center justify-between text-xs font-mono text-[#A7A0A0] mb-1.5">
+                        <span>Sanctuary Progression</span>
+                        <span className="text-[#F5F0E9] tabular-nums">{setupDone}/{setupItems.length} milestones</span>
+                      </div>
+                      <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-gradient-to-r from-[#B5122A] to-[#E32636] transition-all duration-500"
+                          style={{ width: `${Math.max(12, (setupDone / Math.max(1, setupItems.length)) * 100)}%` }}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-4">
+                      {[
+                        { label: "Forge", sub: "Create", path: "/create" },
+                        { label: "Arena", sub: "Play", path: "/games" },
+                        { label: "Guilds", sub: "Gather", path: "/guilds" },
+                        { label: "Cassie", sub: "Guide", path: "/cassie" },
+                      ].map((dest) => (
+                        <button
+                          key={dest.label}
+                          type="button"
+                          onClick={() => goTo(dest.path)}
+                          className="text-left rounded-xl border border-white/10 bg-[#171719]/80 px-3 py-2 hover:border-[#E32636]/55 hover:bg-[#650D1B]/30 transition-colors"
+                        >
+                          <p className="font-mono text-[10px] uppercase tracking-wider text-[#FF5C6A]">{dest.sub}</p>
+                          <p className="font-display text-xs font-semibold text-[#F5F0E9]">{dest.label}</p>
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="flex flex-wrap gap-2.5 mt-4">
                       <button
                         type="button"
                         onClick={() => goTo("/create")}
-                        className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#70213C] px-4 py-2 text-xs font-semibold text-[#F3EEE2] hover:bg-[#822847] transition-colors"
+                        className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#B5122A] px-4 py-2 text-xs font-semibold text-[#F5F0E9] hover:bg-[#940E22] transition-colors"
                       >
                         <FileText size={14} aria-hidden="true" /> Create Dispatch
                       </button>
                       <button
                         type="button"
                         onClick={() => goTo("/explore")}
-                        className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#181719]/25 bg-[#D8CEC0]/45 px-4 py-2 text-xs font-semibold text-[#181719] hover:bg-[#D8CEC0]/80 transition-colors"
+                        className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-white/15 bg-[#171719] px-4 py-2 text-xs font-semibold text-[#F5F0E9] hover:border-[#E32636]/55 transition-colors"
                       >
                         <Compass size={14} aria-hidden="true" /> Explore Circles
                       </button>
@@ -682,7 +718,7 @@ export default function Dashboard() {
                     <button
                       type="button"
                       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-                      className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-xl bg-[#181719]/10 text-[#181719] hover:bg-[#181719]/20 transition-colors shrink-0"
+                      className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-xl bg-white/10 text-[#F5F0E9] hover:bg-white/20 transition-colors shrink-0"
                       aria-label="Back to top"
                     >
                       <ChevronUp size={18} />
@@ -694,12 +730,12 @@ export default function Dashboard() {
               {/* Getting Started — Interactive checklist */}
               {showGettingStarted && (
                 <GlassCard className="user-panel p-5">
-                  <div className="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-border">
+                  <div className="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-white/10">
                     <div className="flex items-center gap-2">
-                      <Target size={15} className="text-[#B68A48]" aria-hidden="true" />
-                      <span className="font-display text-sm font-bold text-[#F5F0E6]">Getting Started</span>
+                      <Target size={15} className="text-[#FF5C6A]" aria-hidden="true" />
+                      <span className="font-display text-sm font-bold text-[#F5F0E9]">Getting Started</span>
                     </div>
-                    <span className="font-mono text-xs text-[#B68A48] tabular-nums">
+                    <span className="font-mono text-xs text-[#FF5C6A] tabular-nums">
                       {setupDone}/{setupItems.length} complete
                     </span>
                   </div>
@@ -709,27 +745,27 @@ export default function Dashboard() {
                         key={item.label}
                         type="button"
                         onClick={() => goTo(item.path)}
-                        className="w-full flex items-center justify-between gap-3 rounded-xl px-3 py-2 text-left hover:bg-[#1D121D]/70 transition-colors"
+                        className="w-full flex items-center justify-between gap-3 rounded-xl px-3 py-2 text-left hover:bg-[#171719] transition-colors"
                       >
                         <div className="flex items-center gap-3">
-                          <div className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 ${item.done ? "bg-emerald-500/20 text-emerald-300" : "bg-[#B68A48]/20 text-[#B68A48]"}`}>
+                          <div className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 ${item.done ? "bg-emerald-500/20 text-emerald-300" : "bg-[#B5122A]/25 text-[#FF5C6A]"}`}>
                             {item.done ? <CheckCircle2 size={13} /> : <span className="w-2 h-2 rounded-full bg-current" />}
                           </div>
-                          <span className={`text-sm ${item.done ? "text-[#D8CEC0]/70 line-through" : "text-[#F5F0E6] font-medium"}`}>
+                          <span className={`text-sm ${item.done ? "text-[#A7A0A0]/70 line-through" : "text-[#F5F0E9] font-medium"}`}>
                             {item.label}
                           </span>
                         </div>
-                        {!item.done && <ChevronRight size={14} className="text-[#B68A48]" aria-hidden="true" />}
+                        {!item.done && <ChevronRight size={14} className="text-[#FF5C6A]" aria-hidden="true" />}
                       </button>
                     ))}
                   </div>
                 </GlassCard>
               )}
 
-              {/* Featured Creation — Warm Paper editorial card */}
+              {/* Featured Creation — Gallery Dispatch Showcase */}
               {featuredCreation && (
                 <section className="user-editorial-paper rounded-2xl p-5 sm:p-6">
-                  <MiniCreation creation={featuredCreation} index={0} onAuthorClick={onAuthorClick} editorial />
+                  <MiniCreation creation={featuredCreation} index={0} onAuthorClick={onAuthorClick} />
                 </section>
               )}
             </main>
@@ -874,7 +910,7 @@ export default function Dashboard() {
 
         {/* Mobile Bottom Navigation */}
         <nav aria-label="Mobile dashboard navigation" className="lg:hidden fixed inset-x-0 bottom-0 z-40 safe-area-pb">
-          <div className="mx-3 mb-3 rounded-2xl border border-border bg-[#251725]/95 backdrop-blur-md shadow-xl">
+          <div className="mx-3 mb-3 rounded-2xl border border-white/10 bg-[#080809]/95 backdrop-blur-md shadow-xl">
             <div className="flex items-center justify-around py-1.5 max-w-lg mx-auto">
               {[
                 { icon: LayoutDashboard, label: "Ledger", path: "/dashboard" },
@@ -889,19 +925,19 @@ export default function Dashboard() {
                   onClick={() => goTo(item.path)}
                   aria-current={location.pathname === item.path ? "page" : undefined}
                   className={`user-mobile-nav-btn relative flex flex-col items-center justify-center gap-0.5 min-w-[52px] min-h-[48px] px-2 rounded-xl ${
-                    location.pathname === item.path ? "text-[#B68A48] font-semibold" : "text-[#D8CEC0]"
+                    location.pathname === item.path ? "text-[#FF5C6A] font-semibold" : "text-[#A7A0A0]"
                   }`}
                 >
                   {item.accent ? (
-                    <div className="w-9 h-9 rounded-full bg-[#641E36] border border-[#B68A48]/45 flex items-center justify-center">
-                      <item.icon size={18} className="text-[#F5F0E6]" aria-hidden="true" />
+                    <div className="w-9 h-9 rounded-full bg-[#B5122A] border border-[#E32636]/60 flex items-center justify-center">
+                      <item.icon size={18} className="text-[#F5F0E9]" aria-hidden="true" />
                     </div>
                   ) : (
                     <item.icon size={18} aria-hidden="true" />
                   )}
                   <span className="text-xs leading-none">{item.label}</span>
                   {"badge" in item && item.badge ? (
-                    <span className="absolute top-0.5 right-1 min-w-[16px] h-4 flex items-center justify-center rounded-full bg-[#641E36] text-xs font-mono text-[#F5F0E6] px-1">
+                    <span className="absolute top-0.5 right-1 min-w-[16px] h-4 flex items-center justify-center rounded-full bg-[#B5122A] text-xs font-mono text-[#F5F0E9] px-1">
                       {item.badge}
                     </span>
                   ) : null}

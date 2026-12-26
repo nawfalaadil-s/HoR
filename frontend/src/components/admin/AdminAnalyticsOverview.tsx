@@ -75,10 +75,10 @@ export function MiniBarChart({
   const [activeIdx, setActiveIdx] = useState<number | null>(null);
   const barFill =
     tone === "terracotta"
-      ? "bg-[#E58B7B]"
+      ? "bg-[#FF5C6A]"
       : tone === "green"
-        ? "bg-emerald-400"
-        : "bg-[#B68A48]";
+        ? "bg-[#F5F0E9]/85"
+        : "bg-[#B5122A]";
 
   const dayLabel = (idx: number, total: number) => {
     const offset = total - 1 - idx;
@@ -106,7 +106,7 @@ export function MiniBarChart({
                   onFocus={() => setActiveIdx(index)}
                   onBlur={() => setActiveIdx(null)}
                   aria-label={`${dayLabel(index, data.length)}: ${Math.round(value)}%`}
-                  className="group relative flex h-full flex-1 items-end rounded-t bg-[#1D121D] px-0.5 focus-visible:ring-1 focus-visible:ring-[#B68A48]"
+                  className="group relative flex h-full flex-1 items-end rounded-t bg-[#171719] px-0.5 focus-visible:ring-1 focus-visible:ring-[#E32636]"
                 >
                   <div
                     className={`admin-bar-fill w-full rounded-t transition-opacity ${barFill} ${
@@ -141,16 +141,16 @@ export function RingMetric({
 }) {
   const display = useCountUp(value, 650);
   return (
-    <div className="admin-ring rounded-xl border border-border bg-[#1D121D]/70 p-4">
+    <div className="admin-ring rounded-xl border border-white/10 bg-[#101012]/90 p-4">
       <div className="flex items-center gap-3.5">
         <div
           className="grid h-12 w-12 shrink-0 place-items-center rounded-full"
           style={{
-            background: `conic-gradient(#B68A48 ${display * 3.6}deg, rgba(216,206,192,0.12) 0deg)`,
+            background: `conic-gradient(#E32636 ${display * 3.6}deg, rgba(245,240,233,0.12) 0deg)`,
           }}
         >
-          <div className="grid h-9 w-9 place-items-center rounded-full bg-[#251725]">
-            <Icon size={16} className="text-[#F5F0E6]" aria-hidden="true" />
+          <div className="grid h-9 w-9 place-items-center rounded-full bg-[#080809]">
+            <Icon size={16} className="text-[#F5F0E9]" aria-hidden="true" />
           </div>
         </div>
         <div className="min-w-0">

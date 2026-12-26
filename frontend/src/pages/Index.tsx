@@ -8,6 +8,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowDown,
@@ -32,10 +33,11 @@ import {
   Users,
   X,
 } from "lucide-react";
-import heroSanctuary from "@/assets/landing/hero-sanctuary.jpg";
 import creationsStudio from "@/assets/landing/creations-studio.jpg";
-import gamesGeometry from "@/assets/landing/games-geometry.jpg";
+import creationsStudioWebp from "@/assets/landing/creations-studio.webp";
+import creationsStudio800Webp from "@/assets/landing/creations-studio-800.webp";
 import { BrandLogo } from "@/components/BrandLogo";
+import { LivingWorldCanvas } from "@/components/LivingWorldCanvas";
 import { isSupabaseConfigured, supabase } from "@/services/supabaseClient";
 import "@/styles/landing.css";
 
@@ -325,6 +327,14 @@ export default function Index() {
     { members: null, games: null, state: "loading" }
   );
 
+  const heroRef = useRef<HTMLElement>(null);
+  const { scrollYProgress: heroScroll } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+  const heroParallaxY = useTransform(heroScroll, [0, 1], ["0%", "14%"]);
+  const reduceMotion = prefersReducedMotion();
+
   const year = new Date().getFullYear();
 
   /* Preserve existing live stats integration without changing backend logic */
@@ -416,6 +426,12 @@ export default function Index() {
 
   return (
     <div className="landing">
+      <div className="lp-living-wallpaper" aria-hidden="true">
+        <div className="lp-wallpaper-glow lp-wallpaper-glow--a" />
+        <div className="lp-wallpaper-glow lp-wallpaper-glow--b" />
+        <div className="lp-wallpaper-depth" />
+      </div>
+      <LivingWorldCanvas mode="landing" />
       <a className="lp-skip-link" href="#main-content">Skip to content</a>
 
       {/* Header */}
@@ -503,15 +519,33 @@ export default function Index() {
         {/* ------------------------------------------------------------------ */}
         {/* 1. IDENTITY / FULL-SCREEN HERO                                     */}
         {/* ------------------------------------------------------------------ */}
-        <section className="lp-hero" aria-label="Introduction">
-          <div className="lp-hero-media" aria-hidden="true">
-            <img
-              src={heroSanctuary}
-              alt=""
-              className="lp-hero-img"
-              {...({ fetchpriority: "high" } as Record<string, string>)}
-            />
-          </div>
+        <section ref={heroRef} className="lp-hero" aria-label="Introduction">
+          <motion.div
+            className="lp-hero-media"
+            aria-hidden="true"
+            style={reduceMotion ? undefined : { y: heroParallaxY }}
+          >
+            <svg
+              className="lp-hero-arch"
+              viewBox="0 0 1440 900"
+              preserveAspectRatio="xMidYMid slice"
+              fill="none"
+            >
+              <defs>
+                <linearGradient id="hor-monolith-beam" x1="0.2" y1="0" x2="0.8" y2="1">
+                  <stop offset="0%" stopColor="#F5F0E9" stopOpacity="0.16" />
+                  <stop offset="45%" stopColor="#B5122A" stopOpacity="0.18" />
+                  <stop offset="100%" stopColor="#080809" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+              <rect x="420" y="96" width="600" height="708" stroke="#F5F0E9" strokeOpacity="0.1" strokeWidth="1" />
+              <rect x="520" y="160" width="400" height="580" stroke="#E32636" strokeOpacity="0.24" strokeWidth="1" />
+              <line x1="0" y1="450" x2="1440" y2="450" stroke="#F5F0E9" strokeOpacity="0.06" strokeWidth="1" />
+              <line x1="720" y1="0" x2="720" y2="900" stroke="#F5F0E9" strokeOpacity="0.06" strokeWidth="1" />
+              <polygon points="280,0 640,0 1080,900 540,900" fill="url(#hor-monolith-beam)" />
+            </svg>
+          </motion.div>
+          <div className="lp-hero-light" aria-hidden="true" />
           <div className="lp-hero-scrim" aria-hidden="true" />
 
           <div className="lp-hero-content">
@@ -743,12 +777,22 @@ export default function Index() {
 
             <Reveal>
               <figure className="lp-media-band">
-                <img
-                  src={creationsStudio}
-                  alt="Four miniature sculptural worlds displayed side-by-side on a travertine plinth: folded ivory paper architecture, burgundy monoliths, amber glass and wood kinetic forms, and layered stone topography."
-                  className="lp-media-band-img"
-                  loading="lazy"
-                />
+                <picture>
+                  <source
+                    type="image/webp"
+                    srcSet={`${creationsStudio800Webp} 800w, ${creationsStudioWebp} 1344w`}
+                    sizes="(max-width: 768px) 92vw, 1240px"
+                  />
+                  <img
+                    src={creationsStudio}
+                    alt="Four miniature sculptural worlds displayed side-by-side on a travertine plinth: folded ivory paper architecture, burgundy monoliths, amber glass and wood kinetic forms, and layered stone topography."
+                    width={1344}
+                    height={756}
+                    className="lp-media-band-img"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </picture>
               </figure>
             </Reveal>
 
@@ -808,13 +852,30 @@ export default function Index() {
 
             <Reveal>
               <div className="lp-split">
-                <div className="lp-media-frame">
-                  <img
-                    src={gamesGeometry}
-                    alt="Multi-level stepped slate puzzle labyrinths connected by stone bridges with interlocking muted ochre wood and deep burgundy geometric blocks over deep plum mist."
-                    className="lp-media-frame-img"
-                    loading="lazy"
-                  />
+                <div className="lp-media-frame lp-games-study" role="img" aria-label="Geometric board study representing Snake, Tetris, and Mischief Goose">
+                  <svg viewBox="0 0 640 400" className="lp-games-svg" fill="none">
+                    <rect width="640" height="400" fill="#0D0D10" />
+                    <g stroke="#F5F0E9" strokeOpacity="0.08" strokeWidth="1">
+                      <line x1="80" y1="0" x2="80" y2="400" />
+                      <line x1="200" y1="0" x2="200" y2="400" />
+                      <line x1="320" y1="0" x2="320" y2="400" />
+                      <line x1="440" y1="0" x2="440" y2="400" />
+                      <line x1="560" y1="0" x2="560" y2="400" />
+                      <line x1="0" y1="100" x2="640" y2="100" />
+                      <line x1="0" y1="200" x2="640" y2="200" />
+                      <line x1="0" y1="300" x2="640" y2="300" />
+                    </g>
+                    <path d="M120 260 H220 V180 H320 V120 H440" stroke="#B5122A" strokeWidth="10" strokeLinecap="square" />
+                    <rect x="434" y="114" width="14" height="14" fill="#F5F0E9" />
+                    <g fill="#171719" stroke="#F5F0E9" strokeOpacity="0.22">
+                      <rect x="200" y="240" width="44" height="44" />
+                      <rect x="244" y="240" width="44" height="44" />
+                      <rect x="288" y="240" width="44" height="44" />
+                      <rect x="244" y="196" width="44" height="44" fill="#650D1B" />
+                    </g>
+                    <circle cx="480" cy="252" r="46" stroke="#E32636" strokeOpacity="0.55" strokeWidth="1.5" />
+                    <circle cx="480" cy="252" r="8" fill="#E32636" />
+                  </svg>
                 </div>
 
                 <div>

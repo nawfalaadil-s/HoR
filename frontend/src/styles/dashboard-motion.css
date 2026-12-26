@@ -1,6 +1,6 @@
-﻿/* House of Ravana dashboard motion & surface system (dashboard-scoped only).
-   Principles: transform/opacity first, restrained durations, meaningful hierarchy,
-   no continuous decorative motion, reduced-motion safe (OS + app a11y toggle). */
+﻿/* House of Ravana dashboard motion & surface system (Black x Crimson).
+   Transforms User Dashboard into a Living Personal World and Admin Dashboard
+   into an Obsidian-Crimson Operational Control Environment. */
 
 .hor-admin,
 .hor-user {
@@ -12,15 +12,17 @@
   --dm-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --dm-distance: 12px;
 
-  /* Unified House of Ravana palette tokens */
-  --hor-aubergine: #251622;
-  --hor-aubergine-elevated: #2e1d2b;
-  --hor-paper: #f3eee2;
-  --hor-stone: #d8cec0;
-  --hor-burgundy: #70213c;
-  --hor-ochre: #b58b49;
-  --hor-ink: #181719;
-  --hor-rose-readable: #f2a3a3;
+  /* Unified House of Ravana Black x Crimson tokens */
+  --hor-aubergine: #080809;
+  --hor-aubergine-elevated: #171719;
+  --hor-void: #101012;
+  --hor-paper: #f5f0e9;
+  --hor-stone: #a7a0a0;
+  --hor-burgundy: #b5122a;
+  --hor-deep-crimson: #650d1b;
+  --hor-ochre: #e32636;
+  --hor-ink: #080809;
+  --hor-rose-readable: #ff5c6a;
   --font-editorial: "Newsreader", Georgia, "Times New Roman", serif;
 }
 
@@ -67,17 +69,32 @@
 .hor-stagger > .hor-stagger-item:nth-child(7) { animation-delay: 195ms; }
 .hor-stagger > .hor-stagger-item:nth-child(8) { animation-delay: 225ms; }
 
-/* ---------- Admin: The Sovereign Chamber (structured operations) ---------- */
+/* ---------- Admin: Operational Control Environment ---------- */
 .hor-admin {
-  background: var(--hor-aubergine);
+  background: transparent;
   color: var(--hor-paper);
+  position: relative;
+}
+.hor-admin-atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(55% 32% at 50% 0%, rgba(101, 13, 27, 0.28) 0%, transparent 72%),
+    radial-gradient(40% 28% at 88% 85%, rgba(181, 18, 42, 0.14) 0%, transparent 70%);
+  animation: hor-admin-pulse 18s ease-in-out infinite alternate;
+}
+@keyframes hor-admin-pulse {
+  0% { opacity: 0.72; transform: scale(1); }
+  100% { opacity: 1; transform: scale(1.04); }
 }
 .hor-admin .admin-kpi-card {
   transition: border-color var(--dm-base) var(--dm-ease), background-color var(--dm-base) var(--dm-ease), transform var(--dm-base) var(--dm-ease);
 }
 .hor-admin .admin-kpi-card:hover {
   transform: translateY(-1px);
-  border-color: rgba(216, 206, 192, 0.34);
+  border-color: rgba(227, 38, 54, 0.42);
 }
 .hor-admin .admin-tab {
   position: relative;
@@ -123,20 +140,35 @@
   animation: hor-bar-grow 580ms var(--dm-ease-out) both;
 }
 
-/* ---------- User: The Living Ledger (warm, personal, editorial) ---------- */
+/* ---------- User: Living Personal World (Black x Crimson) ---------- */
 .hor-user {
-  background: var(--hor-aubergine);
+  background: transparent;
   color: var(--hor-paper);
+  position: relative;
+}
+.hor-user-atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(56% 42% at 18% 14%, rgba(181, 18, 42, 0.24) 0%, rgba(101, 13, 27, 0.14) 44%, transparent 74%),
+    radial-gradient(48% 38% at 86% 78%, rgba(101, 13, 27, 0.28) 0%, transparent 72%);
+  animation: hor-user-drift 18s ease-in-out infinite alternate;
+}
+@keyframes hor-user-drift {
+  0% { transform: translate3d(-2vw, -1vh, 0) scale(1); opacity: 0.78; }
+  100% { transform: translate3d(3vw, 2vh, 0) scale(1.06); opacity: 1; }
 }
 .hor-user .user-welcome-ledger {
   position: relative;
   overflow: hidden;
-  background: var(--hor-paper);
-  color: var(--hor-ink);
-  border: 1px solid var(--hor-stone);
-  box-shadow: 0 12px 32px -18px rgba(0, 0, 0, 0.45);
+  background: linear-gradient(135deg, rgba(101, 13, 27, 0.52) 0%, rgba(16, 16, 18, 0.94) 55%, rgba(8, 8, 9, 0.98) 100%);
+  color: var(--hor-paper);
+  border: 1px solid rgba(227, 38, 54, 0.28);
+  box-shadow: 0 24px 54px -26px rgba(181, 18, 42, 0.45);
   animation: hor-rise 520ms var(--dm-ease-out) both;
-  transition: transform var(--dm-base) var(--dm-ease), box-shadow var(--dm-base) var(--dm-ease);
+  transition: transform var(--dm-base) var(--dm-ease), box-shadow var(--dm-base) var(--dm-ease), border-color var(--dm-base) var(--dm-ease);
 }
 .hor-user .user-welcome-ledger::before {
   content: "";
@@ -144,32 +176,38 @@
   top: 0;
   left: 0;
   right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, var(--hor-burgundy), var(--hor-ochre), var(--hor-burgundy));
-  opacity: 0.85;
+  height: 2px;
+  background: linear-gradient(90deg, var(--hor-deep-crimson), var(--hor-ochre), var(--hor-deep-crimson));
+  opacity: 0.9;
 }
 .hor-user .user-welcome-ledger:hover {
   transform: translateY(-2px);
-  box-shadow: 0 18px 38px -18px rgba(0, 0, 0, 0.55);
+  border-color: rgba(227, 38, 54, 0.45);
+  box-shadow: 0 28px 60px -24px rgba(181, 18, 42, 0.55);
 }
 .hor-user .user-editorial-paper {
-  background: var(--hor-paper);
-  color: var(--hor-ink);
-  border: 1px solid var(--hor-stone);
+  background: linear-gradient(180deg, rgba(23, 23, 25, 0.96) 0%, rgba(16, 16, 18, 0.98) 100%);
+  color: var(--hor-paper);
+  border: 1px solid rgba(245, 240, 233, 0.14);
+  border-left: 3px solid var(--hor-burgundy);
   animation: hor-rise 560ms var(--dm-ease-out) both;
-  transition: transform var(--dm-base) var(--dm-ease), box-shadow var(--dm-base) var(--dm-ease);
+  transition: transform var(--dm-base) var(--dm-ease), box-shadow var(--dm-base) var(--dm-ease), border-color var(--dm-base) var(--dm-ease);
 }
 .hor-user .user-editorial-paper:hover {
   transform: translateY(-2px);
-  box-shadow: 0 14px 30px -18px rgba(0, 0, 0, 0.45);
+  border-color: rgba(227, 38, 54, 0.35);
+  box-shadow: 0 18px 36px -20px rgba(181, 18, 42, 0.35);
 }
 .hor-user .user-panel {
+  background: rgba(16, 16, 18, 0.72);
+  backdrop-filter: blur(8px);
+  border-color: rgba(245, 240, 233, 0.12);
   transition: border-color var(--dm-base) var(--dm-ease), background-color var(--dm-base) var(--dm-ease), transform var(--dm-base) var(--dm-ease), box-shadow var(--dm-base) var(--dm-ease);
 }
 .hor-user .user-panel:hover {
   transform: translateY(-2px);
-  border-color: rgba(182, 138, 72, 0.4);
-  box-shadow: 0 14px 28px -18px rgba(0, 0, 0, 0.55);
+  border-color: rgba(227, 38, 54, 0.34);
+  box-shadow: 0 16px 32px -18px rgba(0, 0, 0, 0.72);
 }
 .hor-user .user-nav-item {
   position: relative;
@@ -239,6 +277,8 @@
 
 /* ---------- Reduced motion (OS media query + app a11y class) ---------- */
 @media (prefers-reduced-motion: reduce) {
+  .hor-admin .hor-admin-atmosphere,
+  .hor-user .hor-user-atmosphere,
   .hor-admin .hor-stagger > .hor-stagger-item,
   .hor-admin .admin-tabpanel,
   .hor-admin .admin-modal-overlay,
@@ -262,6 +302,8 @@
   }
 }
 
+html.a11y-reduced-motion .hor-admin .hor-admin-atmosphere,
+html.a11y-reduced-motion .hor-user .hor-user-atmosphere,
 html.a11y-reduced-motion .hor-admin .hor-stagger > .hor-stagger-item,
 html.a11y-reduced-motion .hor-admin .admin-tabpanel,
 html.a11y-reduced-motion .hor-admin .admin-modal-overlay,

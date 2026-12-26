@@ -40,6 +40,7 @@ import {
 import type { Profile, Post } from "@/types";
 import { MotionWrapper } from "@/components/MotionWrapper";
 import { GlassCard } from "@/components/GlassCard";
+import { LivingWorldCanvas } from "@/components/LivingWorldCanvas";
 import { AdminAnalyticsOverview } from "@/components/admin/AdminAnalyticsOverview";
 import { AdminOverviewTab } from "@/components/admin/AdminOverviewTab";
 import { AdminUsersTab } from "@/components/admin/AdminUsersTab";
@@ -287,24 +288,26 @@ export default function Admin() {
   return (
     <MotionWrapper>
       <div className="hor-admin flex min-h-screen flex-col overflow-x-hidden">
-        <header className="sticky top-0 z-20 h-16 w-full border-b border-border bg-[#251725]/95 backdrop-blur-sm">
+        <div className="hor-admin-atmosphere" aria-hidden="true" />
+        <LivingWorldCanvas mode="admin" />
+        <header className="sticky top-0 z-20 h-16 w-full border-b border-white/10 bg-[#080809]/90 backdrop-blur-md">
           <div className="mx-auto flex h-full w-full max-w-[1200px] items-center justify-between gap-3 px-4 sm:px-6">
-            <div className="inline-flex min-w-0 items-center gap-2.5 rounded-lg border border-border bg-[#1D121D] px-3 py-1.5 text-xs font-mono text-[#F5F0E6]">
+            <div className="inline-flex min-w-0 items-center gap-2.5 rounded-lg border border-white/10 bg-[#171719] px-3 py-1.5 text-xs font-mono text-[#F5F0E9]">
               <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-400" aria-hidden="true" />
-              <span className="truncate">Privacy-Preserving Admin Console</span>
+              <span className="truncate">Operational Command · Privacy-Preserving</span>
             </div>
             <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={handleRefreshAll}
-                className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-medium text-[#F5F0E6] hover:border-[#B68A48]/50 transition-colors"
+                className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-white/10 bg-[#171719] px-3 text-xs font-medium text-[#F5F0E9] hover:border-[#E32636]/55 transition-colors"
               >
                 <RefreshCw size={14} aria-hidden="true" />
                 <span className="hidden sm:inline">Refresh</span>
               </button>
               <Link
                 to="/home"
-                className="inline-flex h-10 items-center rounded-lg border border-[#B68A48]/40 bg-[#1D121D] px-3.5 text-xs font-medium text-[#F5F0E6] hover:bg-[#B68A48]/15 transition-colors"
+                className="inline-flex h-10 items-center rounded-lg border border-[#E32636]/45 bg-[#650D1B]/45 px-3.5 text-xs font-medium text-[#F5F0E9] hover:bg-[#B5122A] transition-colors"
               >
                 Sanctuary →
               </Link>
@@ -314,33 +317,33 @@ export default function Admin() {
 
         <main className="relative z-10 w-full flex-1">
           <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6 py-6 lg:py-8 space-y-6">
-            {/* Hero Summary — Sovereign Chamber */}
-            <GlassCard className="p-5 sm:p-6">
+            {/* Hero Summary — Operational Control Header */}
+            <GlassCard className="p-5 sm:p-6 bg-[#101012]/90 border-white/10">
               <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
                 <div>
-                  <span className="font-mono text-xs uppercase tracking-wider text-[#B68A48]">
+                  <span className="font-mono text-xs uppercase tracking-wider text-[#FF5C6A]">
                     Role-Protected Oversight · Zero PII Exposure
                   </span>
-                  <h1 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#F5F0E6] mt-2">
-                    Admin Dashboard
+                  <h1 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#F5F0E9] mt-2">
+                    Admin Command
                   </h1>
-                  <p className="mt-2 max-w-2xl text-sm text-[#D8CEC0] leading-relaxed">
+                  <p className="mt-2 max-w-2xl text-sm text-[#A7A0A0] leading-relaxed">
                     Real-time platform health, moderation queue, and aggregated metrics using anonymous public IDs only — private messages and emails remain isolated.
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-border bg-[#1D121D] p-4 sm:p-5 min-w-[210px]">
+                <div className="rounded-xl border border-[#E32636]/30 bg-[#171719] p-4 sm:p-5 min-w-[210px]">
                   <div className="flex items-center justify-between gap-4">
                     <div>
-                      <p className="font-mono text-xs uppercase tracking-wider text-[#D8CEC0]">Database Signals</p>
-                      <p className="admin-metric-value font-display text-3xl font-bold text-[#F5F0E6] mt-1">
+                      <p className="font-mono text-xs uppercase tracking-wider text-[#A7A0A0]">Database Signals</p>
+                      <p className="admin-metric-value font-display text-3xl font-bold text-[#F5F0E9] mt-1">
                         {totalSignals.toLocaleString()}
                       </p>
                     </div>
-                    <Radio className="text-[#B68A48] shrink-0" size={24} aria-hidden="true" />
+                    <Radio className="text-[#FF5C6A] shrink-0" size={24} aria-hidden="true" />
                   </div>
                   {statsError && (
-                    <p className="text-xs text-[#F2A3A3] mt-2">Supabase count query unavailable.</p>
+                    <p className="text-xs text-[#FF5C6A] mt-2">Supabase count query unavailable.</p>
                   )}
                 </div>
               </div>
@@ -362,7 +365,7 @@ export default function Admin() {
 
             {/* Session indicator */}
             {user && (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/70 bg-[#1D121D]/70 px-3.5 py-2 text-xs font-mono text-[#D8CEC0]">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/10 bg-[#101012]/90 px-3.5 py-2 text-xs font-mono text-[#A7A0A0]">
                 <span className="inline-flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-emerald-400" aria-hidden="true" />
                   Admin/Moderator MFA Session Active
@@ -372,7 +375,7 @@ export default function Admin() {
             )}
 
             {/* Responsive Tab Bar */}
-            <div className="border-b border-border pb-3 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5">
+            <div className="border-b border-white/10 pb-3 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5">
               <div
                 className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0"
                 role="tablist"
@@ -397,13 +400,13 @@ export default function Admin() {
                     }}
                     className={`admin-tab shrink-0 flex h-10 items-center px-3.5 text-xs font-medium rounded-lg ${
                       tab === t.id
-                        ? "bg-[#1D121D] text-[#F5F0E6] border border-[#B68A48]/50"
-                        : "text-[#D8CEC0] hover:text-[#F5F0E6] border border-transparent"
+                        ? "bg-[#171719] text-[#F5F0E9] border border-[#E32636]/55"
+                        : "text-[#A7A0A0] hover:text-[#F5F0E9] border border-transparent"
                     }`}
                   >
                     {t.label}
                     {t.id === "reports" && pendingCount > 0 && (
-                      <span className="ml-2 px-1.5 py-0.5 rounded-full bg-[#641E36] text-[#F5F0E6] font-mono text-xs tabular-nums">
+                      <span className="ml-2 px-1.5 py-0.5 rounded-full bg-[#B5122A] text-[#F5F0E9] font-mono text-xs tabular-nums">
                         {pendingCount}
                       </span>
                     )}

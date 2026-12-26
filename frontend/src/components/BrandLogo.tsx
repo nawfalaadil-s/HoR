@@ -23,12 +23,20 @@ export function BrandLogo({
 }: BrandLogoProps) {
   const featherStyle =
     surface === "dark"
-      ? {
-          WebkitMaskImage:
-            "radial-gradient(closest-side, #000 68%, rgba(0,0,0,0.75) 86%, transparent 100%)",
-          maskImage:
-            "radial-gradient(closest-side, #000 68%, rgba(0,0,0,0.75) 86%, transparent 100%)",
-        }
+      ? variant === "primary"
+        ? {
+            WebkitMaskImage:
+              "radial-gradient(closest-side, #000 54%, rgba(0,0,0,0.68) 76%, rgba(0,0,0,0.2) 91%, transparent 100%)",
+            maskImage:
+              "radial-gradient(closest-side, #000 54%, rgba(0,0,0,0.68) 76%, rgba(0,0,0,0.2) 91%, transparent 100%)",
+            mixBlendMode: "lighten" as const,
+          }
+        : {
+            WebkitMaskImage:
+              "radial-gradient(closest-side, #000 68%, rgba(0,0,0,0.75) 86%, transparent 100%)",
+            maskImage:
+              "radial-gradient(closest-side, #000 68%, rgba(0,0,0,0.75) 86%, transparent 100%)",
+          }
       : undefined;
 
   if (variant === "primary") {
