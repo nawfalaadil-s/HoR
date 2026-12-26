@@ -26,7 +26,7 @@ import {
   User,
   Users,
 } from "lucide-react";
-import heroSanctuary from "@/assets/landing/hero-sanctuary.jpg";
+import heroSanctuary from "@/assets/landing/hero-sanctuary.webp";
 import { AnonymousAvatar } from "@/components/AnonymousAvatar";
 import { BrandLogo } from "@/components/BrandLogo";
 import { checkUsernameAvailability, generateAnonymousUsernames } from "@/services/identityApi";
@@ -170,6 +170,9 @@ export default function Login() {
   const validateEmailField = useCallback((value: string): string => {
     const trimmed = value.trim();
     if (!trimmed) return "Enter your email address.";
+    if (!trimmed.includes("@")) {
+      return "Local password login is not supported for Supabase-bridged accounts. Enter your email address.";
+    }
     if (!EMAIL_RE.test(trimmed)) return "Enter a valid email address (for example, name@example.com).";
     return "";
   }, []);
@@ -545,8 +548,8 @@ export default function Login() {
           <img
             src={heroSanctuary}
             alt="House of Ravana sanctuary threshold architecture"
-            width={1600}
-            height={1067}
+            width={1344}
+            height={756}
             decoding="async"
             className="ul-visual-img"
           />

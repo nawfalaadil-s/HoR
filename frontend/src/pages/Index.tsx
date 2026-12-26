@@ -32,9 +32,9 @@ import {
   Users,
   X,
 } from "lucide-react";
-import heroSanctuary from "@/assets/landing/hero-sanctuary.jpg";
-import creationsStudio from "@/assets/landing/creations-studio.jpg";
-import gamesGeometry from "@/assets/landing/games-geometry.jpg";
+import heroSanctuary from "@/assets/landing/hero-sanctuary.webp";
+import creationsStudio from "@/assets/landing/creations-studio.webp";
+import gamesGeometry from "@/assets/landing/games-geometry.webp";
 import { BrandLogo } from "@/components/BrandLogo";
 import { isSupabaseConfigured, supabase } from "@/services/supabaseClient";
 import "@/styles/landing.css";
@@ -301,7 +301,7 @@ function FaqItem({ q, a }: { q: string; a: string }) {
         <span>{q}</span>
         <Plus size={20} className={`lp-faq-icon ${open ? "is-open" : ""}`} aria-hidden="true" />
       </button>
-      <div id={contentId} className={`lp-faq-panel ${open ? "is-open" : ""}`} role="region" aria-hidden={!open}>
+      <div id={contentId} className={`lp-faq-panel ${open ? "is-open" : ""}`} role="region" hidden={!open} aria-hidden={!open}>
         <div className="lp-faq-answer">
           <p>{a}</p>
         </div>
@@ -332,6 +332,9 @@ export default function Index() {
     if (!isSupabaseConfigured) {
       if (!isCancelled?.()) setStats({ members: null, games: null, state: "error" });
       return;
+    }
+    if (!isCancelled?.()) {
+      setStats((prev) => ({ ...prev, state: "loading" }));
     }
     try {
       const [membersRes, gamesRes] = await Promise.all([
@@ -508,6 +511,9 @@ export default function Index() {
             <img
               src={heroSanctuary}
               alt=""
+              width={1344}
+              height={756}
+              decoding="sync"
               className="lp-hero-img"
               {...({ fetchpriority: "high" } as Record<string, string>)}
             />
@@ -746,6 +752,9 @@ export default function Index() {
                 <img
                   src={creationsStudio}
                   alt="Four miniature sculptural worlds displayed side-by-side on a travertine plinth: folded ivory paper architecture, burgundy monoliths, amber glass and wood kinetic forms, and layered stone topography."
+                  width={1344}
+                  height={756}
+                  decoding="async"
                   className="lp-media-band-img"
                   loading="lazy"
                 />
@@ -812,6 +821,9 @@ export default function Index() {
                   <img
                     src={gamesGeometry}
                     alt="Multi-level stepped slate puzzle labyrinths connected by stone bridges with interlocking muted ochre wood and deep burgundy geometric blocks over deep plum mist."
+                    width={1344}
+                    height={756}
+                    decoding="async"
                     className="lp-media-frame-img"
                     loading="lazy"
                   />
@@ -1005,9 +1017,33 @@ export default function Index() {
                     <p className="lp-value-desc">Let actions add up to a record that reflects participation over time.</p>
                   </div>
                 </div>
-                {stats.state === "ready" && (stats.members ?? 0) >= 50 && (
-                  <p className="lp-note">
-                    Live community count: {formatCount(stats.members as number)} registered members.
+                {stats.state === "ready" && (
+                  <p className="lp-note" aria-live="polite">
+                    Live community count:{" "}
+                    {stats.members !== null ? (
+                      <>
+                        <span>{formatCount(stats.members)}</span> registered members
+                      </>
+                    ) : null}
+                    {stats.members !== null && stats.games !== null ? " · " : ""}
+                    {stats.games !== null ? (
+                      <>
+                        <span>{formatCount(stats.games)}</span> <span>Leaderboard entries</span>
+                      </>
+                    ) : null}
+                    .
+                  </p>
+                )}
+                {stats.state === "error" && (
+                  <p className="lp-note" role="status">
+                    Live community ledger: <span>Unavailable</span>{" "}
+                    <button
+                      type="button"
+                      onClick={() => void loadLiveStats()}
+                      className="underline underline-offset-4 cursor-pointer ml-1"
+                    >
+                      Retry
+                    </button>
                   </p>
                 )}
               </Reveal>

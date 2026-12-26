@@ -59,7 +59,7 @@ describe("Login Magic Link & Email OTP", () => {
     });
 
     fireEvent.click(screen.getByRole("tab", { name: /Magic link/i }));
-    expect(screen.getByRole("heading", { name: /A quieter way in/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Sign in with a link/i })).toBeInTheDocument();
     expect(screen.queryByLabelText(/^Password$/i)).not.toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText(/Email address/i), {
