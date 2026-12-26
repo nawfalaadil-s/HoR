@@ -5,6 +5,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { usePersonalization } from "@/context/PersonalizationContext";
 import { AnonymousAvatar } from "@/components/AnonymousAvatar";
+import { BrandLogo } from "@/components/BrandLogo";
 import type { TranslationKey } from "@/i18n/en";
 import {
   Home,
@@ -171,9 +172,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
             onClick={() => navigate("/home")}
             className="flex items-center gap-2 min-h-[44px] px-2"
           >
-            <div className="w-7 h-7 rounded-lg bg-primary/15 border border-primary/35 text-primary flex items-center justify-center font-display font-bold text-xs">
-              H
-            </div>
+            <BrandLogo variant="secondary" surface="dark" className="h-8" alt="" />
             <span className="font-display font-bold text-sm tracking-tight text-foreground truncate">
               House of Ravana
             </span>
@@ -324,9 +323,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
             onClick={() => navigate("/home")}
             className="flex items-center gap-2.5 font-display font-bold text-sm text-foreground shrink-0"
           >
-            <div className="w-7 h-7 rounded-lg bg-primary/15 border border-primary/35 text-primary flex items-center justify-center text-xs">
-              H
-            </div>
+            <BrandLogo variant="secondary" surface="dark" className="h-8" alt="" />
             <span>House of Ravana</span>
           </button>
           <nav className="flex items-center gap-1 overflow-x-auto no-scrollbar">
@@ -376,11 +373,11 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           <button
             type="button"
             onClick={() => navigate("/home")}
-            className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl hover:bg-[hsl(var(--surface-2))] transition-colors text-left"
+            className={`flex items-center gap-2.5 rounded-xl hover:bg-[hsl(var(--surface-2))] transition-colors text-left ${
+              sidebarCollapsed ? "justify-center px-1 py-2" : "px-2.5 py-1.5"
+            }`}
           >
-            <div className="w-8 h-8 rounded-xl bg-primary/15 border border-primary/35 text-primary flex items-center justify-center font-display font-bold text-sm shrink-0">
-              H
-            </div>
+            <BrandLogo variant="secondary" surface="dark" className={sidebarCollapsed ? "w-11 h-auto" : "h-8"} alt="" />
             {!sidebarCollapsed && (
               <div className="hidden lg:block min-w-0">
                 <p className="font-display font-bold text-sm tracking-tight text-foreground truncate">

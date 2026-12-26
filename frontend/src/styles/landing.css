@@ -363,7 +363,8 @@
 
 .lp-header.is-scrolled,
 .lp-header.is-menu-open {
-  background: var(--c-aubergine);
+  background: rgba(37, 23, 37, 0.96);
+  backdrop-filter: blur(8px);
   border-bottom-color: rgba(245, 240, 230, 0.16);
 }
 

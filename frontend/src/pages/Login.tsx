@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import heroSanctuary from "@/assets/landing/hero-sanctuary.jpg";
 import { AnonymousAvatar } from "@/components/AnonymousAvatar";
+import { BrandLogo } from "@/components/BrandLogo";
 import { checkUsernameAvailability, generateAnonymousUsernames } from "@/services/identityApi";
 import { encodeAvatarUrl, randomAvatarSetup, AVATAR_STYLES } from "@/utils/avatarGenerator";
 import { generateUsername, validateUsername as validateHandle } from "@/utils/username";
@@ -48,17 +49,6 @@ const TEST_USER_EMAIL = (import.meta.env.VITE_TEST_USER_EMAIL as string | undefi
 const TEST_USER_PASSWORD = (import.meta.env.VITE_TEST_USER_PASSWORD as string | undefined) || "";
 const SHOW_TEST_LOGIN =
   import.meta.env.VITE_ENABLE_TEST_LOGIN === "true" && !!TEST_USER_EMAIL && !!TEST_USER_PASSWORD;
-
-/* Shared abstract 3-plane mark matching Index.tsx (zero crown/royal imagery) */
-function HorMark() {
-  return (
-    <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-      <rect x="3" y="4" width="6" height="20" fill="currentColor" opacity="0.45" />
-      <rect x="11" y="2" width="6" height="24" fill="currentColor" />
-      <rect x="19" y="6" width="6" height="16" fill="currentColor" opacity="0.72" />
-    </svg>
-  );
-}
 
 const getAuthErrorMessage = (error: { message?: string; code?: string; status?: number }) => {
   const message = error.message || "";
@@ -564,9 +554,7 @@ export default function Login() {
 
           <div className="ul-visual-top">
             <Link className="ul-brand" to="/" aria-label="House of Ravana home">
-              <span className="ul-brand-mark" aria-hidden="true">
-                <HorMark />
-              </span>
+              <BrandLogo variant="secondary" surface="dark" className="h-9" alt="" />
               <span className="ul-brand-name">House of Ravana</span>
             </Link>
           </div>
@@ -605,9 +593,7 @@ export default function Login() {
         <div className="ul-surface">
           <header className="ul-surface-header">
             <Link className="ul-mobile-brand" to="/" aria-label="House of Ravana home">
-              <span className="ul-brand-mark" aria-hidden="true">
-                <HorMark />
-              </span>
+              <BrandLogo variant="secondary" surface="light" className="h-8" alt="" />
               <span className="ul-brand-name">House of Ravana</span>
             </Link>
             <Link className="ul-home-link" to="/">

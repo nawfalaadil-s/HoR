@@ -293,14 +293,14 @@
 }
 
 .ul-form-area {
-  width: min(100%, 480px);
+  width: min(100%, 624px);
   margin: auto;
-  padding: 20px 24px;
+  padding: 28px 32px 36px;
   opacity: 1; /* Always immediately visible — no reveal hiding */
 }
 
 .ul-panel-head {
-  margin-bottom: 24px;
+  margin-bottom: 20px;
 }
 
 .ul-panel-title {
@@ -339,16 +339,16 @@
   gap: 4px;
   padding: 4px;
   background: var(--c-stone);
-  border-radius: 2px;
-  margin-bottom: 24px;
+  border-radius: 4px;
+  margin-bottom: 20px;
 }
 
 .ul-tab {
   min-height: 44px;
-  padding: 8px 6px;
+  padding: 8px 8px;
   background: transparent;
   border: 0;
-  border-radius: 2px;
+  border-radius: 3px;
   color: #3a313a;
   font-family: var(--font-body);
   font-size: 0.8125rem;
@@ -470,7 +470,7 @@
   background: #ffffff;
   color: var(--c-ink);
   border: 1px solid var(--c-line-strong);
-  border-radius: 2px;
+  border-radius: 4px;
   font-family: var(--font-body);
   font-size: 1rem; /* Prevents iOS zoom */
   line-height: 1.4;
@@ -549,15 +549,17 @@
   font-weight: 500;
 }
 
-/* Avatar studio (signup mode) */
+/* Avatar studio (signup mode — integrated cleanly into form surface) */
 .ul-avatar-card {
   display: grid;
   grid-template-columns: auto 1fr;
   gap: 16px;
   align-items: center;
-  padding: 16px;
-  background: var(--c-stone);
-  border-radius: 2px;
+  padding: 14px 16px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid var(--c-line-light);
+  border-left: 3px solid var(--c-ochre);
+  border-radius: 4px;
 }
 
 .ul-avatar-preview {
@@ -585,14 +587,14 @@
 
 .ul-style-btn {
   min-height: 36px;
-  padding: 6px 10px;
+  padding: 6px 12px;
   font-family: var(--font-body);
   font-size: 0.75rem;
   font-weight: 600;
   color: var(--c-ink);
   background: var(--c-paper);
   border: 1px solid var(--c-line-strong);
-  border-radius: 2px;
+  border-radius: 4px;
   cursor: pointer;
   transition: background-color 160ms var(--ul-ease), color 160ms var(--ul-ease);
 }
@@ -607,7 +609,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 44px;
+  min-height: 36px;
+  margin-top: 6px;
   padding: 0 2px;
   background: transparent;
   border: 0;
@@ -630,7 +633,7 @@
   background: var(--c-burgundy);
   color: var(--c-paper);
   border: 1px solid var(--c-burgundy);
-  border-radius: 2px;
+  border-radius: 4px;
   font-family: var(--font-body);
   font-size: 0.9375rem;
   font-weight: 600;
@@ -662,7 +665,7 @@
   background: #ffffff;
   color: var(--c-ink);
   border: 1px solid var(--c-line-strong);
-  border-radius: 2px;
+  border-radius: 4px;
   font-family: var(--font-body);
   font-size: 0.9375rem;
   font-weight: 600;
@@ -691,7 +694,7 @@
   background: var(--c-stone);
   color: var(--c-ink);
   border: 1px solid var(--c-line-strong);
-  border-radius: 2px;
+  border-radius: 4px;
   font-family: var(--font-body);
   font-size: 0.9375rem;
   font-weight: 600;

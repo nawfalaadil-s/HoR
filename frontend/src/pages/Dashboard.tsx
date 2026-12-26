@@ -14,6 +14,7 @@ import { formatRelativeTime } from "@/utils/utils";
 import type { Post } from "@/types";
 import { MotionWrapper } from "@/components/MotionWrapper";
 import { GlassCard } from "@/components/GlassCard";
+import { BrandLogo } from "@/components/BrandLogo";
 import { DashboardWidgets } from "@/components/widgets/DashboardWidgets";
 import "@/styles/dashboard-motion.css";
 import { toast } from "sonner";
@@ -26,17 +27,6 @@ import {
   TrendingUp, UserPlus, Users, X, Zap,
   type LucideIcon,
 } from "lucide-react";
-
-/* Shared abstract 3-plane mark matching Login.tsx (zero crown/royal imagery) */
-function HorMark() {
-  return (
-    <svg width="22" height="22" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-      <rect x="3" y="4" width="6" height="20" fill="currentColor" opacity="0.45" />
-      <rect x="11" y="2" width="6" height="24" fill="currentColor" />
-      <rect x="19" y="6" width="6" height="16" fill="currentColor" opacity="0.72" />
-    </svg>
-  );
-}
 
 function TrendingTopic({
   topic,
@@ -462,23 +452,21 @@ export default function Dashboard() {
         {/* Top Header */}
         <header className="sticky top-0 z-20 border-b border-border bg-[#251725]/95 backdrop-blur-sm">
           <div className="max-w-[1280px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3 min-w-0">
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="lg:hidden min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-xl border border-border bg-[#1D121D] text-[#F5F0E6] hover:border-[#B68A48]/50 transition-colors"
+                className="lg:hidden min-h-[40px] min-w-[40px] shrink-0 inline-flex items-center justify-center rounded-xl border border-border bg-[#1D121D] text-[#F5F0E6] hover:border-[#B68A48]/50 transition-colors"
                 aria-label="Toggle menu"
                 aria-expanded={mobileMenuOpen}
                 aria-controls="dashboard-mobile-nav"
               >
                 {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
               </button>
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-9 h-9 rounded-lg bg-[#1D111B] border border-[#B58B49]/40 text-[#B58B49] flex items-center justify-center shrink-0">
-                  <HorMark />
-                </div>
+              <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+                <BrandLogo variant="secondary" surface="dark" className="h-9" alt="" />
                 <div className="min-w-0">
-                  <span className="font-display font-bold text-base sm:text-lg text-[#F3EEE2] truncate block">
+                  <span className="font-display font-bold text-[15px] sm:text-lg text-[#F3EEE2] whitespace-nowrap block">
                     House of Ravana
                   </span>
                   <p className="hidden sm:flex text-xs font-mono text-[#D8CEC0] items-center gap-2">

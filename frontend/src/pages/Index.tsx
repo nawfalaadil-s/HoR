@@ -35,28 +35,9 @@ import {
 import heroSanctuary from "@/assets/landing/hero-sanctuary.jpg";
 import creationsStudio from "@/assets/landing/creations-studio.jpg";
 import gamesGeometry from "@/assets/landing/games-geometry.jpg";
+import { BrandLogo } from "@/components/BrandLogo";
 import { isSupabaseConfigured, supabase } from "@/services/supabaseClient";
 import "@/styles/landing.css";
-
-/* -------------------------------------------------------------------------- */
-/* Original abstract brand mark (multiple perspectives & privacy, no crowns)  */
-/* -------------------------------------------------------------------------- */
-
-function HorMark() {
-  return (
-    <svg
-      width="26"
-      height="26"
-      viewBox="0 0 28 28"
-      fill="none"
-      aria-hidden="true"
-    >
-      <rect x="3" y="4" width="6" height="20" fill="currentColor" opacity="0.45" />
-      <rect x="11" y="2" width="6" height="24" fill="currentColor" />
-      <rect x="19" y="6" width="6" height="16" fill="currentColor" opacity="0.72" />
-    </svg>
-  );
-}
 
 /* -------------------------------------------------------------------------- */
 /* Types / verified existing product data                                     */
@@ -449,9 +430,7 @@ export default function Index() {
             }}
             aria-label="House of Ravana home"
           >
-            <span className="lp-brand-mark" aria-hidden="true">
-              <HorMark />
-            </span>
+            <BrandLogo variant="secondary" surface="dark" className="h-9" alt="" />
             <span className="lp-brand-name">House of Ravana</span>
           </button>
 
@@ -766,7 +745,7 @@ export default function Index() {
               <figure className="lp-media-band">
                 <img
                   src={creationsStudio}
-                  alt="Open blank cotton sketchbook, ceramic cup, and wooden pencil on warm stone lit by soft angled daylight."
+                  alt="Four miniature sculptural worlds displayed side-by-side on a travertine plinth: folded ivory paper architecture, burgundy monoliths, amber glass and wood kinetic forms, and layered stone topography."
                   className="lp-media-band-img"
                   loading="lazy"
                 />
@@ -832,7 +811,7 @@ export default function Index() {
                 <div className="lp-media-frame">
                   <img
                     src={gamesGeometry}
-                    alt="Matte ochre wood, deep burgundy blocks, and carved slate tiles arranged on dark stone under quiet side light."
+                    alt="Multi-level stepped slate puzzle labyrinths connected by stone bridges with interlocking muted ochre wood and deep burgundy geometric blocks over deep plum mist."
                     className="lp-media-frame-img"
                     loading="lazy"
                   />
@@ -1225,9 +1204,8 @@ export default function Index() {
         <div className="lp-container">
           <div className="lp-footer-grid">
             <div className="lp-footer-brand">
-              <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                <span className="lp-brand-mark" aria-hidden="true"><HorMark /></span>
-                <p className="lp-footer-brand-name">House of Ravana</p>
+              <div className="mb-3">
+                <BrandLogo variant="primary" surface="dark" className="w-[210px] sm:w-[230px]" />
               </div>
               <p className="lp-footer-tagline">
                 A privacy-first social platform for creations, games, guilds, and visible reputation.
