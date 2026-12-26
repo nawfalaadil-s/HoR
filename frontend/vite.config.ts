@@ -37,7 +37,7 @@ export default defineConfig((_env) => ({
       workbox: {
         navigateFallback: "/index.html",
         navigateFallbackDenylist: [/^\/api/],
-        globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
+        globPatterns: ["**/*.{js,css,html,ico,png,svg,webp,woff2}"],
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com\/.*/i,
@@ -52,8 +52,8 @@ export default defineConfig((_env) => ({
         description: "Privacy-first social platform with multilingual support and Cassie AI",
         start_url: "/",
         display: "standalone",
-        background_color: "#0a0c10",
-        theme_color: "#0a0c10",
+        background_color: "#251725",
+        theme_color: "#251725",
         orientation: "portrait-primary",
         icons: [
           { src: "/android-chrome-192x192.png", sizes: "192x192", type: "image/png" },

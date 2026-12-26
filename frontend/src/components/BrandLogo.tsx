@@ -1,5 +1,5 @@
-import horPrimary from "@/assets/brand/hor-primary-420.jpg";
-import horSecondary from "@/assets/brand/hor-secondary-220.jpg";
+import horPrimary from "@/assets/brand/hor-primary-420.webp";
+import horSecondary from "@/assets/brand/hor-secondary-220.webp";
 
 interface BrandLogoProps {
   variant?: "primary" | "secondary";

@@ -13,7 +13,16 @@ import { PersonalizationProvider } from "@/context/PersonalizationContext";
 import { AppRouter } from "@/routes/AppRouter";
 import { isSupabaseConfigured } from "@/services/supabaseClient";
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 30_000,
+      gcTime: 5 * 60_000,
+      retry: 1,
+      refetchOnWindowFocus: false,
+    },
+  },
+});
 
 const SupabaseConfigError = () => (
   <div className="min-h-screen cosmic-bg flex items-center justify-center p-6">
