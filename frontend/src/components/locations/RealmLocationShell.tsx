@@ -52,15 +52,17 @@ export function RealmLocationShell({
           {headerRight}
         </div>
 
-        {/* Editorial Crest Header */}
-        <header className="rounded-2xl border border-border bg-card/90 p-6 sm:p-8 shadow-sm">
+        {/* Mythic Crest Header */}
+        <header className="relative overflow-hidden rounded-2xl border border-[hsl(var(--primary)/0.3)] bg-gradient-to-br from-[hsl(var(--surface-2)/0.95)] via-card to-[hsl(var(--secondary)/0.25)] p-6 sm:p-8 shadow-[0_14px_40px_-14px_rgba(8,4,12,0.7),inset_0_1px_0_rgba(212,175,99,0.2)]">
+          <span aria-hidden="true" className="pointer-events-none absolute top-2 left-2 w-3.5 h-3.5 border-t border-l border-[hsl(var(--primary)/0.55)]" />
+          <span aria-hidden="true" className="pointer-events-none absolute top-2 right-2 w-3.5 h-3.5 border-t border-r border-[hsl(var(--primary)/0.55)]" />
           <div className="flex flex-col sm:flex-row sm:items-center gap-5">
-            <div className="w-16 h-16 rounded-2xl bg-secondary/20 border border-primary/35 flex items-center justify-center text-primary shrink-0">
+            <div className="relative w-16 h-16 rounded-2xl bg-gradient-to-br from-[hsl(var(--secondary)/0.5)] to-[hsl(var(--surface-1))] border border-[hsl(var(--primary)/0.45)] shadow-[0_0_24px_-6px_rgba(198,161,91,0.35)] flex items-center justify-center text-primary shrink-0">
               <Icon size={30} aria-hidden="true" />
             </div>
             <div className="space-y-2 min-w-0">
               <span className="realm-crest-badge">
-                {badge}
+                ✦ {badge}
               </span>
               <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-foreground">
                 {title}

@@ -1,15 +1,16 @@
-﻿/* House of Ravana — Refined Landing Page Stylesheet
+﻿/* House of Ravana — Mythic Dark-Fantasy Realm Landing Stylesheet
    Scoped to .landing (imported only by frontend/src/pages/Index.tsx).
-   Palette: Veil Aubergine #251725 · Warm Paper #F5F0E6 · Deep Burgundy #641E36
-            Muted Ochre #B68A48 · Stone #D8CEC0 · Ink #181719
-   Type: Space Grotesk (display) · Inter (body/UI) · IBM Plex Mono (metadata) */
+   Palette: Astral Obsidian #150C18 · Deep Aubergine #251725 · Royal Burgundy #641E36
+            Antique Gold #D4AF63 · Parchment Ivory #F5EFE2 · Twilight Plum #24162A
+   Type: Cinzel (display) · Cormorant Garamond (lore serif) · Plus Jakarta Sans (UI) · IBM Plex Mono */
 
 .landing {
-  /* Core brand palette */
-  --c-aubergine: #251725;
-  --c-paper: #f5f0e6;
+  /* Core mythic realm palette */
+  --c-aubergine: #221325;
+  --c-obsidian: #150c18;
+  --c-paper: #f5efe2;
   --c-burgundy: #641e36;
-  --c-ochre: #b68a48;
+  --c-ochre: #d4af63;
   --c-stone: #d8cec0;
   --c-ink: #181719;
 
@@ -24,8 +25,9 @@
   --space-22: 88px;
 
   /* Typography */
-  --font-display: "Space Grotesk", "Inter", system-ui, -apple-system, sans-serif;
-  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: "Cinzel", "Cormorant Garamond", Georgia, serif;
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-body: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 
   /* Layout */
@@ -87,58 +89,58 @@
 /* -------------------------------------------------------------------------- */
 
 .lp-theme-paper {
-  --lp-bg: var(--c-paper);
-  --lp-surface: var(--c-stone);
-  --lp-text: var(--c-ink);          /* 15.73:1 on #F5F0E6 */
-  --lp-muted: #4a3f4a;              /* 8.80:1 on #F5F0E6 */
-  --lp-accent: var(--c-burgundy);   /* 10.38:1 on #F5F0E6 — never ochre text */
-  --lp-line: rgba(24, 23, 25, 0.14);
-  --lp-btn-bg: var(--c-burgundy);
-  --lp-btn-fg: var(--c-paper);      /* 10.38:1 */
-  --lp-focus: var(--c-burgundy);
-  background: var(--lp-bg);
+  --lp-bg: #160e1a;
+  --lp-surface: #231629;
+  --lp-text: #f5efe2;              /* 15.2:1 on #160E1A */
+  --lp-muted: #d6cbbd;             /* 10.6:1 on #160E1A */
+  --lp-accent: #d4af63;            /* Antique gold >= 8.4:1 on #160E1A */
+  --lp-line: rgba(212, 175, 99, 0.22);
+  --lp-btn-bg: #d4af63;
+  --lp-btn-fg: #180d1b;
+  --lp-focus: #d4af63;
+  background: radial-gradient(ellipse 80% 55% at 50% 0%, rgba(100, 30, 54, 0.28), transparent 72%), var(--lp-bg);
   color: var(--lp-text);
 }
 
 .lp-theme-stone {
-  --lp-bg: var(--c-stone);
-  --lp-surface: var(--c-paper);
-  --lp-text: var(--c-ink);          /* 11.49:1 on #D8CEC0 */
-  --lp-muted: #3d333d;              /* 7.77:1 on #D8CEC0 */
-  --lp-accent: var(--c-burgundy);   /* 7.59:1 on #D8CEC0 — never ochre text */
-  --lp-line: rgba(24, 23, 25, 0.16);
-  --lp-btn-bg: var(--c-ink);
-  --lp-btn-fg: var(--c-paper);      /* 15.73:1 */
-  --lp-focus: var(--c-burgundy);
-  background: var(--lp-bg);
+  --lp-bg: #1e1323;
+  --lp-surface: #2b1b32;
+  --lp-text: #f5efe2;
+  --lp-muted: #d6cbbd;
+  --lp-accent: #e0be76;
+  --lp-line: rgba(212, 175, 99, 0.24);
+  --lp-btn-bg: #d4af63;
+  --lp-btn-fg: #180d1b;
+  --lp-focus: #d4af63;
+  background: radial-gradient(ellipse 70% 50% at 85% 20%, rgba(212, 175, 99, 0.08), transparent 70%), var(--lp-bg);
   color: var(--lp-text);
 }
 
 .lp-theme-aubergine {
-  --lp-bg: var(--c-aubergine);
-  --lp-surface: #322132;
-  --lp-text: var(--c-paper);        /* 15.06:1 on #251725 */
-  --lp-muted: var(--c-stone);       /* 11.00:1 on #251725 */
-  --lp-accent: var(--c-ochre);      /* 5.47:1 on #251725 — never burgundy text */
-  --lp-line: rgba(245, 240, 230, 0.16);
-  --lp-btn-bg: var(--c-ochre);
-  --lp-btn-fg: var(--c-ink);        /* 5.72:1 */
-  --lp-focus: var(--c-ochre);
-  background: var(--lp-bg);
+  --lp-bg: #241528;
+  --lp-surface: #331f39;
+  --lp-text: var(--c-paper);
+  --lp-muted: #dacfc1;
+  --lp-accent: #d4af63;
+  --lp-line: rgba(212, 175, 99, 0.26);
+  --lp-btn-bg: #d4af63;
+  --lp-btn-fg: #180d1b;
+  --lp-focus: #d4af63;
+  background: radial-gradient(ellipse 75% 50% at 20% 10%, rgba(100, 30, 54, 0.34), transparent 72%), var(--lp-bg);
   color: var(--lp-text);
 }
 
 .lp-theme-burgundy {
-  --lp-bg: var(--c-burgundy);
-  --lp-surface: #4f172b;
-  --lp-text: var(--c-paper);        /* 10.38:1 on #641E36 */
-  --lp-muted: #e8ddd0;              /* 8.81:1 on #641E36 */
-  --lp-accent: var(--c-paper);      /* Never ochre normal text on #641E36 (3.77:1) */
-  --lp-line: rgba(245, 240, 230, 0.22);
-  --lp-btn-bg: var(--c-paper);
-  --lp-btn-fg: var(--c-burgundy);   /* 10.38:1 */
-  --lp-focus: var(--c-paper);
-  background: var(--lp-bg);
+  --lp-bg: #4f162b;
+  --lp-surface: #3b1020;
+  --lp-text: var(--c-paper);
+  --lp-muted: #ebe1d3;
+  --lp-accent: #f3d691;
+  --lp-line: rgba(243, 214, 145, 0.28);
+  --lp-btn-bg: #f5efe2;
+  --lp-btn-fg: #4f162b;
+  --lp-focus: #f3d691;
+  background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(212, 175, 99, 0.16), transparent 70%), var(--lp-bg);
   color: var(--lp-text);
 }
 
@@ -270,19 +272,22 @@
   gap: var(--space-2);
   min-height: 48px;
   padding: 0 var(--space-6);
-  background: var(--lp-btn-bg);
+  background: linear-gradient(180deg, var(--lp-btn-bg), color-mix(in srgb, var(--lp-btn-bg) 84%, #7a5418));
   color: var(--lp-btn-fg);
-  border: 1px solid var(--lp-btn-bg);
-  border-radius: 2px;
-  font-family: var(--font-body);
+  border: 1px solid color-mix(in srgb, var(--lp-btn-bg) 75%, #fff5d6);
+  border-radius: 10px;
+  box-shadow: 0 6px 20px -6px rgba(212, 175, 99, 0.45), inset 0 1px 0 rgba(255, 250, 230, 0.35);
+  font-family: var(--font-display);
   font-size: 0.9375rem;
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: 0.03em;
   line-height: 1.2;
   white-space: nowrap;
   cursor: pointer;
   transition: background-color var(--lp-t-ui) var(--lp-ease),
     color var(--lp-t-ui) var(--lp-ease),
     border-color var(--lp-t-ui) var(--lp-ease),
+    box-shadow var(--lp-t-ui) var(--lp-ease),
     transform var(--lp-t-micro) var(--lp-ease),
     opacity var(--lp-t-ui) var(--lp-ease);
 }
@@ -683,15 +688,20 @@
 .lp-vision-col {
   padding: var(--space-8);
   background: var(--lp-surface);
+  border: 1px solid var(--lp-line);
+  border-radius: 14px;
+  box-shadow: 0 10px 28px -14px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(212, 175, 99, 0.14);
 }
 
 .lp-vision-col--highlight {
-  background: var(--c-aubergine);
+  background: linear-gradient(160deg, #3b172d, #221325);
   color: var(--c-paper);
   --lp-text: var(--c-paper);
-  --lp-muted: var(--c-stone);
+  --lp-muted: #e5dacb;
   --lp-accent: var(--c-ochre);
-  --lp-line: rgba(245, 240, 230, 0.16);
+  --lp-line: rgba(212, 175, 99, 0.34);
+  border: 1px solid rgba(212, 175, 99, 0.4);
+  box-shadow: 0 16px 40px -16px rgba(100, 30, 54, 0.65), inset 0 1px 0 rgba(212, 175, 99, 0.25);
 }
 
 .lp-vision-title {
@@ -1430,17 +1440,19 @@
 
 .lp-final-cta {
   padding-block: var(--space-22);
-  background: var(--c-paper);
-  color: var(--c-ink);
-  --lp-bg: var(--c-paper);
-  --lp-surface: var(--c-stone);
-  --lp-text: var(--c-ink);
-  --lp-muted: #4a3f4a;
-  --lp-accent: var(--c-burgundy);
-  --lp-line: rgba(24, 23, 25, 0.14);
-  --lp-btn-bg: var(--c-burgundy);
-  --lp-btn-fg: var(--c-paper);
-  --lp-focus: var(--c-burgundy);
+  background: radial-gradient(ellipse 75% 65% at 50% 0%, rgba(212, 175, 99, 0.14), transparent 70%),
+    linear-gradient(135deg, #241227 0%, #4f162b 58%, #180d1b 100%);
+  color: #f5efe2;
+  --lp-bg: #241227;
+  --lp-surface: #33182e;
+  --lp-text: #f5efe2;
+  --lp-muted: #e0d5c6;
+  --lp-accent: #d4af63;
+  --lp-line: rgba(212, 175, 99, 0.28);
+  --lp-btn-bg: #d4af63;
+  --lp-btn-fg: #180d1b;
+  --lp-focus: #d4af63;
+  border-top: 1px solid rgba(212, 175, 99, 0.26);
 }
 
 .lp-final-cta-inner {

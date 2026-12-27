@@ -1,15 +1,26 @@
 /**
- * The decorative star field and floating orb layers are intentionally retired.
- *
- * They were 50 random nodes, five blurred gradient orbs and a radial "planet"
- * rendered behind every public screen. The ground is now a single flat colour;
- * these exports stay so existing imports keep working.
+ * Atmospheric celestial starfield and soft astral nebula layers for House of Ravana.
+ * Respects reduced-motion and simplified-interface accessibility preferences via CSS.
  * @developer Nawfal Aadil S (Co-Founder)
  */
+
 export function BackgroundStars() {
-  return null;
+  return (
+    <div className="stars-container pointer-events-none" aria-hidden="true">
+      <div className="star star-1" />
+      <div className="star star-2" />
+      <div className="star star-3" />
+      <div className="star star-4" />
+      <div className="star star-5" />
+    </div>
+  );
 }
 
 export function FloatingOrbs() {
-  return null;
+  return (
+    <div className="astral-orbs pointer-events-none" aria-hidden="true">
+      <div className="astral-orb astral-orb-burgundy" />
+      <div className="astral-orb astral-orb-gold" />
+    </div>
+  );
 }

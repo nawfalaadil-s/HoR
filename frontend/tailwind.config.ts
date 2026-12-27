@@ -10,9 +10,10 @@ export default {
     extend: {
       fontFamily: {
         sans: ["Plus Jakarta Sans", "Inter", "system-ui", "-apple-system", "sans-serif"],
-        display: ["Cormorant Garamond", "Plus Jakarta Sans", "Georgia", "serif"],
-        mono: ["JetBrains Mono", "monospace"],
-        orbitron: ["Plus Jakarta Sans", "Inter", "system-ui", "sans-serif"],
+        serif: ["Cormorant Garamond", "Georgia", "serif"],
+        display: ["Cinzel", "Cormorant Garamond", "Georgia", "serif"],
+        mono: ["IBM Plex Mono", "JetBrains Mono", "monospace"],
+        orbitron: ["Cinzel", "Cormorant Garamond", "Georgia", "serif"],
       },
       colors: {
         border: "hsl(var(--border))",

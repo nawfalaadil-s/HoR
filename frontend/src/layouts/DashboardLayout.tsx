@@ -96,8 +96,8 @@ function NavItem({
         `relative flex items-center gap-3 px-3 py-2 rounded-xl transition-all duration-150 group
          ${
            isActive
-             ? "bg-primary/12 text-foreground font-semibold border border-primary/25 shadow-sm"
-             : "text-muted-foreground border border-transparent hover:bg-[hsl(var(--surface-2))] hover:text-foreground"
+             ? "bg-gradient-to-r from-[hsl(var(--secondary)/0.75)] to-[hsl(var(--primary)/0.14)] text-foreground font-semibold border border-[hsl(var(--primary)/0.45)] shadow-[0_2px_12px_-4px_rgba(212,175,99,0.35)]"
+             : "text-muted-foreground border border-transparent hover:bg-[hsl(var(--surface-2))] hover:border-[hsl(var(--primary)/0.2)] hover:text-foreground"
          }`
       }
     >
@@ -368,7 +368,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           style={{ backgroundColor: "var(--hor-sidebar-bg, hsl(var(--surface-1)))" }}
           className={`hidden md:flex flex-col ${
             sidebarCollapsed ? "w-[68px]" : "w-[68px] lg:w-64"
-          } min-h-screen border-r border-border/70 px-2.5 py-4 gap-3 sticky top-0 h-screen overflow-y-auto custom-scroll shrink-0`}
+          } min-h-screen border-r border-[hsl(var(--primary)/0.22)] bg-gradient-to-b from-[hsl(var(--surface-1))] via-[hsl(var(--background))] to-[hsl(var(--surface-1))] px-2.5 py-4 gap-3 sticky top-0 h-screen overflow-y-auto custom-scroll shrink-0 shadow-[4px_0_24px_-12px_rgba(0,0,0,0.6)]`}
         >
           <button
             type="button"
@@ -380,10 +380,10 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
             <BrandLogo variant="secondary" surface="dark" className={sidebarCollapsed ? "w-11 h-auto" : "h-8"} alt="" />
             {!sidebarCollapsed && (
               <div className="hidden lg:block min-w-0">
-                <p className="font-display font-bold text-sm tracking-tight text-foreground truncate">
+                <p className="font-display font-bold text-sm tracking-wide text-foreground truncate">
                   House of Ravana
                 </p>
-                <p className="text-[11px] text-muted-foreground truncate">Digital Sanctuary</p>
+                <p className="text-[11px] text-primary/85 tracking-wider uppercase truncate">✦ Digital Sanctuary</p>
               </div>
             )}
           </button>
@@ -391,7 +391,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           <button
             onClick={() => navigate("/create")}
             aria-label={t("create")}
-            className="flex items-center justify-center gap-2 mx-0.5 py-2.5 px-3 rounded-xl bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary/90 active:scale-[0.99] transition-all shadow-sm"
+            className="flex items-center justify-center gap-2 mx-0.5 py-2.5 px-3 rounded-xl bg-gradient-to-b from-[#DFBD73] via-[#C6A15B] to-[#A9823C] text-[#1A0E1B] border border-[#F2DAA0]/60 font-display font-bold text-sm hover:brightness-105 active:scale-[0.99] transition-all shadow-[0_4px_16px_-4px_rgba(198,161,91,0.45)]"
           >
             <Plus size={17} />
             {!sidebarCollapsed && <span className="hidden lg:block">{t("create")}</span>}
@@ -401,8 +401,8 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
             {NAV_GROUPS.map((group) => (
               <div key={group.title} className="space-y-0.5">
                 {!sidebarCollapsed && (
-                  <p className="hidden lg:block px-3 pb-1 text-[11px] font-medium text-muted-foreground/80">
-                    {group.title}
+                  <p className="hidden lg:block px-3 pb-1 text-[10px] font-display uppercase tracking-[0.14em] text-primary/75">
+                    ◆ {group.title}
                   </p>
                 )}
                 {group.items.map((item) => (
