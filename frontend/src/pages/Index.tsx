@@ -19,7 +19,6 @@ import {
   Feather,
   Flame,
   Gamepad2,
-  Layers,
   LockKeyhole,
   Menu,
   MessageCircle,
@@ -36,6 +35,7 @@ import heroSanctuary from "@/assets/landing/hero-sanctuary.webp";
 import creationsStudio from "@/assets/landing/creations-studio.webp";
 import gamesGeometry from "@/assets/landing/games-geometry.webp";
 import { BrandLogo } from "@/components/BrandLogo";
+import { VisionSection } from "@/components/vision/VisionSection";
 import { isSupabaseConfigured, supabase } from "@/services/supabaseClient";
 import "@/styles/landing.css";
 
@@ -553,57 +553,7 @@ export default function Index() {
         {/* ------------------------------------------------------------------ */}
         {/* 2. PRODUCT PURPOSE (Vision)                                        */}
         {/* ------------------------------------------------------------------ */}
-        <section className="lp-section lp-theme-paper" id="vision" aria-labelledby="vision-title">
-          <div className="lp-container">
-            <Reveal>
-              <SectionHead
-                id="vision-title"
-                title="Built for contribution, not extraction."
-                lead="Most social platforms reward attention spikes. House of Ravana is built around work people can stand behind: creations, participation, and reputation that lasts."
-              />
-            </Reveal>
-
-            <Reveal>
-              <div className="lp-vision-grid">
-                <div className="lp-vision-col">
-                  <h3 className="lp-vision-title">The usual feed</h3>
-                  <ul className="lp-vision-list">
-                    <li>
-                      <Eye size={18} className="lp-icon" aria-hidden="true" />
-                      <span>Attention is the product. The feed moves on before work has meaning.</span>
-                    </li>
-                    <li>
-                      <Eye size={18} className="lp-icon" aria-hidden="true" />
-                      <span>Status is noisy and hard to trust. Visibility is not the same as contribution.</span>
-                    </li>
-                    <li>
-                      <Eye size={18} className="lp-icon" aria-hidden="true" />
-                      <span>Creative effort gets buried under whatever performs next.</span>
-                    </li>
-                  </ul>
-                </div>
-
-                <div className="lp-vision-col lp-vision-col--highlight">
-                  <h3 className="lp-vision-title">House of Ravana</h3>
-                  <ul className="lp-vision-list">
-                    <li>
-                      <Layers size={18} className="lp-icon" aria-hidden="true" />
-                      <span>Actions become a record. Creations, play, and community work build visible reputation.</span>
-                    </li>
-                    <li>
-                      <Shield size={18} className="lp-icon" aria-hidden="true" />
-                      <span>Identity is shaped by participation, not ads or purchased status.</span>
-                    </li>
-                    <li>
-                      <Compass size={18} className="lp-icon" aria-hidden="true" />
-                      <span>Guilds give people smaller, focused places to gather and contribute.</span>
-                    </li>
-                  </ul>
-                </div>
-              </div>
-            </Reveal>
-          </div>
-        </section>
+        <VisionSection />
 
         {/* ------------------------------------------------------------------ */}
         {/* 3. IDENTITY & REPUTATION (Interactive Ledger + Achievements)       */}

@@ -1,0 +1,562 @@
+/* House of Ravana — Vision Section (Monolith & Ivory)
+   Strictly scoped to .vision-monolith so global and sibling section styles remain untouched. */
+
+.vision-monolith {
+  --vm-obsidian: #0b0b0d;
+  --vm-void: #141417;
+  --vm-void-elevated: #1b1b20;
+  --vm-bone: #f4efe6;
+  --vm-bone-soft: rgba(244, 239, 230, 0.78);
+  --vm-graphite: #9e9a95;
+  --vm-graphite-dim: rgba(158, 154, 149, 0.24);
+  --vm-crimson: #a81830;
+  --vm-crimson-soft: rgba(168, 24, 48, 0.28);
+  --vm-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --vm-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
+  position: relative;
+  padding-block: clamp(56px, 7vw, 104px);
+  background:
+    radial-gradient(ellipse 68% 54% at 68% 44%, rgba(244, 239, 230, 0.045), transparent 72%),
+    radial-gradient(ellipse 46% 36% at 24% 18%, rgba(168, 24, 48, 0.08), transparent 70%),
+    linear-gradient(180deg, var(--vm-obsidian) 0%, var(--vm-void) 52%, var(--vm-obsidian) 100%);
+  color: var(--vm-bone);
+  border-top: 1px solid rgba(244, 239, 230, 0.08);
+  border-bottom: 1px solid rgba(244, 239, 230, 0.08);
+  overflow-x: clip;
+}
+
+.vision-monolith__container {
+  width: 100%;
+  max-width: var(--lp-max, 1240px);
+  margin-inline: auto;
+  padding-inline: var(--lp-pad-x, clamp(16px, 4vw, 64px));
+  display: grid;
+  grid-template-columns: minmax(290px, 0.76fr) minmax(0, 1.24fr);
+  grid-template-areas:
+    "intro stage"
+    "conclusion stage";
+  gap: clamp(24px, 3.2vw, 48px);
+  align-items: start;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Zone A — Editorial Introduction                                            */
+/* -------------------------------------------------------------------------- */
+
+.vision-monolith__intro {
+  grid-area: intro;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.vision-monolith__label {
+  margin: 0;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  color: var(--vm-graphite);
+}
+
+.vision-monolith__heading {
+  margin: 0;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: clamp(2rem, 3.8vw, 3.125rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  color: var(--vm-bone);
+}
+
+.vision-monolith__supporting {
+  margin: 0;
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: clamp(1.25rem, 1.9vw, 1.5rem);
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--vm-bone);
+}
+
+.vision-monolith__description {
+  margin: 0;
+  max-width: 42ch;
+  font-family: var(--font-body, system-ui, sans-serif);
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--vm-graphite);
+}
+
+.vision-monolith__explore-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: 6px;
+}
+
+.vision-monolith__btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 46px;
+  min-width: 144px;
+  padding: 0 24px;
+  border: 1px solid var(--vm-bone);
+  border-radius: 2px;
+  background: var(--vm-bone);
+  color: var(--vm-obsidian);
+  font-family: var(--font-body, system-ui, sans-serif);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  transition:
+    background-color 180ms var(--vm-ease-out),
+    color 180ms var(--vm-ease-out),
+    border-color 180ms var(--vm-ease-out),
+    transform 160ms var(--vm-ease-out);
+}
+
+.vision-monolith__btn-primary:active {
+  transform: scale(0.98);
+}
+
+.vision-monolith__btn-primary:focus-visible,
+.vision-monolith__btn-secondary:focus-visible,
+.vision-monolith__action-pill:focus-visible,
+.vision-monolith__cta-link:focus-visible,
+.vision-monolith__svg-interactive:focus-visible {
+  outline: 2px solid var(--vm-bone);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .vision-monolith__btn-primary:hover {
+    background: #ffffff;
+    border-color: #ffffff;
+  }
+
+  .vision-monolith__btn-secondary:hover {
+    border-color: var(--vm-bone);
+    color: var(--vm-bone);
+    background: rgba(244, 239, 230, 0.06);
+  }
+
+  .vision-monolith__cta-link:hover {
+    background: #c11d38;
+    border-color: #c11d38;
+  }
+}
+
+.vision-monolith__btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 18px;
+  border: 1px solid rgba(158, 154, 149, 0.45);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--vm-bone);
+  font-family: var(--font-body, system-ui, sans-serif);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  transition:
+    border-color 180ms var(--vm-ease-out),
+    background-color 180ms var(--vm-ease-out),
+    color 180ms var(--vm-ease-out);
+}
+
+.vision-monolith__progress-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+  padding: 0;
+  list-style: none;
+}
+
+.vision-monolith__progress-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border: 1px solid rgba(158, 154, 149, 0.28);
+  border-radius: 2px;
+  background: rgba(20, 20, 23, 0.72);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.75rem;
+  color: var(--vm-graphite);
+  transition: border-color 220ms var(--vm-ease-out), color 220ms var(--vm-ease-out);
+}
+
+.vision-monolith__progress-chip.is-done {
+  border-color: rgba(244, 239, 230, 0.65);
+  color: var(--vm-bone);
+}
+
+.vision-monolith__progress-mark {
+  width: 7px;
+  height: 7px;
+  border: 1px solid currentColor;
+  transform: rotate(45deg);
+  transition: background-color 200ms var(--vm-ease-out), border-color 200ms var(--vm-ease-out);
+}
+
+.vision-monolith__progress-chip.is-done .vision-monolith__progress-mark {
+  background: var(--vm-crimson);
+  border-color: var(--vm-crimson);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Zone B — Interactive Sculptural Stage                                      */
+/* -------------------------------------------------------------------------- */
+
+.vision-monolith__stage-wrap {
+  grid-area: stage;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.vision-monolith__stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 11;
+  min-height: 360px;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(244, 239, 230, 0.055) 0%, rgba(20, 20, 23, 0.92) 64%, var(--vm-obsidian) 100%);
+  border: 1px solid rgba(244, 239, 230, 0.14);
+  border-radius: 3px;
+  box-shadow:
+    inset 0 1px 0 rgba(244, 239, 230, 0.08),
+    0 24px 60px -28px rgba(0, 0, 0, 0.92);
+  overflow: hidden;
+}
+
+.vision-monolith__stage[data-completed="true"] {
+  border-color: rgba(244, 239, 230, 0.36);
+  box-shadow:
+    inset 0 1px 0 rgba(244, 239, 230, 0.18),
+    0 28px 72px -24px rgba(168, 24, 48, 0.25);
+}
+
+.vision-monolith__svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  user-select: none;
+}
+
+/* Allow vertical page scroll across the canvas except on the active drag handle */
+.vision-monolith__drag-handle {
+  cursor: grab;
+  touch-action: none;
+}
+
+.vision-monolith__drag-handle.is-dragging {
+  cursor: grabbing;
+}
+
+.vision-monolith__svg-interactive {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.vision-monolith__svg-interactive[aria-disabled="true"] {
+  cursor: default;
+}
+
+/* Ambient subtle drift only when in-view and not reduced motion */
+@keyframes vm-ambient-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes vm-light-breathe {
+  0%, 100% {
+    opacity: 0.42;
+  }
+  50% {
+    opacity: 0.68;
+  }
+}
+
+.vision-monolith[data-in-view="true"] .vision-monolith__ambient-drift {
+  animation: vm-ambient-float 6.5s ease-in-out infinite;
+}
+
+.vision-monolith[data-in-view="true"] .vision-monolith__ambient-light {
+  animation: vm-light-breathe 7.2s ease-in-out infinite;
+}
+
+.vision-monolith[data-in-view="false"] .vision-monolith__ambient-drift,
+.vision-monolith[data-in-view="false"] .vision-monolith__ambient-light {
+  animation-play-state: paused;
+}
+
+/* Concealed Discovery Overlay Card inside the stage */
+.vision-monolith__discovery-note {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  max-width: 440px;
+  margin-left: auto;
+  padding: 14px 16px;
+  background: rgba(11, 11, 13, 0.92);
+  border: 1px solid rgba(244, 239, 230, 0.28);
+  border-left: 3px solid var(--vm-crimson);
+  color: var(--vm-bone);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72);
+  transition: opacity 240ms var(--vm-ease-out), transform 240ms var(--vm-ease-out);
+}
+
+.vision-monolith__discovery-eyebrow {
+  margin: 0 0 4px;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  color: var(--vm-graphite);
+}
+
+.vision-monolith__discovery-quote {
+  margin: 0;
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: 1.05rem;
+  line-height: 1.45;
+  color: var(--vm-bone);
+}
+
+/* Accessible / Keyboard & Touch Control Bar under Stage */
+.vision-monolith__controls-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.vision-monolith__action-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 3px;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid rgba(158, 154, 149, 0.28);
+  border-radius: 2px;
+  background: rgba(20, 20, 23, 0.85);
+  color: var(--vm-bone);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  transition:
+    border-color 180ms var(--vm-ease-out),
+    background-color 180ms var(--vm-ease-out);
+}
+
+.vision-monolith__action-pill:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.vision-monolith__action-pill.is-active {
+  border-color: var(--vm-crimson);
+  background: rgba(168, 24, 48, 0.14);
+}
+
+.vision-monolith__action-pill.is-done {
+  border-color: rgba(244, 239, 230, 0.55);
+  background: rgba(244, 239, 230, 0.06);
+}
+
+.vision-monolith__pill-kicker {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  color: var(--vm-graphite);
+}
+
+.vision-monolith__pill-title {
+  font-family: var(--font-body, system-ui, sans-serif);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--vm-bone);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Zone C — Instructions & Conclusion                                         */
+/* -------------------------------------------------------------------------- */
+
+.vision-monolith__conclusion {
+  grid-area: conclusion;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(244, 239, 230, 0.14);
+}
+
+.vision-monolith__status {
+  margin: 0;
+  min-height: 1.5em;
+  font-family: var(--font-body, system-ui, sans-serif);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--vm-bone-soft);
+}
+
+.vision-monolith__status[data-kind="invalid"] {
+  color: #e8b4bc;
+}
+
+.vision-monolith__status[data-kind="valid"] {
+  color: var(--vm-bone);
+}
+
+.vision-monolith__final-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px;
+  background: rgba(244, 239, 230, 0.04);
+  border: 1px solid rgba(244, 239, 230, 0.24);
+  border-left: 3px solid var(--vm-crimson);
+  border-radius: 2px;
+}
+
+.vision-monolith__final-statement {
+  margin: 0;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--vm-bone);
+}
+
+.vision-monolith__final-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.vision-monolith__cta-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--vm-crimson);
+  border-radius: 2px;
+  background: var(--vm-crimson);
+  color: var(--vm-bone);
+  font-family: var(--font-body, system-ui, sans-serif);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  touch-action: manipulation;
+  transition: background-color 180ms var(--vm-ease-out), border-color 180ms var(--vm-ease-out);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Responsive Breakpoints                                                     */
+/* -------------------------------------------------------------------------- */
+
+@media (max-width: 1023px) {
+  .vision-monolith__container {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "intro"
+      "stage"
+      "conclusion";
+  }
+
+  .vision-monolith__stage {
+    aspect-ratio: 4 / 3;
+    min-height: 320px;
+  }
+}
+
+@media (max-width: 640px) {
+  .vision-monolith {
+    padding-block: 48px;
+  }
+
+  .vision-monolith__stage {
+    aspect-ratio: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+
+  .vision-monolith__svg {
+    aspect-ratio: 1 / 1;
+    height: auto;
+    min-height: 300px;
+  }
+
+  .vision-monolith__controls-bar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .vision-monolith__discovery-note {
+    position: static;
+    max-width: none;
+    margin: 0 12px 12px;
+  }
+
+  .vision-monolith__final-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .vision-monolith__cta-link,
+  .vision-monolith__btn-secondary {
+    width: 100%;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Reduced Motion (Tiered)                                                    */
+/* -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .vision-monolith__ambient-drift,
+  .vision-monolith__ambient-light {
+    animation: none !important;
+  }
+
+  .vision-monolith__btn-primary,
+  .vision-monolith__btn-secondary,
+  .vision-monolith__action-pill,
+  .vision-monolith__discovery-note,
+  .vision-monolith__cta-link {
+    transition: opacity 150ms ease, background-color 150ms ease, border-color 150ms ease !important;
+  }
+}
+
+.a11y-reduced-motion .vision-monolith__ambient-drift,
+.a11y-reduced-motion .vision-monolith__ambient-light {
+  animation: none !important;
+}
