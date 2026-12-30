@@ -1,0 +1,381 @@
+/* ==========================================================================
+   HOUSE OF RAVANA — COMPLETE EXPERIENCE REDESIGN
+   Sandalwood Anchor + Rich Multicolour Section System (Non-3D Dimensional)
+   Scoped to .landing so unrelated routes remain untouched.
+   ========================================================================== */
+
+.landing {
+  /* Core Sandalwood & Neutral Anchors */
+  --hor-sandalwood-deep: #8b5a2b;
+  --hor-sandalwood: #c69255;
+  --hor-sandalwood-pale: #e8d1b5;
+  --hor-bronze: #b87333;
+  --hor-gold: #d4af63;
+  --hor-obsidian: #0b0b0d;
+  --hor-charcoal: #16161a;
+  --hor-ivory: #f5efe6;
+  --hor-stone: #a8a29b;
+  --hor-burgundy: #7a213b;
+  --hor-forest: #4a8b71;
+  --hor-midnight: #7c98b3;
+
+  --hor-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --hor-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Scroll Progress Bar & Enhanced Active Navigation                           */
+/* -------------------------------------------------------------------------- */
+
+.lp-scroll-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--hor-sandalwood-deep), var(--hor-sandalwood), var(--hor-gold));
+  transform-origin: left center;
+  transform: scaleX(var(--scroll-progress, 0));
+  pointer-events: none;
+  transition: transform 80ms linear;
+}
+
+.lp-nav-link {
+  position: relative;
+  transition: color 180ms var(--hor-ease-out);
+}
+
+.lp-nav-link::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 4px;
+  height: 2px;
+  background: var(--hor-sandalwood);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 220ms var(--hor-ease-out);
+}
+
+.lp-nav-link.is-active {
+  color: var(--hor-sandalwood-pale);
+}
+
+.lp-nav-link.is-active::after {
+  transform: scaleX(1);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Section 2: REPUTATION — Burnished Bronze & Charcoal Ledger                 */
+/* -------------------------------------------------------------------------- */
+
+.lp-section--reputation {
+  --lp-bg: #141214;
+  --lp-surface: #1d1a1d;
+  --lp-text: #f5efe6;
+  --lp-muted: #c2b8ae;
+  --lp-accent: #c69255;
+  --lp-line: rgba(198, 146, 85, 0.24);
+  background:
+    radial-gradient(ellipse 68% 48% at 85% 15%, rgba(184, 115, 51, 0.14), transparent 72%),
+    radial-gradient(ellipse 55% 40% at 12% 85%, rgba(139, 90, 43, 0.10), transparent 70%),
+    #141214;
+}
+
+.lp-section--reputation .lp-ledger-demo {
+  border: 1px solid var(--lp-line);
+  border-radius: 6px;
+  overflow: hidden;
+  background: rgba(29, 26, 29, 0.88);
+  box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.85);
+}
+
+.lp-section--reputation .lp-action-btn {
+  transition:
+    border-color 180ms var(--hor-ease-out),
+    background-color 180ms var(--hor-ease-out),
+    transform 160ms var(--hor-ease-out);
+}
+
+.lp-section--reputation .lp-action-btn:active {
+  transform: scale(0.985);
+}
+
+.lp-section--reputation .lp-action-btn.is-active {
+  border-color: var(--hor-sandalwood);
+  background: linear-gradient(90deg, rgba(198, 146, 85, 0.16), rgba(184, 115, 51, 0.05));
+}
+
+.lp-rep-meter-wrap {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.lp-rep-ring {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+}
+
+.lp-rep-ring-track {
+  fill: none;
+  stroke: rgba(198, 146, 85, 0.2);
+  stroke-width: 4;
+}
+
+.lp-rep-ring-fill {
+  fill: none;
+  stroke: var(--hor-sandalwood);
+  stroke-width: 4;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 420ms var(--hor-ease-out);
+}
+
+.lp-section--reputation .lp-achievement-card {
+  border-radius: 4px;
+  border-color: rgba(198, 146, 85, 0.22);
+  transition:
+    border-color 200ms var(--hor-ease-out),
+    transform 200ms var(--hor-ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lp-section--reputation .lp-achievement-card:hover {
+    border-color: rgba(198, 146, 85, 0.52);
+    transform: translateY(-2px);
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Section 3: DISCOVER — Forest Jade & Warm Stone Gallery                     */
+/* -------------------------------------------------------------------------- */
+
+.lp-section--discover {
+  --lp-bg: #0f1715;
+  --lp-surface: #16221f;
+  --lp-text: #f4efe6;
+  --lp-muted: #b7c4be;
+  --lp-accent: #5ba385;
+  --lp-line: rgba(91, 163, 133, 0.24);
+  background:
+    radial-gradient(ellipse 64% 48% at 20% 18%, rgba(74, 139, 113, 0.14), transparent 70%),
+    radial-gradient(ellipse 52% 40% at 85% 80%, rgba(198, 146, 85, 0.08), transparent 70%),
+    #0f1715;
+}
+
+.lp-discover-lens {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+  padding: 5px;
+  background: rgba(11, 16, 15, 0.72);
+  border: 1px solid var(--lp-line);
+  border-radius: 4px;
+}
+
+.lp-discover-tab {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--lp-muted);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color 180ms var(--hor-ease-out),
+    color 180ms var(--hor-ease-out),
+    border-color 180ms var(--hor-ease-out);
+}
+
+.lp-discover-tab.is-active {
+  background: rgba(91, 163, 133, 0.18);
+  border-color: rgba(91, 163, 133, 0.55);
+  color: var(--hor-ivory);
+}
+
+.lp-section--discover .lp-media-band {
+  border: 1px solid rgba(91, 163, 133, 0.28);
+  box-shadow: 0 28px 64px -28px rgba(0, 0, 0, 0.85);
+}
+
+.lp-section--discover .lp-artifact {
+  border-left: 3px solid var(--hor-forest);
+  background: rgba(22, 34, 31, 0.92);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Section 4: GUILDS — Deep Wine & Sandstone Atlas                            */
+/* -------------------------------------------------------------------------- */
+
+.lp-section--guilds {
+  --lp-bg: #190f14;
+  --lp-surface: #24161d;
+  --lp-text: #f5efe6;
+  --lp-muted: #d1c0c7;
+  --lp-accent: #d4a373;
+  --lp-line: rgba(212, 163, 115, 0.24);
+  background:
+    radial-gradient(ellipse 68% 46% at 78% 22%, rgba(122, 33, 59, 0.24), transparent 72%),
+    radial-gradient(ellipse 50% 38% at 15% 75%, rgba(198, 146, 85, 0.08), transparent 70%),
+    #190f14;
+}
+
+.lp-section--guilds .lp-guild-tab.is-active {
+  border-color: #d4a373;
+  background: linear-gradient(90deg, rgba(122, 33, 59, 0.42), rgba(36, 22, 29, 0.9));
+}
+
+.lp-section--guilds .lp-guild-detail {
+  border: 1px solid rgba(212, 163, 115, 0.28);
+  border-top: 3px solid var(--hor-sandalwood);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Section 5: CASSIE — Midnight Indigo & Pale Sandalwood Companion            */
+/* -------------------------------------------------------------------------- */
+
+.lp-section--cassie {
+  --lp-bg: #0e131d;
+  --lp-surface: #151d2b;
+  --lp-text: #f4efe6;
+  --lp-muted: #b6c2d1;
+  --lp-accent: #9bb8d3;
+  --lp-line: rgba(155, 184, 211, 0.22);
+  background:
+    radial-gradient(ellipse 65% 50% at 72% 28%, rgba(124, 152, 179, 0.14), transparent 72%),
+    radial-gradient(ellipse 46% 38% at 16% 80%, rgba(232, 209, 181, 0.07), transparent 70%),
+    #0e131d;
+}
+
+.lp-cassie-prompts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.lp-cassie-prompt-btn {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid rgba(155, 184, 211, 0.32);
+  border-radius: 4px;
+  background: rgba(21, 29, 43, 0.85);
+  color: var(--lp-muted);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    border-color 180ms var(--hor-ease-out),
+    background-color 180ms var(--hor-ease-out),
+    color 180ms var(--hor-ease-out);
+}
+
+.lp-cassie-prompt-btn.is-active {
+  border-color: var(--hor-sandalwood-pale);
+  background: rgba(124, 152, 179, 0.2);
+  color: var(--hor-ivory);
+}
+
+.lp-section--cassie .lp-chat {
+  border: 1px solid rgba(155, 184, 211, 0.28);
+  box-shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.85);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Section 6: FAQ — Warm Stone & Deep Sandalwood Archive                      */
+/* -------------------------------------------------------------------------- */
+
+.lp-section--faq {
+  --lp-bg: #151416;
+  --lp-surface: #1e1d20;
+  --lp-text: #f5efe6;
+  --lp-muted: #bcb6ae;
+  --lp-accent: #c69255;
+  --lp-line: rgba(198, 146, 85, 0.22);
+  background:
+    radial-gradient(ellipse 64% 44% at 50% 0%, rgba(198, 146, 85, 0.09), transparent 72%),
+    #151416;
+}
+
+.lp-faq-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.lp-faq-search-wrap {
+  position: relative;
+  flex: 1 1 280px;
+  max-width: 440px;
+}
+
+.lp-faq-search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--lp-muted);
+  pointer-events: none;
+}
+
+.lp-faq-search {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px 10px 42px;
+  border: 1px solid var(--lp-line);
+  border-radius: 4px;
+  background: var(--lp-surface);
+  color: var(--lp-text);
+  font-family: var(--font-body);
+  font-size: 16px; /* Prevents iOS auto-zoom */
+  transition: border-color 180ms var(--hor-ease-out);
+}
+
+.lp-faq-search::placeholder {
+  color: var(--lp-muted);
+}
+
+.lp-faq-search:focus-visible {
+  outline: 2px solid var(--hor-sandalwood);
+  outline-offset: 2px;
+  border-color: var(--hor-sandalwood);
+}
+
+.lp-faq-count {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--lp-muted);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Reduced Motion Overrides                                                   */
+/* -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-scroll-progress,
+  .lp-nav-link::after,
+  .lp-rep-ring-fill,
+  .lp-achievement-card {
+    transition: none !important;
+  }
+}
+
+.a11y-reduced-motion .lp-scroll-progress,
+.a11y-reduced-motion .lp-nav-link::after,
+.a11y-reduced-motion .lp-rep-ring-fill {
+  transition: none !important;
+}

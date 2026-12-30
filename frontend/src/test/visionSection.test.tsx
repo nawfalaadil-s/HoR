@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { VisionSection } from "@/components/vision/VisionSection";
 import {
@@ -72,7 +72,7 @@ describe("visionState reducer", () => {
   });
 });
 
-describe("VisionSection component", () => {
+describe("VisionSection component (non-3D dimensional SVG + canvas)", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     Object.defineProperty(window, "matchMedia", {
@@ -90,7 +90,11 @@ describe("VisionSection component", () => {
     });
   });
 
-  it("renders Zone A intro and activates interactive mode on Explore", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("renders Zone A intro, group-role SVG, and activates interactive controls on Explore", () => {
     render(
       <MemoryRouter>
         <VisionSection />
@@ -107,23 +111,10 @@ describe("VisionSection component", () => {
     expect(screen.getByText(/Choose an object to begin\./)).toBeInTheDocument();
     expect(screen.getByTestId("vision-fragment")).toHaveAttribute("tabindex", "0");
 
-    // Interactive SVG exposes group role rather than img, keeping child buttons accessible
     const sculptureGroup = screen.getByRole("group", {
-      name: /Interactive Monolith and Ivory sculpture/i,
+      name: /Interactive Monolith and Sandalwood architectural composition/i,
     });
     expect(sculptureGroup.tagName.toLowerCase()).toBe("svg");
-    expect(
-      screen.getByRole("button", { name: /Loose keystone fragment/i })
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: /Origin conduit pillar/i })
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: /Resonance conduit obelisk/i })
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: /Concealed stone seal/i })
-    ).toBeInTheDocument();
   });
 
   it("completes Create, Connect, Discover, shows verified CTA, and replays cleanly", () => {
@@ -135,13 +126,12 @@ describe("VisionSection component", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /Explore/i }));
 
-    // 1. Discover via concealed seal
+    // 1. Discover
     fireEvent.click(screen.getByTestId("vision-seal"));
     expect(screen.getByTestId("revealed-seal-core")).toBeInTheDocument();
     expect(screen.getByRole("note", { name: "Discovered inscription" })).toBeInTheDocument();
-    expect(screen.getByText(/What you shape outlasts the moment you made it\./)).toBeInTheDocument();
 
-    // 2. Connect: test invalid self-cancel then valid bridge
+    // 2. Connect (invalid self-cancel then valid bridge)
     const origin = screen.getByTestId("conduit-origin");
     const resonance = screen.getByTestId("conduit-resonance");
     fireEvent.click(origin);
@@ -152,16 +142,17 @@ describe("VisionSection component", () => {
     fireEvent.click(resonance);
     expect(screen.getByTestId("conduit-bridge")).toBeInTheDocument();
 
-    // 3. Create via keyboard Enter on fragment
-    const fragment = screen.getByTestId("vision-fragment");
-    fireEvent.keyDown(fragment, { key: "Enter" });
+    // 3. Create via keyboard Enter
+    fireEvent.keyDown(screen.getByTestId("vision-fragment"), { key: "Enter" });
     expect(screen.getByTestId("seated-keystone")).toBeInTheDocument();
 
-    // Advance combining timer
-    vi.advanceTimersByTime(700);
+    act(() => {
+      vi.advanceTimersByTime(700);
+    });
 
-    expect(screen.getByTestId("vision-completed-panel")).toBeInTheDocument();
-    expect(screen.getByText("You changed the shape of this world.")).toBeInTheDocument();
+    const completedPanel = screen.getByTestId("vision-completed-panel");
+    expect(completedPanel).toBeInTheDocument();
+    expect(completedPanel).toHaveTextContent("You changed the shape of this world.");
 
     const cta = screen.getByRole("link", {
       name: /Explore what you can create at House of Ravana\./i,

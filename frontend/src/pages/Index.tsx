@@ -24,6 +24,7 @@ import {
   MessageCircle,
   Plus,
   ScrollText,
+  Search,
   Shield,
   Sparkles,
   Swords,
@@ -38,6 +39,7 @@ import { BrandLogo } from "@/components/BrandLogo";
 import { VisionSection } from "@/components/vision/VisionSection";
 import { isSupabaseConfigured, supabase } from "@/services/supabaseClient";
 import "@/styles/landing.css";
+import "@/styles/landing-redesign.css";
 
 /* -------------------------------------------------------------------------- */
 /* Types / verified existing product data                                     */
@@ -163,6 +165,30 @@ const LEADERBOARD_ROWS = [
   { rank: "04", member: "Sample Member D", tier: "Rising Voice", xp: "540" },
   { rank: "05", member: "Sample Member E", tier: "Rising Voice", xp: "410" },
 ];
+
+const CASSIE_DEMOS = [
+  {
+    id: "start",
+    label: "Where should I start?",
+    user: "I just joined. Where should I start?",
+    cassie:
+      "Start with one action that fits you: publish a creation, play a game, or explore a guild. Each path can build reputation. If you want, I can explain what each section means.",
+  },
+  {
+    id: "privacy",
+    label: "Can you change my settings?",
+    user: "Can you change my account settings for me?",
+    cassie:
+      "I can guide you to the right place, but account and privacy settings are controlled by you inside the product.",
+  },
+  {
+    id: "guilds",
+    label: "How do guilds work?",
+    user: "Do I have to join a guild right away?",
+    cassie:
+      "No. Guilds are optional circles for shared interests like writing, building, or games. You can browse them first and join after signing in.",
+  },
+] as const;
 
 const FAQ_ITEMS = [
   {
@@ -321,6 +347,10 @@ export default function Index() {
   const [activeAction, setActiveAction] = useState<LedgerAction>(LEDGER_ACTIONS[0]);
   const [activeGuild, setActiveGuild] = useState<Guild>(GUILDS[0]);
   const [activeSection, setActiveSection] = useState<string>("");
+  const [discoverLens, setDiscoverLens] = useState<"all" | "creations" | "play">("all");
+  const [activeCassieDemo, setActiveCassieDemo] = useState<string>(CASSIE_DEMOS[0].id);
+  const [faqQuery, setFaqQuery] = useState("");
+  const progressBarRef = useRef<HTMLDivElement | null>(null);
   const [stats, setStats] = useState<{ members: number | null; games: number | null; state: "loading" | "ready" | "error" }>(
     { members: null, games: null, state: "loading" }
   );
@@ -363,10 +393,42 @@ export default function Index() {
   }, [loadLiveStats]);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 40);
+      if (progressBarRef.current) {
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+        progressBarRef.current.style.setProperty("--scroll-progress", ratio.toFixed(4));
+      }
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  /* Section-aware active navigation indicator */
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") return;
+    const ids = ["vision", "reputation", "creations", "guilds", "cassie", "faq"];
+    const elements = ids
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => Boolean(el));
+    if (elements.length === 0) return;
+
+    const obs = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target?.id) {
+          setActiveSection(visible[0].target.id);
+        }
+      },
+      { threshold: [0.18, 0.45], rootMargin: "-15% 0px -45% 0px" }
+    );
+
+    elements.forEach((el) => obs.observe(el));
+    return () => obs.disconnect();
   }, []);
 
   /* Align initial deep-link hash targets cleanly below fixed header */
@@ -400,7 +462,7 @@ export default function Index() {
     setActiveSection(id);
     const el = document.getElementById(id);
     if (el) {
-      el.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+      el.scrollIntoView?.({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
       window.history.pushState(null, "", `#${id}`);
     }
   }, []);
@@ -471,6 +533,7 @@ export default function Index() {
             </button>
           </div>
         </div>
+        <div ref={progressBarRef} className="lp-scroll-progress" aria-hidden="true" />
 
         {mobileNavOpen && (
           <div className="lp-mobile-nav" id="lp-mobile-nav">
@@ -558,7 +621,7 @@ export default function Index() {
         {/* ------------------------------------------------------------------ */}
         {/* 3. IDENTITY & REPUTATION (Interactive Ledger + Achievements)       */}
         {/* ------------------------------------------------------------------ */}
-        <section className="lp-section lp-theme-stone" id="reputation" aria-labelledby="reputation-title">
+        <section className="lp-section lp-theme-stone lp-section--reputation" id="reputation" aria-labelledby="reputation-title">
           <div className="lp-container">
             <Reveal>
               <SectionHead
@@ -596,9 +659,23 @@ export default function Index() {
 
                 <div className="lp-ledger-outcome lp-swap" key={activeAction.id} aria-live="polite">
                   <div className="lp-outcome-head">
-                    <div>
-                      <p className="lp-meta">Ledger entry</p>
-                      <h3 className="lp-title lp-title-md">{activeAction.name}</h3>
+                    <div className="lp-rep-meter-wrap">
+                      <svg className="lp-rep-ring" viewBox="0 0 60 60" aria-hidden="true">
+                        <circle className="lp-rep-ring-track" cx="30" cy="30" r="24" />
+                        <circle
+                          className="lp-rep-ring-fill"
+                          cx="30"
+                          cy="30"
+                          r="24"
+                          strokeDasharray={150.8}
+                          strokeDashoffset={150.8 - (150.8 * activeAction.progress) / 100}
+                          transform="rotate(-90 30 30)"
+                        />
+                      </svg>
+                      <div>
+                        <p className="lp-meta">Ledger entry</p>
+                        <h3 className="lp-title lp-title-md">{activeAction.name}</h3>
+                      </div>
                     </div>
                     <span className="lp-tag">Sample</span>
                   </div>
@@ -687,7 +764,7 @@ export default function Index() {
         {/* ------------------------------------------------------------------ */}
         {/* 4A. DISCOVER & PARTICIPATE — Creations (Full-width image band)     */}
         {/* ------------------------------------------------------------------ */}
-        <section className="lp-section lp-theme-paper" id="creations" aria-labelledby="creations-title">
+        <section className="lp-section lp-theme-paper lp-section--discover" id="creations" aria-labelledby="creations-title">
           <div className="lp-container">
             <Reveal>
               <SectionHead
@@ -695,10 +772,41 @@ export default function Index() {
                 title="Make work that can be found again."
                 lead="Posts, art, writing, and projects are meant to live as lasting records of what you made, not disposable feed moments."
               />
+              <div className="lp-discover-lens" role="group" aria-label="Filter discovery showcase">
+                <button
+                  type="button"
+                  className={`lp-discover-tab ${discoverLens === "all" ? "is-active" : ""}`}
+                  aria-pressed={discoverLens === "all"}
+                  onClick={() => setDiscoverLens("all")}
+                >
+                  All pillars
+                </button>
+                <button
+                  type="button"
+                  className={`lp-discover-tab ${discoverLens === "creations" ? "is-active" : ""}`}
+                  aria-pressed={discoverLens === "creations"}
+                  onClick={() => setDiscoverLens("creations")}
+                >
+                  Creations
+                </button>
+                <button
+                  type="button"
+                  className={`lp-discover-tab ${discoverLens === "play" ? "is-active" : ""}`}
+                  aria-pressed={discoverLens === "play"}
+                  onClick={() => {
+                    setDiscoverLens("play");
+                    scrollTo("games");
+                  }}
+                >
+                  Play &amp; Standing
+                </button>
+              </div>
             </Reveal>
 
-            <Reveal>
-              <figure className="lp-media-band">
+            {discoverLens !== "play" && (
+              <>
+                <Reveal>
+                  <figure className="lp-media-band">
                 <img
                   src={creationsStudio}
                   alt="Four miniature sculptural worlds displayed side-by-side on a travertine plinth: folded ivory paper architecture, burgundy monoliths, amber glass and wood kinetic forms, and layered stone topography."
@@ -749,13 +857,15 @@ export default function Index() {
                 </article>
               </div>
             </Reveal>
+              </>
+            )}
           </div>
         </section>
 
         {/* ------------------------------------------------------------------ */}
         {/* 4B. DISCOVER & PARTICIPATE — Games & Leaderboard                   */}
         {/* ------------------------------------------------------------------ */}
-        <section className="lp-section lp-theme-aubergine" id="games" aria-labelledby="games-title">
+        <section className="lp-section lp-theme-aubergine lp-section--discover" id="games" aria-labelledby="games-title">
           <div className="lp-container">
             <Reveal>
               <SectionHead
@@ -870,7 +980,7 @@ export default function Index() {
         {/* ------------------------------------------------------------------ */}
         {/* 5. GUILDS & COMMUNITY                                              */}
         {/* ------------------------------------------------------------------ */}
-        <section className="lp-section lp-theme-paper" id="guilds" aria-labelledby="guilds-title">
+        <section className="lp-section lp-theme-paper lp-section--guilds" id="guilds" aria-labelledby="guilds-title">
           <div className="lp-container">
             <Reveal>
               <SectionHead
@@ -1004,7 +1114,7 @@ export default function Index() {
         {/* ------------------------------------------------------------------ */}
         {/* 6. CASSIE (Existing AI Guide)                                      */}
         {/* ------------------------------------------------------------------ */}
-        <section className="lp-section lp-theme-stone" id="cassie" aria-labelledby="cassie-title">
+        <section className="lp-section lp-theme-stone lp-section--cassie" id="cassie" aria-labelledby="cassie-title">
           <div className="lp-container">
             <Reveal>
               <SectionHead
@@ -1026,40 +1136,50 @@ export default function Index() {
                     <li><MessageCircle size={18} className="lp-icon" aria-hidden="true" /><span>Answer product questions in plain language.</span></li>
                     <li><Shield size={18} className="lp-icon" aria-hidden="true" /><span>Stay within product boundaries. Cassie does not replace account or privacy controls.</span></li>
                   </ul>
+                  <div className="lp-cassie-prompts" role="group" aria-label="Sample Cassie questions">
+                    {CASSIE_DEMOS.map((demo) => (
+                      <button
+                        key={demo.id}
+                        type="button"
+                        className={`lp-cassie-prompt-btn ${activeCassieDemo === demo.id ? "is-active" : ""}`}
+                        aria-pressed={activeCassieDemo === demo.id}
+                        onClick={() => setActiveCassieDemo(demo.id)}
+                      >
+                        {demo.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
-                <div className="lp-chat" aria-label="Sample Cassie conversation demo">
-                  <div className="lp-chat-head">
-                    <div className="lp-chat-avatar" aria-hidden="true">
-                      <Sparkles size={18} />
+                {(() => {
+                  const selectedDemo = CASSIE_DEMOS.find((d) => d.id === activeCassieDemo) ?? CASSIE_DEMOS[0];
+                  return (
+                    <div className="lp-chat" aria-label="Sample Cassie conversation demo">
+                      <div className="lp-chat-head">
+                        <div className="lp-chat-avatar" aria-hidden="true">
+                          <Sparkles size={18} />
+                        </div>
+                        <div>
+                          <p className="lp-chat-name">Cassie</p>
+                          <p className="lp-chat-status">Sample demo conversation</p>
+                        </div>
+                      </div>
+                      <div className="lp-chat-body" aria-live="polite">
+                        <div className="lp-chat-msg is-user">
+                          <span className="lp-chat-msg-label">Member</span>
+                          {selectedDemo.user}
+                        </div>
+                        <div className="lp-chat-msg is-cassie">
+                          <span className="lp-chat-msg-label">Cassie (example response)</span>
+                          {selectedDemo.cassie}
+                        </div>
+                      </div>
+                      <div className="lp-chat-foot">
+                        Demo only. This is not a live AI response and does not represent a real user conversation.
+                      </div>
                     </div>
-                    <div>
-                      <p className="lp-chat-name">Cassie</p>
-                      <p className="lp-chat-status">Sample demo conversation</p>
-                    </div>
-                  </div>
-                  <div className="lp-chat-body">
-                    <div className="lp-chat-msg is-user">
-                      <span className="lp-chat-msg-label">Member</span>
-                      I just joined. Where should I start?
-                    </div>
-                    <div className="lp-chat-msg is-cassie">
-                      <span className="lp-chat-msg-label">Cassie (example response)</span>
-                      Start with one action that fits you: publish a creation, play a game, or explore a guild. Each path can build reputation. If you want, I can explain what each section means.
-                    </div>
-                    <div className="lp-chat-msg is-user">
-                      <span className="lp-chat-msg-label">Member</span>
-                      Can you change my account settings for me?
-                    </div>
-                    <div className="lp-chat-msg is-cassie">
-                      <span className="lp-chat-msg-label">Cassie (example response)</span>
-                      I can guide you to the right place, but account and privacy settings are controlled by you inside the product.
-                    </div>
-                  </div>
-                  <div className="lp-chat-foot">
-                    Demo only. This is not a live AI response and does not represent a real user conversation.
-                  </div>
-                </div>
+                  );
+                })()}
               </div>
             </Reveal>
           </div>
@@ -1166,7 +1286,7 @@ export default function Index() {
         {/* ------------------------------------------------------------------ */}
         {/* 9. FAQ                                                             */}
         {/* ------------------------------------------------------------------ */}
-        <section className="lp-section lp-theme-aubergine" id="faq" aria-labelledby="faq-title">
+        <section className="lp-section lp-theme-aubergine lp-section--faq" id="faq" aria-labelledby="faq-title">
           <div className="lp-container">
             <Reveal>
               <SectionHead
@@ -1175,11 +1295,46 @@ export default function Index() {
                 lead="The essentials, without marketing fog."
                 stacked
               />
-              <div className="lp-faq-list">
-                {FAQ_ITEMS.map((item) => (
-                  <FaqItem key={item.q} q={item.q} a={item.a} />
-                ))}
-              </div>
+              {(() => {
+                const qNorm = faqQuery.trim().toLowerCase();
+                const filteredFaq = qNorm
+                  ? FAQ_ITEMS.filter(
+                      (item) =>
+                        item.q.toLowerCase().includes(qNorm) ||
+                        item.a.toLowerCase().includes(qNorm)
+                    )
+                  : FAQ_ITEMS;
+
+                return (
+                  <>
+                    <div className="lp-faq-toolbar">
+                      <div className="lp-faq-search-wrap">
+                        <Search size={16} className="lp-faq-search-icon" aria-hidden="true" />
+                        <input
+                          type="search"
+                          className="lp-faq-search"
+                          value={faqQuery}
+                          onChange={(e) => setFaqQuery(e.target.value)}
+                          placeholder="Search questions..."
+                          aria-label="Search frequently asked questions"
+                        />
+                      </div>
+                      <p className="lp-faq-count" aria-live="polite">
+                        Showing {filteredFaq.length} of {FAQ_ITEMS.length}
+                      </p>
+                    </div>
+                    <div className="lp-faq-list">
+                      {filteredFaq.length > 0 ? (
+                        filteredFaq.map((item) => (
+                          <FaqItem key={item.q} q={item.q} a={item.a} />
+                        ))
+                      ) : (
+                        <p className="lp-body">No matching questions found. Try another keyword.</p>
+                      )}
+                    </div>
+                  </>
+                );
+              })()}
             </Reveal>
           </div>
         </section>

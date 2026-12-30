@@ -1,5 +1,14 @@
-import { useCallback, useEffect, useReducer, useRef, useState } from "react";
-import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useReducer,
+  useRef,
+  useState,
+} from "react";
+import type {
+  KeyboardEvent as ReactKeyboardEvent,
+  PointerEvent as ReactPointerEvent,
+} from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, RotateCcw } from "lucide-react";
 import { useReducedMotion } from "@/hooks/useReduceMotion";
@@ -57,6 +66,7 @@ export function VisionSection() {
   const [pointerSvgPos, setPointerSvgPos] = useState<{ x: number; y: number } | null>(null);
 
   const sectionRef = useRef<HTMLElement | null>(null);
+  const atmoCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
   const fragmentGroupRef = useRef<SVGGElement | null>(null);
   const dragSessionRef = useRef<{
@@ -89,6 +99,56 @@ export function VisionSection() {
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
+
+  // Subtle 2D atmospheric Sandalwood & Ivory light-field (non-3D)
+  useEffect(() => {
+    const canvas = atmoCanvasRef.current;
+    if (!canvas) return;
+    let ctx: CanvasRenderingContext2D | null = null;
+    try {
+      ctx = canvas.getContext("2d");
+    } catch {
+      ctx = null;
+    }
+    if (!ctx) return;
+
+    let rafId = 0;
+    let phase = 0;
+    const completedTotal = countCompletedActions(state.completedActions);
+
+    const draw = () => {
+      if (!ctx) return;
+      const w = canvas.clientWidth || 640;
+      const h = canvas.clientHeight || 440;
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      ctx.clearRect(0, 0, w, h);
+
+      const cx = w * 0.5 + Math.sin(phase * 0.6) * (isReducedMotion ? 0 : 14);
+      const cy = h * 0.42 + Math.cos(phase * 0.45) * (isReducedMotion ? 0 : 8);
+      const radius = Math.max(w, h) * (0.42 + completedTotal * 0.06);
+
+      const grad = ctx.createRadialGradient(cx, cy, 8, cx, cy, radius);
+      grad.addColorStop(0, `rgba(198, 146, 85, ${0.14 + completedTotal * 0.04})`);
+      grad.addColorStop(0.55, "rgba(244, 239, 230, 0.04)");
+      grad.addColorStop(1, "rgba(11, 11, 13, 0)");
+
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      if (!isReducedMotion && isInView) {
+        phase += 0.015;
+        rafId = window.requestAnimationFrame(draw);
+      }
+    };
+
+    draw();
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [isInView, isReducedMotion, state.completedActions]);
 
   // Combining -> Completed transition
   useEffect(() => {
@@ -157,7 +217,6 @@ export function VisionSection() {
       setIsMagneticNear(near);
 
       if (near && !isReducedMotion) {
-        // Gentle magnetic pull toward crown notch
         nextX = nextX + (FRAGMENT_TARGET.x - nextX) * 0.45;
         nextY = nextY + (FRAGMENT_TARGET.y - nextY) * 0.45;
       }
@@ -309,18 +368,23 @@ export function VisionSection() {
           </div>
         </div>
 
-        {/* Zone B — Interactive Sculptural Environment */}
+        {/* Zone B — Dimensional 2D Sculptural Environment */}
         <div className="vision-monolith__stage-wrap">
           <div
             className="vision-monolith__stage"
             data-completed={isCompleted ? "true" : "false"}
           >
+            <canvas
+              ref={atmoCanvasRef}
+              className="vision-monolith__atmo-canvas"
+              aria-hidden="true"
+            />
             <svg
               ref={svgRef}
               className="vision-monolith__svg"
               viewBox={`0 0 ${SVG_WIDTH} ${SVG_HEIGHT}`}
               role="group"
-              aria-label="Interactive Monolith and Ivory sculpture: seat the loose keystone fragment, bridge the two conduit anchors, and unfold the concealed stone seal."
+              aria-label="Interactive Monolith and Sandalwood architectural composition: seat the loose keystone fragment, bridge the two conduit anchors, and unfold the concealed stone seal."
               onPointerMove={handleStagePointerMove}
               onPointerDown={handleStagePointerDown}
             >
@@ -332,83 +396,65 @@ export function VisionSection() {
                 </linearGradient>
                 <linearGradient id="vm-ivory-plane" x1="0%" y1="0%" x2="0%" y2="100%">
                   <stop offset="0%" stopColor="#F4EFE6" />
-                  <stop offset="100%" stopColor="#C8C0B4" />
+                  <stop offset="100%" stopColor="#C69255" />
                 </linearGradient>
-                <linearGradient id="vm-horizon-glow" x1="50%" y1="0%" x2="50%" y2="100%">
-                  <stop
-                    offset="0%"
-                    stopColor="#F4EFE6"
-                    stopOpacity={isUnified ? "0.24" : state.completedActions.create ? "0.14" : "0.07"}
-                  />
-                  <stop offset="100%" stopColor="#0B0B0D" stopOpacity="0" />
+                <linearGradient id="vm-sandalwood-bevel" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#E8D1B5" stopOpacity="0.24" />
+                  <stop offset="100%" stopColor="#8B5A2B" stopOpacity="0.06" />
                 </linearGradient>
                 <linearGradient id="vm-crimson-axis" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stopColor="#A81830" stopOpacity="0.2" />
-                  <stop offset="50%" stopColor="#F4EFE6" stopOpacity="0.9" />
-                  <stop offset="100%" stopColor="#A81830" stopOpacity="0.2" />
+                  <stop offset="0%" stopColor="#A81830" stopOpacity="0.25" />
+                  <stop offset="50%" stopColor="#E8D1B5" stopOpacity="0.95" />
+                  <stop offset="100%" stopColor="#A81830" stopOpacity="0.25" />
                 </linearGradient>
               </defs>
 
-              {/* Atmospheric Horizon & Architectural Grid Lines */}
               <rect x="0" y="0" width="800" height="550" fill="transparent" />
-              <ellipse
-                cx="400"
-                cy="250"
-                rx={isUnified ? 280 : 220}
-                ry={isUnified ? 190 : 150}
-                fill="url(#vm-horizon-glow)"
-                className="vision-monolith__ambient-light"
-              />
-              <line x1="70" y1="458" x2="730" y2="458" stroke="#9E9A95" strokeOpacity="0.22" strokeWidth="1" />
-              <line x1="120" y1="482" x2="680" y2="482" stroke="#9E9A95" strokeOpacity="0.14" strokeWidth="1" />
+              <line x1="70" y1="458" x2="730" y2="458" stroke="#C69255" strokeOpacity="0.24" strokeWidth="1" />
+              <line x1="120" y1="482" x2="680" y2="482" stroke="#9E9A95" strokeOpacity="0.16" strokeWidth="1" />
               <line
                 x1="400"
                 y1="42"
                 x2="400"
                 y2="458"
-                stroke={isUnified ? "#F4EFE6" : "#9E9A95"}
-                strokeOpacity={isUnified ? "0.35" : "0.1"}
+                stroke={isUnified ? "#E8D1B5" : "#C69255"}
+                strokeOpacity={isUnified ? "0.4" : "0.14"}
                 strokeDasharray={isUnified ? "none" : "4 8"}
                 strokeWidth="1"
               />
 
               {/* Stepped Architectural Plinth */}
-              <polygon points="240,458 560,458 540,432 260,432" fill="#18181D" stroke="#9E9A95" strokeOpacity="0.28" strokeWidth="1" />
-              <polygon points="282,432 518,432 504,412 296,412" fill="#1F1F25" stroke="#9E9A95" strokeOpacity="0.34" strokeWidth="1" />
+              <polygon points="240,458 560,458 540,432 260,432" fill="#18181D" stroke="#C69255" strokeOpacity="0.28" strokeWidth="1" />
+              <polygon points="282,432 518,432 504,412 296,412" fill="#1F1F25" stroke="#C69255" strokeOpacity="0.38" strokeWidth="1" />
 
-              {/* Central Unfinished Monolith */}
+              {/* Central Folded Monolith */}
               <g>
-                {/* Main Obsidian Body */}
                 <polygon
                   points="336,412 356,184 400,198 444,184 464,412"
                   fill="url(#vm-monolith-face)"
                   stroke="#9E9A95"
-                  strokeOpacity={state.completedActions.create ? "0.55" : "0.3"}
+                  strokeOpacity={state.completedActions.create ? "0.6" : "0.34"}
                   strokeWidth="1.2"
                 />
-                {/* Beveled Ivory Highlight Edge */}
                 <polygon
                   points="356,184 400,198 400,412 336,412"
-                  fill="#F4EFE6"
-                  fillOpacity={state.completedActions.create ? "0.08" : "0.03"}
+                  fill="url(#vm-sandalwood-bevel)"
                 />
-                {/* Internal Architectural Relief Channels (respond to Create & Connect) */}
                 <path
                   d="M366 238 L400 256 L434 238 M360 318 L400 338 L440 318"
                   fill="none"
-                  stroke={state.completedActions.connect ? "#F4EFE6" : "#9E9A95"}
-                  strokeOpacity={state.completedActions.connect ? "0.7" : "0.26"}
-                  strokeWidth={state.completedActions.connect ? "1.6" : "1"}
+                  stroke={state.completedActions.connect ? "#E8D1B5" : "#9E9A95"}
+                  strokeOpacity={state.completedActions.connect ? "0.8" : "0.28"}
+                  strokeWidth={state.completedActions.connect ? "1.8" : "1"}
                 />
 
-                {/* Crown Notch Target Zone (visible before keystone is seated) */}
                 {!state.completedActions.create && (
                   <g>
                     <polygon
                       points="366,178 400,124 434,178 400,192"
-                      fill={isMagneticNear || state.phase === "creating" ? "rgba(244, 239, 230, 0.12)" : "rgba(158, 154, 149, 0.04)"}
-                      stroke={isMagneticNear ? "#F4EFE6" : "#9E9A95"}
-                      strokeOpacity={isMagneticNear ? "0.95" : state.phase === "creating" ? "0.65" : "0.34"}
+                      fill={isMagneticNear || state.phase === "creating" ? "rgba(232, 209, 181, 0.14)" : "rgba(198, 146, 85, 0.05)"}
+                      stroke={isMagneticNear ? "#F4EFE6" : "#C69255"}
+                      strokeOpacity={isMagneticNear ? "0.95" : state.phase === "creating" ? "0.7" : "0.38"}
                       strokeDasharray="5 5"
                       strokeWidth="1.4"
                     />
@@ -416,13 +462,12 @@ export function VisionSection() {
                       cx="400"
                       cy="158"
                       r={isMagneticNear ? 7 : 4}
-                      fill={isMagneticNear ? "#A81830" : "#9E9A95"}
-                      fillOpacity={isMagneticNear ? "0.95" : "0.45"}
+                      fill={isMagneticNear ? "#A81830" : "#C69255"}
+                      fillOpacity={isMagneticNear ? "0.95" : "0.55"}
                     />
                   </g>
                 )}
 
-                {/* Seated Keystone Spire (visible after Create completes) */}
                 {state.completedActions.create && (
                   <g data-testid="seated-keystone">
                     <polygon
@@ -442,11 +487,10 @@ export function VisionSection() {
                 )}
               </g>
 
-              {/* Interaction 1 — Loose Keystone Fragment (Draggable + Keyboard) */}
+              {/* Interaction 1 — Loose Keystone Fragment */}
               {!state.completedActions.create && (
                 <g>
-                  {/* Side Pedestal */}
-                  <polygon points="108,360 202,360 190,342 120,342" fill="#18181D" stroke="#9E9A95" strokeOpacity="0.28" strokeWidth="1" />
+                  <polygon points="108,360 202,360 190,342 120,342" fill="#18181D" stroke="#C69255" strokeOpacity="0.32" strokeWidth="1" />
                   <g
                     ref={fragmentGroupRef}
                     role="button"
@@ -465,7 +509,6 @@ export function VisionSection() {
                       handleSvgKeyDown(e, () => dispatch({ type: "COMPLETE_CREATE" }))
                     }
                   >
-                    {/* Invisible 56x56+ touch hitbox */}
                     <circle cx={FRAGMENT_ORIGIN.x} cy={FRAGMENT_ORIGIN.y} r="40" fill="transparent" />
                     <g className={state.phase === "creating" ? "" : "vision-monolith__ambient-drift"}>
                       <polygon
@@ -492,8 +535,8 @@ export function VisionSection() {
                   y1={activeConduitStart.y}
                   x2={liveLineEnd.x}
                   y2={liveLineEnd.y}
-                  stroke="#F4EFE6"
-                  strokeOpacity="0.85"
+                  stroke="#E8D1B5"
+                  strokeOpacity="0.88"
                   strokeWidth="2"
                   strokeDasharray="6 5"
                   pointerEvents="none"
@@ -513,16 +556,15 @@ export function VisionSection() {
                     y1={CONDUIT_COORDS.origin.y}
                     x2={CONDUIT_COORDS.resonance.x}
                     y2={CONDUIT_COORDS.resonance.y}
-                    stroke="#F4EFE6"
+                    stroke="#E8D1B5"
                     strokeOpacity="0.45"
                     strokeWidth="1"
                   />
-                  <circle cx="400" cy="368" r="5" fill="#0B0B0D" stroke="#F4EFE6" strokeWidth="1.5" />
+                  <circle cx="400" cy="368" r="5" fill="#0B0B0D" stroke="#E8D1B5" strokeWidth="1.5" />
                   <circle cx="400" cy="368" r="2" fill="#A81830" />
                 </g>
               )}
 
-              {/* Origin Pillar Anchor */}
               <g
                 role="button"
                 tabIndex={isInteractive && !state.completedActions.connect ? 0 : -1}
@@ -543,8 +585,8 @@ export function VisionSection() {
                     state.selectedConduit === "origin"
                       ? "#A81830"
                       : state.completedActions.connect
-                        ? "#F4EFE6"
-                        : "#9E9A95"
+                        ? "#E8D1B5"
+                        : "#C69255"
                   }
                   strokeWidth={state.selectedConduit === "origin" ? "2" : "1.2"}
                 />
@@ -552,13 +594,12 @@ export function VisionSection() {
                   cx={CONDUIT_COORDS.origin.x}
                   cy={CONDUIT_COORDS.origin.y}
                   r="7"
-                  fill={state.completedActions.connect || state.selectedConduit === "origin" ? "#F4EFE6" : "#141417"}
-                  stroke={state.selectedConduit === "origin" ? "#A81830" : "#F4EFE6"}
+                  fill={state.completedActions.connect || state.selectedConduit === "origin" ? "#E8D1B5" : "#141417"}
+                  stroke={state.selectedConduit === "origin" ? "#A81830" : "#E8D1B5"}
                   strokeWidth="1.5"
                 />
               </g>
 
-              {/* Resonance Obelisk Anchor */}
               <g
                 role="button"
                 tabIndex={isInteractive && !state.completedActions.connect ? 0 : -1}
@@ -579,8 +620,8 @@ export function VisionSection() {
                     state.selectedConduit === "resonance"
                       ? "#A81830"
                       : state.completedActions.connect
-                        ? "#F4EFE6"
-                        : "#9E9A95"
+                        ? "#E8D1B5"
+                        : "#C69255"
                   }
                   strokeWidth={state.selectedConduit === "resonance" ? "2" : "1.2"}
                 />
@@ -588,8 +629,8 @@ export function VisionSection() {
                   cx={CONDUIT_COORDS.resonance.x}
                   cy={CONDUIT_COORDS.resonance.y}
                   r="7"
-                  fill={state.completedActions.connect || state.selectedConduit === "resonance" ? "#F4EFE6" : "#141417"}
-                  stroke={state.selectedConduit === "resonance" ? "#A81830" : "#F4EFE6"}
+                  fill={state.completedActions.connect || state.selectedConduit === "resonance" ? "#E8D1B5" : "#141417"}
+                  stroke={state.selectedConduit === "resonance" ? "#A81830" : "#E8D1B5"}
                   strokeWidth="1.5"
                 />
               </g>
@@ -611,7 +652,6 @@ export function VisionSection() {
                 onKeyDown={(e) => handleSvgKeyDown(e, handleDiscoverTrigger)}
               >
                 <circle cx="645" cy="242" r="44" fill="transparent" />
-                {/* Outer Folding Plates */}
                 <polygon
                   points={
                     state.completedActions.discover
@@ -619,8 +659,8 @@ export function VisionSection() {
                       : "645,208 674,242 645,276 616,242"
                   }
                   fill="#1C1C22"
-                  stroke={state.completedActions.discover ? "#F4EFE6" : "#9E9A95"}
-                  strokeOpacity={state.completedActions.discover ? "0.75" : "0.42"}
+                  stroke={state.completedActions.discover ? "#E8D1B5" : "#C69255"}
+                  strokeOpacity={state.completedActions.discover ? "0.8" : "0.45"}
                   strokeWidth="1.2"
                 />
                 <polygon
@@ -634,20 +674,18 @@ export function VisionSection() {
                   strokeOpacity="0.35"
                   strokeWidth="1"
                 />
-                {/* Inner Revealed Astrolabe / Compass Core */}
                 {state.completedActions.discover ? (
                   <g data-testid="revealed-seal-core">
-                    <circle cx="645" cy="242" r="22" fill="#0B0B0D" stroke="#F4EFE6" strokeWidth="1.4" />
+                    <circle cx="645" cy="242" r="22" fill="#0B0B0D" stroke="#E8D1B5" strokeWidth="1.4" />
                     <polygon points="645,224 651,242 645,260 639,242" fill="#F4EFE6" />
-                    <polygon points="627,242 645,236 663,242 645,248" fill="#9E9A95" />
+                    <polygon points="627,242 645,236 663,242 645,248" fill="#C69255" />
                     <circle cx="645" cy="242" r="3.5" fill="#A81830" />
                   </g>
                 ) : (
-                  <line x1="628" y1="242" x2="662" y2="242" stroke="#9E9A95" strokeOpacity="0.5" strokeWidth="1.2" />
+                  <line x1="628" y1="242" x2="662" y2="242" stroke="#C69255" strokeOpacity="0.55" strokeWidth="1.2" />
                 )}
               </g>
 
-              {/* Unified Completion Emblem */}
               {isUnified && (
                 <g data-testid="unified-composition" pointerEvents="none">
                   <circle
@@ -655,17 +693,16 @@ export function VisionSection() {
                     cy="275"
                     r="118"
                     fill="none"
-                    stroke="#F4EFE6"
-                    strokeOpacity="0.22"
+                    stroke="#E8D1B5"
+                    strokeOpacity="0.26"
                     strokeWidth="1"
                     strokeDasharray="3 6"
                   />
-                  <line x1="400" y1="198" x2="400" y2="368" stroke="#F4EFE6" strokeOpacity="0.48" strokeWidth="1.4" />
+                  <line x1="400" y1="198" x2="400" y2="368" stroke="#E8D1B5" strokeOpacity="0.52" strokeWidth="1.4" />
                 </g>
               )}
             </svg>
 
-            {/* Discovery Philosophical Statement */}
             {state.completedActions.discover && (
               <div className="vision-monolith__discovery-note" role="note" aria-label="Discovered inscription">
                 <p className="vision-monolith__discovery-eyebrow">CONCEALED SEAL REVEALED</p>
@@ -676,7 +713,6 @@ export function VisionSection() {
             )}
           </div>
 
-          {/* Accessible Touch & Keyboard Action Bar */}
           {isInteractive && (
             <div className="vision-monolith__controls-bar" role="group" aria-label="Interactive sculpture controls">
               <button

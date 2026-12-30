@@ -5,6 +5,8 @@
   --vm-obsidian: #0b0b0d;
   --vm-void: #141417;
   --vm-void-elevated: #1b1b20;
+  --vm-sandalwood: #c69255;
+  --vm-sandalwood-soft: rgba(198, 146, 85, 0.22);
   --vm-bone: #f4efe6;
   --vm-bone-soft: rgba(244, 239, 230, 0.78);
   --vm-graphite: #9e9a95;
@@ -17,8 +19,8 @@
   position: relative;
   padding-block: clamp(56px, 7vw, 104px);
   background:
-    radial-gradient(ellipse 68% 54% at 68% 44%, rgba(244, 239, 230, 0.045), transparent 72%),
-    radial-gradient(ellipse 46% 36% at 24% 18%, rgba(168, 24, 48, 0.08), transparent 70%),
+    radial-gradient(ellipse 68% 54% at 68% 44%, rgba(198, 146, 85, 0.085), transparent 72%),
+    radial-gradient(ellipse 46% 36% at 24% 18%, rgba(168, 24, 48, 0.07), transparent 70%),
     linear-gradient(180deg, var(--vm-obsidian) 0%, var(--vm-void) 52%, var(--vm-obsidian) 100%);
   color: var(--vm-bone);
   border-top: 1px solid rgba(244, 239, 230, 0.08);
@@ -254,7 +256,18 @@
     0 28px 72px -24px rgba(168, 24, 48, 0.25);
 }
 
+.vision-monolith__atmo-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.75;
+}
+
 .vision-monolith__svg {
+  position: relative;
+  z-index: 1;
   width: 100%;
   height: 100%;
   display: block;
@@ -510,7 +523,8 @@
     overflow: visible;
   }
 
-  .vision-monolith__svg {
+  .vision-monolith__svg,
+  .vision-monolith__canvas {
     aspect-ratio: 1 / 1;
     height: auto;
     min-height: 300px;
