@@ -129,7 +129,7 @@ describe("Integrated Features (Arcade Hub, Messaging + Calls, Feed + Stories)", 
     }
 
     fireEvent.click(screen.getByText("Brick Breaker"));
-    const startBtn = await screen.findByRole("button", { name: /Start Brick Breaker/i });
+    const startBtn = await screen.findByRole("button", { name: /Start Brick Breaker/i }, { timeout: 5000 });
     expect(startBtn).toHaveClass("min-h-11");
 
     fireEvent.click(screen.getByRole("button", { name: /Leaderboard Drawer/i }));

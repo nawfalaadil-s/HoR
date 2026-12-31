@@ -60,6 +60,23 @@ export default function LaunchCountdown({ targetMs: propTargetMs, onUnlocked }: 
 
   const countdown = useMemo(() => getCountdownBreakdown(nowMs, targetMs), [nowMs, targetMs]);
 
+  const currentIstFormatted = useMemo(() => {
+    try {
+      return new Intl.DateTimeFormat("en-IN", {
+        timeZone: "Asia/Kolkata",
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: true,
+      }).format(new Date(nowMs));
+    } catch {
+      return new Date(nowMs).toUTCString();
+    }
+  }, [nowMs]);
+
   const localLaunchFormatted = useMemo(() => {
     try {
       return new Intl.DateTimeFormat(undefined, {
@@ -233,7 +250,7 @@ export default function LaunchCountdown({ targetMs: propTargetMs, onUnlocked }: 
       <header className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-5 pb-2 flex flex-wrap items-center justify-between gap-3">
         <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-[#C6A15B]/35 bg-[#251725]/80 backdrop-blur-md text-[11px] font-medium tracking-[0.16em] uppercase text-[#C6A15B]">
           <span className="w-2 h-2 rounded-full bg-[#C6A15B] animate-pulse" aria-hidden="true" />
-          <span>Grand Opening · 01 · 01 · 2027</span>
+          <span>Grand Opening · 01 · 01 · 2027 · 6:00 PM IST</span>
         </div>
 
         <div className="flex items-center gap-2">
@@ -381,10 +398,13 @@ export default function LaunchCountdown({ targetMs: propTargetMs, onUnlocked }: 
           ))}
         </section>
 
-        {/* Launch Timestamp Bar & Calendar CTA */}
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-3 text-xs text-[#F5F0E6]/75">
-          <span className="px-3.5 py-2 rounded-full border border-[#C6A15B]/25 bg-[#251725]/80">
+        {/* Launch Timestamp Bar & Live IST Sync */}
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5 text-xs text-[#F5F0E6]/75">
+          <span className="px-3.5 py-2 rounded-full border border-[#C6A15B]/35 bg-[#251725]/85">
             Official Launch: <strong className="text-[#C6A15B]">{LAUNCH_TIMEZONE_LABEL}</strong>
+          </span>
+          <span className="px-3.5 py-2 rounded-full border border-white/10 bg-[#251725]/60 font-mono text-[11px]">
+            Current IST: <strong className="text-[#F5F0E6]">{currentIstFormatted}</strong>
           </span>
           <span className="px-3.5 py-2 rounded-full border border-white/10 bg-[#251725]/60">
             Your Local Time: <strong>{localLaunchFormatted}</strong>

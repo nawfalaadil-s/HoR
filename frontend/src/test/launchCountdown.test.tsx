@@ -44,7 +44,8 @@ describe("01.01.2027 Grand Launch Gate & Countdown UI", () => {
 
     const gate = await screen.findByTestId("launch-countdown-gate");
     expect(gate).toBeInTheDocument();
-    expect(screen.getByText(/Grand Opening · 01 · 01 · 2027/i)).toBeInTheDocument();
+    expect(screen.getByText(/Grand Opening · 01 · 01 · 2027 · 6:00 PM IST/i)).toBeInTheDocument();
+    expect(screen.getByText(/Current IST:/i)).toBeInTheDocument();
     expect(screen.getByTestId("countdown-hours")).toHaveTextContent("04");
     expect(screen.getByTestId("countdown-minutes")).toHaveTextContent("30");
     expect(screen.getByRole("button", { name: /Add Opening to Calendar/i })).toBeInTheDocument();
