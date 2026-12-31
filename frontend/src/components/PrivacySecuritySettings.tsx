@@ -373,7 +373,7 @@ export function PrivacySecuritySettings({ mode }: Props) {
             </div>
             <div>
               <label htmlFor="delete-password-input" className="block text-xs font-medium mb-1">
-                Password (required for local password accounts; leave blank if signed in with Supabase OAuth/Magic Link)
+                Password (required for local password accounts; leave blank if signed in with Supabase OAuth)
               </label>
               <input
                 id="delete-password-input"

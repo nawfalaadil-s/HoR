@@ -335,7 +335,7 @@
 /* Mode Tabs */
 .ul-tabs {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px;
   padding: 4px;
   background: var(--c-stone);
@@ -832,13 +832,6 @@
   margin-top: 16px;
 }
 
-.ul-otp-row {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 10px;
-  align-items: end;
-}
-
 /* Footer */
 .ul-footer {
   padding: 16px 48px;
@@ -1006,14 +999,11 @@ html.a11y-reduced-motion .ul-spinner-inline {
     padding: 24px 16px 32px;
   }
   .ul-tabs {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .ul-avatar-card {
     grid-template-columns: 1fr;
     justify-items: start;
-  }
-  .ul-otp-row {
-    grid-template-columns: 1fr;
   }
   .ul-footer {
     padding: 12px 16px;

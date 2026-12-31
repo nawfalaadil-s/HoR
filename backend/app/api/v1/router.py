@@ -6,7 +6,10 @@ from fastapi import APIRouter
 from app.api.v1.endpoints import (
     admin,
     auth,
+    calls,
     chat,
+    feed,
+    games,
     health,
     identity,
     kingdom,
@@ -14,9 +17,11 @@ from app.api.v1.endpoints import (
     legacy,
     living_engine,
     memory,
+    messages,
     onboarding,
     personalization,
     privacy,
+    stories,
     unified_living,
     wellbeing,
 )
@@ -38,3 +43,9 @@ api_v1_router.include_router(legacy.router)
 api_v1_router.include_router(living_engine.router)
 api_v1_router.include_router(kingdom_engine.router)
 api_v1_router.include_router(unified_living.router)
+api_v1_router.include_router(games.router)
+api_v1_router.include_router(messages.users_router)
+api_v1_router.include_router(messages.router)
+api_v1_router.include_router(calls.router)
+api_v1_router.include_router(feed.router)
+api_v1_router.include_router(stories.router)

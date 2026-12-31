@@ -85,7 +85,7 @@ class SecurityPipelineMiddleware(BaseHTTPMiddleware):
                 if len(body_bytes) > settings.MAX_REQUEST_SIZE:
                     logger.warning("Request body too large: %s bytes", len(body_bytes))
                     return JSONResponse({"error": "Request too large"}, status_code=413)
-                if body_bytes:
+                if body_bytes and "multipart/form-data" not in content_type:
                     decoded_lower = body_bytes.decode("utf-8", errors="ignore").lower()
                     for pattern in SUSPICIOUS_PATTERNS:
                         if pattern in decoded_lower:

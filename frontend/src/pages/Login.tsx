@@ -2,13 +2,13 @@
  * Login & Signup Page
  * @route /login
  * Direction C: "The Threshold" — continues the finished landing-page system.
- * Preserves existing email/password, magic link/OTP, Google OAuth, and anonymous handle setup.
+ * Preserves email/password, Google OAuth, password recovery, and anonymous handle setup.
  * @developer Nawfal Aadil S (Co-Founder)
  */
 
 import { useState, useEffect, useCallback, useRef, type FormEvent, type ReactNode } from "react";
 import { Link, useNavigate, useLocation, useSearchParams } from "react-router-dom";
-import { supabase } from "@/services/supabaseClient";
+import { supabase, isSupabaseConfigured } from "@/services/supabaseClient";
 import { useAuth } from "@/context/AuthContext";
 import {
   AlertTriangle,
@@ -34,7 +34,18 @@ import { encodeAvatarUrl, randomAvatarSetup, AVATAR_STYLES } from "@/utils/avata
 import { generateUsername, validateUsername as validateHandle } from "@/utils/username";
 import "@/styles/user-login.css";
 
-type Mode = "login" | "signup" | "magic" | "forgot";
+type Mode = "login" | "signup" | "forgot";
+
+const OAUTH_NEXT_STORAGE_KEY = "hor_oauth_next";
+
+function sanitizeNextPath(candidate: string | null | undefined): string | null {
+  if (!candidate || typeof candidate !== "string") return null;
+  const trimmed = candidate.trim();
+  if (!trimmed.startsWith("/") || trimmed.startsWith("//") || trimmed.startsWith("/login")) {
+    return null;
+  }
+  return trimmed;
+}
 
 const FOOT_LINKS = [
   { label: "About", href: "/about" },
@@ -92,7 +103,22 @@ export default function Login() {
   const { user, loading, profile } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const from = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname || "/home";
+  const locationStateFrom = (location.state as { from?: { pathname?: string; search?: string } } | null)?.from;
+  const storedOAuthNext = (() => {
+    try {
+      return sanitizeNextPath(window.sessionStorage.getItem(OAUTH_NEXT_STORAGE_KEY));
+    } catch {
+      return null;
+    }
+  })();
+  const from =
+    storedOAuthNext ||
+    sanitizeNextPath(
+      locationStateFrom?.pathname
+        ? `${locationStateFrom.pathname}${locationStateFrom.search || ""}`
+        : null
+    ) ||
+    "/home";
 
   const [searchParams] = useSearchParams();
   const initialParamMode = searchParams.get("mode");
@@ -101,11 +127,9 @@ export default function Login() {
   const [mode, setMode] = useState<Mode>(
     initialParamMode === "signup"
       ? "signup"
-      : initialParamMode === "magic"
-        ? "magic"
-        : initialParamMode === "forgot"
-          ? "forgot"
-          : "login"
+      : initialParamMode === "forgot"
+        ? "forgot"
+        : "login"
   );
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -115,8 +139,6 @@ export default function Login() {
   const [avatarSetup, setAvatarSetup] = useState(() => randomAvatarSetup());
   const [usernameChecking, setUsernameChecking] = useState(false);
   const [usernameAvailable, setUsernameAvailable] = useState<boolean | null>(null);
-  const [otpCode, setOtpCode] = useState("");
-  const [otpSentEmail, setOtpSentEmail] = useState("");
   const [showPw, setShowPw] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -130,6 +152,11 @@ export default function Login() {
 
   useEffect(() => {
     if (!loading && user && !justLoggedIn.current) {
+      try {
+        window.sessionStorage.removeItem(OAUTH_NEXT_STORAGE_KEY);
+      } catch {
+        // ignore storage restrictions
+      }
       if (profile?.is_admin && from === "/home") {
         navigate("/admin", { replace: true });
       } else {
@@ -139,14 +166,36 @@ export default function Login() {
   }, [user, loading, profile, navigate, from]);
 
   useEffect(() => {
+    const searchParams = new URLSearchParams(window.location.search);
     const hash = window.location.hash;
-    if (!hash) return;
-    const params = new URLSearchParams(hash.substring(1));
-    const errParam = params.get("error") || params.get("error_description");
-    const errorCode = params.get("error_code");
-    if (errParam || errorCode === "otp_expired") {
-      setLinkExpired(true);
-      setError("This verification link has expired or is invalid. Request a new one to continue.");
+    const hashParams = hash ? new URLSearchParams(hash.substring(1)) : new URLSearchParams();
+    const errParam =
+      searchParams.get("error") ||
+      hashParams.get("error");
+    const errDescription =
+      searchParams.get("error_description") ||
+      hashParams.get("error_description");
+    const errorCode =
+      searchParams.get("error_code") ||
+      hashParams.get("error_code");
+
+    if (errParam || errDescription || errorCode) {
+      if (errorCode === "otp_expired" || /expired/i.test(errDescription || "")) {
+        setLinkExpired(true);
+        setError("This verification link has expired or is invalid. Request a new one to continue.");
+      } else if (errParam === "access_denied") {
+        setError("Google sign-in was cancelled. You can try again or sign in with email and password.");
+      } else {
+        setError(errDescription || errParam || "Authentication could not be completed. Please try again.");
+      }
+      try {
+        window.sessionStorage.removeItem(OAUTH_NEXT_STORAGE_KEY);
+      } catch {
+        // ignore storage restrictions
+      }
+      if (window.history.replaceState) {
+        window.history.replaceState(null, "", window.location.pathname);
+      }
     }
   }, []);
 
@@ -161,8 +210,6 @@ export default function Login() {
     setEmailError("");
     setPasswordError("");
     setConfirmationEmail("");
-    setOtpSentEmail("");
-    setOtpCode("");
     setLinkExpired(false);
     setUsernameError("");
   }, []);
@@ -179,7 +226,7 @@ export default function Login() {
 
   const validatePasswordField = useCallback(
     (value: string, currentMode: Mode): string => {
-      if (currentMode === "forgot" || currentMode === "magic") return "";
+      if (currentMode === "forgot") return "";
       if (!value) return "Enter your password.";
       if (currentMode === "signup" && value.length < 8) return "Use at least 8 characters for your password.";
       return "";
@@ -245,17 +292,46 @@ export default function Login() {
 
   const handleGoogle = useCallback(async () => {
     setError("");
+    setSuccess("");
+    if (!isSupabaseConfigured) {
+      setError("Authentication service is not configured for this environment.");
+      focusAlert();
+      return;
+    }
     setBusy(true);
-    const { error: oauthErr } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: window.location.origin },
-    });
-    if (oauthErr) {
-      setError(getAuthErrorMessage(oauthErr));
+    try {
+      try {
+        if (from && from !== "/home") {
+          window.sessionStorage.setItem(OAUTH_NEXT_STORAGE_KEY, from);
+        } else {
+          window.sessionStorage.removeItem(OAUTH_NEXT_STORAGE_KEY);
+        }
+      } catch {
+        // ignore storage restrictions
+      }
+      const { error: oauthErr } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: `${window.location.origin}/login`,
+          queryParams: { prompt: "select_account" },
+        },
+      });
+      if (oauthErr) {
+        setError(getAuthErrorMessage(oauthErr));
+        focusAlert();
+        setBusy(false);
+      }
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Unable to start Google sign-in.";
+      setError(
+        /failed to fetch|networkerror|load failed/i.test(message)
+          ? "Unable to reach the authentication service. Check your connection and try again."
+          : message
+      );
       focusAlert();
       setBusy(false);
     }
-  }, [focusAlert]);
+  }, [focusAlert, from]);
 
   const validateUsername = useCallback((value: string): string => {
     if (!value) return "Choose or generate an anonymous username.";
@@ -401,19 +477,6 @@ export default function Login() {
               ? "Confirmation sent. Check your email inbox to verify your account."
               : "Account created — signing you in."
           );
-        } else if (mode === "magic") {
-          const { error: otpErr } = await supabase.auth.signInWithOtp({
-            email: emailValue,
-            options: {
-              emailRedirectTo: window.location.origin,
-              shouldCreateUser: true,
-            },
-          });
-          if (otpErr) throw new Error(getAuthErrorMessage(otpErr));
-          setOtpSentEmail(emailValue);
-          setOtpCode("");
-          setResendCooldown(60);
-          setSuccess("Sign-in link and code sent. Check your inbox.");
         } else {
           const { error: resetErr } = await supabase.auth.resetPasswordForEmail(emailValue, {
             redirectTo: `${window.location.origin}/reset-password`,
@@ -450,43 +513,8 @@ export default function Login() {
     ]
   );
 
-  const handleVerifyOtp = useCallback(
-    async (e: FormEvent) => {
-      e.preventDefault();
-      const token = otpCode.trim();
-      if (!otpSentEmail || !token) {
-        setError("Enter the verification code from your email.");
-        focusAlert();
-        return;
-      }
-      setError("");
-      setSuccess("");
-      setBusy(true);
-      try {
-        const { error: verifyErr } = await supabase.auth.verifyOtp({
-          email: otpSentEmail,
-          token,
-          type: "email",
-        });
-        if (verifyErr) {
-          setError(getAuthErrorMessage(verifyErr));
-          focusAlert();
-          return;
-        }
-        justLoggedIn.current = true;
-        navigate(from, { replace: true });
-      } catch (err: unknown) {
-        setError(err instanceof Error ? err.message : "Failed to verify code.");
-        focusAlert();
-      } finally {
-        setBusy(false);
-      }
-    },
-    [otpCode, otpSentEmail, navigate, from, focusAlert]
-  );
-
   useEffect(() => {
-    document.title = `${mode === "signup" ? "Create Account" : mode === "magic" ? "Magic Link Sign In" : mode === "forgot" ? "Reset Password" : "Sign In"} — House of Ravana`;
+    document.title = `${mode === "signup" ? "Create Account" : mode === "forgot" ? "Reset Password" : "Sign In"} — House of Ravana`;
     let metaDesc = document.querySelector('meta[name="description"]');
     if (!metaDesc) {
       metaDesc = document.createElement("meta");
@@ -521,20 +549,16 @@ export default function Login() {
   const title =
     mode === "login"
       ? "Return to your circle"
-      : mode === "magic"
-        ? "Sign in with a link"
-        : mode === "signup"
-          ? "Create your account"
-          : "Reset your password";
+      : mode === "signup"
+        ? "Create your account"
+        : "Reset your password";
 
   const subtitle =
     mode === "login"
       ? "Pick up where you left off across creations, guilds, and conversations."
-      : mode === "magic"
-        ? "We will email you a sign-in link and one-time code. No password required."
-        : mode === "signup"
-          ? "Choose an anonymous handle and start building a lasting record."
-          : "Enter your email address and we will send password reset instructions.";
+      : mode === "signup"
+        ? "Choose an anonymous handle and start building a lasting record."
+        : "Enter your email address and we will send password reset instructions.";
 
   return (
     <div className="ul-page">
@@ -620,9 +644,6 @@ export default function Login() {
             <div className="ul-tabs" role="tablist" aria-label="Account access options">
               <TabButton active={mode === "login"} onClick={() => switchMode("login")}>
                 Sign in
-              </TabButton>
-              <TabButton active={mode === "magic"} onClick={() => switchMode("magic")}>
-                Magic link
               </TabButton>
               <TabButton active={mode === "signup"} onClick={() => switchMode("signup")}>
                 New account
@@ -803,7 +824,7 @@ export default function Login() {
                 )}
               </div>
 
-              {mode !== "forgot" && mode !== "magic" && (
+              {mode !== "forgot" && (
                 <div className="ul-field">
                   <div className="ul-label-row">
                     <label htmlFor="login-password" className="ul-label">
@@ -855,7 +876,7 @@ export default function Login() {
 
               <button
                 type="submit"
-                disabled={busy || (mode === "magic" && !!otpSentEmail && resendCooldown > 0)}
+                disabled={busy}
                 className="ul-btn-primary"
               >
                 {busy ? (
@@ -868,13 +889,9 @@ export default function Login() {
                     <span>
                       {mode === "login"
                         ? "Sign in"
-                        : mode === "magic"
-                          ? otpSentEmail && resendCooldown > 0
-                            ? `Resend link (${resendCooldown}s)`
-                            : "Send magic link & code"
-                          : mode === "signup"
-                            ? "Create account"
-                            : "Send reset instructions"}
+                        : mode === "signup"
+                          ? "Create account"
+                          : "Send reset instructions"}
                     </span>
                     <ArrowRight size={16} aria-hidden="true" />
                   </>
@@ -913,37 +930,6 @@ export default function Login() {
                 </button>
               )}
             </form>
-
-            {mode === "magic" && otpSentEmail && (
-              <form onSubmit={handleVerifyOtp} className="ul-card-note" style={{ marginTop: "16px", marginBottom: 0 }}>
-                <p style={{ marginBottom: "12px" }}>
-                  Open the link sent to <span className="email">{otpSentEmail}</span>, or enter the 6-digit code below.
-                </p>
-                <div className="ul-otp-row">
-                  <div className="ul-field">
-                    <label htmlFor="magic-otp-code" className="ul-label">
-                      Email code
-                    </label>
-                    <div className="ul-input-wrap">
-                      <Lock size={16} className="ul-input-icon" aria-hidden="true" />
-                      <input
-                        id="magic-otp-code"
-                        type="text"
-                        inputMode="numeric"
-                        autoComplete="one-time-code"
-                        value={otpCode}
-                        onChange={(e) => setOtpCode(e.target.value)}
-                        className="ul-input"
-                        placeholder="Enter 6-digit code"
-                      />
-                    </div>
-                  </div>
-                  <button type="submit" disabled={busy || !otpCode.trim()} className="ul-btn-secondary" style={{ minHeight: 48, paddingInline: 16 }}>
-                    Verify code
-                  </button>
-                </div>
-              </form>
-            )}
 
             <p className="ul-switch-prompt">
               {mode === "login" ? (

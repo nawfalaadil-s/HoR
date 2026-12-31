@@ -3,6 +3,7 @@ import { useState, useCallback, useEffect, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { RefreshCw, Trophy, Sparkles, Loader2 } from "lucide-react";
 import { createGameSessionId, submitGameXp, type GameXpResult } from "./gameRewards";
+import type { GameProps } from "./types";
 
 interface Card {
   id: number;
@@ -17,11 +18,7 @@ export function calculateMemoryPoints(moves: number, elapsedSeconds: number): nu
   return Math.max(10, 100 - moves * 2 - elapsedSeconds);
 }
 
-interface MemoryMatchProps {
-  onScoreUpdate: (points: number) => void;
-}
-
-export default function MemoryMatch({ onScoreUpdate }: MemoryMatchProps) {
+export default function MemoryMatch({ onStartSession, onGameOver, onScoreSubmit, onScoreUpdate }: GameProps) {
   const { user } = useAuth();
   const [cards, setCards] = useState<Card[]>([]);
   const [flippedIds, setFlippedIds] = useState<number[]>([]);
@@ -49,6 +46,7 @@ export default function MemoryMatch({ onScoreUpdate }: MemoryMatchProps) {
   const saveScoreRef = useRef<(movesFinal: number, elapsedFinal: number) => void>(() => {});
 
   const initCards = useCallback(() => {
+    void onStartSession?.();
     revealTimersRef.current.forEach(timer => clearTimeout(timer));
     revealTimersRef.current.clear();
     const pairs = [...EMOJIS, ...EMOJIS]
@@ -97,10 +95,12 @@ export default function MemoryMatch({ onScoreUpdate }: MemoryMatchProps) {
   }, [startTime, gameOver]);
 
   const saveScore = useCallback(async (finalMoves: number, time: number) => {
+    const points = calculateMemoryPoints(finalMoves, time);
+    onGameOver?.(points, Math.max(1, time));
+    void onScoreSubmit?.({ score: points, durationSeconds: Math.max(1, time), metadata: { moves: finalMoves } });
     if (!user?.id) return;
     setSaving(true);
     setSaveError(null);
-    const points = calculateMemoryPoints(finalMoves, time);
     setHighScore(prev => {
       const next = Math.max(prev, points);
       try { localStorage.setItem("memory_match_best", String(next)); } catch { /* Best-effort local fallback. */ }
@@ -109,7 +109,7 @@ export default function MemoryMatch({ onScoreUpdate }: MemoryMatchProps) {
     try {
       const result = await submitGameXp(user.id, "memory", points, sessionIdRef.current);
       setXpResult(result);
-      if (result.awardedXp > 0) onScoreUpdate(result.awardedXp);
+      if (result.awardedXp > 0) onScoreUpdate?.(result.awardedXp);
       setGameAnnouncement(result.message);
       if (result.status === "cooldown" || result.status === "daily_cap" || result.status === "unconfirmed") {
         setSaveError(result.message);
@@ -120,7 +120,7 @@ export default function MemoryMatch({ onScoreUpdate }: MemoryMatchProps) {
     } finally {
       setSaving(false);
     }
-  }, [user?.id, onScoreUpdate]);
+  }, [user?.id, onScoreUpdate, onGameOver, onScoreSubmit]);
 
   // Keep ref in sync
   saveScoreRef.current = saveScore;

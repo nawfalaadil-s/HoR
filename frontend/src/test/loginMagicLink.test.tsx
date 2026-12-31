@@ -21,30 +21,34 @@ vi.mock("@/services/supabaseClient", () => ({
       signInWithPassword: vi.fn(),
       signUp: vi.fn(),
       signInWithOAuth: vi.fn(),
-      signInWithOtp: vi.fn(),
-      verifyOtp: vi.fn(),
       resetPasswordForEmail: vi.fn(),
       resend: vi.fn(),
     },
   },
 }));
 
-describe("Login Magic Link & Email OTP", () => {
+describe("Login Google OAuth & Password Auth", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(supabase.auth.signInWithOtp).mockResolvedValue({ data: { user: null, session: null }, error: null } as never);
-    vi.mocked(supabase.auth.verifyOtp).mockResolvedValue({ data: { user: null, session: null }, error: null } as never);
+    window.sessionStorage.clear();
+    window.history.replaceState(null, "", "/login");
+    vi.mocked(supabase.auth.signInWithOAuth).mockResolvedValue({
+      data: { provider: "google", url: "https://accounts.google.com/o/oauth2/v2/auth" },
+      error: null,
+    } as never);
   });
 
-  it("renders Google login without Apple and supports passwordless Magic Link / OTP", async () => {
+  it("renders Google OAuth without Apple or Magic Link and triggers signInWithOAuth to /login", async () => {
     render(
       <MemoryRouter initialEntries={["/login"]}>
         <Login />
       </MemoryRouter>
     );
 
-    expect(screen.getByRole("button", { name: /Google/i })).toBeInTheDocument();
+    const googleBtn = screen.getByRole("button", { name: /Continue with Google/i });
+    expect(googleBtn).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Apple/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: /Magic link/i })).not.toBeInTheDocument();
 
     // Non-email identifier triggers explicit Supabase-bridged email guidance
     fireEvent.change(screen.getByLabelText(/Email address/i), {
@@ -58,35 +62,29 @@ describe("Login Magic Link & Email OTP", () => {
       expect(screen.getByText(/Local password login is not supported for Supabase-bridged accounts/i)).toBeInTheDocument();
     });
 
-    fireEvent.click(screen.getByRole("tab", { name: /Magic link/i }));
-    expect(screen.getByRole("heading", { name: /Sign in with a link/i })).toBeInTheDocument();
-    expect(screen.queryByLabelText(/^Password$/i)).not.toBeInTheDocument();
-
-    fireEvent.change(screen.getByLabelText(/Email address/i), {
-      target: { value: "Reader@Example.com" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: /Send magic link & code/i }));
-
+    fireEvent.click(googleBtn);
     await waitFor(() => {
-      expect(supabase.auth.signInWithOtp).toHaveBeenCalledWith({
-        email: "reader@example.com",
+      expect(supabase.auth.signInWithOAuth).toHaveBeenCalledWith({
+        provider: "google",
         options: {
-          emailRedirectTo: window.location.origin,
-          shouldCreateUser: true,
+          redirectTo: `${window.location.origin}/login`,
+          queryParams: { prompt: "select_account" },
         },
       });
     });
+  }, 10000);
 
-    const otpInput = await screen.findByLabelText(/Email code/i);
-    fireEvent.change(otpInput, { target: { value: "123456" } });
-    fireEvent.click(screen.getByRole("button", { name: /Verify code/i }));
+  it("displays clean Google OAuth cancellation error from query params without expired-link UI", async () => {
+    window.history.replaceState(null, "", "/login?error=access_denied&error_description=User+denied+access");
+    render(
+      <MemoryRouter initialEntries={["/login?error=access_denied&error_description=User+denied+access"]}>
+        <Login />
+      </MemoryRouter>
+    );
 
     await waitFor(() => {
-      expect(supabase.auth.verifyOtp).toHaveBeenCalledWith({
-        email: "reader@example.com",
-        token: "123456",
-        type: "email",
-      });
+      expect(screen.getByText(/Google sign-in was cancelled/i)).toBeInTheDocument();
     });
-  }, 10000);
+    expect(screen.queryByText(/Request new verification link/i)).not.toBeInTheDocument();
+  });
 });

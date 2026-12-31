@@ -2,6 +2,16 @@
 """Re-export all SQLAlchemy ORM models so Alembic and repositories discover them automatically."""
 
 from app.db.base import Base
+from app.models.arcade import Game, GameScore, GameSession
+from app.models.messaging import (
+    CallSession,
+    Conversation,
+    ConversationParticipant,
+    Message,
+    MessageReaction,
+    UserBlock,
+)
+from app.models.social import Post, PostBookmark, PostComment, PostLike, Story, StoryView
 from app.models.kingdom import (
     Guild,
     GuildMembership,
@@ -171,4 +181,19 @@ __all__ = [
     "UserPersonalization",
     "ModerationCase",
     "AdminAuditLog",
+    "Game",
+    "GameSession",
+    "GameScore",
+    "UserBlock",
+    "Conversation",
+    "ConversationParticipant",
+    "Message",
+    "MessageReaction",
+    "CallSession",
+    "Post",
+    "PostLike",
+    "PostComment",
+    "PostBookmark",
+    "Story",
+    "StoryView",
 ]

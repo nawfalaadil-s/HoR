@@ -4,7 +4,7 @@ import { en, type Translations } from "./en";
 export const hi: Translations = {
   home: "होम", explore: "खोजें", notifications: "सूचनाएं",
   messages: "संदेश", profile: "प्रोफ़ाइल", settings: "सेटिंग्स",
-  friends: "दोस्त", games: "गेम्स", search: "खोज",
+  friends: "दोस्त", games: "गेम्स", search: "खोज", feed: "फ़ीड",
   follow: "फॉलो करें", unfollow: "अनफॉलो", like: "पसंद", comment: "टिप्पणी",
   share: "शेयर", save: "सहेजें", create: "बनाएं", post: "पोस्ट",
   send: "भेजें", cancel: "रद्द करें", confirm: "पुष्टि करें", delete: "हटाएं",

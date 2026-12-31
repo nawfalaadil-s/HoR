@@ -43,6 +43,14 @@ def test_alembic_upgrade_head_on_fresh_sqlite_db():
         assert "quest_templates" in tables
         assert "user_quests" in tables
         assert "living_memories" in tables
+        assert "arcade_games" in tables
+        assert "arcade_game_sessions" in tables
+        assert "arcade_game_scores" in tables
+        assert "chat_conversations" in tables
+        assert "chat_messages" in tables
+        assert "webrtc_call_sessions" in tables
+        assert "social_posts" in tables
+        assert "social_stories" in tables
         assert "user_privacy_preferences" in tables
         assert len(tables) >= 85
 

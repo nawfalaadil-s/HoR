@@ -3,6 +3,7 @@ import { useState, useCallback, useEffect, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { RefreshCw, Trophy, Brain, Loader2 } from "lucide-react";
 import { createGameSessionId, submitGameXp, type GameXpResult } from "./gameRewards";
+import type { GameProps } from "./types";
 
 interface Question {
   question: string;
@@ -53,12 +54,9 @@ const QUESTIONS: Question[] = [
   { question: "What type of energy comes from sunlight?", options: ["Solar", "Hydraulic", "Geothermal", "Nuclear"], correctIndex: 0, category: "Science" },
 ];
 
-interface TriviaGameProps {
-  onScoreUpdate: (points: number) => void;
-}
-
-export default function TriviaGame({ onScoreUpdate }: TriviaGameProps) {
+export default function TriviaGame({ onStartSession, onGameOver, onScoreSubmit, onScoreUpdate }: GameProps) {
   const { user } = useAuth();
+  const roundStartRef = useRef(Date.now());
   const [currentQ, setCurrentQ] = useState(0);
   const [score, setScore] = useState(0);
   const [showResult, setShowResult] = useState(false);
@@ -83,12 +81,17 @@ export default function TriviaGame({ onScoreUpdate }: TriviaGameProps) {
   const saveScoreRef = useRef<() => void>(() => {});
 
   useEffect(() => {
+    void onStartSession?.();
+    roundStartRef.current = Date.now();
     setShuffled(createTriviaRound(5));
     setAnswerStart(Date.now());
-  }, []);
+  }, [onStartSession]);
 
   const saveScore = useCallback(async () => {
     const finalScore = scoreRef.current;
+    const durationSec = Math.max(1, Math.round((Date.now() - roundStartRef.current) / 1000));
+    onGameOver?.(finalScore, durationSec);
+    void onScoreSubmit?.({ score: finalScore, durationSeconds: durationSec });
     if (!user?.id) {
       setGameAnnouncement(finalScore > 0 ? "Sign in to save XP." : "Round complete. No XP was earned.");
       return;
@@ -108,7 +111,7 @@ export default function TriviaGame({ onScoreUpdate }: TriviaGameProps) {
     try {
       const result = await submitGameXp(user.id, "trivia", finalScore, sessionIdRef.current);
       setXpResult(result);
-      if (result.awardedXp > 0) onScoreUpdate(result.awardedXp);
+      if (result.awardedXp > 0) onScoreUpdate?.(result.awardedXp);
       setGameAnnouncement(result.message);
       if (result.status === "cooldown" || result.status === "daily_cap" || result.status === "unconfirmed") {
         setSaveError(result.message);
@@ -119,7 +122,7 @@ export default function TriviaGame({ onScoreUpdate }: TriviaGameProps) {
     } finally {
       setSaving(false);
     }
-  }, [user?.id, onScoreUpdate]);
+  }, [user?.id, onScoreUpdate, onGameOver, onScoreSubmit]);
 
   saveScoreRef.current = saveScore;
 
@@ -163,6 +166,8 @@ export default function TriviaGame({ onScoreUpdate }: TriviaGameProps) {
   }, [currentQ, shuffled.length]);
 
   const restart = useCallback(() => {
+    void onStartSession?.();
+    roundStartRef.current = Date.now();
     setCurrentQ(0);
     setScore(0);
     scoreRef.current = 0;

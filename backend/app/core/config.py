@@ -149,6 +149,10 @@ class Settings:
     SUPABASE_JWT_ALGORITHM: str = os.environ.get("SUPABASE_JWT_ALGORITHM", "HS256")
     SUPABASE_JWT_AUDIENCE: str = os.environ.get("SUPABASE_JWT_AUDIENCE", "authenticated")
     SUPABASE_JWT_LEEWAY: int = int(os.environ.get("SUPABASE_JWT_LEEWAY", "30"))
+    SUPABASE_CHAT_MEDIA_BUCKET: str = os.environ.get("SUPABASE_CHAT_MEDIA_BUCKET", "chat-media").strip() or "chat-media"
+    SUPABASE_SOCIAL_MEDIA_BUCKET: str = os.environ.get("SUPABASE_SOCIAL_MEDIA_BUCKET", "social-media").strip() or "social-media"
+    MEDIA_MAX_UPLOAD_BYTES: int = int(os.environ.get("MEDIA_MAX_UPLOAD_BYTES", str(8 * 1024 * 1024)))
+    GAME_SESSION_TTL_SECONDS: int = int(os.environ.get("GAME_SESSION_TTL_SECONDS", "3600"))
 
     OPENAI_API_KEY: str = os.environ.get("OPENAI_API_KEY", "")
     CASSIE_RATE_LIMIT: int = int(os.environ.get("CASSIE_RATE_LIMIT", "10"))

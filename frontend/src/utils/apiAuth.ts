@@ -26,12 +26,13 @@ export function getCsrfToken(): string | null {
   return match ? decodeURIComponent(match[1]) : null;
 }
 
-export function buildApiHeaders(headers: HeadersInit = {}): HeadersInit {
+export function buildApiHeaders(headers: HeadersInit = {}, includeJsonContentType = true): HeadersInit {
   const accessToken = getStoredAccessToken();
   const csrfToken = getCsrfToken();
-  const baseHeaders: Record<string, string> = {
-    "Content-Type": "application/json",
-  };
+  const baseHeaders: Record<string, string> = {};
+  if (includeJsonContentType) {
+    baseHeaders["Content-Type"] = "application/json";
+  }
 
   if (accessToken) {
     baseHeaders.Authorization = `Bearer ${accessToken}`;
@@ -48,8 +49,9 @@ export function buildApiHeaders(headers: HeadersInit = {}): HeadersInit {
 }
 
 export function buildApiRequestInit(options: RequestInit = {}): RequestInit {
+  const isMultipart = typeof FormData !== "undefined" && options.body instanceof FormData;
   return {
     ...options,
-    headers: buildApiHeaders(options.headers ?? {}),
+    headers: buildApiHeaders(options.headers ?? {}, !isMultipart),
   };
 }

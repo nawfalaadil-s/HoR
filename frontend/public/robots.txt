@@ -11,6 +11,7 @@ Disallow: /dashboard
 Disallow: /home
 Disallow: /sanctuary
 Disallow: /messages
+Disallow: /feed
 Disallow: /notifications
 Disallow: /profile
 Disallow: /settings

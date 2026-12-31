@@ -77,13 +77,11 @@ test.describe("Public Pages, SEO, Auth UI & Real Backend Health", () => {
 
     await page.goto("/login");
     await expect(page.getByRole("tab", { name: /Sign In/i })).toBeVisible();
-    await expect(page.getByRole("button", { name: /Continue with Google/i })).toBeVisible();
-    // Apple login was removed per product specification
+    const googleBtn = page.getByRole("button", { name: /Continue with Google/i });
+    await expect(googleBtn).toBeVisible();
+    // Apple login and Magic Link were removed per product specification
     await expect(page.getByRole("button", { name: /Apple/i })).toHaveCount(0);
-
-    // Switch to Magic Link / Email OTP tab
-    await page.getByRole("tab", { name: /^Magic link$/i }).click();
-    await expect(page.locator('input[type="email"]')).toBeVisible();
+    await expect(page.getByRole("tab", { name: /Magic link/i })).toHaveCount(0);
 
     // Switch to Signup tab and trigger real FastAPI username suggestion + availability check
     await page.getByRole("tab", { name: /^New account$/i }).click();
@@ -99,6 +97,23 @@ test.describe("Public Pages, SEO, Auth UI & Real Backend Health", () => {
     // Submit empty signup shows client-side validation without crashing
     await page.getByRole("button", { name: /^Create account$/i }).click();
     await expect(page.locator('[role="alert"], .ul-error, .ul-field-error').first()).toBeVisible();
+
+    // Verify Google OAuth button navigates to Supabase Google OAuth authorize endpoint with /login callback
+    await page.getByRole("tab", { name: /^Sign in$/i }).click();
+    await page.route("**/accounts.google.com/**", async (route) => {
+      await route.fulfill({ status: 200, contentType: "text/html", body: "<html><body>Google OAuth Mock</body></html>" });
+    });
+    const [popupOrNav] = await Promise.all([
+      page.waitForURL(/accounts\.google\.com|supabase\.co\/auth\/v1\/authorize/, { timeout: 10000 }),
+      googleBtn.click(),
+    ]);
+    void popupOrNav;
+    expect(page.url()).toMatch(/accounts\.google\.com/);
+
+    // Returning from OAuth cancellation surfaces readable error on /login (even if landing fallback)
+    await page.goto("/?error=access_denied&error_description=User+denied+access");
+    await expect(page).toHaveURL(/\/login/);
+    await expect(page.getByText(/Google sign-in was cancelled/i)).toBeVisible();
 
     expect(pageErrors).toEqual([]);
   });

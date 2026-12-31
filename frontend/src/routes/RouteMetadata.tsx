@@ -69,6 +69,7 @@ const META: Record<string, RouteMetaEntry> = {
   "/dashboard": { title: "Dashboard · House of Ravana", description: "Your customizable sanctuary widgets and community feed." },
   "/explore": { title: "Explore · House of Ravana", description: "Discover paths, creations, and community members." },
   "/creations": { title: "Creations · House of Ravana", description: "Share and explore community creations." },
+  "/feed": { title: "Feed & Stories · House of Ravana", description: "Share 24-hour stories and multi-image posts with the House of Ravana community." },
   "/messages": { title: "Messages · House of Ravana", description: "Private membership-checked conversations." },
   "/notifications": { title: "Daily Briefing · House of Ravana", description: "Your organized daily summary." },
   "/profile": { title: "My Legacy Profile · House of Ravana", description: "Your anonymous identity and personal legacy." },

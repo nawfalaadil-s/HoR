@@ -1,8 +1,10 @@
 // Developer: Nawfal Aadil S (Co-Founder)
 import { lazy, Suspense, type ReactNode } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 
 import CassieDigitalGuide from "@/components/CassieDigitalGuide";
+import CallOverlay from "@/components/CallOverlay";
+import { CallProvider } from "@/context/CallContext";
 import { useAuth } from "@/context/AuthContext";
 import { GuildProvider } from "@/context/GuildContext";
 import DashboardLayout from "@/layouts/DashboardLayout";
@@ -28,9 +30,10 @@ const UserFlowPage = lazy(() => import("@/pages/UserFlowPage"));
 const FriendRequests = lazy(() => import("@/pages/FriendRequests"));
 const Notifications = lazy(() => import("@/pages/CouncilMessages"));
 const SearchResults = lazy(() => import("@/pages/SearchResults"));
-const GamesPage = lazy(() => import("@/pages/GamesPage"));
+const GamesPage = lazy(() => import("@/pages/GamesHub"));
 const FollowersPage = lazy(() => import("@/pages/FollowersPage"));
-const MessagesPage = lazy(() => import("@/pages/MessagesPage"));
+const MessagesPage = lazy(() => import("@/pages/Messages"));
+const FeedPage = lazy(() => import("@/pages/Feed"));
 const CassiePage = lazy(() => import("@/pages/CassiePage"));
 const LivingJourney = lazy(() => import("@/pages/LivingJourney"));
 const Relationships = lazy(() => import("@/pages/Relationships"));
@@ -71,7 +74,10 @@ export const PageLoader = () => (
 
 const ProtectedLayoutPage = ({ children }: { children: ReactNode }) => (
   <ProtectedRoute>
-    <DashboardLayout>{children}</DashboardLayout>
+    <CallProvider>
+      <DashboardLayout>{children}</DashboardLayout>
+      <CallOverlay />
+    </CallProvider>
   </ProtectedRoute>
 );
 
@@ -126,6 +132,7 @@ const HybridInfoRoute = ({
 
 const LandingRoute = () => {
   const { user, loading } = useAuth();
+  const location = useLocation();
   if (loading) return <PageLoader />;
   if (user) {
     return (
@@ -133,6 +140,12 @@ const LandingRoute = () => {
         <Home />
       </ProtectedLayoutPage>
     );
+  }
+  const hasOAuthError =
+    /[?&]error(_description|_code)?=/.test(location.search) ||
+    /[#&]error(_description|_code)?=/.test(location.hash);
+  if (hasOAuthError) {
+    return <Navigate to={`/login${location.search}${location.hash}`} replace />;
   }
   return <Index />;
 };
@@ -168,6 +181,7 @@ export function AppRouter() {
           <Route path="/legacy" element={<ProtectedLayoutPage><LivingJourney /></ProtectedLayoutPage>} />
           <Route path="/relationships" element={<ProtectedLayoutPage><Relationships /></ProtectedLayoutPage>} />
           <Route path="/creations" element={<ProtectedLayoutPage><Creations /></ProtectedLayoutPage>} />
+          <Route path="/feed" element={<ProtectedLayoutPage><FeedPage /></ProtectedLayoutPage>} />
           <Route path="/kingdom" element={<ProtectedLayoutPage><Kingdom /></ProtectedLayoutPage>} />
           <Route path="/living-kingdom" element={<Navigate to="/kingdom" replace />} />
           <Route path="/wellbeing" element={<Navigate to="/time-well-spent" replace />} />

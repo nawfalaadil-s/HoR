@@ -3,10 +3,10 @@ import { useEffect, useRef, useCallback, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { RefreshCw, Trophy, Zap, Pause, Play, Loader2 } from "lucide-react";
 import { createGameSessionId, submitGameXp, type GameXpResult } from "./gameRewards";
+import type { GameProps } from "./types";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface Pos { x: number; y: number; }
-interface SnakeGameProps { onScoreUpdate: (points: number) => void; }
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 const COLS_DESKTOP = 30;
@@ -44,8 +44,9 @@ export function hasCollision(snake: Pos[], head: Pos, gridCols: number): boolean
 }
 
 // ── Component ─────────────────────────────────────────────────────────────────
-export default function SnakeGame({ onScoreUpdate }: SnakeGameProps) {
+export default function SnakeGame({ onStartSession, onGameOver, onScoreSubmit, onScoreUpdate }: GameProps) {
   const { user } = useAuth();
+  const gameStartedAtRef = useRef<number>(Date.now());
   const canvasRef  = useRef<HTMLCanvasElement>(null);
   const wrapRef    = useRef<HTMLDivElement>(null);
   const stateRef   = useRef({
@@ -137,6 +138,9 @@ export default function SnakeGame({ onScoreUpdate }: SnakeGameProps) {
     setScore(finalScore);
     setGameAnnouncement(`Game over. Score ${finalScore} points.`);
     draw();
+    const durationSec = Math.max(1, Math.round((Date.now() - gameStartedAtRef.current) / 1000));
+    onGameOver?.(finalScore, durationSec);
+    void onScoreSubmit?.({ score: finalScore, durationSeconds: durationSec });
 
     // High score
     setHighScore(prev => {
@@ -153,7 +157,7 @@ export default function SnakeGame({ onScoreUpdate }: SnakeGameProps) {
       sessionIdRef.current = sessionId;
       submitGameXp(user.id, "snake", finalScore, sessionId).then((result) => {
         setXpResult(result);
-        if (result.awardedXp > 0) onScoreUpdate(result.awardedXp);
+        if (result.awardedXp > 0) onScoreUpdate?.(result.awardedXp);
         if (result.status === "cooldown" || result.status === "daily_cap" || result.status === "unconfirmed") {
           setSaveError(result.message);
         }
@@ -167,7 +171,7 @@ export default function SnakeGame({ onScoreUpdate }: SnakeGameProps) {
     } else if (!user?.id) {
       setGameAnnouncement("Game complete. Sign in to save XP.");
     }
-  }, [draw, user?.id, onScoreUpdate]);
+  }, [draw, user?.id, onScoreUpdate, onGameOver, onScoreSubmit]);
 
   // Keep endGameRef in sync so tick always calls latest endGame
   endGameRef.current = endGame;
@@ -206,6 +210,8 @@ export default function SnakeGame({ onScoreUpdate }: SnakeGameProps) {
 
   // ── Start / restart ──────────────────────────────────────────────────────────
   const startGame = useCallback(() => {
+    void onStartSession?.();
+    gameStartedAtRef.current = Date.now();
     if (timerRef.current) clearTimeout(timerRef.current);
     const gridCols = cols();
     const initSnake: Pos[] = [{ x: Math.floor(gridCols / 2), y: Math.floor(gridCols / 2) }];
@@ -428,7 +434,7 @@ export default function SnakeGame({ onScoreUpdate }: SnakeGameProps) {
                   setSaveError(null);
                   submitGameXp(user.id, "snake", score, sessionIdRef.current).then((result) => {
                     setXpResult(result);
-                    if (result.awardedXp > 0) onScoreUpdate(result.awardedXp);
+                    if (result.awardedXp > 0) onScoreUpdate?.(result.awardedXp);
                     setSaveError(result.status === "awarded" || result.status === "already_awarded" ? null : result.message);
                     setGameAnnouncement(result.message);
                     setSaving(false);

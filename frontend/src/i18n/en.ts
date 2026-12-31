@@ -3,7 +3,7 @@ export interface Translations {
   // Nav
   home: string; explore: string; notifications: string;
   messages: string; profile: string; settings: string;
-  friends: string; games: string; search: string;
+  friends: string; games: string; search: string; feed: string;
   // Actions
   follow: string; unfollow: string; like: string; comment: string;
   share: string; save: string; create: string; post: string;
@@ -40,7 +40,7 @@ export const en: Translations = {
   // Nav
   home: "Home", explore: "Explore", notifications: "Notifications",
   messages: "Messages", profile: "Profile", settings: "Settings",
-  friends: "Friends", games: "Games", search: "Search",
+  friends: "Friends", games: "Games", search: "Search", feed: "Feed",
   // Actions
   follow: "Follow", unfollow: "Unfollow", like: "Like", comment: "Comment",
   share: "Share", save: "Save", create: "Create", post: "Post",

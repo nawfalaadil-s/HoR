@@ -303,3 +303,70 @@ def resolve_user_identifier(db: Session, user_id: Any) -> Optional[User]:
     except (ValueError, TypeError):
         return None
     return db.get(User, numeric_id)
+
+
+def supabase_storage_upload_bytes(
+    bucket: str,
+    object_path: str,
+    payload: bytes,
+    content_type: str,
+    timeout: int = 10,
+) -> Optional[str]:
+    """Upload validated media bytes to Supabase Storage and return public/object URL."""
+    if not is_supabase_admin_configured():
+        return None
+    supabase_url = settings.SUPABASE_URL.rstrip("/")
+    service_key = settings.SUPABASE_SERVICE_ROLE_KEY
+    safe_bucket = urllib.parse.quote(bucket.strip("/"), safe="")
+    safe_path = "/".join(urllib.parse.quote(seg, safe="") for seg in object_path.strip("/").split("/") if seg)
+    url = f"{supabase_url}/storage/v1/object/{safe_bucket}/{safe_path}"
+    if urllib.parse.urlparse(url).scheme not in {"https", "http"}:
+        raise ValueError("Unsupported Supabase Storage URL scheme")
+
+    req = urllib.request.Request(
+        url,
+        data=payload,
+        method="POST",
+        headers={
+            "apikey": service_key,
+            "Authorization": f"Bearer {service_key}",
+            "Content-Type": content_type,
+            "x-upsert": "true",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:  # nosec B310
+            if 200 <= resp.status < 300:
+                return f"{supabase_url}/storage/v1/object/public/{safe_bucket}/{safe_path}"
+    except Exception as exc:
+        logger.warning("Supabase Storage upload failed (%s/%s): %s", safe_bucket, safe_path, exc)
+    return None
+
+
+def broadcast_supabase_realtime(topic: str, event: str, payload: dict[str, Any], timeout: int = 2) -> bool:
+    """Broadcast a real-time event via Supabase Realtime HTTP API (non-fatal if offline)."""
+    if settings.TESTING or not is_supabase_admin_configured():
+        return False
+    supabase_url = settings.SUPABASE_URL.rstrip("/")
+    service_key = settings.SUPABASE_SERVICE_ROLE_KEY
+    url = f"{supabase_url}/realtime/v1/api/broadcast"
+    if urllib.parse.urlparse(url).scheme not in {"https", "http"}:
+        return False
+
+    body = json.dumps({"messages": [{"topic": topic, "event": event, "payload": payload}]}).encode("utf-8")
+    req = urllib.request.Request(
+        url,
+        data=body,
+        method="POST",
+        headers={
+            "apikey": service_key,
+            "Authorization": f"Bearer {service_key}",
+            "Content-Type": "application/json",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:  # nosec B310
+            return 200 <= resp.status < 300
+    except Exception as exc:
+        logger.debug("Supabase Realtime broadcast skipped (%s/%s): %s", topic, event, exc)
+        return False

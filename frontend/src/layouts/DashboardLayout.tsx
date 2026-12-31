@@ -27,6 +27,7 @@ import {
   X,
   Search,
   Image,
+  Flame,
   Music,
   Users,
   Palette,
@@ -51,6 +52,7 @@ const NAV_GROUPS: { title: string; items: NavEntry[] }[] = [
   {
     title: "Community",
     items: [
+      { to: "/feed", icon: Flame, key: "feed" },
       { to: "/creations", icon: BookOpen, key: "creations" },
       { to: "/relationships", icon: Heart, key: "relationships" },
       { to: "/explore", icon: Compass, key: "explore" },
