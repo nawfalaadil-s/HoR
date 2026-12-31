@@ -200,14 +200,43 @@ def test_user_search_privacy_and_messaging_idor(client, make_user, auth_headers)
     assert conv_resp.status_code == 201
     conv_id = conv_resp.json()["conversation"]["id"]
 
-    # Send message + reply + reaction
+    # Send message + idempotent client_msg_id deduplication + cursor pagination + reply + reaction
     m1 = client.post(
         f"/api/v1/messages/conversations/{conv_id}/messages",
-        json={"content": "Hello Bob!"},
+        json={"content": "Hello Bob!", "client_msg_id": "idem-msg-001"},
         headers=auth_headers(alice),
     )
     assert m1.status_code == 201
     msg_id = m1.json()["message"]["id"]
+
+    # Re-sending same client_msg_id returns deduplicated message without creating duplicate row
+    m1_dup = client.post(
+        f"/api/v1/messages/conversations/{conv_id}/messages",
+        json={"content": "Hello Bob!", "client_msg_id": "idem-msg-001"},
+        headers=auth_headers(alice),
+    )
+    assert m1_dup.status_code == 201
+    assert m1_dup.json()["message"]["id"] == msg_id
+    assert m1_dup.json().get("deduplicated") is True
+
+    m2 = client.post(
+        f"/api/v1/messages/conversations/{conv_id}/messages",
+        json={"content": "Second message"},
+        headers=auth_headers(alice),
+    )
+    assert m2.status_code == 201
+
+    convs_list = client.get("/api/v1/messages/conversations", headers=auth_headers(alice))
+    assert convs_list.status_code == 200
+    assert convs_list.json()["conversations"][0]["last_message"]["id"] == m2.json()["message"]["id"]
+
+    page_before = client.get(
+        f"/api/v1/messages/conversations/{conv_id}/messages?limit=1&before={m2.json()['message']['created_at']}",
+        headers=auth_headers(alice),
+    )
+    assert page_before.status_code == 200
+    assert len(page_before.json()["messages"]) == 1
+    assert page_before.json()["messages"][0]["id"] == msg_id
 
     # IDOR: Eve cannot read or post in Alice-Bob conversation
     assert client.get(f"/api/v1/messages/conversations/{conv_id}/messages", headers=auth_headers(eve)).status_code == 403
@@ -227,10 +256,10 @@ def test_user_search_privacy_and_messaging_idor(client, make_user, auth_headers)
     )
     assert client.delete(f"/api/v1/messages/{msg_id}", headers=auth_headers(bob)).status_code == 403
 
-    # Bob marks read & reacts
+    # Bob reads Alice's two messages as well
     read_resp = client.post(f"/api/v1/messages/conversations/{conv_id}/read", headers=auth_headers(bob))
     assert read_resp.status_code == 200
-    assert read_resp.json()["marked_read"] == 1
+    assert read_resp.json()["marked_read"] == 2
     rx_resp = client.post(f"/api/v1/messages/{msg_id}/reactions", json={"emoji": "🔥"}, headers=auth_headers(bob))
     assert rx_resp.status_code == 200 and rx_resp.json()["active"] is True
 
@@ -320,10 +349,16 @@ def test_feed_posts_and_24h_story_expiry_and_dm_reply(client, db_session, make_u
     assert "Dawn over Ravana" in captions
     assert "Private draft note" not in captions
 
-    # Bob likes, bookmarks, and comments; cannot delete Alice's post
+    # Bob likes, bookmarks, reports, and comments; cannot delete Alice's post
     assert client.post(f"/api/v1/feed/posts/{post_id}/like", headers=auth_headers(bob)).json()["liked"] is True
     assert client.post(f"/api/v1/feed/posts/{post_id}/bookmark", headers=auth_headers(bob)).json()["bookmarked"] is True
     assert client.post(f"/api/v1/feed/posts/{post_id}/comments", json={"content": "Great shot!"}, headers=auth_headers(bob)).status_code == 201
+    rep_resp = client.post(
+        f"/api/v1/feed/posts/{post_id}/report",
+        json={"reason": "Spam link", "details": "Suspicious promo"},
+        headers=auth_headers(bob),
+    )
+    assert rep_resp.status_code == 201 and rep_resp.json()["status"] == "pending"
     assert client.delete(f"/api/v1/feed/posts/{post_id}", headers=auth_headers(bob)).status_code == 403
 
     # Stories: create active 24h story + expired story directly in DB

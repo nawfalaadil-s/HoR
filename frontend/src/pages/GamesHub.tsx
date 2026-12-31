@@ -7,7 +7,7 @@
  * @developer Nawfal Aadil S (Co-Founder)
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -27,18 +27,16 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import {
-  BrickBreaker,
-  MemoryMatch,
-  MinesweeperGrid,
-  ReactionReflex,
-  SnakeGame,
-  TetrisStack,
-  TriviaGame,
-  WordForge,
-  type GameProps,
-  type GameScorePayload,
-} from "@/games";
+import type { GameProps, GameScorePayload } from "@/games/types";
+
+const MemoryMatch = lazy(() => import("@/games/MemoryMatch"));
+const SnakeGame = lazy(() => import("@/games/SnakeGame"));
+const TriviaGame = lazy(() => import("@/games/TriviaGame"));
+const BrickBreaker = lazy(() => import("@/games/BrickBreaker"));
+const TetrisStack = lazy(() => import("@/games/TetrisStack"));
+const ReactionReflex = lazy(() => import("@/games/ReactionReflex"));
+const WordForge = lazy(() => import("@/games/WordForge"));
+const MinesweeperGrid = lazy(() => import("@/games/MinesweeperGrid"));
 import {
   fetchArcadeLeaderboard,
   listArcadeGames,
@@ -478,13 +476,22 @@ export default function GamesHub() {
                 </button>
               </div>
               <ErrorBoundary>
-                <activeMeta.Component
-                  onStartSession={() => handleStartSession(activeMeta.slug)}
-                  onScoreSubmit={(payload) => handleScoreSubmit(activeMeta.slug, payload)}
-                  onScoreUpdate={() => {
-                    void queryClient.invalidateQueries({ queryKey: ["leaderboard"] });
-                  }}
-                />
+                <Suspense
+                  fallback={
+                    <div className="py-12 flex flex-col items-center justify-center gap-2 text-xs text-muted-foreground">
+                      <Loader2 size={22} className="animate-spin text-cosmic-gold" />
+                      <span>Loading {activeMeta.title}...</span>
+                    </div>
+                  }
+                >
+                  <activeMeta.Component
+                    onStartSession={() => handleStartSession(activeMeta.slug)}
+                    onScoreSubmit={(payload) => handleScoreSubmit(activeMeta.slug, payload)}
+                    onScoreUpdate={() => {
+                      void queryClient.invalidateQueries({ queryKey: ["leaderboard"] });
+                    }}
+                  />
+                </Suspense>
               </ErrorBoundary>
             </div>
           ) : (

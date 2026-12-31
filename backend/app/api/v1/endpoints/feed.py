@@ -8,13 +8,15 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
 from pydantic import BaseModel, Field
-from sqlalchemy import desc, select
+from sqlalchemy import and_, desc, func, or_, select
 from sqlalchemy.orm import Session
 
+from app.core.cache import cache
 from app.core.config import settings
 from app.core.security import InputSanitizer, get_current_user
 from app.db.session import get_db
 from app.models.kingdom import Guild, GuildMembership, guild_members
+from app.models.personalization import ModerationCase
 from app.models.social import Post, PostBookmark, PostComment, PostLike
 from app.models.user import User
 from app.services.media_storage import validate_and_upload_media
@@ -34,6 +36,16 @@ class CreatePostRequest(BaseModel):
 class CreateCommentRequest(BaseModel):
     content: str = Field(..., min_length=1, max_length=1200)
     parent_id: Optional[UUID] = None
+
+
+class ReportPostRequest(BaseModel):
+    reason: str = Field(..., min_length=3, max_length=160)
+    details: str = Field(default="", max_length=1000)
+
+
+def _bump_feed_cache() -> None:
+    ver = int(cache.get("social:feed:ver", 1) or 1) + 1
+    cache.set("social:feed:ver", ver, timeout=86400)
 
 
 def _user_guild_ids(db: Session, user_id: int) -> set[UUID]:
@@ -82,13 +94,6 @@ def list_feed_posts(
     blocked = get_blocked_user_ids(db, user.id)
     caller_guilds = _user_guild_ids(db, user.id)
 
-    stmt = select(Post).order_by(desc(Post.created_at))
-    if guild_id is not None:
-        stmt = stmt.where(Post.guild_id == guild_id)
-
-    all_posts = list(db.scalars(stmt).all())
-    visible_posts: list[Post] = []
-
     bookmarked_ids = set(
         db.scalars(select(PostBookmark.post_id).where(PostBookmark.user_id == user.id)).all()
     )
@@ -96,28 +101,69 @@ def list_feed_posts(
         db.scalars(select(PostLike.post_id).where(PostLike.user_id == user.id)).all()
     )
 
-    for p in all_posts:
-        if p.author_id in blocked:
-            continue
-        allowed = (
-            p.author_id == user.id
-            or p.visibility == "public"
-            or (p.visibility == "guild" and p.guild_id is not None and p.guild_id in caller_guilds)
-        )
-        if not allowed:
-            continue
-        if visibility == "public" and p.visibility != "public":
-            continue
-        if visibility == "guild" and p.visibility != "guild":
-            continue
-        if visibility == "private" and (p.visibility != "private" or p.author_id != user.id):
-            continue
-        if visibility == "bookmarked" and p.id not in bookmarked_ids:
-            continue
-        visible_posts.append(p)
+    feed_ver = int(cache.get("social:feed:ver", 1) or 1)
+    can_use_public_cache = (
+        visibility == "public"
+        and guild_id is None
+        and not blocked
+    )
+    cache_key = (
+        f"social:feed:v{feed_ver}:public:{bounded_limit}:{bounded_offset}"
+        if can_use_public_cache
+        else None
+    )
+    cached_payload = cache.get(cache_key) if cache_key else None
+    if cached_payload is not None:
+        items = []
+        for entry in cached_payload["posts"]:
+            pid = UUID(entry["id"])
+            items.append(
+                {
+                    **entry,
+                    "liked_by_me": pid in liked_ids,
+                    "bookmarked_by_me": pid in bookmarked_ids,
+                }
+            )
+        return {
+            "posts": items,
+            "total": cached_payload["total"],
+            "limit": bounded_limit,
+            "offset": bounded_offset,
+        }
 
-    total = len(visible_posts)
-    page = visible_posts[bounded_offset : bounded_offset + bounded_limit]
+    visibility_clause = or_(
+        Post.author_id == user.id,
+        Post.visibility == "public",
+        and_(Post.visibility == "guild", Post.guild_id.in_(caller_guilds)) if caller_guilds else False,
+    )
+    filters = [visibility_clause]
+    if blocked:
+        filters.append(Post.author_id.notin_(blocked))
+    if guild_id is not None:
+        filters.append(Post.guild_id == guild_id)
+
+    if visibility == "public":
+        filters.append(Post.visibility == "public")
+    elif visibility == "guild":
+        filters.append(Post.visibility == "guild")
+    elif visibility == "private":
+        filters.append(Post.visibility == "private")
+        filters.append(Post.author_id == user.id)
+    elif visibility == "bookmarked":
+        if not bookmarked_ids:
+            return {"posts": [], "total": 0, "limit": bounded_limit, "offset": bounded_offset}
+        filters.append(Post.id.in_(bookmarked_ids))
+
+    total = int(db.scalar(select(func.count(Post.id)).where(*filters)) or 0)
+    page = list(
+        db.scalars(
+            select(Post)
+            .where(*filters)
+            .order_by(desc(Post.created_at))
+            .offset(bounded_offset)
+            .limit(bounded_limit)
+        ).all()
+    )
     post_ids = [p.id for p in page]
 
     comments_by_post: dict[UUID, list[PostComment]] = {}
@@ -136,34 +182,38 @@ def list_feed_posts(
 
     user_map = project_users_map(db, comment_authors)
 
+    serialized_posts = [
+        {
+            "id": str(p.id),
+            "author_id": p.author_id,
+            "author": user_map.get(p.author_id),
+            "caption": p.caption,
+            "media_urls": p.media_urls,
+            "visibility": p.visibility,
+            "guild_id": str(p.guild_id) if p.guild_id else None,
+            "likes_count": p.likes_count,
+            "comments_count": p.comments_count,
+            "liked_by_me": p.id in liked_ids,
+            "bookmarked_by_me": p.id in bookmarked_ids,
+            "recent_comments": [
+                {
+                    "id": str(c.id),
+                    "user_id": c.user_id,
+                    "author": user_map.get(c.user_id),
+                    "content": c.content,
+                    "created_at": c.created_at.isoformat(),
+                }
+                for c in comments_by_post.get(p.id, [])[-3:]
+            ],
+            "created_at": p.created_at.isoformat(),
+        }
+        for p in page
+    ]
+    if cache_key:
+        cache.set(cache_key, {"total": total, "posts": serialized_posts}, timeout=10)
+
     return {
-        "posts": [
-            {
-                "id": str(p.id),
-                "author_id": p.author_id,
-                "author": user_map.get(p.author_id),
-                "caption": p.caption,
-                "media_urls": p.media_urls,
-                "visibility": p.visibility,
-                "guild_id": str(p.guild_id) if p.guild_id else None,
-                "likes_count": p.likes_count,
-                "comments_count": p.comments_count,
-                "liked_by_me": p.id in liked_ids,
-                "bookmarked_by_me": p.id in bookmarked_ids,
-                "recent_comments": [
-                    {
-                        "id": str(c.id),
-                        "user_id": c.user_id,
-                        "author": user_map.get(c.user_id),
-                        "content": c.content,
-                        "created_at": c.created_at.isoformat(),
-                    }
-                    for c in comments_by_post.get(p.id, [])[-3:]
-                ],
-                "created_at": p.created_at.isoformat(),
-            }
-            for p in page
-        ],
+        "posts": serialized_posts,
         "total": total,
         "limit": bounded_limit,
         "offset": bounded_offset,
@@ -195,6 +245,7 @@ def create_post(
     db.add(post)
     db.commit()
     db.refresh(post)
+    _bump_feed_cache()
     user_map = project_users_map(db, [user.id])
 
     return {
@@ -229,6 +280,7 @@ def delete_post(
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only the post author can delete this post")
     db.delete(post)
     db.commit()
+    _bump_feed_cache()
     return {"deleted": True, "post_id": str(post_id)}
 
 
@@ -253,6 +305,7 @@ def toggle_like(
         post.likes_count += 1
         liked = True
     db.commit()
+    _bump_feed_cache()
     return {"post_id": str(post_id), "liked": liked, "likes_count": post.likes_count}
 
 
@@ -334,6 +387,7 @@ def add_comment(
     post.comments_count += 1
     db.commit()
     db.refresh(comment)
+    _bump_feed_cache()
     user_map = project_users_map(db, [user.id])
 
     return {
@@ -366,7 +420,41 @@ def delete_comment(
         post.comments_count = max(0, post.comments_count - 1)
     db.delete(comment)
     db.commit()
+    _bump_feed_cache()
     return {"deleted": True, "comment_id": str(comment_id)}
+
+
+@router.post("/posts/{post_id}/report", status_code=status.HTTP_201_CREATED)
+def report_post(
+    post_id: UUID,
+    payload: ReportPostRequest,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Submit a moderation report for a visible feed post."""
+    post = db.get(Post, post_id)
+    if post is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Post not found")
+    _assert_post_visible(db, post, user.id)
+
+    clean_reason = InputSanitizer.sanitize_string(payload.reason, max_length=160)
+    clean_details = InputSanitizer.sanitize_string(payload.details, max_length=1000)
+    if not clean_reason:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Report reason is required")
+
+    case = ModerationCase(
+        target_type="post",
+        target_id=str(post.id),
+        reported_user_id=post.author_id,
+        reporter_user_id=user.id,
+        reason=clean_reason,
+        details=clean_details,
+        status="pending",
+    )
+    db.add(case)
+    db.commit()
+    db.refresh(case)
+    return {"case_id": str(case.id), "status": case.status, "post_id": str(post.id)}
 
 
 @router.post("/media")

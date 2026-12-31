@@ -1,8 +1,9 @@
 // Developer: Nawfal Aadil S (Co-Founder)
 import { useState, useCallback, useEffect, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { RefreshCw, Trophy, Brain, Loader2 } from "lucide-react";
+import { RefreshCw, Trophy, Brain, Loader2, Volume2, VolumeX, Sparkles, FastForward } from "lucide-react";
 import { createGameSessionId, submitGameXp, type GameXpResult } from "./gameRewards";
+import { useGameAudio } from "./audioSfx";
 import type { GameProps } from "./types";
 
 interface Question {
@@ -56,6 +57,9 @@ const QUESTIONS: Question[] = [
 
 export default function TriviaGame({ onStartSession, onGameOver, onScoreSubmit, onScoreUpdate }: GameProps) {
   const { user } = useAuth();
+  const { muted, toggleMute, play } = useGameAudio();
+  const playRef = useRef(play);
+  playRef.current = play;
   const roundStartRef = useRef(Date.now());
   const [currentQ, setCurrentQ] = useState(0);
   const [score, setScore] = useState(0);
@@ -63,6 +67,10 @@ export default function TriviaGame({ onStartSession, onGameOver, onScoreSubmit, 
   const [selected, setSelected] = useState<number | null>(null);
   const [isCorrect, setIsCorrect] = useState(false);
   const [gameOver, setGameOver] = useState(false);
+  const [secsLeft, setSecsLeft] = useState(15);
+  const [usedFifty, setUsedFifty] = useState(false);
+  const [usedSkip, setUsedSkip] = useState(false);
+  const [hiddenOptions, setHiddenOptions] = useState<number[]>([]);
   const [highScore, setHighScore] = useState(() => {
     try { return Number(localStorage.getItem("trivia_round_best") ?? "0") || 0; } catch { return 0; }
   });
@@ -140,8 +148,10 @@ export default function TriviaGame({ onStartSession, onGameOver, onScoreSubmit, 
       const newScore = scoreRef.current + points;
       scoreRef.current = newScore;
       setScore(newScore);
+      playRef.current(answerTime < 3 ? "combo" : "score");
       setGameAnnouncement(`Correct answer. ${points} points awarded for this question.`);
     } else {
+      playRef.current("hit");
       setGameAnnouncement("Incorrect answer.");
     }
   }, [selected, showResult, shuffled, currentQ, answerStart]);
@@ -151,9 +161,12 @@ export default function TriviaGame({ onStartSession, onGameOver, onScoreSubmit, 
       setCurrentQ(prev => prev + 1);
       setSelected(null);
       setShowResult(false);
+      setHiddenOptions([]);
+      setSecsLeft(15);
       setAnswerStart(Date.now());
     } else {
       setGameOver(true);
+      playRef.current("powerup");
       const finalRoundScore = scoreRef.current;
       setHighScore(prev => {
         const next = Math.max(prev, finalRoundScore);
@@ -165,6 +178,37 @@ export default function TriviaGame({ onStartSession, onGameOver, onScoreSubmit, 
     }
   }, [currentQ, shuffled.length]);
 
+  useEffect(() => {
+    if (gameOver || showResult) return;
+    if (secsLeft <= 0) {
+      handleAnswer(-1);
+      return;
+    }
+    const id = window.setTimeout(() => setSecsLeft((s) => s - 1), 1000);
+    return () => window.clearTimeout(id);
+  }, [gameOver, showResult, secsLeft, handleAnswer]);
+
+  const triggerFiftyFifty = () => {
+    if (usedFifty || showResult) return;
+    const qItem = shuffled[currentQ];
+    if (!qItem) return;
+    const wrongIndices = qItem.options
+      .map((_, idx) => idx)
+      .filter((idx) => idx !== qItem.correctIndex)
+      .sort(() => Math.random() - 0.5)
+      .slice(0, 2);
+    setHiddenOptions(wrongIndices);
+    setUsedFifty(true);
+    playRef.current("flip");
+  };
+
+  const triggerSkip = () => {
+    if (usedSkip || showResult) return;
+    setUsedSkip(true);
+    playRef.current("flip");
+    nextQuestion();
+  };
+
   const restart = useCallback(() => {
     void onStartSession?.();
     roundStartRef.current = Date.now();
@@ -173,13 +217,17 @@ export default function TriviaGame({ onStartSession, onGameOver, onScoreSubmit, 
     scoreRef.current = 0;
     setShowResult(false);
     setSelected(null);
+    setHiddenOptions([]);
+    setUsedFifty(false);
+    setUsedSkip(false);
+    setSecsLeft(15);
     setGameOver(false);
     setSaveError(null);
     setXpResult(null);
     sessionIdRef.current = createGameSessionId();
     setShuffled(createTriviaRound(5));
     setAnswerStart(Date.now());
-  }, []);
+  }, [onStartSession]);
 
   if (gameOver) {
     return (
@@ -221,15 +269,43 @@ export default function TriviaGame({ onStartSession, onGameOver, onScoreSubmit, 
       <p className="mb-3 text-center text-xs text-muted-foreground">
         Scoring: 10 points per correct answer plus up to 5 speed points. Fast answers within 3 seconds earn the full bonus.
       </p>
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div className="flex items-center gap-2">
           <Brain size={18} className="text-primary" />
           <span className="text-sm font-semibold">Trivia</span>
         </div>
-        <div className="flex items-center gap-3 text-sm">
+        <div className="flex items-center gap-2 text-sm">
           <span className="text-muted-foreground">Q{currentQ + 1}/{shuffled.length}</span>
+          <span className={`font-mono text-xs px-2 py-0.5 rounded-full border ${secsLeft <= 4 ? "border-rose-500/40 text-rose-400" : "border-border text-muted-foreground"}`}>{secsLeft}s</span>
           <span className="font-bold text-primary">{score} pts</span>
+          <button
+            type="button"
+            onClick={toggleMute}
+            aria-label={muted ? "Unmute sound effects" : "Mute sound effects"}
+            className="min-h-10 min-w-10 p-1.5 rounded-lg border border-border inline-flex items-center justify-center"
+          >
+            {muted ? <VolumeX size={14} /> : <Volume2 size={14} />}
+          </button>
         </div>
+      </div>
+
+      <div className="flex gap-2 mb-3">
+        <button
+          type="button"
+          onClick={triggerFiftyFifty}
+          disabled={usedFifty || showResult}
+          className="min-h-10 px-3 rounded-lg border border-border text-xs inline-flex items-center gap-1 disabled:opacity-40"
+        >
+          <Sparkles size={13} /> 50/50
+        </button>
+        <button
+          type="button"
+          onClick={triggerSkip}
+          disabled={usedSkip || showResult}
+          className="min-h-10 px-3 rounded-lg border border-border text-xs inline-flex items-center gap-1 disabled:opacity-40"
+        >
+          <FastForward size={13} /> Skip
+        </button>
       </div>
 
       <div className="bg-muted/30 rounded-xl p-4 mb-4">
@@ -239,6 +315,7 @@ export default function TriviaGame({ onStartSession, onGameOver, onScoreSubmit, 
 
       <div className="space-y-2">
         {q.options.map((opt, i) => {
+          const eliminated = hiddenOptions.includes(i);
           let style = "bg-muted/20 hover:bg-muted/40 border border-border/30";
           if (showResult) {
             if (i === q.correctIndex) style = "bg-green-500/20 border-green-500/50 text-green-400";
@@ -251,8 +328,8 @@ export default function TriviaGame({ onStartSession, onGameOver, onScoreSubmit, 
             <button
               key={i}
               onClick={() => handleAnswer(i)}
-              disabled={showResult}
-              className={`w-full text-left p-3 rounded-xl transition-all ${style}`}
+              disabled={showResult || eliminated}
+              className={`w-full min-h-11 text-left p-3 rounded-xl transition-all ${style} ${eliminated ? "opacity-25 line-through" : ""}`}
             >
               <span className="text-xs font-sans tabular-nums mr-2 opacity-50">{String.fromCharCode(65 + i)}.</span>
               {opt}

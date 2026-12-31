@@ -1,6 +1,7 @@
 // Developer: Nawfal Aadil S (Co-Founder)
 import { useCallback, useRef, useState } from "react";
-import { Flag, RefreshCw, Trophy } from "lucide-react";
+import { Flag, RefreshCw, Trophy, Volume2, VolumeX } from "lucide-react";
+import { useGameAudio } from "./audioSfx";
 import type { GameProps } from "./types";
 
 const SIZE = 8;
@@ -25,7 +26,8 @@ function populateMines(safeR: number, safeC: number): Cell[][] {
   while (placed < MINES) {
     const r = Math.floor(Math.random() * SIZE);
     const c = Math.floor(Math.random() * SIZE);
-    if ((r === safeR && c === safeC) || g[r][c].mine) continue;
+    // Guarantee first-click cell + immediate 3x3 zone is safe when possible
+    if ((Math.abs(r - safeR) <= 1 && Math.abs(c - safeC) <= 1) || g[r][c].mine) continue;
     g[r][c].mine = true;
     placed++;
   }
@@ -47,6 +49,10 @@ function populateMines(safeR: number, safeC: number): Cell[][] {
 }
 
 export default function MinesweeperGrid({ onStartSession, onGameOver, onScoreSubmit, onScoreUpdate }: GameProps) {
+  const { muted, toggleMute, play } = useGameAudio();
+  const playRef = useRef(play);
+  playRef.current = play;
+
   const [grid, setGrid] = useState<Cell[][]>(createEmptyGrid);
   const [flagMode, setFlagMode] = useState(false);
   const [status, setStatus] = useState<"idle" | "playing" | "won" | "lost">("idle");
@@ -61,6 +67,7 @@ export default function MinesweeperGrid({ onStartSession, onGameOver, onScoreSub
     setGrid(createEmptyGrid());
     setScore(0);
     setStatus("playing");
+    playRef.current("click");
   }, [onStartSession]);
 
   const finish = useCallback(
@@ -68,12 +75,23 @@ export default function MinesweeperGrid({ onStartSession, onGameOver, onScoreSub
       const elapsed = Math.max(1, Math.round((Date.now() - startRef.current) / 1000));
       setScore(finalScore);
       setStatus(won ? "won" : "lost");
+      playRef.current(won ? "powerup" : "gameover");
       onGameOver?.(finalScore, elapsed);
       void onScoreSubmit?.({ score: finalScore, durationSeconds: elapsed, metadata: { won } });
       onScoreUpdate?.(finalScore);
     },
     [onGameOver, onScoreSubmit, onScoreUpdate],
   );
+
+  const toggleFlagAt = (r: number, c: number) => {
+    if (status === "won" || status === "lost") return;
+    const working = grid.map((row) => row.map((cell) => ({ ...cell })));
+    if (!working[r][c].revealed) {
+      working[r][c].flagged = !working[r][c].flagged;
+      playRef.current("flip");
+      setGrid(working);
+    }
+  };
 
   const revealCell = (r: number, c: number) => {
     if (status === "won" || status === "lost") return;
@@ -87,6 +105,7 @@ export default function MinesweeperGrid({ onStartSession, onGameOver, onScoreSub
     if (flagMode) {
       if (!working[r][c].revealed) {
         working[r][c].flagged = !working[r][c].flagged;
+        playRef.current("flip");
         setGrid(working);
       }
       return;
@@ -97,23 +116,53 @@ export default function MinesweeperGrid({ onStartSession, onGameOver, onScoreSub
       initializedMinesRef.current = true;
     }
 
-    if (working[r][c].flagged || working[r][c].revealed) return;
+    if (working[r][c].flagged) return;
 
-    if (working[r][c].mine) {
-      working.forEach((row) => row.forEach((cell) => { if (cell.mine) cell.revealed = true; }));
-      setGrid(working);
-      const safeRevealed = working.flat().filter((x) => x.revealed && !x.mine).length;
-      finish(safeRevealed * 15, false);
+    // Chord reveal: clicking an already revealed number whose adjacent flags match adjacent mines reveals neighbors
+    const targets: [number, number][] = [];
+    if (working[r][c].revealed && working[r][c].adjacent > 0) {
+      let adjFlags = 0;
+      const unflaggedNeighbors: [number, number][] = [];
+      for (let dr = -1; dr <= 1; dr++) {
+        for (let dc = -1; dc <= 1; dc++) {
+          const nr = r + dr;
+          const nc = c + dc;
+          if (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE && (dr !== 0 || dc !== 0)) {
+            if (working[nr][nc].flagged) adjFlags++;
+            else if (!working[nr][nc].revealed) unflaggedNeighbors.push([nr, nc]);
+          }
+        }
+      }
+      if (adjFlags === working[r][c].adjacent) {
+        targets.push(...unflaggedNeighbors);
+      } else {
+        return;
+      }
+    } else if (!working[r][c].revealed) {
+      targets.push([r, c]);
+    } else {
       return;
     }
 
-    const queue: [number, number][] = [[r, c]];
+    for (const [tr, tc] of targets) {
+      if (working[tr][tc].mine) {
+        working.forEach((row) =>
+          row.forEach((cell) => {
+            if (cell.mine) cell.revealed = true;
+          }),
+        );
+        setGrid(working);
+        finish(score, false);
+        return;
+      }
+    }
+
+    const queue: [number, number][] = [...targets];
     while (queue.length > 0) {
       const [cr, cc] = queue.shift()!;
-      const target = working[cr][cc];
-      if (target.revealed || target.mine || target.flagged) continue;
-      target.revealed = true;
-      if (target.adjacent === 0) {
+      if (working[cr][cc].revealed || working[cr][cc].flagged || working[cr][cc].mine) continue;
+      working[cr][cc].revealed = true;
+      if (working[cr][cc].adjacent === 0) {
         for (let dr = -1; dr <= 1; dr++) {
           for (let dc = -1; dc <= 1; dc++) {
             const nr = cr + dr;
@@ -126,14 +175,19 @@ export default function MinesweeperGrid({ onStartSession, onGameOver, onScoreSub
       }
     }
 
-    setGrid(working);
-    const revealedSafe = working.flat().filter((x) => x.revealed && !x.mine).length;
-    const nextScore = revealedSafe * 20;
+    const revealedCount = working.flat().filter((cell) => cell.revealed && !cell.mine).length;
+    const totalSafe = SIZE * SIZE - MINES;
+    const nextScore = revealedCount * 15;
     setScore(nextScore);
-    if (revealedSafe === SIZE * SIZE - MINES) {
-      finish(nextScore + 400, true);
+    setGrid(working);
+    playRef.current("hit");
+
+    if (revealedCount >= totalSafe) {
+      finish(nextScore + 250, true);
     }
   };
+
+  const flaggedCount = grid.flat().filter((c) => c.flagged).length;
 
   return (
     <div className="space-y-4">
@@ -142,32 +196,40 @@ export default function MinesweeperGrid({ onStartSession, onGameOver, onScoreSub
           <span className="font-semibold text-cosmic-gold flex items-center gap-1.5">
             <Trophy size={15} /> Score: {score}
           </span>
-          <span className="text-muted-foreground">Mines: {MINES}</span>
+          <span className="text-muted-foreground">Mines left: {Math.max(0, MINES - flaggedCount)}</span>
         </div>
         <div className="flex items-center gap-2">
           <button
             type="button"
+            onClick={toggleMute}
+            aria-label={muted ? "Unmute sound effects" : "Mute sound effects"}
+            className="min-h-11 px-3 rounded-xl border border-border text-xs inline-flex items-center gap-1"
+          >
+            {muted ? <VolumeX size={14} /> : <Volume2 size={14} />}
+          </button>
+          <button
+            type="button"
             onClick={() => setFlagMode((v) => !v)}
-            className={`px-3 py-1.5 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 ${
-              flagMode ? "bg-cosmic-gold/20 border-cosmic-gold text-cosmic-gold" : "bg-card border-border"
+            className={`min-h-11 px-3 rounded-xl border text-xs font-medium inline-flex items-center gap-1.5 ${
+              flagMode ? "bg-cosmic-gold/20 border-cosmic-gold text-cosmic-gold" : "border-border text-muted-foreground"
             }`}
           >
-            <Flag size={14} /> {flagMode ? "Flag Mode On" : "Flag"}
+            <Flag size={13} /> {flagMode ? "Flag On" : "Reveal"}
           </button>
           <button
             type="button"
             onClick={() => void startNewGame()}
-            className="px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold inline-flex items-center gap-1.5"
+            className="min-h-11 px-3.5 rounded-xl bg-primary text-primary-foreground text-xs font-semibold inline-flex items-center gap-1.5"
           >
             <RefreshCw size={14} /> New Grid
           </button>
         </div>
       </div>
 
-      <div
-        className="mx-auto grid gap-1 w-fit p-2 rounded-xl border border-border bg-card"
-        style={{ gridTemplateColumns: `repeat(${SIZE}, minmax(0, 1fr))` }}
-      >
+      {status === "won" && <p className="text-xs text-emerald-400 font-medium">All hazards cleared! Bonus +250 pts.</p>}
+      {status === "lost" && <p className="text-xs text-rose-400 font-medium">Detonated hazard! Tap New Grid to retry.</p>}
+
+      <div className="grid grid-cols-8 gap-1 sm:gap-1.5 max-w-[340px] mx-auto">
         {grid.map((row, r) =>
           row.map((cell, c) => (
             <button
@@ -176,29 +238,22 @@ export default function MinesweeperGrid({ onStartSession, onGameOver, onScoreSub
               onClick={() => revealCell(r, c)}
               onContextMenu={(e) => {
                 e.preventDefault();
-                if (!cell.revealed && status === "playing") {
-                  const next = grid.map((rw) => rw.map((cl) => ({ ...cl })));
-                  next[r][c].flagged = !next[r][c].flagged;
-                  setGrid(next);
-                }
+                toggleFlagAt(r, c);
               }}
-              className={`w-8 h-8 sm:w-9 sm:h-9 rounded-md text-xs font-bold flex items-center justify-center border ${
+              aria-label={`Cell ${r + 1},${c + 1}`}
+              className={`aspect-square min-h-[38px] rounded-md text-xs font-bold flex items-center justify-center border transition-colors ${
                 cell.revealed
                   ? cell.mine
-                    ? "bg-destructive/30 border-destructive text-destructive"
-                    : "bg-muted/40 border-border/50 text-foreground"
-                  : "bg-secondary/50 border-border hover:border-primary/50"
+                    ? "bg-rose-600/80 border-rose-400 text-white"
+                    : "bg-background/60 border-border/40 text-cosmic-gold"
+                  : "bg-card hover:bg-muted border-border text-muted-foreground"
               }`}
-              aria-label={`Row ${r + 1} Col ${c + 1}`}
             >
-              {cell.revealed ? (cell.mine ? "💣" : cell.adjacent > 0 ? cell.adjacent : "") : cell.flagged ? "🚩" : ""}
+              {cell.revealed ? (cell.mine ? "💣" : cell.adjacent > 0 ? cell.adjacent : "") : cell.flagged ? "⚑" : ""}
             </button>
           )),
         )}
       </div>
-
-      {status === "won" && <p className="text-center text-xs text-green-400 font-semibold">Citadel grid cleared! Score: {score}</p>}
-      {status === "lost" && <p className="text-center text-xs text-destructive font-semibold">Hazard triggered! Score: {score}</p>}
     </div>
   );
 }

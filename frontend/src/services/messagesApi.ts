@@ -33,6 +33,7 @@ export interface ChatMessageItem {
   conversation_id: string;
   sender_id: number;
   sender?: PublicUserSummary | null;
+  client_msg_id?: string | null;
   content: string;
   media_url?: string | null;
   media_type?: string | null;
@@ -106,9 +107,12 @@ export async function listConversationMessages(
   conversationId: string,
   limit = 50,
   offset = 0,
-): Promise<{ messages: ChatMessageItem[]; total: number }> {
+  before?: string | null,
+): Promise<{ messages: ChatMessageItem[]; total: number; next_cursor?: string | null }> {
+  const sp = new URLSearchParams({ limit: String(limit), offset: String(offset) });
+  if (before) sp.set("before", before);
   return apiRequest(
-    `/messages/conversations/${encodeURIComponent(conversationId)}/messages?limit=${limit}&offset=${offset}`,
+    `/messages/conversations/${encodeURIComponent(conversationId)}/messages?${sp.toString()}`,
   );
 }
 
@@ -120,6 +124,7 @@ export async function sendChatMessage(
     media_type?: string | null;
     reply_to_id?: string | null;
     story_id?: string | null;
+    client_msg_id?: string | null;
   },
 ): Promise<ChatMessageItem> {
   const res = await apiRequest<{ message: ChatMessageItem }>(

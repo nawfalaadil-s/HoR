@@ -1,10 +1,11 @@
 // Developer: Nawfal Aadil S (Co-Founder)
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent, type TouchEvent } from "react";
 import { toast } from "sonner";
 import {
   Bookmark,
   ChevronLeft,
   ChevronRight,
+  Flag,
   Globe,
   Heart,
   Lock,
@@ -13,6 +14,7 @@ import {
   Share2,
   Trash2,
   Users,
+  X,
 } from "lucide-react";
 import { AnonymousAvatar } from "@/components/AnonymousAvatar";
 import {
@@ -20,6 +22,7 @@ import {
   deleteFeedPost,
   deletePostComment,
   listPostComments,
+  reportFeedPost,
   togglePostBookmark,
   togglePostLike,
   type FeedCommentItem,
@@ -45,6 +48,8 @@ export default function FeedPostCard({ post, currentBackendUserId, onUpdated }: 
   const [commentsCount, setCommentsCount] = useState(post.comments_count);
   const [commentDraft, setCommentDraft] = useState("");
   const [submittingComment, setSubmittingComment] = useState(false);
+  const [reportingOpen, setReportingOpen] = useState(false);
+  const touchStartX = useRef<number | null>(null);
 
   const isOwner = currentBackendUserId !== null && post.author_id === currentBackendUserId;
   const authorName = post.author?.display_name || post.author?.username || "Sanctuary Member";
@@ -139,10 +144,32 @@ export default function FeedPostCard({ post, currentBackendUserId, onUpdated }: 
     }
   };
 
+  const handleReportPost = async (reason: string) => {
+    try {
+      await reportFeedPost(post.id, reason);
+      toast.success("Post reported to sanctuary moderators");
+      setReportingOpen(false);
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Could not submit report");
+    }
+  };
+
+  const handleTouchStart = (e: TouchEvent<HTMLDivElement>) => {
+    touchStartX.current = e.touches[0]?.clientX ?? null;
+  };
+
+  const handleTouchEnd = (e: TouchEvent<HTMLDivElement>) => {
+    if (touchStartX.current === null || post.media_urls.length <= 1) return;
+    const dx = (e.changedTouches[0]?.clientX ?? touchStartX.current) - touchStartX.current;
+    touchStartX.current = null;
+    if (dx < -40) setSlideIdx((i) => Math.min(post.media_urls.length - 1, i + 1));
+    else if (dx > 40) setSlideIdx((i) => Math.max(0, i - 1));
+  };
+
   const VisibilityIcon = post.visibility === "private" ? Lock : post.visibility === "guild" ? Users : Globe;
 
   return (
-    <article className="rounded-2xl border border-border bg-card overflow-hidden">
+    <article className="feed-card-auto rounded-2xl border border-border bg-card overflow-hidden">
       {/* Header */}
       <div className="px-4 py-3 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
@@ -157,23 +184,52 @@ export default function FeedPostCard({ post, currentBackendUserId, onUpdated }: 
             </p>
           </div>
         </div>
-        {isOwner && (
+        {isOwner ? (
           <button
             type="button"
             onClick={() => void handleDeletePost()}
             aria-label="Delete post"
-            className="p-2 rounded-lg text-muted-foreground hover:text-destructive"
+            className="min-h-10 min-w-10 p-2 rounded-lg text-muted-foreground hover:text-destructive inline-flex items-center justify-center"
           >
             <Trash2 size={16} />
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setReportingOpen((v) => !v)}
+            aria-label="Report post"
+            className="min-h-10 min-w-10 p-2 rounded-lg text-muted-foreground hover:text-amber-400 inline-flex items-center justify-center"
+          >
+            <Flag size={15} />
           </button>
         )}
       </div>
 
+      {reportingOpen && !isOwner && (
+        <div className="px-4 py-2.5 bg-muted/40 border-y border-border flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span className="text-muted-foreground font-medium">Report post:</span>
+          <div className="flex flex-wrap gap-1.5">
+            {["Spam or scam", "Harassment", "Unsafe content"].map((reason) => (
+              <button
+                key={reason}
+                type="button"
+                onClick={() => void handleReportPost(reason)}
+                className="min-h-9 px-2.5 py-1 rounded-lg border border-border bg-background hover:border-amber-400/50 text-xs"
+              >
+                {reason}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Media Carousel */}
       {post.media_urls.length > 0 && (
         <div
-          className="relative bg-black/90 aspect-[4/3] flex items-center justify-center select-none overflow-hidden"
+          className="relative bg-black/90 aspect-[4/3] flex items-center justify-center select-none overflow-hidden touch-pan-y"
           onDoubleClick={() => void handleDoubleTapLike()}
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
         >
           <img
             src={post.media_urls[slideIdx]}
@@ -268,7 +324,18 @@ export default function FeedPostCard({ post, currentBackendUserId, onUpdated }: 
         )}
 
         {commentsOpen && (
-          <div className="pt-3 border-t border-border space-y-2.5">
+          <div className="pt-3 border-t border-border space-y-2.5 max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-50 max-sm:bg-card max-sm:p-4 max-sm:rounded-t-2xl max-sm:max-h-[75dvh] max-sm:overflow-y-auto max-sm:shadow-2xl max-sm:safe-area-pb">
+            <div className="flex items-center justify-between sm:hidden pb-2 border-b border-border/60">
+              <span className="text-xs font-semibold">Comments ({commentsCount})</span>
+              <button
+                type="button"
+                onClick={() => setCommentsOpen(false)}
+                aria-label="Close comments drawer"
+                className="min-h-10 min-w-10 p-1.5 rounded-lg inline-flex items-center justify-center"
+              >
+                <X size={16} />
+              </button>
+            </div>
             {comments.length === 0 ? (
               <p className="text-xs text-muted-foreground">No comments yet.</p>
             ) : (

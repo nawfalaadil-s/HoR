@@ -39,6 +39,7 @@ vi.mock("@/context/CallContext", () => ({
     hangupCall: vi.fn(),
     toggleMute: vi.fn(),
     toggleCamera: vi.fn(),
+    flipCamera: vi.fn(),
     toggleScreenShare: vi.fn(),
   }),
 }));
@@ -128,7 +129,8 @@ describe("Integrated Features (Arcade Hub, Messaging + Calls, Feed + Stories)", 
     }
 
     fireEvent.click(screen.getByText("Brick Breaker"));
-    expect(screen.getByRole("button", { name: /Start Brick Breaker/i })).toBeInTheDocument();
+    const startBtn = await screen.findByRole("button", { name: /Start Brick Breaker/i });
+    expect(startBtn).toHaveClass("min-h-11");
 
     fireEvent.click(screen.getByRole("button", { name: /Leaderboard Drawer/i }));
     await waitFor(() => {
@@ -201,7 +203,10 @@ describe("Integrated Features (Arcade Hub, Messaging + Calls, Feed + Stories)", 
     await waitFor(() => {
       expect(sendSpy).toHaveBeenCalledWith(
         "conv-1",
-        expect.objectContaining({ content: "Ready for call!" }),
+        expect.objectContaining({
+          content: "Ready for call!",
+          client_msg_id: expect.any(String),
+        }),
       );
     });
 
@@ -258,6 +263,11 @@ describe("Integrated Features (Arcade Hub, Messaging + Calls, Feed + Stories)", 
       total: 1,
     });
     const likeSpy = vi.spyOn(feedApi, "togglePostLike").mockResolvedValue({ liked: true, likes_count: 4 });
+    const reportSpy = vi.spyOn(feedApi, "reportFeedPost").mockResolvedValue({
+      case_id: "case-1",
+      status: "pending",
+      post_id: "post-1",
+    });
     const postSpy = vi.spyOn(feedApi, "createFeedPost").mockResolvedValue({
       id: "post-2",
       author_id: 1,
@@ -276,9 +286,12 @@ describe("Integrated Features (Arcade Hub, Messaging + Calls, Feed + Stories)", 
 
     await screen.findByText("First Citadel Sunset");
 
-    // Like post
+    // Like post & submit moderation report
     fireEvent.click(screen.getByRole("button", { name: "Like post" }));
     await waitFor(() => expect(likeSpy).toHaveBeenCalledWith("post-1"));
+    fireEvent.click(screen.getByRole("button", { name: "Report post" }));
+    fireEvent.click(screen.getByRole("button", { name: "Spam or scam" }));
+    await waitFor(() => expect(reportSpy).toHaveBeenCalledWith("post-1", "Spam or scam"));
 
     // Create post
     fireEvent.change(screen.getByPlaceholderText(/Share a moment/i), {

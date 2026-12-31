@@ -116,6 +116,17 @@ export async function deletePostComment(commentId: string): Promise<void> {
   await apiRequest(`/feed/comments/${encodeURIComponent(commentId)}`, { method: "DELETE" });
 }
 
+export async function reportFeedPost(
+  postId: string,
+  reason: string,
+  details = "",
+): Promise<{ case_id: string; status: string; post_id: string }> {
+  return apiRequest(`/feed/posts/${encodeURIComponent(postId)}/report`, {
+    method: "POST",
+    body: JSON.stringify({ reason, details }),
+  });
+}
+
 export async function uploadFeedMedia(file: File): Promise<{ media_url: string; media_type: string }> {
   const form = new FormData();
   form.append("file", file);

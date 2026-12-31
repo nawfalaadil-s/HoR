@@ -1,8 +1,9 @@
 // Developer: Nawfal Aadil S (Co-Founder)
 import { useEffect, useRef, useCallback, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { RefreshCw, Trophy, Zap, Pause, Play, Loader2 } from "lucide-react";
+import { RefreshCw, Trophy, Zap, Pause, Play, Loader2, Volume2, VolumeX } from "lucide-react";
 import { createGameSessionId, submitGameXp, type GameXpResult } from "./gameRewards";
+import { useGameAudio } from "./audioSfx";
 import type { GameProps } from "./types";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -46,12 +47,16 @@ export function hasCollision(snake: Pos[], head: Pos, gridCols: number): boolean
 // ── Component ─────────────────────────────────────────────────────────────────
 export default function SnakeGame({ onStartSession, onGameOver, onScoreSubmit, onScoreUpdate }: GameProps) {
   const { user } = useAuth();
+  const { muted, toggleMute, play } = useGameAudio();
+  const playRef = useRef(play);
+  playRef.current = play;
   const gameStartedAtRef = useRef<number>(Date.now());
   const canvasRef  = useRef<HTMLCanvasElement>(null);
   const wrapRef    = useRef<HTMLDivElement>(null);
   const stateRef   = useRef({
     snake:    [{ x: 10, y: 10 }] as Pos[],
     food:     { x: 15, y: 15 }   as Pos,
+    bonus:    null               as (Pos & { ttl: number }) | null,
     dir:      RIGHT               as Pos,
     nextDir:  RIGHT               as Pos,
     score:    0,
@@ -84,11 +89,16 @@ export default function SnakeGame({ onStartSession, onGameOver, onScoreSubmit, o
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    const { snake, food, gridCols } = stateRef.current;
+    const { snake, food, bonus, gridCols } = stateRef.current;
     const size = gridCols * CELL;
+    const dpr = typeof window !== "undefined" ? Math.min(window.devicePixelRatio || 1, 2) : 1;
 
-    // Resize canvas to grid
-    if (canvas.width !== size) { canvas.width = size; canvas.height = size; }
+    // Resize canvas with devicePixelRatio for sharp mobile/retina rendering
+    if (canvas.width !== size * dpr || canvas.height !== size * dpr) {
+      canvas.width = size * dpr;
+      canvas.height = size * dpr;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     // Background
     ctx.fillStyle = "rgba(10,12,16,0.95)";
@@ -99,6 +109,19 @@ export default function SnakeGame({ onStartSession, onGameOver, onScoreSubmit, o
     for (let x = 0; x < gridCols; x++)
       for (let y = 0; y < gridCols; y++)
         ctx.fillRect(x * CELL + CELL / 2 - 1, y * CELL + CELL / 2 - 1, 2, 2);
+
+    // Gold ember bonus orb
+    if (bonus) {
+      const bx = bonus.x * CELL + CELL / 2;
+      const by = bonus.y * CELL + CELL / 2;
+      ctx.beginPath();
+      ctx.arc(bx, by, CELL / 2 - 1, 0, Math.PI * 2);
+      ctx.fillStyle = "#C6A15B";
+      ctx.shadowColor = "#C6A15B";
+      ctx.shadowBlur = 14;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
 
     // Food
     const fx = food.x * CELL + CELL / 2;
@@ -186,15 +209,22 @@ export default function SnakeGame({ onStartSession, onGameOver, onScoreSubmit, o
 
     if (hasCollision(s.snake, head, s.gridCols)) {
       s.over = true; s.running = false;
+      playRef.current("gameover");
       endGameRef.current(s.score);
       return;
     }
 
     const ate = head.x === s.food.x && head.y === s.food.y;
+    const ateBonus = Boolean(s.bonus && head.x === s.bonus.x && head.y === s.bonus.y);
     s.snake = [head, ...s.snake];
     if (ate) {
       s.score += 10;
       s.food = randFood(s.snake, s.gridCols);
+      playRef.current("score");
+      if (!s.bonus && s.score % 50 === 0) {
+        const b = randFood([...s.snake, s.food], s.gridCols);
+        s.bonus = { ...b, ttl: 42 };
+      }
       setScore(s.score);
       // Speed up every 50 pts
       if (s.score % 50 === 0) {
@@ -202,6 +232,16 @@ export default function SnakeGame({ onStartSession, onGameOver, onScoreSubmit, o
       }
     } else {
       s.snake.pop();
+    }
+
+    if (ateBonus) {
+      s.score += 30;
+      s.bonus = null;
+      setScore(s.score);
+      playRef.current("powerup");
+    } else if (s.bonus) {
+      s.bonus.ttl -= 1;
+      if (s.bonus.ttl <= 0) s.bonus = null;
     }
 
     draw();
@@ -219,6 +259,7 @@ export default function SnakeGame({ onStartSession, onGameOver, onScoreSubmit, o
     Object.assign(stateRef.current, {
       snake:    initSnake,
       food:     randFood(initSnake, gridCols),
+      bonus:    null,
       dir:      RIGHT,
       nextDir:  RIGHT,
       score:    0,
@@ -347,9 +388,17 @@ export default function SnakeGame({ onStartSession, onGameOver, onScoreSubmit, o
           <Zap size={16} className="text-primary" />
           <span className="text-sm font-semibold">Snake</span>
         </div>
-        <div className="flex items-center gap-4 text-sm">
+        <div className="flex items-center gap-2 sm:gap-3 text-sm">
           <span className="text-muted-foreground">Best <span className="font-bold text-foreground">{highScore}</span></span>
           <span className="font-bold text-primary">{score} pts</span>
+          <button
+            type="button"
+            onClick={toggleMute}
+            aria-label={muted ? "Unmute sound effects" : "Mute sound effects"}
+            className="min-h-10 min-w-10 p-1.5 rounded-lg bg-muted hover:bg-muted/70 transition-colors inline-flex items-center justify-center"
+          >
+            {muted ? <VolumeX size={14} /> : <Volume2 size={14} />}
+          </button>
           {(phase === "playing" || phase === "paused") && (
             <button
               onClick={togglePause}

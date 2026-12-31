@@ -34,9 +34,20 @@ export class ApiError extends Error {
   }
 }
 
+const inflightGets = new Map<string, Promise<unknown>>();
+
 export async function apiFetch(path: string, options: RequestInit = {}): Promise<Response> {
   const url = path.startsWith("http") ? path : `${API_BASE}${path}`;
-  return fetch(url, buildApiRequestInit(options));
+  if (options.signal) {
+    return fetch(url, buildApiRequestInit(options));
+  }
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 30_000);
+  try {
+    return await fetch(url, buildApiRequestInit({ ...options, signal: controller.signal }));
+  } finally {
+    clearTimeout(timeoutId);
+  }
 }
 
 export async function apiRequest<T>(
@@ -44,37 +55,60 @@ export async function apiRequest<T>(
   options: RequestInit = {},
   fallbackMessage?: string
 ): Promise<T> {
-  const res = await apiFetch(path, options);
-  const contentType = res.headers.get("content-type") || "";
-  const isHtml = contentType.includes("text/html");
-  const data = isHtml ? null : await res.json().catch(() => null);
+  const method = (options.method || "GET").toUpperCase();
+  const url = path.startsWith("http") ? path : `${API_BASE}${path}`;
+  if (method === "GET" && !options.signal) {
+    const existing = inflightGets.get(url);
+    if (existing) {
+      return existing as Promise<T>;
+    }
+  }
 
-  if (!res.ok) {
-    if (isHtml && res.status === 404) {
-      throw new ApiError(
-        404,
+  const exec = (async (): Promise<T> => {
+    const res = await apiFetch(path, options);
+    const contentType = res.headers.get("content-type") || "";
+    const isHtml = contentType.includes("text/html");
+    const data = isHtml ? null : await res.json().catch(() => null);
+
+    if (!res.ok) {
+      if (isHtml && res.status === 404) {
+        throw new ApiError(
+          404,
+          fallbackMessage ||
+            "Backend API service is not configured on this host (set VITE_API_BASE to your FastAPI backend URL)."
+        );
+      }
+      const message =
+        data?.error ||
+        data?.detail ||
+        data?.message ||
         fallbackMessage ||
-          "Backend API service is not configured on this host (set VITE_API_BASE to your FastAPI backend URL)."
+        `Request failed (HTTP ${res.status})`;
+      throw new ApiError(res.status, typeof message === "string" ? message : JSON.stringify(message));
+    }
+
+    if (isHtml) {
+      throw new ApiError(
+        502,
+        fallbackMessage ||
+          "Received HTML instead of JSON from the API endpoint. Verify VITE_API_BASE configuration."
       );
     }
-    const message =
-      data?.error ||
-      data?.detail ||
-      data?.message ||
-      fallbackMessage ||
-      `Request failed (HTTP ${res.status})`;
-    throw new ApiError(res.status, typeof message === "string" ? message : JSON.stringify(message));
+
+    return data as T;
+  })();
+
+  if (method === "GET" && !options.signal) {
+    inflightGets.set(url, exec);
+    const cleanup = () => {
+      if (inflightGets.get(url) === exec) {
+        inflightGets.delete(url);
+      }
+    };
+    void exec.then(cleanup, cleanup);
   }
 
-  if (isHtml) {
-    throw new ApiError(
-      502,
-      fallbackMessage ||
-        "Received HTML instead of JSON from the API endpoint. Verify VITE_API_BASE configuration."
-    );
-  }
-
-  return data as T;
+  return exec;
 }
 
 export { buildApiRequestInit, getCsrfToken, getStoredAccessToken };

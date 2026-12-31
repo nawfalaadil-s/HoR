@@ -1,5 +1,5 @@
 // Developer: Nawfal Aadil S (Co-Founder)
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type TouchEvent } from "react";
 import { toast } from "sonner";
 import { Eye, Pause, Send, Trash2, X } from "lucide-react";
 import { AnonymousAvatar } from "@/components/AnonymousAvatar";
@@ -24,6 +24,7 @@ export default function StoryViewer({ groups, initialGroupIndex, onClose, onMuta
   const [replyText, setReplyText] = useState("");
   const [sendingReply, setSendingReply] = useState(false);
   const [showViewers, setShowViewers] = useState(false);
+  const touchXRef = useRef<number | null>(null);
 
   const currentGroup = groups[groupIdx];
   const currentStory = currentGroup?.stories[storyIdx];
@@ -125,6 +126,16 @@ export default function StoryViewer({ groups, initialGroupIndex, onClose, onMuta
         onPointerDown={() => setPaused(true)}
         onPointerUp={() => setPaused(false)}
         onPointerCancel={() => setPaused(false)}
+        onTouchStart={(e: TouchEvent<HTMLDivElement>) => {
+          touchXRef.current = e.touches[0]?.clientX ?? null;
+        }}
+        onTouchEnd={(e: TouchEvent<HTMLDivElement>) => {
+          if (touchXRef.current === null) return;
+          const dx = (e.changedTouches[0]?.clientX ?? touchXRef.current) - touchXRef.current;
+          touchXRef.current = null;
+          if (dx < -45) goNext();
+          else if (dx > 45) goPrev();
+        }}
       >
         {/* Top Progress Bars + Author Header */}
         <div className="relative z-20 p-3.5 bg-gradient-to-b from-black/75 to-transparent space-y-2.5">

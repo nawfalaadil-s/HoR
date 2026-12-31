@@ -1,6 +1,7 @@
 // Developer: Nawfal Aadil S (Co-Founder)
 import { useCallback, useEffect, useRef, useState } from "react";
-import { RefreshCw, Shuffle, Trophy } from "lucide-react";
+import { Delete, RefreshCw, Shuffle, Trophy, Volume2, VolumeX } from "lucide-react";
+import { useGameAudio } from "./audioSfx";
 import type { GameProps } from "./types";
 
 const WORDS = [
@@ -14,6 +15,8 @@ const WORDS = [
   "CITADEL",
   "HARMONY",
   "HORIZON",
+  "MONARCH",
+  "EMERALD",
 ];
 
 function scramble(word: string): string {
@@ -27,13 +30,19 @@ function scramble(word: string): string {
 }
 
 export default function WordForge({ onStartSession, onGameOver, onScoreSubmit, onScoreUpdate }: GameProps) {
+  const { muted, toggleMute, play } = useGameAudio();
+  const playRef = useRef(play);
+  playRef.current = play;
+
   const [running, setRunning] = useState(false);
   const [target, setTarget] = useState(WORDS[0]);
   const [scrambled, setScrambled] = useState(() => scramble(WORDS[0]));
+  const [usedIndices, setUsedIndices] = useState<number[]>([]);
   const [guess, setGuess] = useState("");
   const [score, setScore] = useState(0);
+  const [streak, setStreak] = useState(0);
   const [timeLeft, setTimeLeft] = useState(45);
-  const [feedback, setFeedback] = useState("Unscramble sanctuary words before time runs out.");
+  const [feedback, setFeedback] = useState("Tap tiles or type to unscramble sanctuary words.");
   const startRef = useRef(Date.now());
   const scoreRef = useRef(0);
 
@@ -42,6 +51,7 @@ export default function WordForge({ onStartSession, onGameOver, onScoreSubmit, o
     const next = pool[Math.floor(Math.random() * pool.length)];
     setTarget(next);
     setScrambled(scramble(next));
+    setUsedIndices([]);
     setGuess("");
   }, []);
 
@@ -50,9 +60,11 @@ export default function WordForge({ onStartSession, onGameOver, onScoreSubmit, o
     startRef.current = Date.now();
     scoreRef.current = 0;
     setScore(0);
+    setStreak(0);
     setTimeLeft(45);
     setRunning(true);
     setFeedback("Forge as many words as possible!");
+    playRef.current("click");
     pickNext();
   }, [onStartSession, pickNext]);
 
@@ -60,93 +72,147 @@ export default function WordForge({ onStartSession, onGameOver, onScoreSubmit, o
     if (!running) return;
     if (timeLeft <= 0) {
       setRunning(false);
+      playRef.current("gameover");
       const elapsed = Math.max(1, Math.round((Date.now() - startRef.current) / 1000));
       setFeedback(`Time up! Final score: ${scoreRef.current}`);
       onGameOver?.(scoreRef.current, elapsed);
-      void onScoreSubmit?.({ score: scoreRef.current, durationSeconds: elapsed });
+      void onScoreSubmit?.({ score: scoreRef.current, durationSeconds: elapsed, metadata: { streak } });
       onScoreUpdate?.(scoreRef.current);
       return;
     }
     const id = window.setTimeout(() => setTimeLeft((t) => t - 1), 1000);
     return () => window.clearTimeout(id);
-  }, [running, timeLeft, onGameOver, onScoreSubmit, onScoreUpdate]);
+  }, [running, timeLeft, streak, onGameOver, onScoreSubmit, onScoreUpdate]);
+
+  const handleTileTap = (idx: number, ch: string) => {
+    if (!running || usedIndices.includes(idx)) return;
+    playRef.current("flip");
+    setUsedIndices((prev) => [...prev, idx]);
+    setGuess((prev) => prev + ch);
+  };
+
+  const handleBackspace = () => {
+    if (!running || guess.length === 0) return;
+    setUsedIndices((prev) => prev.slice(0, -1));
+    setGuess((prev) => prev.slice(0, -1));
+  };
 
   const submitGuess = (e: React.FormEvent) => {
     e.preventDefault();
     if (!running) return;
     if (guess.trim().toUpperCase() === target) {
-      const gained = target.length * 25;
+      const nextStreak = streak + 1;
+      const gained = target.length * 25 + nextStreak * 15;
       scoreRef.current += gained;
       setScore(scoreRef.current);
-      setFeedback(`Forged ${target}! +${gained} pts`);
+      setStreak(nextStreak);
+      setFeedback(`Forged ${target}! +${gained} pts (x${nextStreak} streak)`);
+      playRef.current(nextStreak > 1 ? "combo" : "score");
       pickNext(target);
     } else {
-      setFeedback("Not quite — try shuffling or rearranging.");
+      setStreak(0);
+      playRef.current("hit");
+      setFeedback("Not quite — try shuffling tiles or clearing.");
     }
   };
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-3">
           <span className="font-semibold text-cosmic-gold flex items-center gap-1.5">
             <Trophy size={15} /> Score: {score}
           </span>
           <span className="text-muted-foreground">Time: {timeLeft}s</span>
+          {streak > 0 && (
+            <span className="px-2 py-0.5 rounded-full text-[11px] bg-cosmic-gold/15 text-cosmic-gold border border-cosmic-gold/30">
+              {streak}x Streak
+            </span>
+          )}
         </div>
-        <button
-          type="button"
-          onClick={() => void startGame()}
-          className="px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold inline-flex items-center gap-1.5"
-        >
-          <RefreshCw size={14} /> {running ? "Restart" : "Start Word Forge"}
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={toggleMute}
+            aria-label={muted ? "Unmute sound effects" : "Mute sound effects"}
+            className="min-h-11 px-3 rounded-xl border border-border text-xs inline-flex items-center gap-1"
+          >
+            {muted ? <VolumeX size={14} /> : <Volume2 size={14} />}
+          </button>
+          <button
+            type="button"
+            onClick={() => void startGame()}
+            className="min-h-11 px-3.5 rounded-xl bg-primary text-primary-foreground text-xs font-semibold inline-flex items-center gap-1.5"
+          >
+            <RefreshCw size={14} /> {running ? "Restart" : "Start Word Forge"}
+          </button>
+        </div>
       </div>
 
-      <div className="p-6 rounded-2xl border border-border bg-card text-center space-y-4">
+      <p className="text-xs text-muted-foreground">{feedback}</p>
+
+      <div className="p-4 sm:p-6 rounded-2xl border border-border bg-card text-center space-y-4">
         <div className="flex flex-wrap justify-center gap-2">
-          {scrambled.split("").map((ch, idx) => (
-            <button
-              key={`${ch}-${idx}`}
-              type="button"
-              disabled={!running}
-              onClick={() => setGuess((g) => g + ch)}
-              className="w-10 h-11 rounded-lg border border-primary/40 bg-primary/10 font-orbitron font-bold text-foreground"
-            >
-              {ch}
-            </button>
-          ))}
+          {scrambled.split("").map((ch, idx) => {
+            const isUsed = usedIndices.includes(idx);
+            return (
+              <button
+                key={`${ch}-${idx}`}
+                type="button"
+                disabled={!running || isUsed}
+                onClick={() => handleTileTap(idx, ch)}
+                className={`min-w-11 min-h-11 px-3 rounded-xl border font-orbitron font-bold text-base sm:text-lg transition-all ${
+                  isUsed
+                    ? "bg-muted/40 border-border/30 text-muted-foreground/40 scale-95"
+                    : "bg-background border-cosmic-gold/40 text-cosmic-gold hover:border-cosmic-gold active:scale-95"
+                }`}
+              >
+                {ch}
+              </button>
+            );
+          })}
         </div>
 
-        <form onSubmit={submitGuess} className="flex flex-col sm:flex-row gap-2 max-w-md mx-auto">
+        <form onSubmit={submitGuess} className="flex flex-wrap gap-2 max-w-md mx-auto">
           <input
             type="text"
             value={guess}
-            disabled={!running}
             onChange={(e) => setGuess(e.target.value.toUpperCase())}
-            placeholder="Type or tap letters..."
-            className="flex-1 px-3 py-2 rounded-lg border border-border bg-background text-sm uppercase tracking-wider"
-            aria-label="Word Forge guess"
+            disabled={!running}
+            placeholder="Tap tiles or type..."
+            aria-label="Word guess"
+            className="flex-1 min-w-[140px] min-h-11 px-3 py-2 rounded-xl border border-border bg-background text-sm uppercase tracking-widest"
           />
           <button
-            type="submit"
-            disabled={!running || !guess.trim()}
-            className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-semibold disabled:opacity-50"
+            type="button"
+            disabled={!running || guess.length === 0}
+            onClick={handleBackspace}
+            aria-label="Remove last letter"
+            className="min-h-11 px-3 rounded-xl border border-border hover:bg-muted disabled:opacity-40"
           >
-            Forge
+            <Delete size={16} />
           </button>
           <button
             type="button"
             disabled={!running}
-            onClick={() => setScrambled(scramble(target))}
-            className="px-3 py-2 rounded-lg border border-border text-xs inline-flex items-center justify-center gap-1"
+            onClick={() => {
+              setUsedIndices([]);
+              setGuess("");
+              setScrambled(scramble(target));
+            }}
             aria-label="Shuffle letters"
+            className="min-h-11 px-3 rounded-xl border border-border hover:bg-muted disabled:opacity-40"
           >
-            <Shuffle size={14} />
+            <Shuffle size={16} />
+          </button>
+          <button
+            type="submit"
+            disabled={!running}
+            className="min-h-11 px-4 rounded-xl bg-cosmic-gold text-[#1A121C] font-semibold text-xs disabled:opacity-40"
+          >
+            Submit
           </button>
         </form>
-
-        <p className="text-xs text-muted-foreground">{feedback}</p>
       </div>
     </div>
   );

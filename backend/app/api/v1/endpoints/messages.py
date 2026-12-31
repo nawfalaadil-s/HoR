@@ -10,8 +10,8 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, File, Query, UploadFile, status
 from fastapi.exceptions import HTTPException
 from pydantic import BaseModel, Field
-from sqlalchemy import asc, desc, func, or_, select
-from sqlalchemy.orm import Session
+from sqlalchemy import and_, asc, desc, func, or_, select
+from sqlalchemy.orm import Session, selectinload
 
 from app.core.config import settings
 from app.core.security import InputSanitizer, get_current_user
@@ -43,6 +43,7 @@ class SendMessageRequest(BaseModel):
     media_type: Optional[str] = Field(default=None, max_length=40)
     reply_to_id: Optional[UUID] = None
     story_id: Optional[UUID] = None
+    client_msg_id: Optional[str] = Field(default=None, max_length=64)
 
 
 class EditMessageRequest(BaseModel):
@@ -92,6 +93,7 @@ def _serialize_message(
         "conversation_id": str(msg.conversation_id),
         "sender_id": msg.sender_id,
         "sender": user_map.get(msg.sender_id),
+        "client_msg_id": msg.client_msg_id,
         "content": "[Message deleted]" if msg.deleted_at else msg.content,
         "media_url": None if msg.deleted_at else msg.media_url,
         "media_type": None if msg.deleted_at else msg.media_type,
@@ -234,14 +236,33 @@ def list_conversations(
     ).all()
     unread_map = {cid: int(cnt or 0) for cid, cnt in unread_rows}
 
+    latest_subq = (
+        select(
+            Message.conversation_id.label("cid"),
+            func.max(Message.created_at).label("max_created_at"),
+        )
+        .where(Message.conversation_id.in_(conv_ids))
+        .group_by(Message.conversation_id)
+        .subquery()
+    )
+    latest_rows = db.scalars(
+        select(Message)
+        .join(
+            latest_subq,
+            and_(
+                Message.conversation_id == latest_subq.c.cid,
+                Message.created_at == latest_subq.c.max_created_at,
+            ),
+        )
+        .order_by(asc(Message.created_at))
+    ).all()
+    last_msg_map: dict[UUID, Message] = {}
+    for m in latest_rows:
+        last_msg_map[m.conversation_id] = m
+
     result = []
     for conv in convs:
-        last_msg = db.scalar(
-            select(Message)
-            .where(Message.conversation_id == conv.id)
-            .order_by(desc(Message.created_at))
-            .limit(1)
-        )
+        last_msg = last_msg_map.get(conv.id)
         peers = [user_map[uid] for uid in by_conv_peers.get(conv.id, []) if uid != user.id and uid in user_map]
         result.append(
             {
@@ -333,13 +354,22 @@ def list_messages(
     conversation_id: UUID,
     limit: int = Query(default=50),
     offset: int = Query(default=0),
+    before: Optional[str] = Query(default=None),
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    """Fetch paginated message history for authorized conversation participants."""
+    """Fetch paginated message history (offset or `before` ISO timestamp cursor) for authorized participants."""
     _require_conversation_member(db, conversation_id, user.id)
     bounded_limit = clamp_int(limit, 1, 100, 50)
     bounded_offset = clamp_int(offset, 0, 10_000, 0)
+
+    filters = [Message.conversation_id == conversation_id]
+    if before:
+        try:
+            before_dt = datetime.fromisoformat(before.replace("Z", "+00:00"))
+            filters.append(Message.created_at < before_dt)
+        except ValueError as exc:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid 'before' timestamp cursor") from exc
 
     total = int(
         db.scalar(
@@ -347,15 +377,28 @@ def list_messages(
         )
         or 0
     )
-    rows = list(
-        db.scalars(
-            select(Message)
-            .where(Message.conversation_id == conversation_id)
-            .order_by(asc(Message.created_at))
-            .offset(bounded_offset)
-            .limit(bounded_limit)
-        ).all()
-    )
+    if before:
+        rows_desc = list(
+            db.scalars(
+                select(Message)
+                .options(selectinload(Message.reactions))
+                .where(*filters)
+                .order_by(desc(Message.created_at))
+                .limit(bounded_limit)
+            ).all()
+        )
+        rows = list(reversed(rows_desc))
+    else:
+        rows = list(
+            db.scalars(
+                select(Message)
+                .options(selectinload(Message.reactions))
+                .where(*filters)
+                .order_by(asc(Message.created_at))
+                .offset(bounded_offset)
+                .limit(bounded_limit)
+            ).all()
+        )
 
     sender_ids = {m.sender_id for m in rows}
     reply_ids = {m.reply_to_id for m in rows if m.reply_to_id}
@@ -366,11 +409,13 @@ def list_messages(
             sender_ids.add(rm.sender_id)
 
     user_map = project_users_map(db, sender_ids)
+    next_cursor = rows[0].created_at.isoformat() if rows else None
     return {
         "messages": [_serialize_message(m, user_map, reply_map) for m in rows],
         "total": total,
         "limit": bounded_limit,
         "offset": bounded_offset,
+        "next_cursor": next_cursor,
     }
 
 
@@ -402,10 +447,36 @@ def send_message(
         if parent is None or parent.conversation_id != conversation_id:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Reply target not found in conversation")
 
+    clean_client_msg_id = (
+        InputSanitizer.sanitize_string(payload.client_msg_id, max_length=64)
+        if payload.client_msg_id
+        else None
+    )
+    if clean_client_msg_id:
+        existing_msg = db.scalar(
+            select(Message)
+            .options(selectinload(Message.reactions))
+            .where(
+                Message.conversation_id == conversation_id,
+                Message.sender_id == user.id,
+                Message.client_msg_id == clean_client_msg_id,
+            )
+        )
+        if existing_msg is not None:
+            user_map = project_users_map(db, [user.id])
+            reply_map = {existing_msg.reply_to_id: db.get(Message, existing_msg.reply_to_id)} if existing_msg.reply_to_id else {}
+            return {
+                "message": _serialize_message(
+                    existing_msg, user_map, {k: v for k, v in reply_map.items() if v is not None}
+                ),
+                "deduplicated": True,
+            }
+
     now = datetime.now(timezone.utc)
     msg = Message(
         conversation_id=conversation_id,
         sender_id=user.id,
+        client_msg_id=clean_client_msg_id,
         content=clean_content,
         media_url=payload.media_url,
         media_type=payload.media_type,

@@ -61,6 +61,10 @@ export default function Messages() {
   const [conversations, setConversations] = useState<ChatConversationItem[]>([]);
   const [selectedConvId, setSelectedConvId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessageItem[]>([]);
+  const [totalMsgs, setTotalMsgs] = useState(0);
+  const [nextCursor, setNextCursor] = useState<string | null>(null);
+  const [loadingOlder, setLoadingOlder] = useState(false);
+  const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
   const [loadingConvs, setLoadingConvs] = useState(true);
   const [loadingMsgs, setLoadingMsgs] = useState(false);
 
@@ -175,6 +179,8 @@ export default function Messages() {
     setLoadingMsgs(true);
     try {
       const res = await listConversationMessages(convId, 80, 0);
+      setTotalMsgs(res.total ?? res.messages.length);
+      setNextCursor(res.next_cursor ?? null);
       setMessages((prev) => {
         const pending = prev.filter((m) => m.id.startsWith("opt-"));
         if (pending.length === 0) return res.messages;
@@ -211,8 +217,26 @@ export default function Messages() {
     }
   }, [userId]);
 
+  const handleLoadOlder = useCallback(async () => {
+    if (!selectedConvId || !nextCursor || loadingOlder) return;
+    setLoadingOlder(true);
+    try {
+      const res = await listConversationMessages(selectedConvId, 40, 0, nextCursor);
+      setNextCursor(res.next_cursor ?? null);
+      setMessages((prev) => {
+        const seen = new Set(prev.map((m) => m.id));
+        const older = res.messages.filter((m) => !seen.has(m.id));
+        return [...older, ...prev];
+      });
+    } finally {
+      setLoadingOlder(false);
+    }
+  }, [selectedConvId, nextCursor, loadingOlder]);
+
   useEffect(() => {
     if (!selectedConvId) return;
+    setNextCursor(null);
+    setTotalMsgs(0);
     void loadMessages(selectedConvId);
   }, [selectedConvId, loadMessages]);
 
@@ -310,10 +334,15 @@ export default function Messages() {
     }
 
     const tempId = `opt-${Date.now()}`;
+    const clientMsgId =
+      typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID()
+        : `cmsg-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     const optimistic: ChatMessageItem = {
       id: tempId,
       conversation_id: selectedConvId,
       sender_id: backendUserId ?? 1,
+      client_msg_id: clientMsgId,
       content: trimmed,
       media_url: pendingMedia?.url ?? null,
       media_type: pendingMedia?.type ?? null,
@@ -338,6 +367,7 @@ export default function Messages() {
         media_url: currentMedia?.url ?? null,
         media_type: currentMedia?.type ?? null,
         reply_to_id: currentReply?.id ?? null,
+        client_msg_id: clientMsgId,
       });
       setMessages((prev) => prev.map((m) => (m.id === tempId ? saved : m)));
       void refreshConversations();
@@ -528,7 +558,7 @@ export default function Messages() {
                     type="button"
                     onClick={() => void startCall(selectedConv.id, "audio", selectedConv.peer)}
                     aria-label="Start audio call"
-                    className="p-2 rounded-xl border border-border hover:border-cosmic-gold/50 text-foreground"
+                    className="min-h-11 min-w-11 p-2 rounded-xl border border-border hover:border-cosmic-gold/50 text-foreground inline-flex items-center justify-center"
                   >
                     <Phone size={16} />
                   </button>
@@ -536,14 +566,32 @@ export default function Messages() {
                     type="button"
                     onClick={() => void startCall(selectedConv.id, "video", selectedConv.peer)}
                     aria-label="Start video call"
-                    className="p-2 rounded-xl border border-border hover:border-cosmic-gold/50 text-foreground"
+                    className="min-h-11 min-w-11 p-2 rounded-xl border border-border hover:border-cosmic-gold/50 text-foreground inline-flex items-center justify-center"
                   >
                     <Video size={16} />
                   </button>
                 </div>
               </header>
 
-              <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-background/40">
+              {realtimeStatus === "reconnecting" && (
+                <div className="px-4 py-1.5 bg-amber-500/15 border-b border-amber-500/30 text-[11px] text-amber-200 text-center">
+                  Realtime channel reconnecting — sent messages will sync automatically.
+                </div>
+              )}
+
+              <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3 bg-background/40">
+                {nextCursor && messages.length < totalMsgs && (
+                  <div className="flex justify-center">
+                    <button
+                      type="button"
+                      onClick={() => void handleLoadOlder()}
+                      disabled={loadingOlder}
+                      className="min-h-10 px-3.5 py-1.5 rounded-full border border-border bg-card text-xs text-muted-foreground hover:text-foreground disabled:opacity-50"
+                    >
+                      {loadingOlder ? "Loading older..." : "Load earlier messages"}
+                    </button>
+                  </div>
+                )}
                 {loadingMsgs ? (
                   <div className="py-10 flex justify-center"><Loader2 className="animate-spin text-primary" /></div>
                 ) : messages.length === 0 ? (
@@ -572,7 +620,14 @@ export default function Messages() {
                           )}
 
                           {msg.media_url && msg.media_type === "image" && (
-                            <img src={msg.media_url} alt="Chat attachment" className="rounded-xl max-h-64 object-cover" />
+                            <button
+                              type="button"
+                              onClick={() => setLightboxUrl(msg.media_url ?? null)}
+                              aria-label="Expand image attachment"
+                              className="block w-full text-left"
+                            >
+                              <img src={msg.media_url} alt="Chat attachment" className="rounded-xl max-h-64 w-full object-cover" />
+                            </button>
                           )}
                           {msg.media_url && msg.media_type === "video" && (
                             <video src={msg.media_url} controls className="rounded-xl max-h-64" />
@@ -678,7 +733,7 @@ export default function Messages() {
                 </div>
               )}
 
-              <div className="p-3 border-t border-border flex items-center gap-2 bg-card">
+              <div className="p-3 border-t border-border flex items-center gap-2 bg-card sticky bottom-0 safe-area-pb">
                 <input
                   ref={fileInputRef}
                   type="file"
@@ -690,7 +745,7 @@ export default function Messages() {
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={uploadingMedia}
-                  className="p-2.5 rounded-xl border border-border hover:bg-muted text-muted-foreground"
+                  className="min-h-11 min-w-11 p-2.5 rounded-xl border border-border hover:bg-muted text-muted-foreground inline-flex items-center justify-center"
                   aria-label="Attach media"
                 >
                   {uploadingMedia ? <Loader2 size={16} className="animate-spin" /> : <ImagePlus size={16} />}
@@ -704,16 +759,16 @@ export default function Messages() {
                   }}
                   onKeyDown={handleKeyDown}
                   placeholder="Type a message..."
-                  className="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl border border-border bg-background text-sm"
+                  className="flex-1 min-w-0 min-h-11 px-3.5 py-2.5 rounded-xl border border-border bg-background text-sm"
                 />
                 <button
                   type="button"
                   onClick={() => void handleSendOrSave()}
                   disabled={sending || (!draft.trim() && !pendingMedia)}
                   aria-label="Send message"
-                  className="px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
+                  className="min-h-11 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
                 >
-                  <Send size={15} /> Send
+                  <Send size={15} /> <span className="hidden sm:inline">Send</span>
                 </button>
               </div>
             </>
@@ -726,6 +781,30 @@ export default function Messages() {
           )}
         </section>
       </div>
+
+      {lightboxUrl && (
+        <div
+          role="dialog"
+          aria-label="Media preview"
+          className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4"
+          onClick={() => setLightboxUrl(null)}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxUrl(null)}
+            aria-label="Close media preview"
+            className="absolute top-4 right-4 min-h-11 min-w-11 p-2 rounded-full bg-white/10 text-white hover:bg-white/20 inline-flex items-center justify-center"
+          >
+            <X size={20} />
+          </button>
+          <img
+            src={lightboxUrl}
+            alt="Full chat attachment"
+            className="max-w-full max-h-[85dvh] rounded-xl object-contain"
+            onClick={(e) => e.stopPropagation()}
+          />
+        </div>
+      )}
     </div>
   );
 }

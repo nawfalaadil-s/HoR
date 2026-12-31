@@ -632,3 +632,16 @@ html[data-shadow-intensity="deep"] .post-card {
 html[data-hover-animations="false"] .post-card:hover {
   transform: none;
 }
+
+.feed-card-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
+}
+
+.safe-area-pb {
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), 0.75rem);
+}
+
+.safe-area-pt {
+  padding-top: max(env(safe-area-inset-top, 0px), 0.5rem);
+}

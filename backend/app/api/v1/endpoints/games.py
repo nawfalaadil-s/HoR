@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import desc, func, or_, select
 from sqlalchemy.orm import Session
 
+from app.core.cache import cache
 from app.core.config import settings
 from app.core.security import get_current_user
 from app.db.session import get_db
@@ -284,6 +285,9 @@ def submit_game_score(
     )
     personal_best = int(prev_best or payload.score)
 
+    lb_ver = int(cache.get("arcade:lb:ver", 1) or 1) + 1
+    cache.set("arcade:lb:ver", lb_ver, timeout=86400)
+
     broadcast_supabase_realtime(
         "arcade:leaderboards",
         "new_score",
@@ -387,32 +391,53 @@ def get_arcade_leaderboard(
         .group_by(GameScore.user_id)
         .order_by(desc("best_score"), desc("rounds_played"))
     )
-    all_rows = db.execute(agg_stmt).all()
-    total = len(all_rows)
-    page_rows = all_rows[bounded_offset : bounded_offset + bounded_limit]
 
-    user_ids = [r.user_id for r in page_rows]
+    lb_ver = int(cache.get("arcade:lb:ver", 1) or 1)
+    cache_key = (
+        f"arcade:lb:v{lb_ver}:{game_slug or 'all'}:{scope}:{period}"
+        if scope == "global"
+        else None
+    )
+    cached_rows = cache.get(cache_key) if cache_key else None
+    if cached_rows is None:
+        raw_rows = db.execute(agg_stmt).all()
+        cached_rows = [
+            {
+                "user_id": r.user_id,
+                "best_score": int(r.best_score or 0),
+                "rounds_played": int(r.rounds_played or 0),
+                "last_played_at": r.last_played_at.isoformat() if r.last_played_at else None,
+            }
+            for r in raw_rows
+        ]
+        if cache_key:
+            cache.set(cache_key, cached_rows, timeout=15)
+
+    total = len(cached_rows)
+    page_rows = cached_rows[bounded_offset : bounded_offset + bounded_limit]
+
+    user_ids = [r["user_id"] for r in page_rows]
     user_map = project_users_map(db, user_ids)
 
     entries = []
     current_user_rank: Optional[dict[str, Any]] = None
-    for idx, row in enumerate(all_rows):
+    for idx, row in enumerate(cached_rows):
         rank_num = idx + 1
-        if row.user_id == user.id:
+        if row["user_id"] == user.id:
             current_user_rank = {
                 "rank": rank_num,
-                "score": int(row.best_score or 0),
-                "rounds_played": int(row.rounds_played or 0),
+                "score": row["best_score"],
+                "rounds_played": row["rounds_played"],
             }
         if bounded_offset <= idx < bounded_offset + bounded_limit:
-            profile = user_map.get(row.user_id, {"id": row.user_id, "username": f"user_{row.user_id}"})
+            profile = user_map.get(row["user_id"], {"id": row["user_id"], "username": f"user_{row['user_id']}"})
             entries.append(
                 {
                     "rank": rank_num,
                     "user": profile,
-                    "score": int(row.best_score or 0),
-                    "rounds_played": int(row.rounds_played or 0),
-                    "last_played_at": row.last_played_at.isoformat() if row.last_played_at else None,
+                    "score": row["best_score"],
+                    "rounds_played": row["rounds_played"],
+                    "last_played_at": row["last_played_at"],
                 }
             )
 

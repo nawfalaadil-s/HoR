@@ -11,6 +11,7 @@ from sqlalchemy import (
     Boolean,
     DateTime,
     ForeignKey,
+    Index,
     Integer,
     String,
     Text,
@@ -87,6 +88,10 @@ class Message(Base):
     """Chat message with media attachment, reply quote, delivery/read status, edit, and soft delete."""
 
     __tablename__ = "chat_messages"
+    __table_args__ = (
+        Index("ix_chat_messages_conv_created", "conversation_id", "created_at"),
+        UniqueConstraint("conversation_id", "sender_id", "client_msg_id"),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
     conversation_id: Mapped[uuid.UUID] = mapped_column(
@@ -95,6 +100,7 @@ class Message(Base):
     sender_id: Mapped[int] = mapped_column(
         Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
     )
+    client_msg_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True, index=True)
     content: Mapped[str] = mapped_column(Text, default="", nullable=False)
     media_url: Mapped[Optional[str]] = mapped_column(String(1024), nullable=True)
     media_type: Mapped[Optional[str]] = mapped_column(String(40), nullable=True)

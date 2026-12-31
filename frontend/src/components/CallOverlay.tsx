@@ -1,6 +1,6 @@
 // Developer: Nawfal Aadil S (Co-Founder)
 import { useEffect, useRef } from "react";
-import { Mic, MicOff, MonitorUp, Phone, PhoneOff, Video, VideoOff } from "lucide-react";
+import { Mic, MicOff, MonitorUp, Phone, PhoneOff, SwitchCamera, Video, VideoOff } from "lucide-react";
 import { useCall } from "@/context/CallContext";
 import { AnonymousAvatar } from "@/components/AnonymousAvatar";
 
@@ -26,6 +26,7 @@ export default function CallOverlay() {
     hangupCall,
     toggleMute,
     toggleCamera,
+    flipCamera,
     toggleScreenShare,
   } = useCall();
 
@@ -53,7 +54,7 @@ export default function CallOverlay() {
     <div
       role="dialog"
       aria-label={`${isVideo ? "Video" : "Audio"} call with ${peerName}`}
-      className="fixed bottom-20 md:bottom-6 right-4 z-50 w-[330px] sm:w-[370px] rounded-2xl border border-cosmic-gold/40 bg-[#180d1b]/95 backdrop-blur-lg shadow-2xl overflow-hidden text-foreground"
+      className="fixed bottom-20 md:bottom-6 right-3 sm:right-4 z-50 w-[calc(100vw-1.5rem)] max-w-[370px] rounded-2xl border border-cosmic-gold/40 bg-[#180d1b]/95 backdrop-blur-lg shadow-2xl overflow-hidden text-foreground"
     >
       {isVideo && (phase === "active" || phase === "connecting") && (
         <div className="relative aspect-video bg-black">
@@ -106,25 +107,35 @@ export default function CallOverlay() {
                 type="button"
                 onClick={toggleMute}
                 aria-label={muted ? "Unmute microphone" : "Mute microphone"}
-                className={`p-2.5 rounded-xl border ${muted ? "bg-rose-500/20 border-rose-500/40 text-rose-300" : "bg-card border-border"}`}
+                className={`min-h-11 min-w-11 p-2.5 rounded-xl border inline-flex items-center justify-center ${muted ? "bg-rose-500/20 border-rose-500/40 text-rose-300" : "bg-card border-border"}`}
               >
                 {muted ? <MicOff size={16} /> : <Mic size={16} />}
               </button>
               {isVideo && (
-                <button
-                  type="button"
-                  onClick={toggleCamera}
-                  aria-label={cameraOff ? "Turn camera on" : "Turn camera off"}
-                  className={`p-2.5 rounded-xl border ${cameraOff ? "bg-rose-500/20 border-rose-500/40 text-rose-300" : "bg-card border-border"}`}
-                >
-                  {cameraOff ? <VideoOff size={16} /> : <Video size={16} />}
-                </button>
+                <>
+                  <button
+                    type="button"
+                    onClick={toggleCamera}
+                    aria-label={cameraOff ? "Turn camera on" : "Turn camera off"}
+                    className={`min-h-11 min-w-11 p-2.5 rounded-xl border inline-flex items-center justify-center ${cameraOff ? "bg-rose-500/20 border-rose-500/40 text-rose-300" : "bg-card border-border"}`}
+                  >
+                    {cameraOff ? <VideoOff size={16} /> : <Video size={16} />}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void flipCamera()}
+                    aria-label="Flip camera"
+                    className="min-h-11 min-w-11 p-2.5 rounded-xl border bg-card border-border inline-flex items-center justify-center"
+                  >
+                    <SwitchCamera size={16} />
+                  </button>
+                </>
               )}
               <button
                 type="button"
                 onClick={() => void toggleScreenShare()}
                 aria-label={screenSharing ? "Stop screen share" : "Share screen"}
-                className={`p-2.5 rounded-xl border ${screenSharing ? "bg-cosmic-gold/25 border-cosmic-gold text-cosmic-gold" : "bg-card border-border"}`}
+                className={`min-h-11 min-w-11 p-2.5 rounded-xl border hidden sm:inline-flex items-center justify-center ${screenSharing ? "bg-cosmic-gold/25 border-cosmic-gold text-cosmic-gold" : "bg-card border-border"}`}
               >
                 <MonitorUp size={16} />
               </button>
@@ -132,7 +143,7 @@ export default function CallOverlay() {
                 type="button"
                 onClick={() => void hangupCall()}
                 aria-label="Hang up call"
-                className="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold inline-flex items-center gap-1.5"
+                className="min-h-11 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold inline-flex items-center gap-1.5"
               >
                 <PhoneOff size={15} /> End
               </button>

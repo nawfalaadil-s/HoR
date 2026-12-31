@@ -159,7 +159,10 @@ export function useWebRTCCall() {
       pc.onconnectionstatechange = () => {
         if (pc.connectionState === "connected") {
           setPhase("active");
-        } else if (pc.connectionState === "failed" || pc.connectionState === "closed") {
+        } else if (pc.connectionState === "failed") {
+          toast.error("Call media connection failed. Check ICE/TURN connectivity.");
+          cleanupMediaAndPeer();
+        } else if (pc.connectionState === "closed") {
           cleanupMediaAndPeer();
         }
       };
@@ -394,6 +397,41 @@ export function useWebRTCCall() {
     }
   }, [screenSharing]);
 
+  const [facingMode, setFacingMode] = useState<"user" | "environment">("user");
+
+  useEffect(() => () => cleanupMediaAndPeer(), [cleanupMediaAndPeer]);
+
+  const flipCamera = useCallback(async () => {
+    if (!navigator.mediaDevices?.getUserMedia || activeCallRef.current?.call_type !== "video") return;
+    const nextMode: "user" | "environment" = facingMode === "user" ? "environment" : "user";
+    try {
+      const nextStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: nextMode } },
+      });
+      const newVideoTrack = nextStream.getVideoTracks()[0];
+      if (!newVideoTrack) return;
+
+      const pc = pcRef.current;
+      const sender = pc?.getSenders().find((s) => s.track?.kind === "video");
+      if (sender) {
+        await sender.replaceTrack(newVideoTrack);
+      }
+      localStreamRef.current?.getVideoTracks().forEach((oldTrack) => {
+        oldTrack.stop();
+        localStreamRef.current?.removeTrack(oldTrack);
+      });
+      if (!localStreamRef.current) {
+        localStreamRef.current = new MediaStream();
+      }
+      localStreamRef.current.addTrack(newVideoTrack);
+      setLocalStream(new MediaStream(localStreamRef.current.getTracks()));
+      setFacingMode(nextMode);
+      setCameraOff(false);
+    } catch {
+      toast.error("Could not switch camera device.");
+    }
+  }, [facingMode]);
+
   return {
     backendUserId,
     phase,
@@ -402,6 +440,7 @@ export function useWebRTCCall() {
     muted,
     cameraOff,
     screenSharing,
+    facingMode,
     elapsedSeconds,
     localStream,
     remoteStream,
@@ -411,6 +450,7 @@ export function useWebRTCCall() {
     hangupCall,
     toggleMute,
     toggleCamera,
+    flipCamera,
     toggleScreenShare,
   };
 }

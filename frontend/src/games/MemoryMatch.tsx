@@ -1,8 +1,9 @@
 // Developer: Nawfal Aadil S (Co-Founder)
 import { useState, useCallback, useEffect, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { RefreshCw, Trophy, Sparkles, Loader2 } from "lucide-react";
+import { RefreshCw, Trophy, Sparkles, Loader2, Volume2, VolumeX } from "lucide-react";
 import { createGameSessionId, submitGameXp, type GameXpResult } from "./gameRewards";
+import { useGameAudio } from "./audioSfx";
 import type { GameProps } from "./types";
 
 interface Card {
@@ -20,9 +21,13 @@ export function calculateMemoryPoints(moves: number, elapsedSeconds: number): nu
 
 export default function MemoryMatch({ onStartSession, onGameOver, onScoreSubmit, onScoreUpdate }: GameProps) {
   const { user } = useAuth();
+  const { muted, toggleMute, play } = useGameAudio();
+  const playRef = useRef(play);
+  playRef.current = play;
   const [cards, setCards] = useState<Card[]>([]);
   const [flippedIds, setFlippedIds] = useState<number[]>([]);
   const [matchedPairs, setMatchedPairs] = useState(0);
+  const [combo, setCombo] = useState(0);
   const [moves, setMoves] = useState(0);
   const [gameOver, setGameOver] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -129,6 +134,7 @@ export default function MemoryMatch({ onStartSession, onGameOver, onScoreSubmit,
     if (isChecking || gameOver) return;
     const card = cards.find(c => c.id === id);
     if (!card || card.flipped || card.matched) return;
+    playRef.current("flip");
 
     const newCards = cards.map(c => c.id === id ? { ...c, flipped: true } : c);
     setCards(newCards);
@@ -150,6 +156,9 @@ export default function MemoryMatch({ onStartSession, onGameOver, onScoreSubmit,
           ));
           setFlippedIds([]);
           setIsChecking(false);
+          const nextCombo = combo + 1;
+          setCombo(nextCombo);
+          playRef.current(nextCombo > 1 ? "combo" : "score");
           const newMatched = matchedPairs + 1;
           matchedPairsRef.current = newMatched;
           setMatchedPairs(newMatched);
@@ -158,9 +167,10 @@ export default function MemoryMatch({ onStartSession, onGameOver, onScoreSubmit,
             setGameOver(true);
             const finalElapsed = elapsedRef.current;
             setElapsed(finalElapsed);
+            playRef.current("powerup");
             saveScoreRef.current(movesRef.current, finalElapsed);
           }
-        }, 300);
+        }, 280);
         revealTimersRef.current.add(timer);
       } else {
         const timer = setTimeout(() => {
@@ -170,12 +180,14 @@ export default function MemoryMatch({ onStartSession, onGameOver, onScoreSubmit,
           ));
           setFlippedIds([]);
           setIsChecking(false);
+          setCombo(0);
+          playRef.current("hit");
           setGameAnnouncement("Cards did not match.");
-        }, 800);
+        }, 760);
         revealTimersRef.current.add(timer);
       }
     }
-  }, [cards, flippedIds, isChecking, gameOver, matchedPairs, moves]);
+  }, [cards, flippedIds, isChecking, gameOver, matchedPairs, moves, combo]);
 
   const formatTime = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
@@ -217,14 +229,27 @@ export default function MemoryMatch({ onStartSession, onGameOver, onScoreSubmit,
       <p className="mb-3 text-center text-xs text-muted-foreground">
         Scoring: 100 minus 2 points per move and 1 point per elapsed second, minimum 10.
       </p>
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div className="flex items-center gap-2">
           <Sparkles size={16} className="text-primary" />
           <span className="text-sm font-semibold">Memory Match</span>
+          {combo > 1 && (
+            <span className="px-2 py-0.5 rounded-full text-[11px] bg-cosmic-gold/15 text-cosmic-gold border border-cosmic-gold/30">
+              {combo}x Combo
+            </span>
+          )}
         </div>
         <div className="flex items-center gap-3 text-sm">
           <span className="text-muted-foreground">Moves: {moves}</span>
           <span className="text-muted-foreground">{formatTime(elapsed)}</span>
+          <button
+            type="button"
+            onClick={toggleMute}
+            aria-label={muted ? "Unmute sound effects" : "Mute sound effects"}
+            className="min-h-10 min-w-10 px-2 rounded-lg border border-border inline-flex items-center justify-center"
+          >
+            {muted ? <VolumeX size={14} /> : <Volume2 size={14} />}
+          </button>
         </div>
       </div>
 
@@ -236,11 +261,11 @@ export default function MemoryMatch({ onStartSession, onGameOver, onScoreSubmit,
             disabled={card.flipped || card.matched || isChecking}
             aria-label={card.matched ? `Matched card ${card.emoji}` : card.flipped ? `Face up card ${card.emoji}` : `Hidden card ${card.id + 1}`}
             aria-pressed={card.flipped || card.matched}
-            className={`aspect-square rounded-xl text-2xl flex items-center justify-center transition-all ${
+            className={`aspect-square min-h-[60px] rounded-xl text-2xl flex items-center justify-center transition-all duration-200 active:scale-95 ${
               card.flipped || card.matched
-                ? "bg-primary/20 border border-primary/30 scale-100"
-                : "bg-muted/30 border border-border/30 hover:bg-muted/50 "
-            } ${card.matched ? "opacity-80" : ""}`}
+                ? "bg-primary/20 border border-primary/40 scale-100"
+                : "bg-muted/30 border border-border/40 hover:bg-muted/50"
+            } ${card.matched ? "opacity-80 ring-1 ring-cosmic-gold/30" : ""}`}
           >
             {card.flipped || card.matched ? card.emoji : "?"}
           </button>

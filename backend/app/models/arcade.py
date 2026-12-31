@@ -12,6 +12,7 @@ from sqlalchemy import (
     DateTime,
     Float,
     ForeignKey,
+    Index,
     Integer,
     JSON,
     String,
@@ -74,6 +75,10 @@ class GameScore(Base):
     """Verified score entry tied strictly to a server-issued GameSession."""
 
     __tablename__ = "arcade_game_scores"
+    __table_args__ = (
+        Index("ix_arcade_scores_game_period_score", "game_id", "created_at", "score"),
+        Index("ix_arcade_scores_game_score", "game_id", "score"),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
     game_id: Mapped[uuid.UUID] = mapped_column(

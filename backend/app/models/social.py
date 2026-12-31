@@ -10,6 +10,7 @@ from typing import Optional
 from sqlalchemy import (
     DateTime,
     ForeignKey,
+    Index,
     Integer,
     JSON,
     String,
@@ -30,6 +31,10 @@ class Post(Base):
     """Social feed post with multi-media carousel URLs and visibility controls."""
 
     __tablename__ = "social_posts"
+    __table_args__ = (
+        Index("ix_social_posts_author_created", "author_id", "created_at"),
+        Index("ix_social_posts_vis_created", "visibility", "created_at"),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
     author_id: Mapped[int] = mapped_column(
@@ -117,6 +122,9 @@ class Story(Base):
     """24-hour ephemeral Instagram-style Story with media or styled text overlay."""
 
     __tablename__ = "social_stories"
+    __table_args__ = (
+        Index("ix_social_stories_author_expires", "author_id", "expires_at"),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
     author_id: Mapped[int] = mapped_column(
