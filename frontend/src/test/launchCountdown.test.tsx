@@ -13,9 +13,9 @@ afterEach(() => {
 });
 
 describe("01.01.2027 Grand Launch Gate & Countdown UI", () => {
-  it("keeps website locked before 2027-01-01 00:00:00 IST and opens automatically at launch time", () => {
-    const targetMs = Date.parse("2027-01-01T00:00:00+05:30");
-    const preLaunchMs = Date.parse("2026-12-31T20:15:30+05:30");
+  it("keeps website locked before 2027-01-01 06:00 PM IST and opens automatically at launch time", () => {
+    const targetMs = Date.parse("2027-01-01T18:00:00+05:30");
+    const preLaunchMs = Date.parse("2027-01-01T14:15:30+05:30");
     expect(isLaunchOpen(preLaunchMs, targetMs)).toBe(false);
 
     const breakdown = getCountdownBreakdown(preLaunchMs, targetMs);
@@ -33,7 +33,7 @@ describe("01.01.2027 Grand Launch Gate & Countdown UI", () => {
 
   it("blocks main website routes inside <App /> before launch and displays live 01.01.2027 countdown", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
-    vi.setSystemTime(new Date("2026-12-31T19:30:00+05:30"));
+    vi.setSystemTime(new Date("2027-01-01T13:30:00+05:30"));
 
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(
@@ -50,9 +50,9 @@ describe("01.01.2027 Grand Launch Gate & Countdown UI", () => {
     expect(screen.getByRole("button", { name: /Add Opening to Calendar/i })).toBeInTheDocument();
   });
 
-  it("transitions to unlocked callback when live countdown reaches 01.01.2027 00:00:00 IST", () => {
+  it("transitions to unlocked callback when live countdown reaches 01.01.2027 06:00 PM IST", () => {
     vi.useFakeTimers();
-    const targetMs = Date.parse("2027-01-01T00:00:00+05:30");
+    const targetMs = Date.parse("2027-01-01T18:00:00+05:30");
     vi.setSystemTime(targetMs - 1_500);
     const onUnlocked = vi.fn();
 
@@ -82,7 +82,7 @@ describe("01.01.2027 Grand Launch Gate & Countdown UI", () => {
     URL.revokeObjectURL = revokeMock;
 
     try {
-      const targetMs = Date.parse("2027-01-01T00:00:00+05:30");
+      const targetMs = Date.parse("2027-01-01T18:00:00+05:30");
       vi.useFakeTimers();
       vi.setSystemTime(targetMs - 60_000);
 

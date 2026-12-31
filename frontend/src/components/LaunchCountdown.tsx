@@ -343,7 +343,7 @@ export default function LaunchCountdown({ targetMs: propTargetMs, onUnlocked }: 
           className="text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight text-[#F5F0E6] max-w-3xl leading-[1.08]"
           style={{ fontFamily: "'Cinzel', serif" }}
         >
-          {unlocking ? "The Sanctuary Doors Are Opening" : "The Living Realm Opens at Midnight"}
+          {unlocking ? "The Sanctuary Doors Are Opening" : "The Living Realm Opens at 6:00 PM IST"}
         </h1>
 
         <p
@@ -351,7 +351,7 @@ export default function LaunchCountdown({ targetMs: propTargetMs, onUnlocked }: 
           style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
         >
           Privacy-first community, Living Kingdom guilds, Arcade Hub, live messaging &amp; calls, and opt-in Cassie AI.
-          Every door unlocks simultaneously when the inaugural countdown reaches zero.
+          Every door unlocks simultaneously when the 01.01.2027 · 6:00 PM IST countdown reaches zero.
         </p>
 
         {/* Live 4-Unit Countdown Matrix */}
@@ -406,7 +406,7 @@ export default function LaunchCountdown({ targetMs: propTargetMs, onUnlocked }: 
 
           <div className="min-h-11 px-4 py-2.5 rounded-xl border border-[#C6A15B]/30 bg-[#302832]/70 text-xs text-[#F5F0E6]/90 inline-flex items-center gap-2">
             <ShieldCheck size={15} className="text-emerald-400" />
-            <span>Auto-opens automatically at 00:00:00 IST</span>
+            <span>Auto-opens at 06:00 PM IST</span>
           </div>
         </div>
 

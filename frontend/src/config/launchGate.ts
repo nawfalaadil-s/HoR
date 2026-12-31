@@ -1,7 +1,7 @@
 // Developer: Nawfal Aadil S (Co-Founder)
 
-export const DEFAULT_LAUNCH_AT_ISO = "2027-01-01T00:00:00+05:30";
-export const LAUNCH_TIMEZONE_LABEL = "01 Jan 2027 · 00:00 IST";
+export const DEFAULT_LAUNCH_AT_ISO = "2027-01-01T18:00:00+05:30";
+export const LAUNCH_TIMEZONE_LABEL = "01 Jan 2027 · 06:00 PM IST";
 
 export interface CountdownBreakdown {
   totalMs: number;
@@ -93,7 +93,7 @@ export function downloadLaunchCalendarIcs(): void {
     `DTSTART:${startUtc}`,
     `DTEND:${endUtc}`,
     "SUMMARY:House of Ravana — Grand Living Realm Opening",
-    "DESCRIPTION:House of Ravana opens at 00:00 IST on 01 Jan 2027. Visit https://ho-r-kohl.vercel.app/",
+    "DESCRIPTION:House of Ravana opens at 06:00 PM IST on 01 Jan 2027. Visit https://ho-r-kohl.vercel.app/",
     "URL:https://ho-r-kohl.vercel.app/",
     "END:VEVENT",
     "END:VCALENDAR",
