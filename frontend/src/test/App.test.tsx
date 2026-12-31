@@ -1,8 +1,12 @@
 // Developer: Nawfal Aadil S (Co-Founder)
-import { describe, it, expect } from 'vitest';
+import { beforeAll, describe, it, expect, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import App from '@/App';
+
+beforeAll(() => {
+  vi.stubEnv('VITE_BYPASS_LAUNCH_GATE', 'true');
+});
 
 // Create a test query client
 const createTestQueryClient = () =>

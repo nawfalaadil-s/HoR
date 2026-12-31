@@ -46,6 +46,7 @@ export default defineConfig({
           cwd: ".",
           env: {
             VITE_PROXY_TARGET: "http://127.0.0.1:18000",
+            VITE_BYPASS_LAUNCH_GATE: "true",
           },
           url: "http://127.0.0.1:18080",
           reuseExistingServer: false,

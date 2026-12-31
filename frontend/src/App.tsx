@@ -1,4 +1,5 @@
 // Developer: Nawfal Aadil S (Co-Founder)
+import { lazy, Suspense, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter } from "react-router-dom";
 
@@ -10,8 +11,11 @@ import { AuthProvider } from "@/context/AuthContext";
 import { HappinessProvider } from "@/context/HappinessContext";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { PersonalizationProvider } from "@/context/PersonalizationContext";
-import { AppRouter } from "@/routes/AppRouter";
+import { getLaunchTargetMs, isLaunchOpen } from "@/config/launchGate";
+import { AppRouter, PageLoader } from "@/routes/AppRouter";
 import { isSupabaseConfigured } from "@/services/supabaseClient";
+
+const LaunchCountdown = lazy(() => import("@/components/LaunchCountdown"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -43,7 +47,19 @@ VITE_SUPABASE_PUBLISHABLE_KEY=your_anon_key_here
 );
 
 const App = () => {
+  const [launchOpen, setLaunchOpen] = useState<boolean>(() => isLaunchOpen(Date.now(), getLaunchTargetMs()));
+
   if (!isSupabaseConfigured) return <SupabaseConfigError />;
+
+  if (!launchOpen) {
+    return (
+      <ErrorBoundary>
+        <Suspense fallback={<PageLoader />}>
+          <LaunchCountdown onUnlocked={() => setLaunchOpen(true)} />
+        </Suspense>
+      </ErrorBoundary>
+    );
+  }
 
   return (
     <ErrorBoundary>
